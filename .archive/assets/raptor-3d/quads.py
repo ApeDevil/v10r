@@ -1,15 +1,40 @@
-"""Rebuilds the raw surfaces as even quads, one process per part: quads.py <folder>."""
+"""Rebuilds the raw surfaces as even quads, one process per part and seed: quads.py <folder>."""
 import pickle
 import sys
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np
+from scipy.interpolate import RegularGridInterpolator
+from scipy.sparse import coo_matrix
+from scipy.sparse.csgraph import connected_components
 from scipy.spatial import cKDTree
+import eyewear
 
-FACES = {"Cranium": (60000, 0.85), "Mandible": (20000, 0.8), "Frame": (9000, 0.7), "Temple.L": (2200, 0.7), "Temple.R": (2200, 0.7)}
-LOST = 2.0  # millimetres: QuadriFlow sometimes drops a thin flange, another seed keeps it
+FACES = {"Cranium": (72000, 0.65), "Mandible": (24000, 0.7), "Front": (9000, 0.45)}
+SEEDED = ("Cranium", "Mandible")  # QuadriFlow sometimes drops a thin flange that another seed keeps
 
 
-def requad(name, v, f):
+def biggest(p, quads):
+    """Leaves out crumbs that the remeshing closed off inside the bone."""
+    e = np.array([(q[i], q[i - 1]) for q in quads for i in range(len(q))])
+    label = connected_components(coo_matrix((np.ones(len(e)), e.T), shape=(len(p),) * 2), directed=False)[1]
+    keep = label == np.bincount(label).argmax()
+    index = np.cumsum(keep) - 1
+    return p[keep], [tuple(index[i] for i in q) for q in quads if keep[q[0]]]
+
+
+def settled(p, grid, field):
+    """Moves every corner of a front plate onto the exact surface it was cut from, so that reflections run clean."""
+    half = RegularGridInterpolator(grid, field, bounds_error=False, fill_value=9.0)
+    look = lambda q: half(np.stack([q[:, 0], np.abs(q[:, 1]), q[:, 2]], 1))
+    p = (p - eyewear.SEAT) / eyewear.SCALE
+    for _ in range(6):
+        d = look(p)
+        slope = np.stack([look(p + e) - look(p - e) for e in np.eye(3) * 0.35], 1) / 0.7
+        p = p - np.clip(d / np.maximum((slope ** 2).sum(1), 0.25), -0.4, 0.4)[:, None] * slope
+    return eyewear.seated(p)
+
+
+def requad(name, v, f, seed):
     """Runs in millimetres: QuadriFlow refuses meshes whose edges are shorter than about 0.001 units."""
     import bpy
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -19,31 +44,31 @@ def requad(name, v, f):
     bpy.context.scene.collection.objects.link(o)
     o.select_set(True)
     bpy.context.view_layer.objects.active = o
-    faces, voxel = FACES[name]
+    faces, voxel = FACES[name.split(".")[0]]
     me.remesh_voxel_size = voxel
     bpy.ops.object.voxel_remesh()
-    even = me.copy()
-    best = None
-    for seed in range(1, 5):
-        o.data = even.copy()
-        if bpy.ops.object.quadriflow_remesh(mode="FACES", target_faces=faces, use_preserve_sharp=False, seed=seed) != {"FINISHED"}:
-            raise RuntimeError(f"{name}: no quad mesh")
-        p = np.zeros(len(o.data.vertices) * 3, "f")
-        o.data.vertices.foreach_get("co", p)
-        p = p.reshape(-1, 3)
-        gap = cKDTree(p).query(v)[0].max()
-        if best is None or gap < best[0]:
-            best = gap, p, [tuple(q.vertices) for q in o.data.polygons]
-        if gap < LOST:
-            break
-    print(f"{name}: farthest source point {best[0]:.2f} mm from the quads")
-    return best[1:]
+    done = bpy.ops.object.quadriflow_remesh(mode="FACES", target_faces=faces, use_preserve_sharp=False, seed=seed)
+    if done != {"FINISHED"}:
+        return np.inf, None, None
+    p = np.zeros(len(o.data.vertices) * 3, "f")
+    o.data.vertices.foreach_get("co", p)
+    p, q = biggest(p.reshape(-1, 3), [tuple(q.vertices) for q in o.data.polygons])
+    return cKDTree(p).query(v)[0].max(), p, q
 
 
 if __name__ == "__main__":
     raw = pickle.load(open(f"{sys.argv[1]}/raw.pkl", "rb"))
+    todo = {n: raw[n] for n in ("Cranium", "Mandible")}
+    todo |= {f"Front.{n}": e["solids"]["Front"][:2] for n, e in raw["eyewear"].items() if e["solids"]}
     with ProcessPoolExecutor(3, max_tasks_per_child=1) as pool:
-        jobs = {n: pool.submit(requad, n, *raw[n]) for n in FACES}
-        out = {n: j.result() for n, j in jobs.items()}
+        jobs = {(n, seed): pool.submit(requad, n, *m, seed) for seed in (1, 2, 3) for n, m in todo.items() if seed == 1 or n in SEEDED}
+        out = {}
+        for n in todo:
+            gap, p, q = min((j.result() for (m, _), j in jobs.items() if m == n), key=lambda r: r[0])
+            print(f"{n}: farthest source point {gap:.2f} mm from the quads")
+            out[n] = p, q
+    for n in out:
+        if n.startswith("Front"):
+            out[n] = settled(out[n][0], *raw["eyewear"][n[6:]]["solids"]["Front"][2:]), out[n][1]
     pickle.dump(out, open(f"{sys.argv[1]}/quads.pkl", "wb"))
     print({n: len(q) for n, (_, q) in out.items()})

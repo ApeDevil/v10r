@@ -14,7 +14,10 @@ head = data.objects["Head"]
 teeth = list(data.collections["Teeth"].objects)
 upper, lower = ([o for o in teeth if o.name.startswith(k)] for k in ("Upper", "Lower"))
 skull, jaw = data.objects["Cranium"], data.objects["Mandible"]
-shades = list(data.collections["Sunglasses"].objects)
+pairs = {c.name: list(c.objects) for c in data.collections["Sunglasses"].children}
+shades = [o for p in pairs.values() for o in p]
+for o in shades:
+    o.hide_viewport = False
 failed = []
 
 
@@ -78,22 +81,34 @@ for row in (upper, lower):
     built = [tree(t) for t in row]
     clash = [(row[i].name, row[j].name) for i in range(len(row)) for j in range(i) if built[i].overlap(built[j])]
     verdict(f"neighbouring teeth apart {clash or ''}", not clash)
-for o in (skull, jaw, *(s for s in shades)):
+for o in (skull, jaw):
     n = pieces(o.name)
     verdict(f"{o.name} is one connected piece ({n})", n == 1)
 bone = still["Cranium"]
-for s in shades:
-    verdict(f"{s.name} does not cut the bone", not bone.overlap(still[s.name]))
-    if not s.name.startswith("Lens"):
-        v, _ = shape[s.name]
-        m = np.array(s.matrix_world)
-        p = v @ m[:3, :3].T + m[:3, 3]
-        gap = min(bone.find_nearest(q)[3] for q in p[::3]) * 100
-        verdict(f"{s.name} rests {gap:.2f} mm from the bone", gap < 1.3)
-frame = still["Frame"]
-for s in ("Temple.L", "Temple.R", "Lens.L", "Lens.R"):
-    v, _ = shape[s]
-    m = np.array(data.objects[s].matrix_world)
-    gap = min(frame.find_nearest(q)[3] for q in v @ m[:3, :3].T + m[:3, 3]) * 100
-    verdict(f"{s} meets the frame ({gap:.2f} mm)", gap < 0.4)
+
+
+def points(o):
+    m = np.array(o.matrix_world)
+    return shape[o.name][0] @ m[:3, :3].T + m[:3, 3]
+
+
+def nearest(o, host):
+    return min(host.find_nearest(q)[3] for q in points(o)[::2]) * 100
+
+
+for design, parts in pairs.items():
+    part = {o.name.split(".", 1)[1]: o for o in parts}
+    cuts = [k for k, o in part.items() if bone.overlap(still[o.name])]
+    verdict(f"{design}: nothing cuts the bone {cuts or ''}", not cuts)
+    nose = ["Pad.L", "Pad.R"] if "Pad.L" in part else ["Front"]
+    for k in (*nose, *(f"{'Tip' if 'Tip.L' in part else 'Temple'}.{s}" for s in "LR")):
+        gap = nearest(part[k], bone)
+        verdict(f"{design}: {k} rests {gap:.2f} mm from the bone", gap < 0.8)
+    for s in "LR":
+        gap = nearest(part[f"Lens.{s}"], still[part["Front"].name])
+        verdict(f"{design}: Lens.{s} sits in the front ({gap:.2f} mm)", gap < 0.4)
+        gap = nearest(part[f"Hinge.{s}"], still[part[f"Temple.{s}"].name])
+        verdict(f"{design}: Hinge.{s} holds the temple ({gap:.2f} mm)", gap < 0.4)
+    clear = nearest(part["Lens.L"], bone), nearest(part["Lens.R"], bone)
+    print(f"     {design}: lenses {clear[0]:.2f} and {clear[1]:.2f} mm from the bone")
 sys.exit(bool(failed))

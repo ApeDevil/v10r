@@ -12,7 +12,8 @@ from anatomy import HINGE
 
 SCALE = 0.01
 folder, target = sys.argv[1:3]
-FINE = {"Cranium": 2, "Mandible": 2, "Frame": 1, "Temple.L": 1, "Temple.R": 1}
+FINE = {"Cranium": 2, "Mandible": 2}
+CHOSEN = "Wayfarer"
 MAX_GAPE = 48
 
 
@@ -28,9 +29,9 @@ scene = bpy.context.scene
 scene.unit_settings.scale_length = 0.1
 
 
-def collection(name):
+def collection(name, home=None):
     c = bpy.data.collections.new(name)
-    scene.collection.children.link(c)
+    (home or scene.collection).children.link(c)
     return c
 
 
@@ -103,9 +104,11 @@ root = empty("Raptor", (0, 0, 0), size=0.3)
 head = empty("Head", (2.05, 0, 0.4), root, 0.2)
 hinge_at = np.array([HINGE[0], 0, HINGE[1]])
 hinge = empty("JawHinge", (hinge_at * SCALE - np.array(head.location)).tolist(), head)
-shades = empty("SunglassesMount", (np.array([108, 0, 66]) * SCALE - np.array(head.location)).tolist(), head)
+shades = empty("SunglassesMount", (np.array([118, 0, 38]) * SCALE - np.array(head.location)).tolist(), head)
 head["gape"] = 0.0
 head.id_properties_ui("gape").update(min=0.0, max=float(MAX_GAPE), description="Jaw opening in degrees")
+head["sparkle"] = 0.0
+head.id_properties_ui("sparkle").update(min=0.0, max=1.0, description="Runs a glint across the lenses: 0 and 1 are dark")
 link = hinge.driver_add("rotation_euler", 1).driver
 link.type = "SCRIPTED"
 value = link.variables.new()
@@ -122,25 +125,49 @@ def seat(o, parent):
     o.parent = parent
 
 
-jobs = [("Cranium", BONE, head), ("Mandible", BONE, hinge), ("Frame", SHADES, shades), ("Temple.L", SHADES, shades),
-        ("Temple.R", SHADES, shades)]
-for name, home, parent in jobs:
-    o = mesh(name, *quads[name], home)
-    source = mesh(name + ".source", *raw[name], home)
+def unwrap(o, uv):
+    """Copies one uv per vertex onto the corners."""
+    corner = np.zeros(len(o.data.loops), "i")
+    o.data.loops.foreach_get("vertex_index", corner)
+    o.data.uv_layers.new(name="UVMap").data.foreach_set("uv", uv[corner].astype("f").ravel())
+
+
+for name, parent in (("Cranium", head), ("Mandible", hinge)):
+    o = mesh(name, *quads[name], BONE)
+    source = mesh(name + ".source", *raw[name], BONE)
     for x in (o, source):
         seat(x, parent)
     bpy.context.view_layer.update()
     engrave(o, source)
-for side in "LR":
-    o = mesh(f"Lens.{side}", *raw[f"Lens.{side}"], SHADES)
-    seat(o, shades)
 for row, parent in (("upper", head), ("lower", hinge)):
-    for name, v, f in raw["teeth"][row]:
+    for name, v, f, uv in raw["teeth"][row]:
         o = mesh(name, v, f, TEETH)
         seat(o, parent)
-        o.modifiers.new("Smooth", "SUBSURF").render_levels = 1
+        unwrap(o, uv)
+kinds = {}
+for design, pair in raw["eyewear"].items():
+    home = collection(design, SHADES)
+    parts = {k: (*m, pair["uvs"].get(k)) for k, m in pair["parts"].items()}
+    if pair["solids"]:
+        parts["Front"] = (*quads[f"Front.{design}"], "Acetate", None)
+    for key, (v, f, kind, uv) in parts.items():
+        o = mesh(f"{design}.{key}", v, f, home)
+        seat(o, shades)
+        if uv is not None:
+            unwrap(o, uv)
+        if kind != "Lens" and key != "Front" or kind == "Titanium":
+            o.data.set_sharp_from_angle(angle=math.radians(42))
+        if key == "Front" and kind == "Acetate" or key.startswith("Temple"):
+            o.modifiers.new("Smooth", "SUBSURF").render_levels = 1
+        kinds[o.name] = kind
+        o.hide_render = o.hide_viewport = design != CHOSEN
+    for side, way in (("R", 1), ("L", -1)):
+        lens = raw["eyewear"][design]["parts"][f"Lens.{side}"][0]
+        at = np.array([lens[:, 0].min() - 0.5, way * np.quantile(np.abs(lens[:, 1]), 0.86), np.quantile(lens[:, 2], 0.86)])
+        glint = empty(f"{design}.Sparkle.{side}", at * SCALE - np.array(head.location) - np.array(shades.location), shades, 0.05)
+        glint.empty_display_type = "SPHERE"
 
 import surface  # noqa: E402
-surface.dress(BONE, TEETH, SHADES)
+surface.dress(BONE, TEETH, kinds, head)
 bpy.ops.wm.save_as_mainfile(filepath=target, compress=True)
 log("saved", target)

@@ -5,34 +5,44 @@ A job is a still name from STILLS, `turn:<first>:<last>` or `jaw:<first>:<last>`
 import argparse
 import math
 import bpy
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
-TURN_FRAMES, JAW_FRAMES = 108, 100
-LOGO = dict(around=41, up=-4, gape=41, pitch=9, look=(1.03, 0, -0.03), far=8.7)
+TURN_FRAMES, JAW_FRAMES = 96, 84
+LOGO = dict(around=62, up=2.5, gape=28, look=(1.00, -0.02, -0.27), far=5.8, lens=85)
 FAR = 9.4
+PAIRS = ("Wayfarer", "Rectangle", "Navigator")
 STILLS = {}
-for shades, tag in ((False, "bare"), (True, "glasses")):
-    for gape, jaw in ((0, "closed"), (34, "open")):
-        drop = 0 if gape == 0 else -0.38
-        STILLS[f"side-{tag}-{jaw}"] = dict(around=0, up=2, gape=gape, shades=shades, look=(1.1, 0, 0.25 + drop))
-        STILLS[f"front-{tag}-{jaw}"] = dict(around=90, up=4, gape=gape, shades=shades, look=(1.1, 0, 0.27 + drop * 1.1), far=7.6 if gape == 0 else 9.4)
-        STILLS[f"quarter-{tag}-{jaw}"] = dict(around=48, up=14, gape=gape, shades=shades, look=(1.1, 0, 0.27 + drop), far=9.2)
-        STILLS[f"logo-{tag}-{jaw}"] = LOGO | dict(shades=shades) | ({} if gape else dict(gape=0, look=(1.03, 0, 0.18)))
+for pair in (None, *PAIRS):
+    tag = pair.lower() if pair else "bare"
+    for gape, jaw in ((0, "closed"), (32, "open")):
+        drop = 0 if gape == 0 else -0.36
+        STILLS |= {
+            f"side-{tag}-{jaw}": dict(around=0, up=2, gape=gape, pair=pair, look=(1.12, 0, 0.09 + drop), far=7.9),
+            f"front-{tag}-{jaw}": dict(around=90, up=3, gape=gape, pair=pair, look=(1.1, 0, 0.09 + drop), far=5.2 if gape == 0 else 7.6),
+            f"quarter-{tag}-{jaw}": dict(around=48, up=13, gape=gape, pair=pair, look=(1.12, 0, 0.09 + drop), far=7.6 if gape == 0 else 8.6),
+            f"logo-{tag}-{jaw}": LOGO | dict(pair=pair) | ({} if gape else dict(gape=0, look=(1.00, -0.02, 0.09))),
+        }
+    if pair:
+        STILLS |= {
+            f"hero-{tag}": dict(around=54, up=-6, gape=27, pair=pair, look=(0.98, -0.02, -0.24), far=3.45, lens=45),
+            f"close-{tag}": dict(around=55, up=12, gape=0, pair=pair, look=(1.27, -0.12, 0.33), far=3.5),
+            f"hinge-{tag}": dict(around=8, up=16, gape=0, pair=pair, look=(1.55, -0.45, 0.36), far=3.6),
+            f"back-{tag}": dict(around=-135, up=16, gape=0, pair=pair, look=(1.35, 0, 0.15), far=6.8),
+            f"top-{tag}": dict(around=0, up=88, gape=0, pair=pair, look=(1.12, 0, 0.1), far=8.6),
+        }
 STILLS |= {
-    "wire-quarter-bare": dict(around=48, up=14, gape=34, shades=False, look=(1.1, 0, -0.11), far=9.2, style="wire"),
-    "wire-logo-glasses": LOGO | dict(shades=True, style="wire"),
-    "wire-side-bare": dict(around=0, up=2, gape=34, shades=False, look=(1.1, 0, -0.03), style="wire"),
-    "clay-quarter-bare": dict(around=48, up=14, gape=34, shades=False, look=(1.1, 0, -0.11), far=9.2, style="clay"),
-    "clay-side-bare": dict(around=0, up=2, gape=34, shades=False, look=(1.1, 0, -0.03), style="clay"),
-    "clay-logo-glasses": LOGO | dict(shades=True, style="clay"),
-    "wire-close-bare": dict(around=52, up=10, gape=20, shades=False, look=(0.75, -0.1, 0.22), far=4.6, style="wire"),
-    "detail-chin": dict(around=80, up=2, gape=12, shades=False, look=(0.05, 0, 0.12), far=2.6),
-    "detail-snout": dict(around=38, up=2, gape=26, shades=False, look=(0.42, -0.12, 0.08), far=3.6),
-    "detail-hinge": dict(around=-8, up=4, gape=34, shades=False, look=(1.82, -0.3, 0.05), far=3.8),
-    "detail-glasses": dict(around=58, up=14, gape=0, shades=True, look=(1.15, -0.05, 0.58), far=4.4),
-    "detail-palate": dict(around=35, up=-42, gape=40, shades=False, look=(0.85, 0, 0.0), far=5.6),
-    "back-glasses": dict(around=-135, up=16, gape=0, shades=True, look=(1.25, 0, 0.3), far=8.4),
-    "top-glasses": dict(around=0, up=88, gape=0, shades=True, look=(1.1, 0, 0.3), far=9.4),
+    "sparkle-wayfarer": dict(around=54, up=-6, gape=27, pair="Wayfarer", look=(0.98, -0.02, -0.24), far=3.45, lens=45, sparkle=0.45),
+    "wire-quarter": dict(around=48, up=13, gape=32, look=(1.12, 0, -0.27), far=8.6, style="wire"),
+    "wire-logo": LOGO | dict(pair="Wayfarer", style="wire"),
+    "clay-quarter": dict(around=48, up=13, gape=32, look=(1.12, 0, -0.27), far=8.6, style="clay"),
+    "clay-logo": LOGO | dict(pair="Wayfarer", style="clay"),
+    "detail-teeth": dict(around=22, up=3, gape=24, look=(0.62, -0.14, -0.12), far=3.0),
+    "detail-snout": dict(around=52, up=6, gape=14, look=(0.18, -0.05, 0.06), far=2.6),
+    "detail-face": dict(around=18, up=8, gape=10, look=(0.92, -0.18, 0.14), far=3.4),
+    "detail-orbit": dict(around=28, up=10, gape=0, look=(1.72, -0.2, 0.18), far=4.0),
+    "detail-joint": dict(around=-22, up=2, gape=32, look=(1.98, -0.3, 0.0), far=3.4),
+    "detail-palate": dict(around=35, up=-40, gape=32, look=(0.95, 0, -0.05), far=5.0),
+    "detail-occiput": dict(around=-90, up=6, gape=0, look=(2.1, 0, 0.12), far=4.4),
 }
 
 
@@ -62,9 +72,10 @@ class Studio:
         self.scene, d = scene, bpy.data.objects
         self.head, self.hinge = d["Head"], d["JawHinge"]
         self.rest = self.head.location.copy()
-        self.shades = list(bpy.data.collections["Sunglasses"].objects)
+        self.pairs = {c.name: list(c.objects) for c in bpy.data.collections["Sunglasses"].children}
+        self.shades = [o for p in self.pairs.values() for o in p]
         self.bones = list(bpy.data.collections["Bone"].objects)
-        self.solid = {o: list(o.data.materials) for c in ("Bone", "Teeth", "Sunglasses") for o in bpy.data.collections[c].objects}
+        self.solid = {o: list(o.data.materials) for o in (*self.bones, *bpy.data.collections["Teeth"].objects, *self.shades)}
         self.wires = []
         cam = bpy.data.cameras.new("Camera")
         cam.lens = 95
@@ -118,13 +129,15 @@ class Studio:
         link(wall.outputs[0], pick.inputs[2])
         link(pick.outputs[0], out.inputs[0])
 
-    def pose(self, around=0, up=0, gape=0, shades=True, pitch=0, look=(1.1, 0, 0.2), far=FAR, style="solid"):
+    def pose(self, around=0, up=0, gape=0, pair=None, look=(1.1, 0, 0.1), far=FAR, style="solid", lens=95, sparkle=0.0):
         self.head["gape"] = float(gape)
-        self.head.rotation_euler = (0, math.radians(pitch), 0)
+        self.head["sparkle"] = float(sparkle)
         self.head.update_tag()
+        worn = self.pairs.get(pair, [])
         for o in self.shades:
-            o.hide_render = not shades
-        self.dress(style, shades)
+            o.hide_viewport = o.hide_render = o not in worn
+        self.camera.data.lens = lens
+        self.dress(style, worn)
         a, e, look = math.radians(around), math.radians(up), Vector(look)
         self.camera.location = look + far * Vector((-math.sin(a) * math.cos(e), -math.cos(a) * math.cos(e), math.sin(e)))
         self.camera.rotation_euler = (look - self.camera.location).to_track_quat("-Z", "Y").to_euler()
@@ -135,8 +148,20 @@ class Studio:
         spun.rotate(self.stage.rotation_euler)
         self.stage.location = pivot - spun
         bpy.context.view_layer.update()
+        if worn and 15 < around < 80:
+            self.gleam(around)
 
-    def dress(self, style, shades):
+    def gleam(self, around):
+        """Puts the narrow lights where the near lens mirrors them into the camera."""
+        for name, off in (("Strip", 0.0), ("Sliver", -10.5)):
+            t = math.radians(around - 34.4 + off)
+            at = Vector((1.1 - 6.3 * math.cos(t), -6.3 * math.sin(t), 1.5))
+            aim = (Vector((1.1, 0, 0.6)) - at).to_track_quat("-Z", "Y")
+            light = bpy.data.objects[name]
+            light.matrix_world = Matrix.LocRotScale(at, aim, None)
+        bpy.context.view_layer.update()
+
+    def dress(self, style, worn):
         for o in self.wires:
             bpy.data.objects.remove(o)
         self.wires = []
@@ -144,16 +169,18 @@ class Studio:
         ink = bpy.data.materials.get("Ink") or flat("Ink", (0.004, 0.01, 0.03), 0.6)
         for o, own in self.solid.items():
             o.data.materials[0] = clay or own[0]
+            if o in worn and style != "solid":
+                o.data.materials[0] = own[0] if style == "clay" else clay
             multi = o.modifiers.get("Surface")
             if multi:
                 multi.render_levels = 0 if style == "wire" else multi.total_levels
-            if style == "wire" and (shades or o not in self.shades):
+            if style == "wire" and (o in worn or o not in self.shades):
                 w = bpy.data.objects.new(o.name + ".wire", o.data.copy())
                 w.parent, w.matrix_parent_inverse = o.parent, o.matrix_parent_inverse.copy()
                 self.scene.collection.objects.link(w)
                 w.data.materials[0] = ink
                 m = w.modifiers.new("Lines", "WIREFRAME")
-                m.thickness, m.offset, m.use_even_offset = 0.0011, 0.6, False
+                m.thickness, m.offset, m.use_even_offset = 0.0009, 0.6, False
                 self.wires.append(w)
 
     def shoot(self, path):
@@ -171,11 +198,11 @@ def gape_at(frame):
     if t < 0.08:
         return 0.0
     if t < 0.46:
-        return 45 * ease((t - 0.08) / 0.38)
+        return 40 * ease((t - 0.08) / 0.38)
     if t < 0.56:
-        return 45.0
+        return 40.0
     if t < 0.94:
-        return 45 * (1 - ease((t - 0.56) / 0.38))
+        return 40 * (1 - ease((t - 0.56) / 0.38))
     return 0.0
 
 
@@ -185,6 +212,7 @@ if __name__ == "__main__":
     ask.add_argument("out")
     ask.add_argument("jobs")
     ask.add_argument("--size", type=int, nargs=2, default=(1600, 1300))
+    ask.add_argument("--pair", default="Wayfarer", choices=PAIRS)
     ask.add_argument("--samples", type=int, default=96)
     a = ask.parse_args()
     bpy.ops.wm.open_mainfile(filepath=a.blend)
@@ -197,7 +225,7 @@ if __name__ == "__main__":
             continue
         for f in range(int(span[0]), int(span[1])):
             if kind == "turn":
-                studio.pose(around=30 + 360 * f / TURN_FRAMES, up=7, gape=16, look=(1.1, 0, 0.14), far=9.6)
+                studio.pose(around=30 + 360 * f / TURN_FRAMES, up=7, gape=14, pair=a.pair, look=(1.12, 0, 0.0), far=8.4)
             else:
-                studio.pose(around=22, up=3, gape=gape_at(f), look=(1.1, 0, -0.1), far=9.9)
+                studio.pose(around=24, up=3, gape=gape_at(f), pair=a.pair, look=(1.12, 0, -0.32), far=9.2)
             studio.shoot(f"{a.out}/{kind}-{f:04d}.png")

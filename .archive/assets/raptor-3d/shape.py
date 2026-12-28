@@ -5,7 +5,8 @@ from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 from skimage.measure import marching_cubes
 import anatomy
-import parts
+import dentition
+import eyewear
 
 
 def surface(field, origin, step):
@@ -24,32 +25,38 @@ def biggest(v, f):
     return v[keep], index[f[keep[f[:, 0]]]]
 
 
-def upper(step):
-    g, bone, solid, calm = anatomy.cranium(step)
-    f, o = anatomy.weathered(g, bone, calm, 1)
-    out = {"Cranium": biggest(*surface(f, o, step))}
-    gg, frame, temple = parts.glasses(g, solid, step)
-    o = (gg.ax[0][0], -gg.ax[1][-1], gg.ax[2][0])
-    out["Frame"] = biggest(*surface(anatomy.mirrored(frame), o, step))
-    v, t = biggest(*surface(temple, (gg.ax[0][0], 0, gg.ax[2][0]), step))
-    out["Temple.R"] = (v, t)
-    out["Temple.L"] = (v * (1, -1, 1), t[:, ::-1])
-    return out
+def half(kind, step, side):
+    return getattr(anatomy, kind)(step, side)
 
 
-def lower(step):
-    g, bone, calm = anatomy.mandible(step)
-    f, o = anatomy.weathered(g, bone, calm, 2)
-    return {"Mandible": biggest(*surface(f, o, step))}
+def fit(name, ax, skull, step):
+    """One pair of sunglasses on the finished skull, its front plate as a raw surface."""
+    head = eyewear.Head(ax, skull)
+    solids, parts, uvs = eyewear.fitted(name, head, step)
+    fronts = {}
+    for key, (g, f) in solids.items():
+        v, t = biggest(*surface(anatomy.whole(f, f, g.step), (g.ax[0][0], -g.ax[1][-1], g.ax[2][0]), g.step))
+        fronts[key] = (eyewear.seated(v), t, g.ax, f)
+    return dict(solids=fronts, parts=parts, uvs=uvs)
 
 
 if __name__ == "__main__":
     folder, step = sys.argv[1], float(sys.argv[2]) if len(sys.argv) > 2 else 0.5
-    with ProcessPoolExecutor(2) as pool:
-        jobs = [pool.submit(upper, step), pool.submit(lower, step)]
-        out = {k: v for j in jobs for k, v in j.result().items()}
-    top, bottom = parts.teeth()
-    out["teeth"] = {"upper": top, "lower": bottom}
-    out["Lens.R"], out["Lens.L"] = parts.lens_mesh(1), parts.lens_mesh(-1)
+    with ProcessPoolExecutor(4) as pool:
+        jobs = {(k, s): pool.submit(half, k, step, s) for k in ("cranium", "mandible") for s in "LR"}
+        done = {k: j.result() for k, j in jobs.items()}
+        out = {}
+        for k, name, seed in (("cranium", "Cranium", 1), ("mandible", "Mandible", 2)):
+            (g, *left), (_, *right) = done[k, "L"], done[k, "R"]
+            out[name] = biggest(*surface(*anatomy.weathered(g, (left[0], right[0]), (left[-1], right[-1]), seed), step))
+            if k == "cranium":
+                skull = np.minimum(left[1], right[1])
+                ax = g.ax
+        pairs = {n: pool.submit(fit, n, ax, skull, 0.3) for n in eyewear.DESIGNS}
+        out["eyewear"] = {n: j.result() for n, j in pairs.items()}
+    out["teeth"] = {
+        "upper": [t for s in "LR" for t in dentition.planted(dentition.row("Upper", s), anatomy.upper_row, anatomy.MARGIN, -1, 5.0)],
+        "lower": [t for s in "LR" for t in dentition.planted(dentition.row("Lower", s), anatomy.lower_row, anatomy.jaw_rim, 1, 5.0)]}
+    pickle.dump(dict(ax=ax, skull=skull), open(f"{folder}/skull.pkl", "wb"))
     pickle.dump(out, open(f"{folder}/raw.pkl", "wb"))
-    print({k: len(v[1]) for k, v in out.items() if k != "teeth"})
+    print({k: len(out[k][1]) for k in ("Cranium", "Mandible")})

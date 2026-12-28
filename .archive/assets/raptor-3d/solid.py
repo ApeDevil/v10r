@@ -135,9 +135,5 @@ def grain(shape, size, seed):
     return v / v.std()
 
 
-def mirrored(f):
-    return np.concatenate([f[:, :0:-1], f], 1)
-
-
 def ridge(d, width):
     return np.exp(-((d / width) ** 2))
