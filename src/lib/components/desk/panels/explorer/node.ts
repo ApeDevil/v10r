@@ -18,6 +18,7 @@ export type NodeCapability =
 	| 'copy-url'
 	| 'new-folder'
 	| 'new-spreadsheet'
+	| 'new-table'
 	| 'new-record'
 	| 'new-post'
 	| 'new-document'

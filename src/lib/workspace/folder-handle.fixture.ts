@@ -97,7 +97,7 @@ export class PretendDisk {
 			if (folder.entries.size === 0 && prefix) found[prefix] = '';
 			for (const [name, entry] of folder.entries) {
 				if (isFolder(entry)) walk(entry, `${prefix}${name}/`);
-				else found[prefix + name] = new TextDecoder().decode(entry.content);
+				else found[prefix + name] = new TextDecoder('utf-8', { ignoreBOM: true }).decode(entry.content);
 			}
 		};
 		walk(this.root, '');

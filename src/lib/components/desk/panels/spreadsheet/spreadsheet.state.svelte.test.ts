@@ -19,6 +19,14 @@ function shown(sheet: ReturnType<typeof createSpreadsheetState>, ...labels: stri
 	});
 }
 
+describe('typing', () => {
+	it('keeps a pasted text with line breaks on one line', () => {
+		const sheet = createSpreadsheetState();
+		type(sheet, 'A1', 'first \r\nsecond\n');
+		expect(shown(sheet, 'A1')).toEqual(['first second']);
+	});
+});
+
 describe('dependency evaluation', () => {
 	it('resolves a chain entered in reverse dependency order', () => {
 		const sheet = createSpreadsheetState();
@@ -141,5 +149,38 @@ describe('what an edit stores and shows', () => {
 		expect(sheet.rows).toBe(50);
 		sheet.fromJSON({ A60: { v: 'assistant wrote this' } });
 		expect(sheet.rows).toBe(60);
+	});
+});
+
+describe('a grid of plain text', () => {
+	it('shows exactly the characters and derives nothing', () => {
+		const sheet = createSpreadsheetState(5, 3, 'text');
+		sheet.fromJSON({ A1: { v: '007' }, B1: { v: '=SUM(A1:A1)' }, C1: { v: '#ERROR' } });
+		type(sheet, 'A2', ' two\nlines ');
+		expect(shown(sheet, 'A1', 'B1', 'C1', 'A2')).toEqual(['007', '=SUM(A1:A1)', '#ERROR', ' two\nlines ']);
+	});
+});
+
+describe('leaving a cell', () => {
+	it('changes nothing when its text was not touched, spaces around it included', () => {
+		const sheet = createSpreadsheetState();
+		sheet.fromJSON({ A1: { v: ' padded ' } });
+		const changed = vi.fn();
+		sheet.onChange(changed, vi.fn());
+		type(sheet, 'A1', ' padded ');
+		expect(changed).not.toHaveBeenCalled();
+		expect(sheet.getCell(0, 0)?.raw).toBe(' padded ');
+	});
+});
+
+describe('a grid that cannot be edited', () => {
+	it('neither opens a cell nor takes a value', () => {
+		const sheet = createSpreadsheetState();
+		sheet.fromJSON({ A1: { v: 1 } });
+		sheet.readonly = true;
+		type(sheet, 'A1', '2');
+		sheet.setCellRaw(0, 0, '');
+		expect(sheet.editing).toBe(false);
+		expect(shown(sheet, 'A1')).toEqual([1]);
 	});
 });

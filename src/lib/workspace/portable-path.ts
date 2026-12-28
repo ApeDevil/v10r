@@ -4,6 +4,7 @@ export const PROJECT_MANIFEST_NAME = 'project.json';
 export const MAX_PATH_BYTES = 480;
 export const MAX_PATH_SEGMENT_BYTES = 200;
 export const DOCUMENT_ENDINGS = ['.md', '.txt', '.csv', '.json', '.jsonl'] as const;
+export type DocumentEnding = (typeof DOCUMENT_ENDINGS)[number];
 
 export type PathProblem =
 	| 'empty'

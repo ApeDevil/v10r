@@ -2,7 +2,7 @@ import * as m from '#lib/paraglide/messages.js';
 import type { AssetEntry, DocumentEntry } from '#lib/workspace/manifest.ts';
 import { documentPathProblem } from '#lib/workspace/portable-path.ts';
 import type { ExplorerNode, NodeCapability, NodeSource } from '../panels/explorer/node.ts';
-import { folderOf, foldersOf, nameOf, type ProjectTree } from './project-tree.ts';
+import { endingOf, folderOf, foldersOf, nameOf, type ProjectTree } from './project-tree.ts';
 
 export const LOCAL_ROOT = 'virtual:local';
 
@@ -40,11 +40,26 @@ export const folderForNew = (chosen: ExplorerNode | null | undefined) => {
 const missingBadge = (missing: boolean): ExplorerNode['badge'] =>
 	missing ? { text: m.workspace_local_missing(), variant: 'warning' } : undefined;
 
+const NEW_ENTRIES: readonly NodeCapability[] = [
+	'new-document',
+	'new-text-file',
+	'new-spreadsheet',
+	'new-table',
+	'new-record',
+	'new-folder',
+];
+
+const documentIcon = (path: string) => {
+	const ending = endingOf(path);
+	if (ending === '.csv') return 'i-lucide-table';
+	return ending === '.json' ? 'i-lucide-braces' : 'i-lucide-file-text';
+};
+
 const documentNode = ({ id, path }: DocumentEntry, missing: boolean) =>
 	node(
 		'local-document',
 		path,
-		{ id, icon: 'i-lucide-file-text', iconColor: 'var(--color-primary)', badge: missingBadge(missing) },
+		{ id, icon: documentIcon(path), iconColor: 'var(--color-primary)', badge: missingBadge(missing) },
 		missing ? ['open', 'forget'] : ['open', 'rename', 'move', 'duplicate', 'delete'],
 	);
 
@@ -77,16 +92,14 @@ export function localNodes(tree: ProjectTree): ExplorerNode[] {
 			icon: 'i-lucide-book-open',
 			iconColor: 'var(--color-primary)',
 			isFolder: true,
-			capabilities: new Set<NodeCapability>(['rename', 'new-document', 'new-text-file', 'new-folder']),
+			capabilities: new Set<NodeCapability>(['rename', ...NEW_ENTRIES]),
 			sortKey: '0',
 		},
 		...foldersOf(tree).map((path) =>
 			node('local-folder', path, { id: folderNodeId(path), icon: 'i-lucide-folder', iconColor: 'var(--color-muted)' }, [
 				'rename',
 				'move',
-				'new-document',
-				'new-text-file',
-				'new-folder',
+				...NEW_ENTRIES,
 				'delete',
 			]),
 		),

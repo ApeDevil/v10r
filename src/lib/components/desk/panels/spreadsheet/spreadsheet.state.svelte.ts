@@ -14,6 +14,7 @@ import {
 	isFormulaError,
 	parseCellRef,
 } from '#lib/desk/formula.ts';
+import type { CellReading } from '#lib/desk/grid-document.ts';
 import { persistedCell, rawText, type SpreadsheetCells } from '#lib/desk/spreadsheet-cells.ts';
 
 export interface SpreadsheetCell {
@@ -58,7 +59,7 @@ function redactSensitive(value: string): string {
 	return result;
 }
 
-export function createSpreadsheetState(rowCount = 50, colCount = 26) {
+export function createSpreadsheetState(rowCount = 50, colCount = 26, reading: CellReading = 'values') {
 	// Sparse storage: key = "col,row" (0-indexed). A plain Map is not proxied by `$state`,
 	// so a recalculation that rewrites a dependent cell would leave its `<td>` showing the
 	// old value; SvelteMap makes every `get` a subscription to that key.
@@ -68,6 +69,7 @@ export function createSpreadsheetState(rowCount = 50, colCount = 26) {
 	let editing = $state(false);
 	let editValue = $state('');
 	let dirty = $state(0);
+	let readonly = $state(false);
 	let changed: ((cells: SpreadsheetCells) => void) | undefined;
 	let staged: ((cells: SpreadsheetCells | null) => void) | undefined;
 
@@ -91,8 +93,10 @@ export function createSpreadsheetState(rowCount = 50, colCount = 26) {
 	}
 
 	function setCellRaw(col: number, row: number, raw: string): void {
-		const trimmed = raw.trim();
-		if (trimmed === (rawAt(col, row) ?? '')) {
+		if (readonly) return;
+		const trimmed = reading === 'text' ? raw : raw.trim().replace(/\s*[\r\n]\s*/g, ' ');
+		const before = rawAt(col, row) ?? '';
+		if (raw === before || trimmed === before) {
 			staged?.(null);
 			return;
 		}
@@ -109,13 +113,13 @@ export function createSpreadsheetState(rowCount = 50, colCount = 26) {
 
 	/** Re-evaluate the whole grid in dependency order. */
 	function recalculateAll(): void {
-		const resolve = createGridResolver(rawAt);
+		const resolve = reading === 'text' ? rawAt : createGridResolver(rawAt);
 		for (const [k, cell] of cells) {
 			const [colStr, rowStr] = k.split(',');
-			const value = resolve(parseInt(colStr, 10), parseInt(rowStr, 10));
+			const value = resolve(parseInt(colStr, 10), parseInt(rowStr, 10)) ?? null;
 			// Rewriting an unchanged cell would invalidate its grid subscribers for nothing.
 			if (value === cell.value) continue;
-			cells.set(k, { ...cell, value, error: isFormulaError(value) ? value : null });
+			cells.set(k, { ...cell, value, error: reading === 'values' && isFormulaError(value) ? value : null });
 		}
 	}
 
@@ -136,7 +140,7 @@ export function createSpreadsheetState(rowCount = 50, colCount = 26) {
 	}
 
 	function startEditing(): void {
-		if (!activeCell) return;
+		if (!activeCell || readonly) return;
 		const cell = getCell(activeCell.col, activeCell.row);
 		editValue = cell?.raw ?? '';
 		editing = true;
@@ -336,6 +340,13 @@ export function createSpreadsheetState(rowCount = 50, colCount = 26) {
 		},
 		get cols() {
 			return colCount;
+		},
+		reading,
+		get readonly() {
+			return readonly;
+		},
+		set readonly(next: boolean) {
+			readonly = next;
 		},
 		get cells() {
 			return cells;

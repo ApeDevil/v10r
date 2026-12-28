@@ -1,6 +1,6 @@
 import type { Component } from 'svelte';
 import type { DocumentId } from '#lib/workspace/identity.ts';
-import type { DOCUMENT_ENDINGS } from '#lib/workspace/portable-path.ts';
+import type { DocumentEnding } from '#lib/workspace/portable-path.ts';
 
 /** What the document panel gives an editor. Saving, conflicts and recovery stay with the panel. */
 export interface DocumentEditorProps {
@@ -13,11 +13,11 @@ export interface DocumentEditorProps {
 	onopen: (document: DocumentId) => void;
 }
 
-type DocumentEnding = (typeof DOCUMENT_ENDINGS)[number];
-
 /** Which editor opens which ending, loaded when it is first needed. An ending without one opens as plain text. */
 export const DOCUMENT_EDITORS: Partial<
 	Record<DocumentEnding, () => Promise<{ default: Component<DocumentEditorProps> }>>
 > = {
+	'.csv': () => import('./StructuredEditor.svelte'),
+	'.json': () => import('./StructuredEditor.svelte'),
 	'.md': () => import('./MarkdownEditor.svelte'),
 };

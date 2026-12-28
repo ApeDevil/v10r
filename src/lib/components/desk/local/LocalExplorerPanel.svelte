@@ -11,6 +11,7 @@ import type { ExplorerNode } from '../panels/explorer/node.ts';
 import { problemText } from './local-messages.ts';
 import { folderForNew, LOCAL_ROOT, localNodes, pathOfNode } from './local-nodes.ts';
 import { localWorkspaceSession } from './local-workspace-session.svelte.ts';
+import { NEW_DOCUMENTS, type NewDocument } from './new-documents.ts';
 import { folderOf, nameOf, pathIn, typedName } from './project-tree.ts';
 
 interface Props {
@@ -43,9 +44,10 @@ async function createProject(event: SubmitEvent) {
 	newName = '';
 }
 
-async function createDocument(node: ExplorerNode | null | undefined, ending?: '.txt') {
+async function createDocument(node: ExplorerNode | null | undefined, kind: NewDocument = 'markdown') {
 	const folder = folderForNew(node);
-	const created = await session.createDocument(folder, m.workspace_local_untitled(), '', ending);
+	const { baseName, content, ending } = NEW_DOCUMENTS[kind];
+	const created = await session.createDocument(folder, baseName(), content, ending);
 	if (!created) return;
 	explorer.expanded.add(folder ? `folder:${folder}` : LOCAL_ROOT);
 	explorer.selectedId = created;
@@ -101,8 +103,11 @@ const callbacks: ContextMenuCallbacks = {
 	onRename: rename,
 	onDelete: remove,
 	onDuplicate: (node) => void session.duplicateDocument(documentIdOf(node), (name) => m.workspace_local_copy({ name })),
-	onNewDocument: (node) => createDocument(node),
-	onNewTextFile: (node) => createDocument(node, '.txt'),
+	onNewDocument: (node) => void createDocument(node),
+	onNewTextFile: (node) => void createDocument(node, 'text'),
+	onNewSpreadsheet: (node) => void createDocument(node, 'sheet'),
+	onNewTable: (node) => void createDocument(node, 'table'),
+	onNewRecord: (node) => void createDocument(node, 'record'),
 	onNewFolder: createFolder,
 	onAdopt: (node) => void session.adoptFile(pathOfNode(node)),
 	onForget: (node) => void session.forgetMissing(documentIdOf(node)),
@@ -114,22 +119,24 @@ const callbacks: ContextMenuCallbacks = {
 
 const chosen = () => (explorer.selectedId ? explorer.getNode(explorer.selectedId) : null);
 
+const NEW_ITEMS: readonly [NewDocument, label: string, icon: string][] = [
+	['markdown', 'New Document', 'i-lucide-plus'],
+	['text', 'New Text File', 'i-lucide-file-text'],
+	['sheet', 'New Spreadsheet', 'i-lucide-sheet'],
+	['table', 'New CSV Table', 'i-lucide-table'],
+	['record', 'New Record', 'i-lucide-list-tree'],
+];
+
 const menus = $derived<MenuBarMenu[]>([
 	{
 		label: 'File',
 		items: [
-			{
-				label: 'New Document',
-				icon: 'i-lucide-plus',
+			...NEW_ITEMS.map(([kind, label, icon]) => ({
+				label,
+				icon,
 				disabled: !session.tree,
-				onSelect: () => createDocument(chosen()),
-			},
-			{
-				label: 'New Text File',
-				icon: 'i-lucide-file-text',
-				disabled: !session.tree,
-				onSelect: () => createDocument(chosen(), '.txt'),
-			},
+				onSelect: () => createDocument(chosen(), kind),
+			})),
 			{
 				label: 'New Folder',
 				icon: 'i-lucide-folder-plus',

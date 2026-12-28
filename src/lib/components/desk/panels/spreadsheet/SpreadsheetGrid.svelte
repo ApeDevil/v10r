@@ -13,7 +13,7 @@ let { sheet }: Props = $props();
 const coarsePointer = new MediaQuery('(pointer: coarse)', false);
 
 let gridEl: HTMLDivElement;
-let editInput: HTMLInputElement | undefined = $state();
+let editInput: HTMLTextAreaElement | undefined = $state();
 
 $effect(() => {
 	// An edit started in the formula bar keeps its focus there.
@@ -35,6 +35,7 @@ function handleCellDblClick(col: number, row: number) {
 
 function handleGridKeydown(event: KeyboardEvent) {
 	if (sheet.editing) {
+		if (event.key === 'Enter' && event.shiftKey && sheet.reading === 'text') return;
 		if (event.key === 'Enter') sheet.moveSelection(0, 1);
 		else if (event.key === 'Escape') sheet.cancelEdit();
 		else if (event.key !== 'Tab') return;
@@ -127,14 +128,14 @@ function formatDisplay(value: import('#lib/desk/formula.ts').CellValue): string 
 							ondblclick={() => handleCellDblClick(c, r)}
 						>
 							{#if isActive && sheet.editing}
-								<input
+								<textarea
 									bind:this={editInput}
 									class="sheet-edit-input"
-									type="text"
+									rows="1"
 									bind:value={sheet.editValue}
 									aria-label={sheet.activeCellLabel}
 									onblur={() => sheet.commitEdit()}
-								/>
+								></textarea>
 							{:else}
 								{sheet.cells.get(`${c},${r}`)?.error ?? formatDisplay(sheet.cells.get(`${c},${r}`)?.value ?? null)}
 							{/if}
@@ -241,6 +242,9 @@ function formatDisplay(value: import('#lib/desk/formula.ts').CellValue): string 
 		font-family: monospace;
 		font-size: 12px;
 		z-index: 2;
+		resize: none;
+		white-space: pre;
+		overflow: hidden;
 	}
 
 	/* Touch: 44px rows / 96px columns for real tap targets (headers stay
