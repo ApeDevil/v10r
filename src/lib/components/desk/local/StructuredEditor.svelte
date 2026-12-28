@@ -4,15 +4,15 @@ A table or form for a document that one fits, and its text for every other. The 
 -->
 <script lang="ts">
 import { untrack } from 'svelte';
-import { Button, Textarea } from '#lib/components/primitives/index.ts';
+import { Button } from '#lib/components/primitives/index.ts';
 import * as m from '#lib/paraglide/messages.js';
-import { retypedText, shownText } from '#lib/utils/retyped-text.ts';
 import type { DocumentEditorProps } from './document-editors.ts';
 import GridEditor from './GridEditor.svelte';
 import RecordEditor from './RecordEditor.svelte';
 import { readStructured, type StructuredReading, type TextReason } from './structured-reading.ts';
+import TextSource from './TextSource.svelte';
 
-let { content, readonly, name, onedit }: DocumentEditorProps = $props();
+let { content, readonly, label, onedit }: DocumentEditorProps = $props();
 
 const REASON_TEXT: Record<TextReason, () => string> = {
 	'too-large': m.workspace_local_text_large,
@@ -23,13 +23,13 @@ const REASON_TEXT: Record<TextReason, () => string> = {
 
 /** The text this editor last read or wrote. Any other comes from outside and is read anew. */
 let known = untrack(() => content);
-let reading = $state.raw(untrack(() => readStructured(name, content)));
+let reading = $state.raw(untrack(() => readStructured(label, content)));
 let choseText = $state(false);
 
 $effect.pre(() => {
 	if (content === known) return;
 	known = content;
-	reading = readStructured(name, content);
+	reading = readStructured(label, content);
 });
 
 const shown = $derived<StructuredReading | { as: 'text'; reason: null }>(
@@ -44,7 +44,7 @@ function edit(next: string, from = reading) {
 
 function change() {
 	const toText = shown.as !== 'text';
-	if (!toText) reading = readStructured(name, content);
+	if (!toText) reading = readStructured(label, content);
 	choseText = toText;
 }
 </script>
@@ -61,16 +61,9 @@ function change() {
 			{#if shown.as === 'grid'}
 				<GridEditor opened={shown} {readonly} onedit={edit} />
 			{:else if shown.as === 'record'}
-				<RecordEditor opened={shown} {content} {readonly} label={name} onedit={edit} />
+				<RecordEditor opened={shown} {content} {readonly} {label} onedit={edit} />
 			{:else}
-				<Textarea
-					class="h-full resize-none font-mono text-sm"
-					aria-label={name}
-					autocomplete="off"
-					spellcheck={false}
-					{readonly}
-					bind:value={() => shownText(content), (typed) => edit(retypedText(content, typed))}
-				/>
+				<TextSource {content} {readonly} {label} onedit={(typed) => edit(typed)} />
 			{/if}
 		{/key}
 	</div>

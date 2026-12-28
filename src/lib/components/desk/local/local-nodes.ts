@@ -42,6 +42,7 @@ const missingBadge = (missing: boolean): ExplorerNode['badge'] =>
 
 const NEW_ENTRIES: readonly NodeCapability[] = [
 	'new-document',
+	'new-text-file',
 	'new-spreadsheet',
 	'new-table',
 	'new-record',

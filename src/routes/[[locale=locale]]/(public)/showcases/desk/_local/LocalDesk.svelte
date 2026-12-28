@@ -193,7 +193,7 @@ function showUnsaved() {
 			{#snippet panelContent(panelId)}
 				{@const id = documentOf(dock?.panels[panelId])}
 				{#if id}
-					<LocalDocumentPanel {panelId} documentId={id} />
+					<LocalDocumentPanel {panelId} documentId={id} onopen={showDocument} />
 				{:else}
 					<LocalExplorerPanel {panelId} onopen={showDocument} />
 				{/if}

@@ -90,6 +90,110 @@ test('asks which text stays when another program changed the file', async ({ pag
 	expect(await files(page)).toEqual({ 'Secret plan.md': 'typed here' });
 });
 
+const preview = (page: Page) => desk(page).getByRole('region', { name: 'Notes preview' });
+
+test('previews Markdown without a request, opens linked documents, and keeps files from elsewhere as they are', async ({
+	page,
+	outsideRequests,
+}) => {
+	const errors: string[] = [];
+	page.on('pageerror', (error) => errors.push(error.message));
+	await openLocalDesk(page);
+	await connect(page);
+	await newDocument(page, 'Secret Plän 🦖');
+	await newDocument(page, 'Secret start');
+	await desk(page).getByRole('button', { name: 'Show preview' }).click();
+	await text(page, 'Secret start.md').fill('# Drawn');
+	await expect(preview(page).getByRole('heading', { name: 'Drawn' })).toBeVisible();
+	const requests: string[] = [];
+	page.on('request', (request) => requests.push(request.url()));
+	await text(page, 'Secret start.md').fill(
+		[
+			'# Secret heading',
+			'[next](<Secret Plän 🦖.md>) [nowhere](secret-gone.md) [docs](/docs) [site](https://remote.example/a)',
+			'![secret cat](https://remote.example/cat.png)',
+			'<iframe src="https://remote.example/frame"></iframe><video poster="https://remote.example/p"></video>',
+			'<img src="/api/secret" onerror="document.title = \'secret\'"><div data-read-aloud="">read</div>',
+		].join('\n\n'),
+	);
+	await expect(preview(page).getByRole('heading', { name: 'Secret heading' })).toBeVisible();
+	await expect(preview(page).getByText('secret cat')).toBeVisible();
+	await expect(preview(page).getByRole('link')).toHaveCount(1);
+	for (const words of ['next', 'nowhere', 'docs', 'site']) {
+		await preview(page).getByText(words, { exact: true }).hover();
+		await page.waitForTimeout(150);
+	}
+	await preview(page).getByRole('button', { name: 'next' }).click();
+	await expect(text(page, 'Secret Plän 🦖.md')).toBeVisible();
+	expect(requests).toEqual([]);
+	expect(outsideRequests).toEqual([]);
+	expect(await keptByTheBrowser(page)).not.toMatch(SECRET);
+
+	await writeFile(page, 'Secret notes.txt', '\uFEFFfirst\r\nsecond\r\n');
+	await page
+		.locator('.dock-leaf', { has: tree(page) })
+		.getByRole('button', { name: 'Panel commands' })
+		.click();
+	await page.locator('[data-dropdown-menu-sub-trigger]', { hasText: 'File' }).hover();
+	await page.getByRole('menuitem', { name: 'Refresh' }).click();
+	await choose(page, 'Secret notes.txt', 'Add to Project');
+	await expect(row(page, 'Secret notes.txt')).not.toContainText('not in the project');
+	await row(page, 'Secret notes.txt').click();
+	await expect(text(page, 'Secret notes.txt')).toHaveValue('first\nsecond\n');
+	await text(page, 'Secret notes.txt').press('ControlOrMeta+End');
+	await page.keyboard.type('third');
+	await expect(text(page, 'Secret notes.txt')).toHaveValue('first\nsecond\nthird');
+	await page.keyboard.press('ControlOrMeta+s');
+	await expect(status(page)).toHaveText('Saved in Velociraptor');
+	expect((await files(page))['Secret notes.txt']).toBe('first\r\nsecond\r\nthird');
+	expect(errors).toEqual([]);
+});
+
+test('keeps the cursor from the first key on, and the text when the preview does not load', async ({ page }) => {
+	await page.route('**/*DocumentPreview*', (route) => route.abort());
+	const errors: string[] = [];
+	page.on('pageerror', (error) => errors.push(error.message));
+	await openLocalDesk(page);
+	await connect(page);
+	await newDocument(page, 'Secret plan');
+	await text(page, 'Secret plan.md').click();
+	await page.keyboard.type('typed without a pause', { delay: 20 });
+	await expect(text(page, 'Secret plan.md')).toHaveValue('typed without a pause');
+	await desk(page).getByRole('button', { name: 'Show preview' }).click();
+	await expect(preview(page).getByRole('alert')).toContainText('Your text is not affected');
+	expect(errors).toEqual([]);
+});
+
+test('survives a text whose preview cannot be drawn', async ({ page }) => {
+	await openLocalDesk(page);
+	await connect(page);
+	await newDocument(page, 'Secret plan');
+	await desk(page).getByRole('button', { name: 'Show preview' }).click();
+	await expect(preview(page)).toBeVisible();
+	await text(page, 'Secret plan.md').fill('> '.repeat(20_000));
+	await expect(preview(page).getByRole('alert')).toContainText('Your text is not affected');
+	await text(page, 'Secret plan.md').fill('short again');
+	await desk(page).getByRole('button', { name: 'Hide preview' }).click();
+	await desk(page).getByRole('button', { name: 'Show preview' }).click();
+	await expect(preview(page)).toHaveText('short again');
+});
+
+test('creates a text file, and shows an emptied document as empty', async ({ page }) => {
+	await openLocalDesk(page);
+	await connect(page);
+	await choose(page, 'Secret diary', 'New Text File');
+	await expect(text(page, 'Untitled.txt')).toHaveValue('');
+	await expect(desk(page).getByRole('button', { name: 'Show preview' })).toHaveCount(0);
+	await newDocument(page, 'Secret plan', 'words');
+	await desk(page).getByRole('button', { name: 'Show preview' }).click();
+	await expect(preview(page)).toHaveText('words');
+	await text(page, 'Secret plan.md').fill('');
+	await expect(preview(page)).toHaveText('');
+	await page.keyboard.press('ControlOrMeta+s');
+	await expect(status(page)).toHaveText('Saved in Velociraptor');
+	expect(await files(page)).toEqual({ 'Secret plan.md': '', 'Untitled.txt': '' });
+});
+
 test('keeps the text when access ends, also through the Demo, and saves it after a new permission', async ({
 	page,
 }) => {

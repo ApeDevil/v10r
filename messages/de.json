@@ -6574,6 +6574,8 @@
 	"workspace_local_refused_path_taken": "Etwas mit diesem Namen ist schon da.",
 	"workspace_local_refused_too_large": "Es ist zu groß.",
 	"workspace_local_refused_damaged": "Die Datei lässt sich nicht als Text lesen.",
+	"workspace_local_refused_invalid_content": "Der Text enthält ein Zeichen, das sich nicht speichern lässt.",
+	"workspace_local_no_preview": "Die Vorschau lässt sich nicht anzeigen. Ihr Text ist davon nicht betroffen.",
 	"workspace_local_refused_failed": "Der Ordner hat es nicht angenommen.",
 	"workspace_local_doubtful": "Ein Teil ist vielleicht geschehen. Die Liste unten zeigt, was jetzt da ist.",
 	"workspace_local_name_unusable": "Dieser Name funktioniert nicht auf jedem System. Vermeiden Sie / \\ : * ? \" < > |, einen Punkt am Anfang und einen Punkt oder ein Leerzeichen am Ende.",

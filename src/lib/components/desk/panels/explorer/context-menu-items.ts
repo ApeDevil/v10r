@@ -43,6 +43,7 @@ export interface ContextMenuCallbacks {
 	onNewRecord?: (node: ExplorerNode) => void;
 	onNewPost?: (node: ExplorerNode) => void;
 	onNewDocument?: (node: ExplorerNode) => void;
+	onNewTextFile?: (node: ExplorerNode) => void;
 	onAdopt?: (node: ExplorerNode) => void;
 	onForget?: (node: ExplorerNode) => void;
 	/** Open the "Move to…" dialog for a node. */
@@ -98,6 +99,7 @@ const GROUPS: CapabilityItemDef[][] = [
 	// declares has a row here, so the folder itself is the context the new item lands in.
 	[
 		{ capability: 'new-document', label: 'New Document', icon: 'i-lucide-plus', action: 'newDocument' },
+		{ capability: 'new-text-file', label: 'New Text File', icon: 'i-lucide-file-text', action: 'newTextFile' },
 		{ capability: 'new-folder', label: 'New Folder', icon: 'i-lucide-folder-plus', action: 'newFolder' },
 		{ capability: 'new-spreadsheet', label: 'New Spreadsheet', icon: 'i-lucide-sheet', action: 'newSpreadsheet' },
 		{ capability: 'new-table', label: 'New CSV Table', icon: 'i-lucide-table', action: 'newTable' },
@@ -164,6 +166,7 @@ export function dispatchMenuAction(action: string, node: ExplorerNode, callbacks
 		newRecord: 'onNewRecord',
 		newPost: 'onNewPost',
 		newDocument: 'onNewDocument',
+		newTextFile: 'onNewTextFile',
 		adopt: 'onAdopt',
 		forget: 'onForget',
 		moveRequest: 'onMoveRequest',

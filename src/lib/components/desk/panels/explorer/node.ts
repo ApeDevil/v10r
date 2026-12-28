@@ -22,6 +22,7 @@ export type NodeCapability =
 	| 'new-record'
 	| 'new-post'
 	| 'new-document'
+	| 'new-text-file'
 	| 'adopt'
 	| 'forget';
 

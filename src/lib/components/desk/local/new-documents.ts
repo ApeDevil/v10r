@@ -1,11 +1,12 @@
 import * as m from '#lib/paraglide/messages.js';
 import type { DocumentEnding } from '#lib/workspace/portable-path.ts';
 
-export type NewDocument = 'text' | 'sheet' | 'table' | 'record';
+export type NewDocument = 'markdown' | 'text' | 'sheet' | 'table' | 'record';
 
 /** What a new document starts as. The texts are literals, so that no editor is loaded to create one. */
 export const NEW_DOCUMENTS: Record<NewDocument, { baseName: () => string; ending: DocumentEnding; content: string }> = {
-	text: { baseName: m.workspace_local_untitled, ending: '.md', content: '' },
+	markdown: { baseName: m.workspace_local_untitled, ending: '.md', content: '' },
+	text: { baseName: m.workspace_local_untitled, ending: '.txt', content: '' },
 	sheet: {
 		baseName: m.workspace_local_sheet,
 		ending: '.json',

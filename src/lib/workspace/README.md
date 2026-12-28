@@ -409,7 +409,7 @@ The policy decides, it does not count. `resource-account.ts` counts; see [manage
 
 | Piece | Implements | Left open here |
 |---|---|---|
-| #609 text, #610 sheets and records | an editor per document ending, registered in [`document-editors.ts`](../components/desk/local/document-editors.ts) | everything around the editor is there: opening, saving, conflicts, moving. An editor gets text and reports text |
+| Another editor | an editor per document ending, registered in [`document-editors.ts`](../components/desk/local/document-editors.ts); #609 did text, #610 [sheets and records](../components/desk/local/file-formats.md) | everything around the editor is there: opening, saving, conflicts, moving. An editor gets text and reports text. Text fields change line ends and hide a byte order mark, so go through [`typed-text.ts`](../components/desk/local/typed-text.ts) as `TextSource.svelte` does |
 | A page that copies projects | `prepareTransfer` and a dialog that shows its disclosure | the texts, and switching only after `verified` |
 
 If one of them needs a promise this contract does not make, change the contract and its suite, not only the adapter.

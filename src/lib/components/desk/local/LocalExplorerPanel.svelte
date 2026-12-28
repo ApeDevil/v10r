@@ -44,7 +44,7 @@ async function createProject(event: SubmitEvent) {
 	newName = '';
 }
 
-async function createDocument(node: ExplorerNode | null | undefined, kind: NewDocument = 'text') {
+async function createDocument(node: ExplorerNode | null | undefined, kind: NewDocument = 'markdown') {
 	const folder = folderForNew(node);
 	const { baseName, content, ending } = NEW_DOCUMENTS[kind];
 	const created = await session.createDocument(folder, baseName(), content, ending);
@@ -104,6 +104,7 @@ const callbacks: ContextMenuCallbacks = {
 	onDelete: remove,
 	onDuplicate: (node) => void session.duplicateDocument(documentIdOf(node), (name) => m.workspace_local_copy({ name })),
 	onNewDocument: (node) => void createDocument(node),
+	onNewTextFile: (node) => void createDocument(node, 'text'),
 	onNewSpreadsheet: (node) => void createDocument(node, 'sheet'),
 	onNewTable: (node) => void createDocument(node, 'table'),
 	onNewRecord: (node) => void createDocument(node, 'record'),
@@ -119,7 +120,8 @@ const callbacks: ContextMenuCallbacks = {
 const chosen = () => (explorer.selectedId ? explorer.getNode(explorer.selectedId) : null);
 
 const NEW_ITEMS: readonly [NewDocument, label: string, icon: string][] = [
-	['text', 'New Document', 'i-lucide-plus'],
+	['markdown', 'New Document', 'i-lucide-plus'],
+	['text', 'New Text File', 'i-lucide-file-text'],
 	['sheet', 'New Spreadsheet', 'i-lucide-sheet'],
 	['table', 'New CSV Table', 'i-lucide-table'],
 	['record', 'New Record', 'i-lucide-list-tree'],

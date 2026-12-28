@@ -1,7 +1,7 @@
 <script lang="ts">
 import type { Component } from 'svelte';
 import type { MenuBarMenu } from '#lib/components/composites/menu-bar/types.ts';
-import { Button, Textarea } from '#lib/components/primitives/index.ts';
+import { Button } from '#lib/components/primitives/index.ts';
 import * as m from '#lib/paraglide/messages.js';
 import type { DocumentId } from '#lib/workspace/identity.ts';
 import { getPanelMenus } from '../panel-menus.state.svelte.ts';
@@ -9,13 +9,15 @@ import { DOCUMENT_EDITORS, type DocumentEditorProps } from './document-editors.t
 import { refusalText } from './local-messages.ts';
 import { localWorkspaceSession } from './local-workspace-session.svelte.ts';
 import { endingOf, nameOf } from './project-tree.ts';
+import TextSource from './TextSource.svelte';
 
 interface Props {
 	panelId: string;
 	documentId: DocumentId;
+	onopen: (document: DocumentId) => void;
 }
 
-let { panelId, documentId }: Props = $props();
+let { panelId, documentId, onopen }: Props = $props();
 
 const session = localWorkspaceSession();
 const panelMenus = getPanelMenus();
@@ -25,25 +27,7 @@ const status = $derived(document?.status);
 const refusal = $derived(document?.text?.obstacle?.kind === 'failed' ? document.text.obstacle.refusal.reason : null);
 const fileIsGone = $derived(refusal === 'missing' || refusal === 'damaged');
 const ending = $derived(document && endingOf(document.path));
-const loadEditor = $derived(ending ? DOCUMENT_EDITORS[ending] : undefined);
-
-/** Null until the editor has loaded. Without one, or when it cannot load, the document is plain text. */
-let shown = $state.raw<{ Editor: Component<DocumentEditorProps> | null } | null>(null);
-$effect(() => {
-	let wanted = true;
-	const show = (Editor: Component<DocumentEditorProps> | null) => {
-		if (wanted) shown = { Editor };
-	};
-	if (loadEditor)
-		loadEditor().then(
-			(loaded) => show(loaded.default),
-			() => show(null),
-		);
-	else show(null);
-	return () => {
-		wanted = false;
-	};
-});
+let Editor = $state.raw<Component<DocumentEditorProps> | null>(null);
 
 const statusText = $derived.by(() => {
 	switch (status) {
@@ -76,6 +60,24 @@ const menus = $derived<MenuBarMenu[]>([
 	},
 ]);
 
+/** Text can be typed in any case: an editor that cannot be loaded leaves the plain one. */
+$effect(() => {
+	const load = ending ? DOCUMENT_EDITORS[ending] : undefined;
+	let current = true;
+	Editor = load ? null : TextSource;
+	load?.()
+		.then(
+			(loaded) => loaded.default,
+			() => TextSource,
+		)
+		.then((editor) => {
+			if (current) Editor = editor;
+		});
+	return () => {
+		current = false;
+	};
+});
+
 $effect(() => panelMenus.register(panelId, { menuBar: menus }));
 </script>
 
@@ -100,6 +102,14 @@ $effect(() => panelMenus.register(panelId, { menuBar: menus }));
 		</div>
 	{:else if document?.text}
 		{@const { text } = document}
+		{@const editing: DocumentEditorProps = {
+			content: text.content,
+			readonly: document.lastSave !== null,
+			label: nameOf(document.path),
+			onedit: (content) => document.edit(content),
+			documentAt: (target) => session.linkedDocument(document, target),
+			onopen,
+		}}
 		<div class="status">
 			<span role="status" data-status={status}>{statusText}</span>
 			{#if fileIsGone}
@@ -130,22 +140,7 @@ $effect(() => panelMenus.register(panelId, { menuBar: menus }));
 			</div>
 		{/if}
 		<div class="editor">
-			{#if shown?.Editor}
-				<shown.Editor
-					content={text.content}
-					readonly={document.lastSave !== null}
-					name={nameOf(document.path)}
-					onedit={(content) => document.edit(content)}
-				/>
-			{:else if shown}
-				<Textarea
-					class="h-full resize-none font-mono text-sm"
-					aria-label={nameOf(document.path)}
-					autocomplete="off"
-					readonly={document.lastSave !== null}
-					bind:value={() => text.content, (typed) => document.edit(typed)}
-				/>
-			{/if}
+			{#if Editor}<Editor {...editing} />{/if}
 		</div>
 	{/if}
 </div>
