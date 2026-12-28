@@ -24,8 +24,8 @@ async function show() {
 	open = true;
 	failed = false;
 	try {
-		const [{ default: Controls }, session] = await Promise.all([import('./WorkspaceControls.svelte'), loadSession()]);
-		loaded = { Controls, session };
+		const { loadWorkspaceControls } = await import('./load-workspace-controls.ts');
+		loaded = await loadWorkspaceControls(loadSession);
 	} catch {
 		failed = true;
 	}
