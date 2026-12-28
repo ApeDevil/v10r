@@ -188,6 +188,19 @@ export function describeWorkspaceStorage(name: string, open: () => Promise<Stora
 			expect(accepted(await storage.openProject(project)).assets).toEqual([entry]);
 		});
 
+		it('measures the files of a project without changing it', async () => {
+			const { storage, project, ref, revision } = await withDocument('Grüße');
+			const before = accepted(await storage.openProject(project));
+			const { files, helperBytes } = accepted(await storage.measureProject(project));
+			expect(files).toEqual([{ kind: 'document', path: 'notes/plan.md', bytes: 7 }]);
+			accepted(await storage.saveDocument(ref, 'a longer text', revision));
+			const grown = accepted(await storage.measureProject(project));
+			expect(grown.files).toEqual([{ kind: 'document', path: 'notes/plan.md', bytes: 13 }]);
+			if (supports(storage, 'read-history')) expect(grown.helperBytes).toBeGreaterThan(helperBytes);
+			expect(accepted(await storage.openProject(project))).toEqual(before);
+			expect(refusalOf(await storage.measureProject(newProjectId()))).toBe('missing');
+		});
+
 		it('keeps projects apart', async () => {
 			const { storage, ref } = await withDocument();
 			const other: ProjectId = newProjectId();

@@ -31,6 +31,7 @@ import {
 	rememberedFolders,
 	rememberFolder,
 } from '#lib/workspace/remembered-folders.ts';
+import { FOLDER_PROBLEM_TEXT } from './folder-problem-text.ts';
 
 interface Props {
 	open: boolean;
@@ -44,20 +45,6 @@ type Step =
 	| { name: 'start' | 'create' | 'open' }
 	| { name: 'exists'; folder: FileSystemDirectoryHandle }
 	| { name: 'connected'; folderName: string; created: boolean; rememberFailed: boolean };
-
-const PROBLEM_TEXT: Record<FolderProblem, () => string> = {
-	cancelled: m.workspace_setup_problem_cancelled,
-	denied: m.workspace_setup_problem_denied,
-	missing: m.workspace_setup_problem_missing,
-	'not-empty': m.workspace_setup_problem_not_empty,
-	'not-a-workspace': m.workspace_setup_problem_not_a_workspace,
-	'different-workspace': m.workspace_setup_problem_different_workspace,
-	damaged: m.workspace_setup_problem_damaged,
-	'newer-format': m.workspace_setup_problem_newer_format,
-	'no-space': m.workspace_setup_problem_no_space,
-	'not-writable': m.workspace_setup_problem_not_writable,
-	failed: m.workspace_setup_problem_failed,
-};
 
 const folderText = { folder: WORKSPACE_FOLDER_NAME };
 
@@ -245,7 +232,7 @@ async function forget({ workspace }: RememberedFolder) {
 			<div class="actions"><Button onclick={() => (open = false)}>{m.workspace_setup_done()}</Button></div>
 		{/if}
 
-		{#if problem}<div bind:this={problemText}><Alert variant="error" description={PROBLEM_TEXT[problem]()} /></div>{/if}
+		{#if problem}<div bind:this={problemText}><Alert variant="error" description={FOLDER_PROBLEM_TEXT[problem]()} /></div>{/if}
 		<p class="note" role="status">{waiting ? m.workspace_setup_waiting() : ''}</p>
 	</div>
 </Dialog>

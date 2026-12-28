@@ -1,6 +1,6 @@
 <!--
 @component
-Saves all projects as one backup file, and opens such a file: checked first, then added project by project beside what is
+Saves all projects, or one of them, as one backup file, and opens such a file: checked first, then added project by project beside what is
 there. Without a folder it opens backups and single files in this tab, after saying that nothing else keeps them.
 -->
 <script lang="ts">
@@ -13,7 +13,7 @@ import { Progress } from '#lib/components/primitives/progress/index.ts';
 import { formatDate } from '#lib/i18n/index.ts';
 import * as m from '#lib/paraglide/messages.js';
 import { type CreatedBackup, createBackup } from '#lib/workspace/create-backup.ts';
-import { newProjectId } from '#lib/workspace/identity.ts';
+import { newProjectId, type ProjectId } from '#lib/workspace/identity.ts';
 import type { JobProgress } from '#lib/workspace/index-project.ts';
 import { type ImportedDocuments, importDocuments } from '#lib/workspace/loose-documents.ts';
 import {
@@ -32,6 +32,8 @@ import {
 	type TabWorkspace,
 	type WorkspacePlace,
 } from '#lib/workspace/tab-workspace.ts';
+import type { StartedBackup } from '#lib/workspace/workspace-session.ts';
+import ProjectSelect from './ProjectSelect.svelte';
 
 interface Props {
 	open: boolean;
@@ -41,9 +43,10 @@ interface Props {
 	/** Called when something is opened while no workspace is. */
 	onopenedintab: (tab: TabWorkspace) => void;
 	onprojectadded?: () => void;
+	onbackedup?: (backup: StartedBackup) => void;
 }
 
-let { open = $bindable(), locale, place, onopenedintab, onprojectadded }: Props = $props();
+let { open = $bindable(), locale, place, onopenedintab, onprojectadded, onbackedup }: Props = $props();
 
 type Added = 'added' | 'taken';
 type Step =
@@ -68,6 +71,7 @@ const PROBLEM_TEXT: Partial<Record<Problem, () => string>> = {
 let step = $state.raw<Step>({ name: 'start' });
 let problem = $state<Problem | null>(null);
 let work = $state.raw<{ label: string; progress: JobProgress | null; stop: AbortController } | null>(null);
+let chosen = $state('all');
 let added = $state<Record<string, Added>>({});
 let content = $state<HTMLElement>();
 
@@ -78,6 +82,7 @@ $effect(() => {
 	if (!open) return;
 	step = { name: 'start' };
 	problem = null;
+	chosen = 'all';
 	return () => work?.stop.abort();
 });
 
@@ -116,14 +121,17 @@ async function save() {
 	const from = storage;
 	const copied = tab?.beginCopy();
 	const now = new Date();
+	const projects = chosen === 'all' ? undefined : [chosen as ProjectId];
 	const answer = await run(m.workspace_backup_working_reading(), (watch) =>
-		createBackup({ storage: from, now, ...watch }),
+		createBackup({ storage: from, projects, now, ...watch }),
 	);
 	if (answer?.status === 'refused') problem = answer.reason;
 	if (answer?.status !== 'created') return;
 	const fileName = backupFileName(now);
 	startDownload(answer.file, fileName);
-	if (answer.leftOut.length + answer.projectsLeftOut + answer.unsavedTexts === 0) copied?.();
+	const complete = !projects && answer.leftOut.length + answer.projectsLeftOut + answer.unsavedTexts === 0;
+	if (complete) copied?.();
+	onbackedup?.({ at: now.getTime(), complete });
 	await goTo({ name: 'started', fileName, backup: answer });
 }
 
@@ -213,7 +221,16 @@ const dated = (at: Date) => formatDate(at, locale, { dateStyle: 'medium', timeSt
 					<h3>{m.workspace_backup_save_heading()}</h3>
 					<p>{m.workspace_backup_save_text()}</p>
 					{#if !isTab}<p>{m.workspace_backup_save_history()}</p>{/if}
-					<Button disabled={work !== null} onclick={save}>{m.workspace_backup_save()}</Button>
+					{#if storage}
+					<ProjectSelect
+						{storage}
+						bind:value={chosen}
+						label={m.workspace_backup_what()}
+						allLabel={m.workspace_backup_all_projects()}
+						disabled={work !== null}
+					/>
+				{/if}
+				<Button disabled={work !== null} onclick={save}>{m.workspace_backup_save()}</Button>
 				</section>
 			{/if}
 			<section>

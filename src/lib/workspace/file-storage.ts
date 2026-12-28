@@ -33,7 +33,9 @@ import {
 	type PlacedFile,
 	type PlacingWatch,
 	type ProjectContents,
+	type ProjectFileSize,
 	type ProjectOutline,
+	type ProjectSizes,
 	type ProjectSummary,
 	type StorageAnswer,
 	type StorageCapabilities,
@@ -56,6 +58,7 @@ const MAX_MANIFEST_BYTES = MAX_MANIFEST_CHARACTERS * 3;
 /** JSON writes one control character as six bytes. */
 const HELPER_BYTES_PER_DOCUMENT_BYTE = 6;
 const HELPER_ENVELOPE_BYTES = 1000;
+const FILES_MEASURED_PER_TURN = 200;
 
 /** `before`: nothing is written. `answer-lost`: everything is written and the caller is not told. */
 export type WriteFault = { when: 'before'; reason: 'no-space' | 'access-lost' | 'failed' } | { when: 'answer-lost' };
@@ -537,6 +540,40 @@ export function createFileStorage(options: FileStorageOptions): WorkspaceStorage
 		return { missing, unlisted };
 	}
 
+	/** A few files a turn, so that a save elsewhere does not wait for all of a large project. */
+	async function sizesOf(paths: readonly string[]): Promise<(number | null)[]> {
+		const sizes: (number | null)[] = [];
+		for (let at = 0; at < paths.length; at += FILES_MEASURED_PER_TURN) {
+			const some = paths.slice(at, at + FILES_MEASURED_PER_TURN);
+			sizes.push(...(await inWorkspace(() => Promise.all(some.map(files.bytes)))));
+		}
+		return sizes;
+	}
+
+	async function measure(project: ProjectId): Promise<ProjectSizes> {
+		const { folder, listed, helpers } = await inWorkspace(async () => {
+			const { folder, manifest } = await locate(project);
+			const { documents, assets } = manifest;
+			const { unlisted } = await comparedWithDisk(folder, [...documents, ...assets]);
+			const kinds: [ProjectFileSize['kind'], readonly string[]][] = [
+				['document', documents.map(({ path }) => path)],
+				['asset', assets.map(({ path }) => path)],
+				['unlisted', unlisted],
+			];
+			return {
+				folder,
+				listed: kinds.flatMap(([kind, paths]) => paths.map((path) => ({ kind, path }))),
+				helpers: await files.list(`${folder}/${HELPER_FOLDER_NAME}`),
+			};
+		});
+		const sizes = await sizesOf(listed.map(({ path }) => `${folder}/${path}`));
+		const helperSizes = await sizesOf(helpers);
+		return {
+			files: listed.map((file, at) => ({ ...file, bytes: sizes[at] })),
+			helperBytes: helperSizes.reduce<number>((sum, bytes) => sum + (bytes ?? 0), 0),
+		};
+	}
+
 	return {
 		workspace: options.workspace,
 		capabilities,
@@ -562,6 +599,8 @@ export function createFileStorage(options: FileStorageOptions): WorkspaceStorage
 				const { id, name, documents, assets } = manifest;
 				return { id, name, documents, assets, ...(await comparedWithDisk(folder, [...documents, ...assets])) };
 			}),
+
+		measureProject: (project) => settled(measure(project)),
 
 		createProject: ({ id, name }) =>
 			write('create-project', async () => {

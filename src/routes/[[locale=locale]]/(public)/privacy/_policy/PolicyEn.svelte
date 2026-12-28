@@ -59,9 +59,16 @@ const cookies = $derived([
 		basis: 'explicitly requested by you, § 25(2) TDDDG',
 	},
 	{
+		name: 'workspace-remote-runs',
+		purpose:
+			'Remembers that this browser may offer a service for work on documents of this device and asks you each time. Nothing is stored while work stays on this device.',
+		duration: 'until you switch back or clear the site’s data',
+		basis: 'explicitly requested by you, § 25(2) TDDDG',
+	},
+	{
 		name: 'portable-workspace',
 		purpose:
-			"Reference to a folder on your device that you asked this browser to remember: the folder with its name, the workspace's identifier and the date. Your documents stay in that folder and are not sent to us.",
+			"Reference to a folder on your device that you asked this browser to remember: the folder with its name, the workspace's identifier, the date you last opened it and the date of your last complete backup file. Your documents stay in that folder and are not sent to us.",
 		duration: "until you choose “Forget”, log out or clear the site's data",
 		basis: 'explicitly requested by you, § 25(2) TDDDG',
 	},

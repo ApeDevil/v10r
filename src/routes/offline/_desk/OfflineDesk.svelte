@@ -6,7 +6,10 @@ The Desk on this device without the rest of the site, for a Desk address that ca
 import { onMount } from 'svelte';
 import { online } from 'svelte/reactivity/window';
 import { ToastContainer } from '#lib/components/composites/toast/index.ts';
+import { loadLocalSession } from '#lib/components/desk/local/load-local-session.ts';
 import { Button } from '#lib/components/primitives/index.ts';
+import { WorkspaceStatusMenu } from '#lib/components/workspace/index.ts';
+import { getLocale } from '#lib/i18n/index.ts';
 import * as m from '#lib/paraglide/messages.js';
 import { initKeyboardHandler } from '#lib/shortcuts/index.ts';
 import { setModalsContext } from '#lib/state/modals.svelte.ts';
@@ -29,6 +32,7 @@ onMount(initKeyboardHandler);
 		{#if online.current !== false}
 			<Button size="sm" variant="outline" onclick={() => location.reload()}>{m.workspace_offline_reload()}</Button>
 		{/if}
+		<WorkspaceStatusMenu loadSession={loadLocalSession} locale={getLocale()} />
 	</div>
 	<LocalDesk />
 	<ToastContainer />

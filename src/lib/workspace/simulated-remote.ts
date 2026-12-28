@@ -6,11 +6,13 @@ import type { ResourceEstimate } from './resource-policy.ts';
 const MAX_WORDS = 500_000;
 const EXAMPLE_BYTES_PER_COMPUTE_SECOND = 1_000_000;
 
-export interface SimulatedRemoteOptions {
-	/** Example figures, not an offer. */
-	included: { 'transfer-bytes': number; 'compute-seconds': number };
-	answerAfterMs?: number;
-}
+export type SimulatedRemoteOptions = { answerAfterMs?: number } & (
+	| {
+			/** Example figures, not an offer. */
+			included: { 'transfer-bytes': number; 'compute-seconds': number };
+	  }
+	| { account: ResourceAccount }
+);
 
 /** Plays a service that indexes documents and counts each run once, in this memory and without any network. */
 export class SimulatedRemote implements RemoteService {
@@ -21,15 +23,18 @@ export class SimulatedRemote implements RemoteService {
 
 	constructor(options: SimulatedRemoteOptions) {
 		this.options = options;
-		this.account = createResourceAccount({
-			plans: (['transfer-bytes', 'compute-seconds'] as const).map((resource) => ({
-				resource,
-				included: options.included[resource],
-				resets: 'monthly',
-				basis: 'example',
-				usedBasis: 'example',
-			})),
-		});
+		this.account =
+			'account' in options
+				? options.account
+				: createResourceAccount({
+						plans: (['transfer-bytes', 'compute-seconds'] as const).map((resource) => ({
+							resource,
+							included: options.included[resource],
+							resets: 'monthly',
+							basis: 'example',
+							usedBasis: 'example',
+						})),
+					});
 	}
 
 	estimate(_job: string, bytes: number): ResourceEstimate[] {

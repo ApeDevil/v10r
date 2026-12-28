@@ -1,7 +1,7 @@
 # Portable workspace contracts
 
 What a person's own workspace is, whatever keeps it: a folder they chose, a managed service, or one browser tab.
-Pieces #601 to #607 of Adaptive Workspace & Resources (#597). It rests on what was found about
+Pieces #601 to #612 of Adaptive Workspace & Resources (#597). It rests on what was found about
 [the Desk](../../../docs/blueprint/desk/workspace-audit.md), [folder access](../../../scripts/workspace/folder-access/README.md)
 and [storage formats](../../../scripts/perf/workspace-storage/README.md).
 
@@ -9,11 +9,11 @@ and [storage formats](../../../scripts/perf/workspace-storage/README.md).
 ([`WorkspaceSetupDialog.svelte`](../components/workspace/WorkspaceSetupDialog.svelte)), a
 [managed storage](managed-storage.md) with a stand-in service, a first job, indexing documents for search, backup files
 with their dialog ([`WorkspaceBackupDialog.svelte`](../components/workspace/WorkspaceBackupDialog.svelte)), and copying a
-project between two of these places, without a dialog. The Desk uses the folder, the tab workspace and the backups in its
-[Local mode](../../../docs/blueprint/desk/README.md#local-a-folder-on-this-device). No page copies projects yet. The only
-remote services are stand-ins.
-Nothing here imports the Desk, Svelte or the network. Only `remembered-folders.ts` uses browser storage, for a reference
-to the folder and never for anything in it.
+project between two of these places. The Desk uses the folder, the tab workspace and the backups in its
+[Local mode](../../../docs/blueprint/desk/README.md#local-a-folder-on-this-device). The [workspace controls](#what-a-person-can-see-and-change) show all of it in one panel, also
+without an account. The only remote services are stand-ins.
+Nothing here imports the Desk, Svelte or the network. Two files use browser storage: `remembered-folders.ts` for a
+reference to the folder and two dates, never for anything in it, and `execution-preference.ts` for one choice.
 
 A *portable workspace* is not the Desk's `Workspace`, which is a saved panel layout.
 
@@ -52,6 +52,10 @@ A *portable workspace* is not the Desk's `Workspace`, which is a saved panel lay
 | `managed-storage.ts` | `WorkspaceStorage` on a service: the calls, repeating them safely, reading use |
 | `managed-reference.ts` | A stand-in for that service, in memory, for tests and examples |
 | `resource-account.ts` | Counting use against configured allowances, each request once |
+| `workspace-session.ts` | What the controls need of whoever holds the open workspace |
+| `workspace-sizes.ts` | Adding up what a workspace takes, and naming its large files |
+| `execution-preference.ts` | Whether a service may be offered at all; `never` unless the person allowed it |
+| `example-service.ts` | A cloud played in the tab's memory, with invented allowances in one place |
 | `storage-contract.fixture.ts` | The test suite every storage has to pass |
 
 ## The parts
@@ -405,11 +409,26 @@ Whether a worker is worth it, and the requests counted in a browser: [workspace-
 
 The policy decides, it does not count. `resource-account.ts` counts; see [managed storage](managed-storage.md).
 
+## What a person can see and change
+
+[`WorkspaceStatusMenu`](../components/workspace/WorkspaceStatusMenu.svelte) is one button; it loads `WorkspaceControls` and
+the session when it is pressed. The Desk's bar, the offline Desk and the account settings use the same one. It knows a
+`WorkspaceSession`, not the Desk, and asks no server for anything.
+
+- **Workspaces on this device** come from this browser's memory of folders. There is no list of them on a server.
+- **Backed up** means that a complete backup file was started here. Browsers do not say whether a download arrived, and other backups are unknown, so the panel says that. The date stays only with a remembered folder.
+- **Large files.** `measureProject` reads names and sizes, never contents, and only inside the workspace's own projects. Nothing can be deleted from the list. A size the storage cannot read is `null` and shown as unknown.
+- **Allowances are examples.** `EXAMPLE_PLANS` holds every figure, `basis: 'example'` puts the label beside it, and what the example service counts is what this tab did with it.
+- **Copying a project** shows the disclosure first and offers to work in the other place only after `verified`. The original stays.
+- **Computing.** The word search runs in a worker. A service appears only after `ask` was chosen, and every run still asks. A refusal or failure on one side never starts the other.
+
+Checked by `tests/browser/workspace-controls.spec.ts` in Chromium, with a folder in the browser's private storage. Not tried:
+a real service, Firefox, Safari and a real phone.
+
 ## For the pieces that follow
 
 | Piece | Implements | Left open here |
 |---|---|---|
 | Another editor | an editor per document ending, registered in [`document-editors.ts`](../components/desk/local/document-editors.ts); #609 did text, #610 [sheets and records](../components/desk/local/file-formats.md) | everything around the editor is there: opening, saving, conflicts, moving. An editor gets text and reports text. Text fields change line ends and hide a byte order mark, so go through [`typed-text.ts`](../components/desk/local/typed-text.ts) as `TextSource.svelte` does |
-| A page that copies projects | `prepareTransfer` and a dialog that shows its disclosure | the texts, and switching only after `verified` |
 
 If one of them needs a promise this contract does not make, change the contract and its suite, not only the adapter.

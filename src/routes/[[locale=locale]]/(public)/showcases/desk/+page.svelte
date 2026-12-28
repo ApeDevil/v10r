@@ -9,13 +9,13 @@ import IOLogPanel from '#lib/components/desk/panels/io-log/IOLogPanel.svelte';
 import { MarkdownPanel } from '#lib/components/desk/panels/markdown/index.ts';
 import { PreviewPanel } from '#lib/components/desk/panels/preview/index.ts';
 import { SpreadsheetPanel } from '#lib/components/desk/panels/spreadsheet/index.ts';
+import { type DeskMode, preferDeskMode, preferredDeskMode } from '#lib/desk/desk-mode.ts';
 import { DESK_ACTIVITY_BAR_ITEMS, DESK_PANEL_TYPES, DESK_PANELS } from '#lib/desk/panels.ts';
 import * as m from '#lib/paraglide/messages.js';
 import { getToast } from '#lib/state/toast.svelte.ts';
 import { goto } from '$app/navigation';
 import { page } from '$app/state';
 import DeskModeBar from './_local/DeskModeBar.svelte';
-import { type DeskMode, preferDeskMode, preferredDeskMode } from './_local/desk-mode.ts';
 
 const toast = getToast();
 

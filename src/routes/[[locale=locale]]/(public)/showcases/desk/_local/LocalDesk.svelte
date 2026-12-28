@@ -6,7 +6,6 @@ folders. It needs no account and sends nothing: the Explorer and the documents c
 <script lang="ts">
 import { untrack } from 'svelte';
 import { suspendTelemetry } from '#lib/analytics/telemetry.ts';
-import { ConfirmDialog } from '#lib/components/composites/confirm-dialog/index.ts';
 import {
 	collectLeaves,
 	collectPanelIds,
@@ -23,7 +22,7 @@ import {
 	nameOf,
 } from '#lib/components/desk/local/index.ts';
 import { Button } from '#lib/components/primitives/index.ts';
-import { WorkspaceSetupDialog, WorkspaceTabNotice } from '#lib/components/workspace/index.ts';
+import { WorkspaceLeaveQuestion, WorkspaceSetupDialog, WorkspaceTabNotice } from '#lib/components/workspace/index.ts';
 import { getLocale } from '#lib/i18n/index.ts';
 import * as m from '#lib/paraglide/messages.js';
 import { getToast } from '#lib/state/toast.svelte.ts';
@@ -52,8 +51,7 @@ let backupOpen = $state(false);
 /** The dialog is loaded when it is first asked for, and stays. */
 let backupWanted = $state(false);
 const folders = canWorkInFolder();
-/** What to do once the person has agreed to lose unsaved text. */
-let discarding = $state.raw<(() => void) | null>(null);
+let question = $state<{ ask: (next: () => void) => Promise<void> }>();
 
 $effect(() => suspendTelemetry());
 
@@ -128,12 +126,6 @@ $effect(() => {
 	}
 });
 
-async function leaveFolder(leave: () => void) {
-	await session.saveAll();
-	if (session.losesOnLeaving) discarding = leave;
-	else leave();
-}
-
 /** A backup reads what is stored, so typed text is stored first. */
 async function openBackups() {
 	await session.saveAll();
@@ -166,11 +158,11 @@ function showUnsaved() {
 			<div class="actions">
 				<Button size="sm" variant="outline" onclick={openBackups}>{m.workspace_backup_title()}</Button>
 				{#if folders}
-					<Button size="sm" variant="outline" onclick={() => leaveFolder(() => (setupOpen = true))}>
+					<Button size="sm" variant="outline" onclick={() => question?.ask(() => (setupOpen = true))}>
 						{session.connection ? m.workspace_local_change_folder() : m.workspace_setup_choose()}
 					</Button>
 				{/if}
-				<Button size="sm" variant="outline" onclick={() => leaveFolder(() => session.disconnect())}>
+				<Button size="sm" variant="outline" onclick={() => question?.ask(() => session.disconnect())}>
 					{session.connection ? m.workspace_local_disconnect() : m.workspace_local_end_tab()}
 				</Button>
 			</div>
@@ -232,21 +224,11 @@ function showUnsaved() {
 			place={session.place}
 			onopenedintab={(tab) => void session.openTab(tab)}
 			onprojectadded={() => void session.refresh()}
+			onbackedup={(backup) => session.noteBackup(backup)}
 		/>
 	{/await}
 {/if}
-<ConfirmDialog
-	bind:open={() => discarding !== null, (open) => { if (!open) discarding = null; }}
-	title={session.tab ? m.workspace_backup_tab_title() : m.workspace_local_discard_title()}
-	description={session.tab ? m.workspace_backup_tab_leave() : m.workspace_local_discard_text({ count: session.unsaved.length })}
-	destructive
-	confirmLabel={m.workspace_local_discard()}
-	onconfirm={() => {
-		discarding?.();
-		discarding = null;
-	}}
-	oncancel={() => (discarding = null)}
-/>
+<WorkspaceLeaveQuestion bind:this={question} {session} />
 
 <style>
 	.local-desk {

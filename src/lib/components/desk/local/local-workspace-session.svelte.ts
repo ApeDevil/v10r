@@ -1,8 +1,15 @@
 import { SvelteMap } from 'svelte/reactivity';
 import { relativeLink } from '#lib/workspace/document-links.ts';
 import { type FolderConnection, type FolderProblem, reconnectWorkspace } from '#lib/workspace/folder-connection.ts';
-import { type DocumentId, newDocumentId, newProjectId, type ProjectId } from '#lib/workspace/identity.ts';
+import {
+	type DocumentId,
+	newDocumentId,
+	newProjectId,
+	type ProjectId,
+	type WorkspaceId,
+} from '#lib/workspace/identity.ts';
 import { pathCollisionKey } from '#lib/workspace/portable-path.ts';
+import { noteFolderBackup, rememberedFolder } from '#lib/workspace/remembered-folders.ts';
 import type {
 	ProjectContents,
 	ProjectSummary,
@@ -12,6 +19,7 @@ import type {
 	WorkspaceStorage,
 } from '#lib/workspace/storage.ts';
 import type { TabWorkspace, WorkspacePlace } from '#lib/workspace/tab-workspace.ts';
+import type { StartedBackup, WorkspaceSession } from '#lib/workspace/workspace-session.ts';
 import { ExplorerState } from '../panels/explorer/explorer.state.svelte.ts';
 import { LocalDocument } from './local-document.svelte.ts';
 import { LOCAL_ROOT } from './local-nodes.ts';
@@ -37,18 +45,19 @@ export type LocalProblem =
 	| { kind: 'reconnect'; problem: FolderProblem }
 	| { kind: 'partly'; done: number; wanted: number };
 
-export type ConnectedFolder = Omit<FolderConnection, 'status'>;
+type ConnectedFolder = Omit<FolderConnection, 'status'>;
 
 /**
  * The folder one tab works in, or a workspace that exists only in that tab, with its projects and open documents. It belongs to no account and lives in memory only,
  * outside every component, so a switch of mode, account or page neither drops text nor hands it to anybody.
  */
-export class LocalWorkspaceSession {
+export class LocalWorkspaceSession implements WorkspaceSession {
 	connection = $state.raw<ConnectedFolder | null>(null);
 	tab = $state.raw<TabWorkspace | null>(null);
 	/** True while the tab workspace holds something that is in no backup file. */
 	onlyInThisTab = $state(false);
 	accessLost = $state(false);
+	lastBackup = $state.raw<StartedBackup | null>(null);
 	projects = $state.raw<readonly ProjectSummary[]>([]);
 	contents = $state.raw<ProjectContents | null>(null);
 	emptyFolders = $state.raw<readonly string[]>([]);
@@ -99,8 +108,20 @@ export class LocalWorkspaceSession {
 		this.connection = { folder, workspace, storage };
 		this.accessLost = false;
 		this.problem = null;
+		if (!same) void this.#recallBackup(workspace);
 		await this.refresh();
 		if (same) await Promise.all([...this.documents.values()].map((document) => document.retry()));
+	}
+
+	async #recallBackup(workspace: WorkspaceId) {
+		const at = (await rememberedFolder(workspace))?.backedUpAt;
+		if (at && !this.lastBackup && this.connection?.workspace === workspace) this.lastBackup = { at, complete: true };
+	}
+
+	/** Kept with a remembered folder, and otherwise only as long as this tab. */
+	noteBackup(backup: StartedBackup) {
+		this.lastBackup = backup;
+		if (this.connection && backup.complete) void noteFolderBackup(this.connection.workspace, backup.at);
 	}
 
 	async openTab(tab: TabWorkspace): Promise<void> {
@@ -132,6 +153,7 @@ export class LocalWorkspaceSession {
 		this.tab = null;
 		this.onlyInThisTab = false;
 		this.accessLost = false;
+		this.lastBackup = null;
 		this.projects = [];
 		this.contents = null;
 		this.emptyFolders = [];

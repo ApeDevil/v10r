@@ -33,6 +33,7 @@ export type ServiceMethod = StorageMethod | keyof ProjectPlacement;
 const EFFECT: Readonly<Record<ServiceMethod, 'reads' | 'writes'>> = {
 	projects: 'reads',
 	openProject: 'reads',
+	measureProject: 'reads',
 	createProject: 'writes',
 	renameProject: 'writes',
 	restoreProject: 'writes',
