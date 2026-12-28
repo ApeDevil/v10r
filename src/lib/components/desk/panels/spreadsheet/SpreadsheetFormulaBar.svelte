@@ -82,6 +82,7 @@ function handleFormulaInput(event: Event) {
 		color: var(--color-fg);
 		font-family: monospace;
 		font-size: 12px;
+		resize: vertical;
 	}
 
 	.sheet-formula-input:disabled {

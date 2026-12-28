@@ -19,6 +19,14 @@ function shown(sheet: ReturnType<typeof createSpreadsheetState>, ...labels: stri
 	});
 }
 
+describe('typing', () => {
+	it('keeps a pasted text with line breaks on one line', () => {
+		const sheet = createSpreadsheetState();
+		type(sheet, 'A1', 'first \r\nsecond\n');
+		expect(shown(sheet, 'A1')).toEqual(['first second']);
+	});
+});
+
 describe('dependency evaluation', () => {
 	it('resolves a chain entered in reverse dependency order', () => {
 		const sheet = createSpreadsheetState();
