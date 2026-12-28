@@ -8,7 +8,7 @@ interface Props {
 let { sheet }: Props = $props();
 
 function handleFormulaKeydown(event: KeyboardEvent) {
-	if (event.key === 'Enter') {
+	if (event.key === 'Enter' && !(event.shiftKey && sheet.reading === 'text')) {
 		event.preventDefault();
 		sheet.commitEdit();
 	} else if (event.key === 'Escape') {
@@ -17,7 +17,7 @@ function handleFormulaKeydown(event: KeyboardEvent) {
 }
 
 function handleFormulaInput(event: Event) {
-	const target = event.target as HTMLInputElement;
+	const target = event.target as HTMLTextAreaElement;
 	if (!sheet.editing) {
 		sheet.startEditing();
 	}
@@ -27,18 +27,19 @@ function handleFormulaInput(event: Event) {
 
 <div class="sheet-formula-bar">
 	<span class="sheet-cell-ref">{sheet.activeCellLabel || '—'}</span>
-	<span class="sheet-fx">fx</span>
-	<input
-		type="text"
+	{#if sheet.reading === 'values'}<span class="sheet-fx">fx</span>{/if}
+	<textarea
 		class="sheet-formula-input"
+		rows={sheet.reading === 'text' ? 2 : 1}
 		aria-label={sheet.activeCellLabel}
 		value={sheet.editing ? sheet.editValue : sheet.activeCellRaw}
 		disabled={!sheet.activeCell}
+		readonly={sheet.readonly}
 		oninput={handleFormulaInput}
 		onblur={() => sheet.commitEdit()}
 		onkeydown={handleFormulaKeydown}
 		onfocus={() => { if (!sheet.editing) sheet.startEditing(); }}
-	/>
+	></textarea>
 </div>
 
 <style>

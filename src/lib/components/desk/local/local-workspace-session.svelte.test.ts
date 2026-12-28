@@ -5,6 +5,7 @@ import { type DocumentId, newProjectId } from '#lib/workspace/identity.ts';
 import { createTabWorkspace } from '#lib/workspace/tab-workspace.ts';
 import { AUTOSAVE } from './local-document.svelte.ts';
 import { LocalWorkspaceSession } from './local-workspace-session.svelte.ts';
+import { readStructured } from './structured-reading.ts';
 
 const PROJECT = 'Plans/Velociraptor/projects/Diary';
 
@@ -330,5 +331,48 @@ describe('closing a panel', () => {
 		document.edit('back again');
 		await session.closeDocument(id, () => true);
 		expect(session.documents.get(id)).toBe(document);
+	});
+});
+
+describe('a table in the folder', () => {
+	const BEFORE = '\uFEFF"Größe";Preis\r\n"007";1,50\r\n';
+	const file = `${PROJECT}/Preise.csv`;
+
+	async function table() {
+		const start = await started();
+		const id = await start.session.createDocument('', 'Preise', BEFORE, '.csv');
+		const document = await opened(start.session, id);
+		const change = (raw: string) => {
+			const read = readStructured('Table.csv', document.text?.content ?? '');
+			if (read.as !== 'grid') throw new Error('No grid.');
+			document.edit(read.grid.withCell(1, 1, raw).toText());
+		};
+		return { ...start, document, change };
+	}
+
+	it('stays whole on the disk when a save is refused, and is saved later', async () => {
+		const { disk, document, change } = await table();
+		expect(disk.contents()[file]).toBe(BEFORE);
+		disk.failWritesWith = 'QuotaExceededError';
+		change('2,75');
+		await document.save();
+		expect(document.status).toBe('failed');
+		expect(disk.contents()[file]).toBe(BEFORE);
+		disk.failWritesWith = null;
+		await document.retry();
+		expect(disk.contents()[file]).toBe(BEFORE.replace('1,50', '2,75'));
+	});
+
+	it('goes back to the bytes of an earlier revision', async () => {
+		const { disk, session, document, change } = await table();
+		change('2,75');
+		await document.save();
+		const earlier = await session.storage.earlierRevisions(document.ref);
+		if (earlier.status !== 'done') throw new Error('No history.');
+		const kept = await session.storage.readRevision(document.ref, earlier.value[0].revision);
+		if (kept.status !== 'done') throw new Error('No revision.');
+		document.edit(kept.value);
+		await document.save();
+		expect(disk.contents()[file]).toBe(BEFORE);
 	});
 });

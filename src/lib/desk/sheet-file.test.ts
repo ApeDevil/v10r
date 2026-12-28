@@ -1,0 +1,87 @@
+import { describe, expect, it } from 'vitest';
+import type { GridDocument } from './grid-document.ts';
+import { readSheetGrid } from './sheet-file.ts';
+import { recalculateCells, type SpreadsheetCells } from './spreadsheet-cells.ts';
+
+const file = (cells: unknown, more = {}) => ({ kind: 'desk-sheet', format: 1, cells, ...more });
+
+function sheet(cells: SpreadsheetCells, more = {}): GridDocument {
+	const read = readSheetGrid(file(cells, more));
+	if (!read) throw new Error('refused');
+	return read;
+}
+
+const written = (grid: GridDocument) => JSON.parse(grid.toText());
+
+const CELLS: SpreadsheetCells = {
+	A1: { v: 'Größe 👩‍👩‍👧 "x"\n' },
+	B1: { v: 1.5, t: 'currency' },
+	A2: { v: '007' },
+	B2: { v: '12345678901234567890' },
+	C2: { v: '8' },
+	A10: { v: 6, f: '=SUM(B1:B1)' },
+	Z1000: { v: '#1 pick' },
+};
+
+describe('a sheet file', () => {
+	it('keeps types, formats and column settings that were not touched', () => {
+		const columnMeta = { A: { width: 120 } };
+		const opened = sheet(CELLS, { columnMeta });
+		expect(written(opened)).toEqual(file({ ...CELLS, A10: { v: 1.5, f: '=SUM(B1:B1)' } }, { columnMeta }));
+		expect(written(opened.withCell(3, 0, 'x'))).toEqual(
+			file({ ...CELLS, A10: { v: 1.5, f: '=SUM(B1:B1)' }, D1: { v: 'x' } }, { columnMeta }),
+		);
+	});
+
+	it('writes the same text for the same cells, one cell per line in reading order', () => {
+		const text = sheet({ B2: { v: 2 }, A10: { v: 3 }, A2: { v: 1 } }).toText();
+		expect(text).toBe(
+			'{\n\t"kind": "desk-sheet",\n\t"format": 1,\n\t"cells": {\n\t\t"A2": {"v":1},\n\t\t"B2": {"v":2},\n\t\t"A10": {"v":3}\n\t}\n}\n',
+		);
+		expect(readSheetGrid(JSON.parse(text))?.toText()).toBe(text);
+	});
+
+	it.each([
+		['12', 12],
+		['-1.5', -1.5],
+		['007', '007'],
+		['1.50', '1.50'],
+		['1E5', '1E5'],
+		['12345678901234567890', '12345678901234567890'],
+		['-0', '-0'],
+		['1e999', '1e999'],
+		['TRUE', 'TRUE'],
+	])('stores typed %s without losing a character', (raw, v) => {
+		expect(written(sheet({}).withCell(0, 0, raw)).cells).toEqual({ A1: { v } });
+	});
+
+	it('stores the formula with the value the account Desk would store', () => {
+		const changed = sheet({ A1: { v: 2 }, B1: { v: 3, f: '=SUM(A1:A2)' } }).withCell(0, 1, '40');
+		expect(written(changed).cells).toEqual(
+			recalculateCells({ A1: { v: 2 }, B1: { v: 0, f: '=SUM(A1:A2)' }, A2: { v: 40 } }),
+		);
+		const circle = changed.withCell(0, 0, '=B1');
+		expect(written(circle).cells.B1).toEqual({ v: '#CIRC!', f: '=SUM(A1:A2)' });
+		expect(written(circle.withCell(0, 0, '2'))).toEqual(written(changed));
+	});
+
+	it('gives a cell its stored form back when the old text returns, and drops a cleared one', () => {
+		const opened = sheet({ A1: { v: '8', t: 'text' } });
+		expect(opened.withCell(0, 0, '9').withCell(0, 0, '8').toText()).toBe(opened.toText());
+		expect(written(opened.withCell(0, 0, '')).cells).toEqual({});
+	});
+
+	it.each([
+		['another kind', { ...file({}), kind: 'sheet' }],
+		['a newer format', { ...file({}), format: 2 }],
+		['an unknown entry', file({}, { charts: [] })],
+		['an unknown cell entry', file({ A1: { v: 1, note: 'x' } })],
+		['a cell outside the sheet', file({ AA1: { v: 1 } })],
+		['a second spelling of a cell', file({ a1: { v: 1 } })],
+		['a truth value', file({ A1: { v: true } })],
+		['a formula that is none', file({ A1: { v: 1, f: 'SUM(A1)' } })],
+		['a key that reaches the prototype', JSON.parse('{"kind":"desk-sheet","format":1,"cells":{"__proto__":{"v":1}}}')],
+	])('refuses %s whole', (_, value) => {
+		expect(readSheetGrid(value)).toBeNull();
+	});
+});

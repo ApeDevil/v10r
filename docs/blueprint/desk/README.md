@@ -18,11 +18,12 @@ A signed-out visitor is not sent to sign-in. The layout load returns `deskGuest:
 
 - `LocalWorkspaceSession` (`#lib/components/desk/local/`) holds the connection, the project and the open documents. It outlives the page and an account change, so unsaved text survives both; while there is any, it holds `beforeunload`.
 - **Saved** means the storage confirmed the write. Saves follow 5 s after the last keystroke and at least 30 s apart, because a document keeps only ten earlier revisions.
+- **Sheets, CSV and records** open in the grid and the record form, and as text where those would lose something: [file formats](../../../src/lib/components/desk/local/file-formats.md).
 - **Nothing private is remembered.** `privatePanelTypes` keeps document panels out of the stored layout, `suspendTelemetry()` stops all telemetry while Local is open, and no Local panel offers context to the assistant. The browser keeps the mode, the arrangement and, if asked, a reference to the folder; `/privacy` names all three.
 - **Where the browser has no folder access** the same view works on a workspace in the tab's memory, says so all the time, and never says "saved". Backup files are offered in both.
 - Links with `?open`, `?panel` or `?post` mean the account's Desk and open that one.
 
-Checked by `tests/browser/desk-local.spec.ts`.
+Checked by `tests/browser/desk-local.spec.ts` and `desk-local-tables.spec.ts`.
 
 ## Desk Infrastructure
 

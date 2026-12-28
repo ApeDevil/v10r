@@ -1,137 +1,27 @@
 import { readFile } from 'node:fs/promises';
-import type { Page } from '@playwright/test';
 import { expect, test } from './fixed-conditions.ts';
+import {
+	choose,
+	connect,
+	desk,
+	files,
+	keptByTheBrowser,
+	mode,
+	newDocument,
+	openLocalDesk,
+	pretendFolderPicker,
+	row,
+	status,
+	text,
+	tree,
+	typeName,
+	writeFile,
+} from './local-desk.ts';
 
-/**
- * The folder is a real browser handle in the browser's private storage, so no native window opens. Words that must
- * stay on the device start with `secret`.
- */
+/** Words that must stay on the device start with `secret`. */
 const SECRET = /secret/i;
-const PROJECT = 'Plans/Velociraptor/projects/Secret diary';
 
-test.beforeEach(async ({ page }) => {
-	await page.addInitScript(() =>
-		Object.assign(window, {
-			showDirectoryPicker: async () =>
-				(await navigator.storage.getDirectory()).getDirectoryHandle('Plans', { create: true }),
-		}),
-	);
-});
-
-const desk = (page: Page) => page.getByTestId('local-desk');
-const mode = (page: Page, name: string) => page.getByRole('group', { name: 'Which Desk' }).getByText(name);
-const tree = (page: Page) => page.getByRole('tree');
-const row = (page: Page, name: string) => tree(page).getByRole('treeitem', { name });
-const text = (page: Page, name: string) => page.getByRole('textbox', { name, exact: true });
-const status = (page: Page) => page.locator('[data-status]').filter({ visible: true });
-
-async function openLocalDesk(page: Page) {
-	await page.goto('/showcases/desk');
-	await expect(async () => {
-		await mode(page, 'This device').click();
-		await expect(desk(page)).toBeVisible({ timeout: 1000 });
-	}).toPass();
-}
-
-async function connect(page: Page, { remember = false } = {}) {
-	await desk(page).getByRole('button', { name: 'Choose folder' }).click();
-	const dialog = page.getByRole('dialog');
-	await dialog.getByRole('button', { name: 'Create a workspace' }).click();
-	if (remember) await dialog.getByText('Remember this folder in this browser').click();
-	await dialog.getByRole('button', { name: 'Choose folder' }).click();
-	await dialog.getByRole('button', { name: 'Done' }).click();
-	await desk(page).getByRole('textbox', { name: 'Project name' }).fill('Secret diary');
-	await desk(page).getByRole('button', { name: 'Create', exact: true }).click();
-	await expect(row(page, 'Secret diary')).toBeVisible();
-}
-
-async function newDocument(page: Page, name: string, content = '') {
-	await desk(page).getByRole('button', { name: 'New document' }).click();
-	await expect(text(page, 'Untitled.md')).toBeVisible();
-	await rename(page, 'Untitled.md', name);
-	await expect(text(page, `${name}.md`)).toBeVisible();
-	if (!content) return;
-	await text(page, `${name}.md`).fill(content);
-	await desk(page).getByRole('button', { name: 'Save now' }).click();
-	await expect(status(page)).toHaveText('Saved in Velociraptor');
-}
-
-async function rename(page: Page, from: string, to: string) {
-	await choose(page, from, 'Rename');
-	await typeName(page, to);
-}
-
-/** The tree ignores Enter for a moment after the field has opened. */
-async function typeName(page: Page, name: string) {
-	const field = tree(page).getByRole('textbox');
-	await expect(async () => {
-		await field.fill(name, { timeout: 500 });
-		await field.press('Enter');
-		await expect(field).toHaveCount(0, { timeout: 500 });
-	}).toPass();
-}
-
-async function choose(page: Page, name: string, command: string) {
-	await row(page, name).last().click({ button: 'right' });
-	await page.getByRole('menuitem', { name: command }).click();
-}
-
-const files = (page: Page) =>
-	page.evaluate(async (path) => {
-		const found: Record<string, string> = {};
-		const walk = async (at: FileSystemDirectoryHandle, prefix: string) => {
-			for await (const [name, entry] of at.entries()) {
-				if (name === '.workspace' || name === 'project.json') continue;
-				if (entry.kind === 'directory') await walk(entry as FileSystemDirectoryHandle, `${prefix}${name}/`);
-				else found[prefix + name] = await (await (entry as FileSystemFileHandle).getFile()).text();
-			}
-		};
-		let at = await navigator.storage.getDirectory();
-		for (const part of path.split('/')) at = await at.getDirectoryHandle(part);
-		await walk(at, '');
-		return found;
-	}, PROJECT);
-
-const writeFile = (page: Page, name: string, content: string) =>
-	page.evaluate(
-		async ([path, name, content]) => {
-			let at = await navigator.storage.getDirectory();
-			for (const part of path.split('/')) at = await at.getDirectoryHandle(part);
-			const stream = await (await at.getFileHandle(name, { create: true })).createWritable();
-			await stream.write(content);
-			await stream.close();
-		},
-		[PROJECT, name, content],
-	);
-
-/** Everything a browser keeps for this site by itself, as text. */
-const keptByTheBrowser = (page: Page) =>
-	page.evaluate(async () => {
-		const kept: unknown[] = [
-			{ ...localStorage },
-			{ ...sessionStorage },
-			document.cookie,
-			location.href,
-			document.title,
-		];
-		for (const { name = '' } of await indexedDB.databases()) {
-			const database = await new Promise<IDBDatabase>((resolve, reject) => {
-				const opening = indexedDB.open(name);
-				opening.onsuccess = () => resolve(opening.result);
-				opening.onerror = () => reject(opening.error);
-			});
-			for (const store of database.objectStoreNames)
-				kept.push(
-					name,
-					await new Promise((resolve) => {
-						const reading = database.transaction(store).objectStore(store).getAll();
-						reading.onsuccess = () => resolve(reading.result);
-					}),
-				);
-			database.close();
-		}
-		return JSON.stringify(kept);
-	});
+test.beforeEach(({ page }) => pretendFolderPicker(page));
 
 test('works in a folder without an account, a request, or a trace of names and text in the browser', async ({
 	page,
