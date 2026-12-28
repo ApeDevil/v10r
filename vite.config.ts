@@ -8,6 +8,7 @@ import inlang from './project.inlang/settings.json' with { type: 'json' };
 import { a2uiZodDedupe } from './scripts/build/a2ui-zod-dedupe.ts';
 import { compactMessages } from './scripts/build/compact-messages.ts';
 import { espeakLanguageSubset } from './scripts/build/espeak-language-subset.ts';
+import { offlineDeskFiles } from './scripts/build/offline-desk-files.ts';
 import { compileOncePerBuild } from './scripts/build/paraglide-compile-once.ts';
 import { buildsForPersistentHost } from './scripts/build/persistent-host-build.ts';
 import { thirdPartyLicenses } from './scripts/build/third-party-licenses.ts';
@@ -148,6 +149,7 @@ export default defineConfig({
 			},
 		}),
 		licenses.plugin,
+		offlineDeskFiles(),
 	],
 	ssr: {
 		noExternal: ['three'], // Required for Three.js/Threlte SSR compatibility,

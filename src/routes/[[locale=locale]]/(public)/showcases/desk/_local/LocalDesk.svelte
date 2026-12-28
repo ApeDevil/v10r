@@ -30,6 +30,7 @@ import { getToast } from '#lib/state/toast.svelte.ts';
 import { canWorkInFolder } from '#lib/workspace/folder-connection.ts';
 import type { DocumentId } from '#lib/workspace/identity.ts';
 import { createTabWorkspace } from '#lib/workspace/tab-workspace.ts';
+import OfflineReadiness from './OfflineReadiness.svelte';
 
 const NAMESPACE = 'desk-local';
 const EXPLORER: PanelDefinition = {
@@ -161,6 +162,7 @@ function showUnsaved() {
 					<Button size="sm" variant="outline" onclick={showUnsaved}>{m.workspace_local_show()}</Button>
 				</p>
 			{/if}
+			<OfflineReadiness />
 			<div class="actions">
 				<Button size="sm" variant="outline" onclick={openBackups}>{m.workspace_backup_title()}</Button>
 				{#if folders}
@@ -212,6 +214,7 @@ function showUnsaved() {
 				<Button onclick={() => session.openTab(createTabWorkspace())}>{m.workspace_local_start_in_tab()}</Button>
 			{/if}
 			<Button variant="outline" onclick={openBackups}>{m.workspace_backup_open_heading()}</Button>
+			<OfflineReadiness />
 		</div>
 	{/if}
 </div>

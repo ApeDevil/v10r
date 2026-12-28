@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation._
 
 **Kind:** pattern — build it in the target project
 
-**Category:** PWA · **Tier:** light · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · **Risk:** medium — an editor that keeps input outside form fields must cancel beforeunload until its save is confirmed. The kill switch and the framework's reload for a missing old file skip the check
+**Category:** PWA · **Tier:** light · **Maturity (derived):** demonstrated (health: 1 stale · 1 unverified-showcase) · **Risk:** medium — an editor that keeps input outside form fields must cancel beforeunload until its save is confirmed. The kill switch and the framework's reload for a missing old file skip the check
 
 A pending service-worker update rides the next client-side navigation silently, or for navigation-less sessions surfaces one persistent reload toast after 30 minutes. It never auto-activates with skipWaiting(), and a tab with unsaved or unknown input is not reloaded unless its user agrees.
 
@@ -46,7 +46,7 @@ A pending service-worker update rides the next client-side navigation silently, 
 
 _What each check covers and its current result (generated ledger)._
 
-- unit-test `src/lib/pwa/service-worker.test.ts` (2 selected test groups) — supports claims only (passed, current; covers no invariant) · claims: A new worker waits after install and takes over only when the page asks. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/pwa/service-worker.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/pwa/service-worker.test.ts))
+- unit-test `src/lib/pwa/service-worker.test.ts` (2 selected test groups) — stale · claims: A new worker waits after install and takes over only when the page asks. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/pwa/service-worker.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/pwa/service-worker.test.ts))
 - unit-test `src/lib/components/shell/app-update.test.ts` — supports claims only (passed, current; covers no invariant) · claims: A new worker reloads a clean tab and leaves one with unsaved or unknown input alone; agreeing to lose the input reloads after one question. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/shell/app-update.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/shell/app-update.test.ts))
 - browser-test `tests/browser/app-update.spec.ts` — supports claims only (passed, current; covers no invariant) · claims: In Chromium with the real worker, a second tab with typed text keeps it when the first tab updates, and a clean page updates with the next link. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/tests/browser/app-update.spec.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/tests/browser/app-update.spec.ts))
 - browser-test `tests/browser/recovery-scenario.spec.ts` — supports claims only (passed, current; covers no invariant) · claims: An update requested during a save conflict waits for the user and keeps the draft. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/tests/browser/recovery-scenario.spec.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/tests/browser/recovery-scenario.spec.ts))

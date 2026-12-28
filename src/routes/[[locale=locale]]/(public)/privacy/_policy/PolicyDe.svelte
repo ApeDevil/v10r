@@ -66,6 +66,13 @@ const cookies = $derived([
 		duration: 'bis Sie „Vergessen“ wählen, sich abmelden oder die Websitedaten löschen',
 		basis: 'vom Nutzer ausdrücklich gewünscht, § 25 Abs. 2 TDDDG',
 	},
+	{
+		name: 'offline-desk',
+		purpose:
+			'Programmdateien, mit denen sich der Desk auf diesem Gerät ohne Verbindung öffnet; gespeichert auf Ihren Wunsch und mit jeder Version dieser Website erneuert. Ihre Dokumente, Namen und Kontodaten sind nicht darin.',
+		duration: 'bis Sie sich abmelden oder die Websitedaten löschen',
+		basis: 'vom Nutzer ausdrücklich gewünscht, § 25 Abs. 2 TDDDG',
+	},
 ]);
 
 const recipients = [

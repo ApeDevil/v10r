@@ -19,13 +19,14 @@ A signed-out visitor is not sent to sign-in. The layout load returns `deskGuest:
 - `LocalWorkspaceSession` (`#lib/components/desk/local/`) holds the connection, the project and the open documents. It outlives the page and an account change, so unsaved text survives both; while there is any, it holds `beforeunload`.
 - **Saved** means the storage confirmed the write. Saves follow 5 s after the last keystroke and at least 30 s apart, because a document keeps only ten earlier revisions.
 - **Sheets, CSV and records** open in the grid and the record form, and as text where those would lose something: [file formats](../../../src/lib/components/desk/local/file-formats.md).
-- **Nothing private is remembered.** `privatePanelTypes` keeps document panels out of the stored layout, `suspendTelemetry()` stops all telemetry while Local is open, and no Local panel offers context to the assistant. The browser keeps the mode, the arrangement and, if asked, a reference to the folder; `/privacy` names all three.
+- **Nothing private is remembered.** `privatePanelTypes` keeps document panels out of the stored layout, `suspendTelemetry()` stops all telemetry while Local is open, and no Local panel offers context to the assistant. The browser keeps the mode, the arrangement and, if asked, a reference to the folder and the application files for offline use; `/privacy` names them.
 - **Editing.** `TextSource` edits every document as text and keeps line ends and a byte order mark as the file had them (`typed-text.ts`). Markdown opens in `MarkdownEditor`, which loads a preview when it is asked for.
 - **A preview asks no server for anything.** A file may come from anybody, so `renderDocument` (`#lib/utils/markdown.ts`) shows a picture as its description and drops every other embed. A relative link opens that document of the project; one that leads nowhere in it is only text, because the site's router would otherwise request its address. Links to other sites wait for a click. The preview passes `narrate={false}`, so no text in a file can start Read aloud. A text that cannot be drawn leaves a notice in place of the preview; one written to slow the Markdown parser down can still hold up the tab, which is why the preview never opens by itself.
 - **Where the browser has no folder access** the same view works on a workspace in the tab's memory, says so all the time, and never says "saved". Backup files are offered in both.
+- **Without a connection** it keeps working in an open tab, and it opens again where the person chose "Make available offline": [the offline Desk](../pwa.md#the-offline-desk).
 - Links with `?open`, `?panel` or `?post` mean the account's Desk and open that one.
 
-Checked by `tests/browser/desk-local.spec.ts` and `desk-local-tables.spec.ts`.
+Checked by `tests/browser/desk-local.spec.ts`, `desk-local-tables.spec.ts` and `desk-offline.spec.ts`.
 
 ## Desk Infrastructure
 

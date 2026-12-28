@@ -10,13 +10,21 @@
  *   sw-policy.ts for why the full build was dropped).
  * - HTML and __data.json are NEVER cached: every HTML response is personalized
  *   (palette injection) and data responses carry session state. Offline
- *   navigation falls back to the precached /offline page.
+ *   navigation falls back to the precached /offline page, and one to the Desk to
+ *   the copy a person asked for, if there is one (#lib/pwa/offline-desk-copy.ts).
  * - /api/*, SSE, and non-GET requests are never intercepted at all.
  * - No automatic skipWaiting: the waiting worker activates only on user consent
  *   (UpdatePrompt) or when all tabs close. This is the deploy-skew protection —
  *   old tabs keep loading old chunks from the old cache.
  */
 
+import {
+	fromOfflineDesk,
+	offlineDeskCopy,
+	offlineDeskPage,
+	opensDesk,
+	PREPARE_OFFLINE_DESK,
+} from '#lib/pwa/offline-desk-copy.ts';
 import {
 	isImmutableAsset,
 	isStaleWorkerCache,
@@ -29,6 +37,7 @@ import {
 import { version } from '$app/env';
 import { assets, immutable, prerendered } from '$app/manifest';
 import { self as sw } from '$app/service-worker';
+import { OFFLINE_DESK_FILES } from './offline-desk-files.ts';
 
 const pathname = (path: string) => manifestPathname(path, sw.location.href);
 
@@ -60,6 +69,8 @@ const PRECACHE = [
 /** Every hashed build file, as the absolute pathnames `offlineShellAssets` checks against. */
 const IMMUTABLE = immutable.map(({ path }) => pathname(path));
 
+const offlineDesk = offlineDeskCopy({ version, files: OFFLINE_DESK_FILES.map(pathname), immutable: IMMUTABLE });
+
 sw.addEventListener('install', (event) => {
 	if (KILL_SWITCH) {
 		sw.skipWaiting();
@@ -71,6 +82,7 @@ sw.addEventListener('install', (event) => {
 			await cache.addAll(PRECACHE);
 			const offline = await cache.match(OFFLINE_URL);
 			if (offline) await cache.addAll(offlineShellAssets(await offline.text(), IMMUTABLE));
+			await offlineDesk.renew();
 		})(),
 	);
 });
@@ -108,6 +120,8 @@ async function handleNavigation(event: FetchEvent): Promise<Response> {
 		return await fetch(event.request);
 	} catch {
 		// Network failure (offline) — NOT an HTTP error. Errors render normally.
+		const desk = opensDesk(new URL(event.request.url).pathname) && (await offlineDeskPage());
+		if (desk) return desk;
 		const cache = await caches.open(CACHE);
 		const offline = await cache.match(OFFLINE_URL);
 		return offline ?? Response.error();
@@ -117,7 +131,7 @@ async function handleNavigation(event: FetchEvent): Promise<Response> {
 /** Immutable assets: cache-first; on miss, fetch and store (guarded). */
 async function handleImmutable(request: Request): Promise<Response> {
 	const cache = await caches.open(CACHE);
-	const hit = await cache.match(request);
+	const hit = (await cache.match(request)) ?? (await fromOfflineDesk(request));
 	if (hit) return hit;
 	const response = await fetch(request);
 	if (mayCache(response)) cache.put(request, response.clone());
@@ -160,6 +174,11 @@ sw.addEventListener('message', (event) => {
 	// User consented to the update prompt — activate the waiting worker.
 	if (event.data === 'SKIP_WAITING') {
 		sw.skipWaiting();
+		return;
+	}
+	if (event.data === PREPARE_OFFLINE_DESK) {
+		const [port] = event.ports;
+		event.waitUntil(offlineDesk.prepare((progress) => port?.postMessage(progress)));
 		return;
 	}
 	// Sign-out hygiene: drop this worker's caches of earlier builds.

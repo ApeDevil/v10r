@@ -32,7 +32,7 @@ On iOS there is no sound wrapper at all: **the installed PWA is the iOS app.**
 
 ## Service-worker caching contract (locked)
 
-"Offline-capable" is scoped honestly: installable shell, instant repeat loads, branded `/offline` fallback — **not** offline CRUD.
+"Offline-capable" is scoped honestly: installable shell, instant repeat loads, branded `/offline` fallback — **not** offline CRUD. One page is the exception, and only where a person asked for it: [the offline Desk](#the-offline-desk).
 
 1. **Precache the offline shell, not the build** (cache-first): prerendered `/offline`, the hashed assets its HTML loads (`offlineShellAssets`), `static/icons/`. Every other hashed file enters the cache on first use. Excludes `models/`, `blender-assets/`, `logo/`, `favicon.svg` (iOS cache budget). The full build was precached until 2026-10: ~2.2 MB gz of JS plus every font face, downloaded in the background by every first-time visitor (SvelteKit registers the worker for everyone, as `type: 'module'`) and again after every deploy — for no offline gain, since HTML is never cached and every offline navigation lands on `/offline` anyway.
 2. **HTML + `__data.json`: network-only, all routes, no exceptions.** Every HTML response is personalized (palette `transformPageChunk`); `__data.json` carries root-layout session data. Offline navigation ⇒ precached `/offline`.
@@ -50,6 +50,18 @@ On iOS there is no sound wrapper at all: **the installed PWA is the iOS app.**
 - **What counts as unsaved** (`reload-readiness.ts`; focus says nothing about it): `unsaved` when an editor cancels `beforeunload`, which is how `guardUnsavedChanges` and the desk panels already hold a page; `unknown` when a field someone edited is still on the page and no editor answers for it. Both wait for the user. An editor opts in by cancelling `beforeunload` until its save is confirmed. Its handler also runs when the tab is only asked, so it may save but must not tear anything down. A page that saved without such a guard is asked about once too often, never once too few.
 - **Outside this rule:** the kill switch, and SvelteKit's own reload when a chunk of the old build is gone. A guarded editor still gets the browser's leave prompt there; unguarded text does not.
 - `version.pollInterval: 5 min` (`sveltekit()` options) powers `updated.current` from `$app/state`, hidden tabs included; focus, visibility and a failed navigation check at once, a plain in-app navigation does not. A visible tab learns of a deploy within 5 minutes (12 checks per tab-hour instead of 60), so Tier 2 can come 35 minutes after it (`scripts/perf/update-detection-probe.ts`).
+
+## The offline Desk
+
+The Desk on this device keeps its documents in a folder, so it needs the site only for its code. "Make available offline" there has the worker store that code; from then on the Desk's address opens without a connection (`#lib/pwa/offline-desk-copy.ts`).
+
+- **What is stored:** the prerendered `/offline` page once more, which draws `LocalDesk` without the rest of the site when it answers for the Desk's address, and the hashed files it can ever load, editors and backup dialog included. `scripts/build/offline-desk-files.ts` reads them from the client build and writes the list into the worker of the same build, so nobody keeps it by hand; the build stops when the list grows past `MAX_BYTES`. Fonts are not in it: without them the measured system faces show. Contract rule 2 stands: no rendered page and no `__data.json` is ever stored.
+- **Ready means complete.** The page is stored last, and the interface asks the cache, not a flag. A copy that fails is removed. A page that names a file of another release is refused, so two releases never mix.
+- **Updates.** A new worker renews an existing copy while it installs, reusing files that did not change. If that fails, the release still installs and the earlier copy still opens. One earlier copy is kept, because a tab that held on to unsaved work through the update still loads its parts from there. The offline page itself never reloads for an update.
+- **Cost.** Static files only, and only for browsers that asked: the whole list once, then what a release changed. Nothing runs on a server.
+- **Limits.** Signing out and clearing site data remove the copy and the remembered folder, never the folder's files; the Desk then has to be opened online once. Safari may drop what a site stored after seven days of use without a visit to it. The account's Desk and the demo need a connection.
+
+Checked by `tests/browser/desk-offline.spec.ts` (production build, real worker) and `src/lib/pwa/service-worker.test.ts`.
 
 ## Web push contract
 
