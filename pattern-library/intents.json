@@ -2006,5 +2006,15 @@
 		"stop the calculation at once and tell me if my text already went out",
 		"Ollama or OpenAI switch, on-device versus hosted inference, Private Cloud Compute",
 		"privacy prompt per task, cloud processing opt-in, bring your own compute, usage preview"
+	],
+	"voice-input": [
+		"typing long messages on a phone is slow, let me talk instead",
+		"press a button, speak and get words I can still correct",
+		"my microphone recording must not go to Google without asking me",
+		"turn what I say into written words without paying for a service",
+		"dictation works on my laptop but does nothing on the iPhone",
+		"somebody ran up our bill by recording all day",
+		"webkitSpeechRecognition, Whisper, Deepgram, AssemblyAI, voice typing, hands hurt",
+		"talk to the chatbot, speak a note, say it in German"
 	]
 }

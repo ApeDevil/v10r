@@ -104,6 +104,7 @@ _What each check covers and its current result (generated ledger)._
 
 **Referenced by**
 
+- [Voice input](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/voice-input.md)
 - [Portable workspace](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/portable-workspace.md)
 
 

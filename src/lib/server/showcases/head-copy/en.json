@@ -309,6 +309,10 @@
 		"use": "People want to listen instead of read, or cannot read well.",
 		"first": "Press play next to the first heading."
 	},
+	"/showcases/voice-input": {
+		"use": "People would rather speak than type, or typing is hard for them.",
+		"first": "Press Check this browser, then Dictate."
+	},
 	"/showcases/cycle/form": {
 		"title": "A form on its way",
 		"see": "What happens between pressing a button in a form and seeing the answer.",

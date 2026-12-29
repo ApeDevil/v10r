@@ -80,6 +80,7 @@ _What each check covers and its current result (generated ledger; proven = every
 
 **Referenced by**
 
+- [Voice input](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/voice-input.md)
 - [Bot decision & abuse audit](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/bot-decision-audit.md)
 - [Pageview collector hook](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/pageview-collector.md)
 - [Resource Entitlement](resource-entitlement.md)
