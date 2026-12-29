@@ -1,17 +1,33 @@
-/**
- * Paraglide v2 message functions accept an options bag with `locale` to
- * override the ambient resolution per call. Index access by string key is
- * narrowed with a runtime check + sensible fallback.
- */
-
 import * as m from '#lib/paraglide/messages.js';
 import type { NotificationParams } from '#lib/server/db/schema/notifications/notifications.ts';
 
 type AnyMessageFn = (params?: Record<string, unknown>, options?: { locale?: string }) => string;
 
+const NOTIFICATION_MESSAGES = {
+	notif_mention: m.notif_mention,
+	notif_comment: m.notif_comment,
+	notif_system: m.notif_system,
+	notif_success: m.notif_success,
+	notif_security: m.notif_security,
+	notif_follow: m.notif_follow,
+	notif_custom: m.notif_custom,
+	notif_digest_subject: m.notif_digest_subject,
+	notif_digest_intro: m.notif_digest_intro,
+	notif_push_mention: m.notif_push_mention,
+	notif_push_comment: m.notif_push_comment,
+	notif_push_system: m.notif_push_system,
+	notif_push_security: m.notif_push_security,
+	notif_tribe_hidden: m.notif_tribe_hidden,
+	notif_tribe_removed: m.notif_tribe_removed,
+	notif_tribe_restored: m.notif_tribe_restored,
+	notif_tribe_appeal_rejected: m.notif_tribe_appeal_rejected,
+	notif_tribe_child_safety: m.notif_tribe_child_safety,
+	tribe_follow_notice: m.tribe_follow_notice,
+	tribe_follow_notice_unnamed: m.tribe_follow_notice_unnamed,
+} as unknown as Record<string, AnyMessageFn | undefined>;
+
 export function renderNotification(messageKey: string, params: NotificationParams, locale: string): string {
-	const registry = m as unknown as Record<string, AnyMessageFn | undefined>;
-	const fn = registry[messageKey];
+	const fn = Object.hasOwn(NOTIFICATION_MESSAGES, messageKey) ? NOTIFICATION_MESSAGES[messageKey] : undefined;
 	if (typeof fn !== 'function') {
 		// Unknown key — surface the key so the missing translation is visible.
 		return messageKey;
