@@ -5,8 +5,8 @@ draft: true
 # Tribe
 
 A small community around one thing in an app: a pattern, an article, a recipe. This document is
-the contract that the pieces of program #648 build on. The tables, types, input schemas and the
-discussion exist; the interface and the other actions do not yet.
+the contract that the pieces of program #648 build on. The tables, types, input schemas, discussion,
+age levels and following exist; the drawer and the other actions do not yet.
 
 | Owner of the fact | Where |
 |---|---|
