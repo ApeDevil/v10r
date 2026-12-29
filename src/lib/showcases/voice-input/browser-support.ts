@@ -3,7 +3,7 @@ import { DICTATION_LANGUAGES, dictationLanguageFor } from '#lib/voice-input/dict
 import { pathOffers, pathWithoutAsking } from '#lib/voice-input/path-choice.ts';
 import { type SiteServiceOptions, siteServicePath } from '#lib/voice-input/site-service.ts';
 import type { PathAvailability, TranscriptionPathId } from '#lib/voice-input/transcription-path.ts';
-import type { VoiceInputPreference } from '#lib/voice-input/voice-input-preference.ts';
+import { storedVoiceInputPreference } from '#lib/voice-input/voice-input-preference.ts';
 
 export interface BrowserSupport {
 	languages: Array<{ name: string; availability: Partial<Record<TranscriptionPathId, PathAvailability>> }>;
@@ -16,7 +16,7 @@ export async function browserSupport(
 	browser: Window & SiteServiceOptions['browser'],
 	siteServiceOffered: boolean,
 	pageLanguage: string,
-	preference: VoiceInputPreference,
+	preference = storedVoiceInputPreference(),
 ): Promise<BrowserSupport> {
 	const paths = [
 		...browserTranscriptionPaths(browser),

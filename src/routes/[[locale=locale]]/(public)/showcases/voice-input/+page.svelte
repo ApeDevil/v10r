@@ -6,7 +6,6 @@ import Button from '#lib/components/primitives/button/Button.svelte';
 import { Textarea } from '#lib/components/primitives/textarea/index.ts';
 import type { BrowserSupport } from '#lib/showcases/voice-input/browser-support.ts';
 import { accountShellOf } from '#lib/state/account-shell.svelte.ts';
-import type { PathAvailability, TranscriptionPathId } from '#lib/voice-input/transcription-path.ts';
 import type { VoiceInputState } from '#lib/voice-input/voice-input.ts';
 import { page } from '$app/state';
 
@@ -24,19 +23,6 @@ let support = $state.raw<BrowserSupport>();
 
 const dictating = $derived(phase === 'listening' || phase === 'finishing');
 
-const paths = $derived<Array<{ id: TranscriptionPathId; name: string; audio: string; starts: string }>>([
-	{ id: 'on-device', name: copy.device_name, audio: copy.device_audio, starts: copy.device_starts },
-	{ id: 'browser-service', name: copy.service_name, audio: copy.service_audio, starts: copy.service_starts },
-	{ id: 'site-service', name: copy.site_name, audio: copy.site_audio, starts: copy.site_starts },
-]);
-
-const availabilityCopy = $derived<Record<PathAvailability, string>>({
-	ready: copy.state_ready,
-	downloadable: copy.state_downloadable,
-	downloading: copy.state_downloading,
-	unavailable: copy.state_unavailable,
-});
-
 async function dictate() {
 	missing = false;
 	try {
@@ -53,15 +39,11 @@ async function check() {
 	missing = false;
 	checking = true;
 	try {
-		const [{ browserSupport }, { storedVoiceInputPreference }] = await Promise.all([
-			import('#lib/showcases/voice-input/browser-support.ts'),
-			import('#lib/voice-input/voice-input-preference.ts'),
-		]);
+		const { browserSupport } = await import('#lib/showcases/voice-input/browser-support.ts');
 		support = await browserSupport(
 			window,
 			accountShellOf(page.data).session?.transcriptionOffered === true,
 			document.documentElement.lang,
-			storedVoiceInputPreference(),
 		);
 	} catch {
 		missing = true;
@@ -76,8 +58,8 @@ async function check() {
 		<p class="lede">{copy.lede}</p>
 
 		<section class="part" aria-labelledby="dictate">
-			<h2 id="dictate">{copy.try_heading}</h2>
-			<p>{copy.try_body}</p>
+			<h2 id="dictate">{copy.tryHeading}</h2>
+			<p>{copy.tryBody}</p>
 			<Card>
 				<div class="composer">
 					<Textarea bind:value={text} bind:ref={field} aria-label={copy.field} rows={4} />
@@ -94,28 +76,28 @@ async function check() {
 		</section>
 
 		<section class="part" aria-labelledby="paths">
-			<h2 id="paths">{copy.paths_heading}</h2>
-			<p>{copy.paths_body}</p>
+			<h2 id="paths">{copy.pathsHeading}</h2>
+			<p>{copy.pathsBody}</p>
 			<div>
 				<Button variant="outline" onclick={check} disabled={checking}>{copy.check}</Button>
 			</div>
 			<p role="status" class="next" data-next={support?.next}>
-				{#if checking}{copy.checking}{:else if support}{copy[`next_${support.next}`]}{/if}
+				{#if checking}{copy.checking}{:else if support}{copy.next[support.next]}{/if}
 			</p>
 			<ol class="paths">
-				{#each paths as path (path.id)}
+				{#each copy.paths as path (path.id)}
 					<li data-path={path.id}>
 						<Card>
 							<h3>{path.name}</h3>
 							<dl>
-								<dt>{copy.audio_label}</dt>
+								<dt>{copy.audioLabel}</dt>
 								<dd>{path.audio}</dd>
-								<dt>{copy.starts_label}</dt>
+								<dt>{copy.startsLabel}</dt>
 								<dd>{path.starts}</dd>
 								{#each support?.languages ?? [] as language (language.name)}
 									{@const availability = language.availability[path.id] ?? 'unavailable'}
 									<dt>{language.name}</dt>
-									<dd data-availability={availability}>{availabilityCopy[availability]}</dd>
+									<dd data-availability={availability}>{copy.availability[availability]}</dd>
 								{/each}
 							</dl>
 						</Card>
