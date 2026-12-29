@@ -445,6 +445,7 @@ For *translation* vocabulary (en/de/ru term lock, voice per locale) see
 | The youngest age something suits | an **age level** (`AGE_LEVELS`): the author's, the **community age level**, and the **effective** one, the higher of both; members cast an **age vote** | `age rating` in code, `badge`, `child-safe` |
 | What hides, restores or settles something reported, and why | a **tribe decision** (`tribe.decision`); its author may **appeal** | `verdict`, `strike`, `sanction` |
 | Getting a notice when a tribe has news | tribe **follow** (`tribe.follow`); not the turn inspector's `follow` | `subscribe`, `watch` |
+| What a page places on a seed to open its tribe | a **tribe entry** (`TribeEntry`), which opens the **tribe drawer** (`TribeDrawer`) | `widget`, `launcher`, `panel` (the Desk's) |
 | Everything one tribe shows when it is opened | a **tribe opening** (`TribeOpening`) | `snapshot`, `bootstrap` |
 
 Two of these deserve their reasoning spelled out, because the losing name looked fine:
