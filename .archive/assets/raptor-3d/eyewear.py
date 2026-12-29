@@ -67,14 +67,14 @@ class Design:
 
 DESIGNS = {
     "Wayfarer": Design(
-        soft([(17.8, 66.5), (21, 71.6), (29, 73.8), (40, 74.6), (50, 73.9), (58.6, 71.4), (62.6, 65.4), (62.6, 53.6), (58.8, 41.4), (51, 34.6),
-              (40, 32.6), (30, 35.4), (22.6, 45.4), (18.4, 57.6)]),
+        soft([(17.8, 66.5), (21, 71.6), (29, 73.8), (40, 74.6), (50, 73.9), (58.6, 71.4), (62.6, 65.4), (62.8, 53.2), (59.8, 40.6), (52.4, 33.4),
+              (40.4, 31.4), (29.2, 34.2), (22.2, 45), (18.4, 57.6)]),
         drawn_half([
             [(0, 73.4), (9, 73.8), (17, 76.2), (27, 78.8), (38, 80.2), (48, 80), (58.6, 78.4), (67.2, 76.2), (75.2, 73.8)],
             [(75.2, 73.8), (75.6, 69), (75.2, 63.4)],
-            [(75.2, 63.4), (72.4, 61.2), (70.6, 57), (69.2, 50.6), (67.2, 43.6), (63.6, 36.2), (58, 30.6), (49.4, 27.4), (40.2, 26.8), (31.4, 29),
+            [(75.2, 63.4), (72.4, 61.2), (70.6, 57), (69.2, 50.6), (67.2, 43.6), (64.4, 36), (58.8, 30.2), (49.4, 27.4), (40.2, 26.8), (31.4, 29),
              (25, 34), (19.8, 41.4), (15.2, 50), (11, 57), (6.6, 61.2), (0, 62.6)]]),
-        5.4, (73.2, 68.5), 8.4, [(0, 5.3, 2.2), (0.3, 5.2, 2.0), (0.6, 4.5, 1.8), (0.8, 4.4, 1.8), (0.94, 4.7, 1.9), (1, 3.6, 1.7)]),
+        5.4, (73.2, 68.5), 8.4, [(0, 5.3, 2.2), (0.3, 5.2, 2.0), (0.6, 4.5, 1.8), (0.8, 4.3, 1.8), (0.92, 4.7, 1.9), (0.965, 4.5, 1.85), (0.985, 3.7, 1.7), (0.996, 2.5, 1.5), (1, 1.7, 1.3)]),
 }
 
 
@@ -255,12 +255,12 @@ def temple_path(design, head):
     start = float(front(hy, hz)) + design.joint
     low = PchipInterpolator(*zip(*[(k, h) for k, h, _ in design.temple]))
     thin = PchipInterpolator(*zip(*[(k, t) for k, _, t in design.temple]))
-    s = np.linspace(0, 1, 90)
+    s = np.r_[np.linspace(0, 0.95, 90), np.linspace(0.956, 1, 16)]
     (rest_x, rest_z), (tip_x, tip_z) = ((np.array(p) - SEAT[::2]) / SCALE for p in (REST, TIP))
     x = np.interp(s, [0, 0.80, 0.9, 1], [start, rest_x, (rest_x + tip_x) / 2, tip_x])
-    bend = np.clip((s - 0.74) / 0.26, 0, 1)
-    z = hz - (hz - rest_z) * np.clip(s / 0.80, 0, 1) - (rest_z - tip_z) * bend ** 1.7
-    x = x - 3.0 * bend ** 3
+    bend = np.clip((s - 0.66) / 0.34, 0, 1)
+    z = hz - (hz - rest_z) * np.clip(s / 0.80, 0, 1) - (rest_z - tip_z) * bend ** 2
+    x, z = (gaussian_filter1d(k, 3, mode="nearest") for k in (x - 3.0 * bend ** 3, z))
     y = np.full_like(s, 0.0)
     for i, (px, pz) in enumerate(zip(x, z)):
         reach = np.arange(20, 75, 0.25)
@@ -379,7 +379,7 @@ def fitted(name, head):
     d = DESIGNS[name]
     path, tall, thin = temple_path(d, head)
     arm_of = lambda p: loft(p, tall, thin, (0, 0, 1), 6.0, 48)
-    path = settled(resting(settled(path, arm_of, head), arm_of, head), arm_of, head, 0.1)
+    path = settled(resting(settled(path, arm_of, head), arm_of, head), arm_of, head, 0.4)
     arm, joint, metal = arm_of(path), fused(hinge(d)), fused(studs(d, path, thin))
     v, f, uv = pane(d.lens, d.lens_thick, d.lens_ahead)
     parts, uvs = {"Front": (*plate(d), "Acetate")}, {}

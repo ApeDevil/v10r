@@ -153,6 +153,7 @@ def dress(bones, teeth, kinds, head):
     worn = {
         "Acetate": plain("BlackAcetate", (0.0065, 0.006, 0.006), 0.17, coat=0.7)[0],
         "Metal": plain("Steel", (0.62, 0.62, 0.64), 0.18, 1.0)[0],
+        "Lettering": plain("SatinSilver", (0.78, 0.77, 0.74), 0.42, 0.6)[0],
         "Lens": dark_lens(head),
     }
     for name, kind in kinds.items():

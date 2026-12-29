@@ -163,7 +163,7 @@ def wordmark(name, spot, turned, home):
     """The lettering as slim raised metal that follows the arm. It reads the right way round on both sides."""
     text = bpy.data.curves.new(name, "FONT")
     text.body, text.font = WORDMARK, bpy.data.fonts.load(FONT, check_existing=True)
-    text.size, text.extrude, text.bevel_depth, text.bevel_resolution, text.resolution_u = LETTERS, 0.12, 0.05, 1, 6
+    text.size, text.extrude, text.resolution_u = LETTERS, 0.14, 8
     text.align_y = "CENTER"
     flat = bpy.data.objects.new(name, text)
     scene.collection.objects.link(flat)
@@ -209,7 +209,7 @@ for design, pair in raw["eyewear"].items():
         o.hide_render = o.hide_viewport = design != CHOSEN
     for side in "RL":
         o = wordmark(f"{design}.Wordmark.{side}", pair["wordmark"], side == "R", home)
-        kinds[o.name] = "Metal"
+        kinds[o.name] = "Lettering"
         o.hide_render = o.hide_viewport = design != CHOSEN
     for side, way in (("R", 1), ("L", -1)):
         lens = raw["eyewear"][design]["parts"][f"Lens.{side}"][0]
