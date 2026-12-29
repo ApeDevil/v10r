@@ -33,6 +33,14 @@ describe('messageOf', () => {
 		expect(body).toContain(renderNotification('notif_security_advice', {}, locale));
 		expect(body).not.toMatch(/https?:|www\./);
 	});
+
+	it('adds no account advice to an urgent notice about something else', () => {
+		const text = renderNotification('notif_tribe_child_safety', {}, 'en');
+		expect(messageOf({ ...item('notif_tribe_child_safety'), type: 'security' }, 'en')).toEqual({
+			subject: text,
+			body: text,
+		});
+	});
 });
 
 describe('renderDigest', () => {

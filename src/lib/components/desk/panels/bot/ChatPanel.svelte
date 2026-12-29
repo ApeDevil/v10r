@@ -311,6 +311,7 @@ $effect(() => {
 						catalogSources={citedCatalogSources(traceOf(message))}
 						turnError={(message as { metadata?: { turnError?: TurnError } }).metadata?.turnError}
 						inspectHref={inspectPath && localizeHref(inspectPath)}
+						unfinished={isLoading && message === messages.at(-1)}
 					/>
 					{#if message.role === 'assistant' && session}
 						{@const proposal = getProposalForMessage(message)}

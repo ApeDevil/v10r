@@ -22,6 +22,11 @@ import {
 	notif_security_subject,
 	notif_success,
 	notif_system,
+	notif_tribe_appeal_rejected,
+	notif_tribe_child_safety,
+	notif_tribe_hidden,
+	notif_tribe_removed,
+	notif_tribe_restored,
 	tribe_follow_notice,
 	tribe_follow_notice_unnamed,
 } from '#lib/paraglide/messages.js';
@@ -53,6 +58,11 @@ export const NOTIFICATION_MESSAGES = {
 	notif_push_follow,
 	tribe_follow_notice,
 	tribe_follow_notice_unnamed,
+	notif_tribe_hidden,
+	notif_tribe_removed,
+	notif_tribe_restored,
+	notif_tribe_appeal_rejected,
+	notif_tribe_child_safety,
 };
 
 export type NotificationMessageKey = keyof typeof NOTIFICATION_MESSAGES;

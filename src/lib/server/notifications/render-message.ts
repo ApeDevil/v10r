@@ -21,7 +21,7 @@ export function renderNotification(messageKey: string, params: NotificationParam
 }
 
 /**
- * One notification as a channel message. A security notice says what happened and what to do; it
+ * One notification as a channel message. A security notice about the reader's own account says what happened and what to do; it
  * names no link, because a message that asks to be clicked cannot be told from a forged one.
  */
 export function messageOf(
@@ -29,7 +29,7 @@ export function messageOf(
 	locale: string,
 ): { subject: string; body: string } {
 	const text = renderNotification(messageKey, messageParams, locale);
-	if (type !== 'security') return { subject: text, body: text };
+	if (type !== 'security' || !messageKey.startsWith('notif_security')) return { subject: text, body: text };
 	return {
 		subject: renderNotification('notif_security_subject', {}, locale),
 		body: `${text} ${renderNotification('notif_security_advice', {}, locale)}`,

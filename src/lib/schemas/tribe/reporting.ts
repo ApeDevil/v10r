@@ -14,11 +14,16 @@ const rowIdSchema = v.pipe(v.string(), v.maxLength(32), v.regex(/^[a-z]{3}_[0-9a
 const plainText = (maxLength: number) =>
 	v.pipe(v.string(), unixLineBreaks(), v.trim(), v.minLength(1), v.maxLength(maxLength), textBlock());
 
+const postTargetSchema = v.object({ kind: v.literal('post'), postId: rowIdSchema });
+const critiqueTargetSchema = v.object({ kind: v.literal('critique'), ratingId: rowIdSchema });
+
 export const tribeReportTargetSchema = v.variant('kind', [
 	v.object({ kind: v.literal('seed') }),
-	v.object({ kind: v.literal('post'), postId: rowIdSchema }),
-	v.object({ kind: v.literal('critique'), ratingId: rowIdSchema }),
+	postTargetSchema,
+	critiqueTargetSchema,
 ]);
+
+export const decisionNoticeQuerySchema = v.variant('kind', [postTargetSchema, critiqueTargetSchema]);
 
 export const fileTribeReportSchema = v.object({
 	seed: tribeSeedSchema,
@@ -48,5 +53,6 @@ export const decideReportSchema = v.pipe(
 );
 
 export type FileTribeReportInput = v.InferOutput<typeof fileTribeReportSchema>;
+export type DecisionNoticeQuery = v.InferOutput<typeof decisionNoticeQuerySchema>;
 export type AppealDecisionInput = v.InferOutput<typeof appealDecisionSchema>;
 export type DecideReportInput = v.InferOutput<typeof decideReportSchema>;
