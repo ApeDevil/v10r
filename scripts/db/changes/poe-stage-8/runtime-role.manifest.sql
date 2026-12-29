@@ -34,7 +34,8 @@ RESET client_min_messages;
 CREATE TEMP TABLE runtime_schema (schema_name text PRIMARY KEY);
 INSERT INTO runtime_schema VALUES
 	('admin'), ('ai'), ('analytics'), ('auth'), ('blog'), ('dbops'), ('desk'), ('feedback'), ('image'), ('jobs'),
-	('mcp'), ('name_check'), ('notifications'), ('personalization'), ('retrieval'), ('showcase');
+	('mcp'), ('name_check'), ('notifications'), ('personalization'), ('retrieval'), ('showcase'),
+	('tribe');
 
 CREATE TEMP TABLE runtime_manifest (relation text PRIMARY KEY, privileges text NOT NULL);
 INSERT INTO runtime_manifest (relation, privileges) VALUES
@@ -143,7 +144,15 @@ INSERT INTO runtime_manifest (relation, privileges) VALUES
 	('showcase.range_booking', 'SELECT,INSERT,UPDATE,DELETE'),
 	('showcase.temporal_record', 'SELECT,INSERT,UPDATE,DELETE'),
 	('showcase.type_specimen', 'SELECT,INSERT,UPDATE,DELETE'),
-	('showcase.type_specimen_history', 'SELECT,INSERT,UPDATE,DELETE');
+	('showcase.type_specimen_history', 'SELECT,INSERT,UPDATE,DELETE'),
+	('tribe.age_vote', 'SELECT,INSERT,UPDATE,DELETE'),
+	('tribe.decision', 'SELECT,INSERT,UPDATE,DELETE'),
+	('tribe.follow', 'SELECT,INSERT,UPDATE,DELETE'),
+	('tribe.member', 'SELECT,INSERT,UPDATE,DELETE'),
+	('tribe.post', 'SELECT,INSERT,UPDATE,DELETE'),
+	('tribe.rating', 'SELECT,INSERT,UPDATE,DELETE'),
+	('tribe.report', 'SELECT,INSERT,UPDATE,DELETE'),
+	('tribe.tribe', 'SELECT,INSERT,UPDATE,DELETE');
 
 CREATE TEMP TABLE runtime_sequence (sequence_name text PRIMARY KEY);
 INSERT INTO runtime_sequence VALUES
