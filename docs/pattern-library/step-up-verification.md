@@ -38,7 +38,6 @@ TOTP or a backup code re-verifies the signed-in user right before a sensitive ac
 - `src/lib/server/auth/step-up.ts` — stampStepUp / requireStepUp: Redis freshness stamp with a per-instance memory copy ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/auth/step-up.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/auth/step-up.ts))
 - `src/lib/components/composites/step-up-dialog/` ([GitHub](https://github.com/ApeDevil/v10r/tree/main/src/lib/components/composites/step-up-dialog) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/tree/main/src/lib/components/composites/step-up-dialog))
 - `src/lib/server/auth/index.ts` — STEP_UP_REQUIRED_PATHS: the library endpoints the gate covers, the one returning the TOTP secret included ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/auth/index.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/auth/index.ts))
-- `src/lib/server/auth/ways-in.ts` — wayInChangeStanding: which proof an account must show before its ways in change ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/auth/ways-in.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/auth/ways-in.ts))
 - `src/lib/server/auth/single-use-totp.ts` — Better Auth accepts a code again while its window lasts; this claims it first ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/auth/single-use-totp.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/auth/single-use-totp.ts))
 
 ## Evidence

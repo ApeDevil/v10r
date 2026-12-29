@@ -774,12 +774,12 @@ A mail outage can never block a security event from being recorded.
 
 Route `/account/security` (a Card link from `/account`):
 
-- **Passkeys** — list / add / rename, **client-call-driven + `refreshAll`**, not Superforms; removal is a form action. Deliberate: matches the login/verify client-call precedent (the WebAuthn ceremony is a browser API call, not a form post).
+- **Passkeys** — list / add / rename, **client-call-driven + `refreshAll`**, not Superforms. Deliberate: matches the login/verify client-call precedent (the WebAuthn ceremony is a browser API call, not a form post).
 - **TOTP enroll** — `enable()` → `totpURI` + backup codes shown **once** → QR via `POST /api/account/two-factor/qr` (server-rendered with the existing `qrSvg()`) → `verifyTotp` confirm → `getSession({ disableCookieCache: true })` → `refreshAll`.
 
 > **`enable()` is not idempotent** — re-calling rotates the secret until the first code is verified, then it is refused. The UI locks the button to prevent an accidental re-roll.
 
-- **Recovery codes and linked providers** — form actions; `/unlink-account` and `/passkey/delete-passkey` are disabled endpoints, because only the actions protect the last way in. Rules: [security/account-recovery.md](./security/account-recovery.md).
+- **Recovery codes, linked providers, removals** — form actions; only they protect the last way in, so `/unlink-account` and `/passkey/delete-passkey` are disabled. Rules: [account recovery](./security/account-recovery.md).
 
 A dismissable **enrollment nudge** (sessionStorage, shown when the user has 0 passkeys) lives on the dashboard. In-flow prompts vastly outperform settings-only adoption.
 

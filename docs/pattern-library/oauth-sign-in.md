@@ -43,7 +43,7 @@ Sign-in via OAuth 2.0 providers, GitHub and Google, configured as Better Auth so
 _What each check covers and its current result (generated ledger)._
 
 - db-test `src/lib/server/auth/oauth-sign-in.pglite.test.ts` — verifies (passed, current) · covers answer-belongs-to-browser, return-stays-on-site, link-only-from-inside (partly), tokens-encrypted (partly), identity-scopes-only · claims: The callback refuses a made-up or replayed state and a different browser; a return address on another site is refused; a provider sign-in never enters an existing account by its matching address; the provider token is stored encrypted. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/auth/oauth-sign-in.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/auth/oauth-sign-in.pglite.test.ts))
-- db-test `src/lib/server/auth/ways-in.pglite.test.ts` (5 selected test groups) — verifies (passed, current) · covers link-only-from-inside · claims: A provider is linked only from the signed-in account, and the last way in besides email cannot be removed. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/auth/ways-in.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/auth/ways-in.pglite.test.ts))
+- db-test `src/lib/server/auth/ways-in.pglite.test.ts` (2 selected test groups) — verifies (passed, current) · covers link-only-from-inside · claims: The last way in besides email cannot be removed. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/auth/ways-in.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/auth/ways-in.pglite.test.ts))
 
 ## Proof
 
@@ -53,7 +53,7 @@ _What each check covers and its current result (generated ledger)._
 
 - `answer-belongs-to-browser` [verified] The provider’s answer counts only in the browser that started, with the state it was given, and once.
 - `return-stays-on-site` [verified] A return address on another site is refused.
-- `link-only-from-inside` [verified] A provider account joins an existing one only from inside that account after a fresh sign-in; a matching email address is never enough.
+- `link-only-from-inside` [verified] A provider account joins an existing one only from inside it, never by a matching email address.
 - `tokens-encrypted` [partially verified] The provider’s tokens are stored encrypted.
 - `identity-scopes-only` [verified] The request asks for identity scopes and nothing else.
 

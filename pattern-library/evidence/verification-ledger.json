@@ -2298,19 +2298,17 @@
 			"record": "agent-skills",
 			"kind": "unit-test",
 			"lane": "vitest",
-			"result": "failed",
+			"result": "passed",
 			"counts": {
-				"passed": 0,
-				"failed": 1,
+				"passed": 1,
+				"failed": 0,
 				"expectedFailures": 0,
 				"unexpectedPasses": 0,
 				"skipped": 0,
 				"missing": 0
 			},
 			"missing": [],
-			"failures": [
-				"committed skills/ tree > matches the registry (run bun run skills:build) and is spec-valid: v10r-architecture-selection/SKILL.md: expected '---\\nname: v10r-architecture-selectio…' to be '---\\nname: v10r-architecture-selectio…' // Object.is equality"
-			],
+			"failures": [],
 			"covers": [
 				{
 					"invariant": "skills-generated-gated"
@@ -2331,7 +2329,7 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-29T15:06:37.863Z",
+			"executedAt": "2026-12-29T15:20:36.191Z",
 			"contentIdentity": "4ef464159bb74e6f64cf9159f7162360",
 			"packages": {},
 			"invariantDigests": {
@@ -2342,7 +2340,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "a8975bb5-8482-442b-b27e-3df8d7374239"
+			"run": "23abcd28-c946-4184-8135-e15a359bd909"
 		},
 		{
 			"evidence": "agent-skills/renderer",
@@ -23037,7 +23035,7 @@
 			"lane": "vitest",
 			"result": "passed",
 			"counts": {
-				"passed": 5,
+				"passed": 8,
 				"failed": 0,
 				"expectedFailures": 0,
 				"unexpectedPasses": 0,
@@ -23064,21 +23062,21 @@
 					"pglite"
 				]
 			},
-			"executedAt": "2026-12-29T15:06:37.863Z",
-			"contentIdentity": "9a6702969d7ab7361141b1cd61c627b2",
+			"executedAt": "2026-12-29T15:22:07.090Z",
+			"contentIdentity": "bf0ece046de083638180138c2aed2dd6",
 			"packages": {
 				"@electric-sql/pglite": "0.3.15",
 				"better-auth": "1.7.28",
 				"drizzle-orm": "0.45.2"
 			},
 			"invariantDigests": {
-				"oauth-sign-in#link-only-from-inside": "dc367b957a0695c3"
+				"oauth-sign-in#link-only-from-inside": "90c7995eb0aab607"
 			},
 			"provenance": {
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "a8975bb5-8482-442b-b27e-3df8d7374239"
+			"run": "ab836ba9-14db-4701-b8c1-087726703052"
 		},
 		{
 			"evidence": "oauth-sign-in/oauth-sign-in",
@@ -23128,7 +23126,7 @@
 					"pglite"
 				]
 			},
-			"executedAt": "2026-12-29T15:06:37.863Z",
+			"executedAt": "2026-12-29T15:22:07.090Z",
 			"contentIdentity": "0d07796868e7b44534e426ab4ab36684",
 			"packages": {
 				"@electric-sql/pglite": "0.3.15",
@@ -23138,7 +23136,7 @@
 			"invariantDigests": {
 				"oauth-sign-in#answer-belongs-to-browser": "1f65d49bad29a05f",
 				"oauth-sign-in#return-stays-on-site": "f25bcc6752bce6dc",
-				"oauth-sign-in#link-only-from-inside": "dc367b957a0695c3",
+				"oauth-sign-in#link-only-from-inside": "90c7995eb0aab607",
 				"oauth-sign-in#tokens-encrypted": "155ff8570c960764",
 				"oauth-sign-in#identity-scopes-only": "823cf0a666ae4f9b"
 			},
@@ -23146,7 +23144,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "a8975bb5-8482-442b-b27e-3df8d7374239"
+			"run": "ab836ba9-14db-4701-b8c1-087726703052"
 		},
 		{
 			"evidence": "object-storage-adapter/signed-headers",
@@ -23712,7 +23710,7 @@
 			"lane": "vitest",
 			"result": "passed",
 			"counts": {
-				"passed": 5,
+				"passed": 4,
 				"failed": 0,
 				"expectedFailures": 0,
 				"unexpectedPasses": 0,
@@ -23735,8 +23733,8 @@
 					"pglite"
 				]
 			},
-			"executedAt": "2026-12-29T15:06:37.863Z",
-			"contentIdentity": "506d9f4be5ff3eaed14b9738873df265",
+			"executedAt": "2026-12-29T15:22:07.090Z",
+			"contentIdentity": "9c93641928b387ebb5e6bdee18c05d80",
 			"packages": {
 				"@electric-sql/pglite": "0.3.15",
 				"better-auth": "1.7.28",
@@ -23747,7 +23745,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "a8975bb5-8482-442b-b27e-3df8d7374239"
+			"run": "ab836ba9-14db-4701-b8c1-087726703052"
 		},
 		{
 			"evidence": "passwordless-auth/email-sign-in",
@@ -23994,35 +23992,17 @@
 			"record": "pattern-index",
 			"kind": "unit-test",
 			"lane": "vitest",
-			"result": "failed",
+			"result": "passed",
 			"counts": {
-				"passed": 795,
-				"failed": 17,
+				"passed": 812,
+				"failed": 0,
 				"expectedFailures": 0,
 				"unexpectedPasses": 0,
 				"skipped": 0,
 				"missing": 0
 			},
 			"missing": [],
-			"failures": [
-				"multi-client-core reads the same on every surface > maturity and health: expected '---\\ntitle: \"Multi-client core\"\\ndesc…' to contain '**Maturity (derived):** implemented (…'",
-				"middleware-hook-chain reads the same on every surface > maturity and health: expected '---\\ntitle: \"Middleware hook chain\"\\n…' to contain '**Maturity (derived):** implemented (…'",
-				"testing-infrastructure reads the same on every surface > maturity and health: expected '---\\ntitle: \"Testing infrastructure\"\\…' to contain '**Maturity (derived):** implemented (…'",
-				"mcp-authorization reads the same on every surface > maturity and health: expected '---\\ntitle: \"MCP authorization\"\\ndesc…' to contain '**Maturity (derived):** implemented (…'",
-				"auth-forms reads the same on every surface > maturity and health: expected '---\\ntitle: \"Auth forms\"\\ndescription…' to contain '**Maturity (derived):** demonstrated …'",
-				"translated-messages reads the same on every surface > maturity and health: expected '---\\ntitle: \"Translated messages\"\\nde…' to contain '**Maturity (derived):** implemented (…'",
-				"locale-formatting reads the same on every surface > maturity and health: expected '---\\ntitle: \"Formatting & CLDR plural…' to contain '**Maturity (derived):** implemented (…'",
-				"database-bootstrap-seed reads the same on every surface > maturity and health: expected '---\\ntitle: \"Database bootstrap and s…' to contain '**Maturity (derived):** implemented (…'",
-				"passwordless-auth reads the same on every surface > maturity and health: expected '---\\ntitle: \"Passwordless auth\"\\ndesc…' to contain '**Maturity (derived):** implemented (…'",
-				"oauth-sign-in reads the same on every surface > maturity and health: expected '---\\ntitle: \"OAuth sign-in\"\\ndescript…' to contain '**Maturity (derived):** implemented (…'",
-				"route-guards reads the same on every surface > maturity and health: expected '---\\ntitle: \"Route guards & per-route…' to contain '**Maturity (derived):** implemented (…'",
-				"passkeys reads the same on every surface > maturity and health: expected '---\\ntitle: \"Passkeys\"\\ndescription: …' to contain '**Maturity (derived):** implemented (…'",
-				"step-up-verification reads the same on every surface > maturity and health: expected '---\\ntitle: \"Step-up verification\"\\nd…' to contain '**Maturity (derived):** implemented (…'",
-				"cross-device-sign-in reads the same on every surface > maturity and health: expected '---\\ntitle: \"Cross-device sign-in\"\\nd…' to contain '**Maturity (derived):** demonstrated …'",
-				"admin-area reads the same on every surface > maturity and health: expected '---\\ntitle: \"Admin area, guards & dat…' to contain '**Maturity (derived):** demonstrated …'",
-				"gdpr-data-rights reads the same on every surface > maturity and health: expected '---\\ntitle: \"GDPR data rights\"\\ndescr…' to contain '**Maturity (derived):** implemented (…'",
-				"encryption-key-ring reads the same on every surface > maturity and health: expected '---\\ntitle: \"Encryption key ring\"\\nde…' to contain '**Maturity (derived):** demonstrated …'"
-			],
+			"failures": [],
 			"covers": [
 				{
 					"invariant": "stale-index-blocked",
@@ -24040,7 +24020,7 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-29T15:06:37.863Z",
+			"executedAt": "2026-12-29T15:20:36.191Z",
 			"contentIdentity": "efaad177ce7a706d211a6bc0c5fa4a7e",
 			"packages": {},
 			"invariantDigests": {
@@ -24050,42 +24030,24 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "a8975bb5-8482-442b-b27e-3df8d7374239"
+			"run": "23abcd28-c946-4184-8135-e15a359bd909"
 		},
 		{
 			"evidence": "pattern-index/surface-consistency",
 			"record": "pattern-index",
 			"kind": "unit-test",
 			"lane": "vitest",
-			"result": "failed",
+			"result": "passed",
 			"counts": {
-				"passed": 795,
-				"failed": 17,
+				"passed": 812,
+				"failed": 0,
 				"expectedFailures": 0,
 				"unexpectedPasses": 0,
 				"skipped": 0,
 				"missing": 0
 			},
 			"missing": [],
-			"failures": [
-				"multi-client-core reads the same on every surface > maturity and health: expected '---\\ntitle: \"Multi-client core\"\\ndesc…' to contain '**Maturity (derived):** implemented (…'",
-				"middleware-hook-chain reads the same on every surface > maturity and health: expected '---\\ntitle: \"Middleware hook chain\"\\n…' to contain '**Maturity (derived):** implemented (…'",
-				"testing-infrastructure reads the same on every surface > maturity and health: expected '---\\ntitle: \"Testing infrastructure\"\\…' to contain '**Maturity (derived):** implemented (…'",
-				"mcp-authorization reads the same on every surface > maturity and health: expected '---\\ntitle: \"MCP authorization\"\\ndesc…' to contain '**Maturity (derived):** implemented (…'",
-				"auth-forms reads the same on every surface > maturity and health: expected '---\\ntitle: \"Auth forms\"\\ndescription…' to contain '**Maturity (derived):** demonstrated …'",
-				"translated-messages reads the same on every surface > maturity and health: expected '---\\ntitle: \"Translated messages\"\\nde…' to contain '**Maturity (derived):** implemented (…'",
-				"locale-formatting reads the same on every surface > maturity and health: expected '---\\ntitle: \"Formatting & CLDR plural…' to contain '**Maturity (derived):** implemented (…'",
-				"database-bootstrap-seed reads the same on every surface > maturity and health: expected '---\\ntitle: \"Database bootstrap and s…' to contain '**Maturity (derived):** implemented (…'",
-				"passwordless-auth reads the same on every surface > maturity and health: expected '---\\ntitle: \"Passwordless auth\"\\ndesc…' to contain '**Maturity (derived):** implemented (…'",
-				"oauth-sign-in reads the same on every surface > maturity and health: expected '---\\ntitle: \"OAuth sign-in\"\\ndescript…' to contain '**Maturity (derived):** implemented (…'",
-				"route-guards reads the same on every surface > maturity and health: expected '---\\ntitle: \"Route guards & per-route…' to contain '**Maturity (derived):** implemented (…'",
-				"passkeys reads the same on every surface > maturity and health: expected '---\\ntitle: \"Passkeys\"\\ndescription: …' to contain '**Maturity (derived):** implemented (…'",
-				"step-up-verification reads the same on every surface > maturity and health: expected '---\\ntitle: \"Step-up verification\"\\nd…' to contain '**Maturity (derived):** implemented (…'",
-				"cross-device-sign-in reads the same on every surface > maturity and health: expected '---\\ntitle: \"Cross-device sign-in\"\\nd…' to contain '**Maturity (derived):** demonstrated …'",
-				"admin-area reads the same on every surface > maturity and health: expected '---\\ntitle: \"Admin area, guards & dat…' to contain '**Maturity (derived):** demonstrated …'",
-				"gdpr-data-rights reads the same on every surface > maturity and health: expected '---\\ntitle: \"GDPR data rights\"\\ndescr…' to contain '**Maturity (derived):** implemented (…'",
-				"encryption-key-ring reads the same on every surface > maturity and health: expected '---\\ntitle: \"Encryption key ring\"\\nde…' to contain '**Maturity (derived):** demonstrated …'"
-			],
+			"failures": [],
 			"covers": [
 				{
 					"invariant": "surfaces-agree",
@@ -24103,7 +24065,7 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-29T15:06:37.863Z",
+			"executedAt": "2026-12-29T15:20:36.191Z",
 			"contentIdentity": "9a0a18be85289a41eea6499d68458ffd",
 			"packages": {},
 			"invariantDigests": {
@@ -24113,7 +24075,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "a8975bb5-8482-442b-b27e-3df8d7374239"
+			"run": "23abcd28-c946-4184-8135-e15a359bd909"
 		},
 		{
 			"evidence": "pattern-mcp/stdio-tools-and-security",
@@ -32607,8 +32569,8 @@
 					"pglite"
 				]
 			},
-			"executedAt": "2026-12-29T15:06:37.863Z",
-			"contentIdentity": "9d6bc76ccd5110de84e5b6ea6a09ac2c",
+			"executedAt": "2026-12-29T15:22:07.090Z",
+			"contentIdentity": "df78190dac3cd78194c1b202f0fb6981",
 			"packages": {
 				"@electric-sql/pglite": "0.3.15",
 				"drizzle-orm": "0.45.2"
@@ -32618,7 +32580,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "a8975bb5-8482-442b-b27e-3df8d7374239"
+			"run": "ab836ba9-14db-4701-b8c1-087726703052"
 		},
 		{
 			"evidence": "step-up-verification/step-up",
@@ -32648,15 +32610,15 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-29T15:06:37.863Z",
-			"contentIdentity": "1cd48dfc8bfbed8cb4816da50be5702b",
+			"executedAt": "2026-12-29T15:22:07.090Z",
+			"contentIdentity": "4a1067d2ff63a4722596860e1c34e3c3",
 			"packages": {},
 			"invariantDigests": {},
 			"provenance": {
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "a8975bb5-8482-442b-b27e-3df8d7374239"
+			"run": "ab836ba9-14db-4701-b8c1-087726703052"
 		},
 		{
 			"evidence": "step-up-verification/step-up-gate",
@@ -32688,8 +32650,8 @@
 					"pglite"
 				]
 			},
-			"executedAt": "2026-12-29T15:06:37.863Z",
-			"contentIdentity": "7b59a7e25be6f797d66775d719c23d9a",
+			"executedAt": "2026-12-29T15:22:07.090Z",
+			"contentIdentity": "7fa24c4fc089cdd87bd3129a3fac980e",
 			"packages": {
 				"@electric-sql/pglite": "0.3.15",
 				"better-auth": "1.7.28",
@@ -32700,7 +32662,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "a8975bb5-8482-442b-b27e-3df8d7374239"
+			"run": "ab836ba9-14db-4701-b8c1-087726703052"
 		},
 		{
 			"evidence": "temporal-data-modeling/temporal-periods",

@@ -9705,7 +9705,7 @@
 				},
 				{
 					"key": "link-only-from-inside",
-					"text": "A provider account joins an existing one only from inside that account after a fresh sign-in; a matching email address is never enough."
+					"text": "A provider account joins an existing one only from inside it, never by a matching email address."
 				},
 				{
 					"key": "tokens-encrypted",
@@ -9761,13 +9761,7 @@
 					"id": "linking-from-inside",
 					"kind": "db-test",
 					"path": "src/lib/server/auth/ways-in.pglite.test.ts",
-					"tests": [
-						"linking a provider > links from the signed-in account, also with another address, records it and tells the person",
-						"linking a provider > never happens by signing in with the same address",
-						"linking a provider > refuses a provider account that belongs to somebody else",
-						"the last way in > cannot be removed, whether it is a passkey or a provider",
-						"the last way in > survives two removals at the same moment"
-					],
+					"tests": ["linking a provider", "the last way in"],
 					"covers": [
 						{
 							"invariant": "link-only-from-inside"
@@ -9776,7 +9770,7 @@
 					"claims": [
 						{
 							"scope": "security",
-							"claim": "A provider is linked only from the signed-in account, and the last way in besides email cannot be removed."
+							"claim": "The last way in besides email cannot be removed."
 						}
 					],
 					"environments": ["node", "pglite"],
@@ -10126,11 +10120,8 @@
 					"kind": "db-test",
 					"path": "src/lib/server/auth/ways-in.pglite.test.ts",
 					"tests": [
-						"adding a second passkey to an account without an authenticator app > works after a fresh passkey sign-in and is refused once that sign-in is old",
-						"adding a second passkey to an account without an authenticator app > works after a fresh provider sign-in",
-						"adding a second passkey to an account without an authenticator app > is refused after an email sign-in, so a stolen inbox gains no lasting way in",
-						"an account that has only email > may add its first way in right after signing in, and not on an old session",
-						"an account with an authenticator app > keeps the stricter rule: a fresh passkey sign-in is not enough, the second factor is"
+						"adding a second passkey to an account without an authenticator app",
+						"an account with an authenticator app"
 					],
 					"covers": [],
 					"claims": [
@@ -10223,10 +10214,6 @@
 				{
 					"path": "src/lib/server/auth/index.ts",
 					"note": "STEP_UP_REQUIRED_PATHS: the library endpoints the gate covers, the one returning the TOTP secret included"
-				},
-				{
-					"path": "src/lib/server/auth/ways-in.ts",
-					"note": "wayInChangeStanding: which proof an account must show before its ways in change"
 				},
 				{
 					"path": "src/lib/server/auth/single-use-totp.ts",
