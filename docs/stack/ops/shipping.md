@@ -200,7 +200,8 @@ concurrency group, never in parallel. The heap cap reaches the gate and the buil
 own commands, because a runner refuses `NODE_OPTIONS` written to its shared environment file.
 A marker releases only through the commit that carries it, and a ship needs a tree change, so
 commits already on `main` are released by the next marked ship, whose own change may be a single
-sentence on this page. Both readers match the whole commit message, body
+sentence on this page. Before such a release, check that production has every table those
+commits add; the job uploads code and never touches the database. Both readers match the whole commit message, body
 included, so a release message names exactly one marker and describes the other path in words
 (on 2026-12-23 a body that quoted the Vercel marker skipped this job and started a Vercel build,
 cancelled by hand). Each marker names its path and neither contains
