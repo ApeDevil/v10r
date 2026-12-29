@@ -53,7 +53,7 @@ Counted from the tables below.
 | F13 | Two dependency graphs | RV | Slice 6 one projection; `surface-consistency.gate.test.ts` |
 | F14 | Explorer excludes the unconnected | RV | Slice 6 explorer |
 | F15 | Three dependency walkers | RV | Slice 3 `pattern-graph.ts`; architecture test |
-| F16 | Vely reinterprets the model | RV | Slice 4 shared query layer |
+| F16 | Velo reinterprets the model | RV | Slice 4 shared query layer |
 | F17 | Volatile facts in titles | RV | Slice 1 title gate (D-09) |
 | F18 | Version not bound to content | RV | Slice 1 registry digest |
 | F19 | Ids encode the category | RV | Slice 2 identifier review (D-10); manifest of 144 entries |

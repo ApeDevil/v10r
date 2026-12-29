@@ -28,7 +28,7 @@ Measured on `main` at `72c2e51`, registry digest `9f4b9097e42da924` (185 records
 - Five vocabularies already exist with five owners: technical synonyms (`synonyms.json`), contextual
   keywords and declared capabilities (the registry), the technology-to-need map (`schema.ts`), the
   naming vocabulary (`docs/naming.md`) and the translation term lock (`content/glossary.md`). A sixth,
-  multilingual one hides in the Vely navigation capability. None is wrong; they are not described as
+  multilingual one hides in the Velo navigation capability. None is wrong; they are not described as
   one model, and the pattern search sees only the first three.
 - Probing found concrete defects: pattern search drops every non-ASCII letter (a Russian request yields
   no tokens, `Übersetzung` becomes `bersetzung`), `signup` finds nothing, `sign up` and `sign in`

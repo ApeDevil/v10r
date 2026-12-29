@@ -1,5 +1,5 @@
 /**
- * chatbot-session — client-only module singleton that owns the LIVE "Vely" chat.
+ * chatbot-session — client-only module singleton that owns the LIVE "Velo" chat.
  *
  * Why a module singleton (not a context, not component state):
  *   The `@ai-sdk/svelte` `Chat` instance and its in-flight stream must SURVIVE the
@@ -44,7 +44,7 @@ type ChatMessages = Chat['messages'];
 /** Per-tab resume pointer; userId-stamped to defend a reused tab against a user switch. */
 const STORAGE_KEY = 'v10r:vely';
 
-/** One-shot "reopen Vely after the login round-trip" intent. TTL-guarded so an
+/** One-shot "reopen Velo after the login round-trip" intent. TTL-guarded so an
  * abandoned sign-in doesn't silently reopen the panel on an unrelated later visit. */
 const REOPEN_KEY = 'v10r:vely-reopen';
 const REOPEN_TTL_MS = 10 * 60 * 1000;
@@ -406,7 +406,7 @@ class ChatbotSession {
 	}
 
 	/** Remember that the user left for /auth/login mid-visit (gate CTA click or forced
-	 * logout with a live panel) so AppShell reopens Vely when they come back. */
+	 * logout with a live panel) so AppShell reopens Velo when they come back. */
 	markReopenIntent(): void {
 		if (!browser) return;
 		try {
@@ -460,6 +460,6 @@ class ChatbotSession {
 	}
 }
 
-/** The one Vely chat for this tab. Safe to import anywhere — the heavy AI SDK is
+/** The one Velo chat for this tab. Safe to import anywhere — the heavy AI SDK is
  * only loaded when `ensureChat()` runs (first open), never at module top level. */
 export const chatbotConversation = new ChatbotSession();

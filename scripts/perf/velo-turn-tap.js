@@ -1,7 +1,7 @@
 /**
  * AI turn milestones — a paste-into-the-console probe for one chatbot or deskbot conversation.
  *
- * Open `/showcases/ai/chatbot` (or any page with the Vely panel) — or `/showcases/desk` with a Bot panel —
+ * Open `/showcases/ai/chatbot` (or any page with the Velo panel) — or `/showcases/desk` with a Bot panel —
  * paste this whole file into the DevTools console, then chat. Every `/api/ai/chatbot` and
  * `/api/ai/deskbot` request is teed and its SSE frames parsed on the way to the app, so the
  * numbers are what the browser actually saw:
@@ -14,14 +14,14 @@
  *   toolParts   every `tool-*` part with its offset  errors      `error` frames (text)
  *   proposal    a desk turn ended on an approval card (its id, and when the card's metadata landed)
  *
- * Desk approvals are their own record (`window.__vely.approvals`): `tApprove` (the POST to
+ * Desk approvals are their own record (`window.__velo.approvals`): `tApprove` (the POST to
  * `/api/ai/proposals/:id/approve` left), `tOutcome` (its response, with the server's status and
  * how many steps ran), `tRefreshed` (the panel showing the changed file answered `ai:file_refreshed`
  * — the visible outcome, read from the I/O log entry the session writes, so the I/O Log panel
  * must be open and visible). Human review time is the gap between the turn's `tReady` and
  * `tApprove`, reported separately, never optimized.
  *
- * All offsets are ms from the moment the request was sent. `window.__vely.turns` holds one
+ * All offsets are ms from the moment the request was sent. `window.__velo.turns` holds one
  * entry per turn; `__dump(i)` prints turn `i` (default: the last one) without headers or
  * cookies, plus the server's per-step pipeline (`pipeline:step` events from the final
  * `message-metadata` frame — the `generate` step's detail carries `preStreamMs`, per-step
@@ -35,7 +35,7 @@
 	const TURN_ROUTES = ['/api/ai/chatbot', '/api/ai/deskbot'];
 	const APPROVE_ROUTE = /\/api\/ai\/proposals\/([^/]+)\/approve$/;
 	const tap = { turns: [], approvals: [], longTasks: [] };
-	window.__vely = tap;
+	window.__velo = tap;
 
 	const since = (turn) => Math.round(performance.now() - turn.tSend);
 
@@ -80,7 +80,7 @@
 	};
 
 	const originalFetch = window.fetch;
-	window.fetch = async function velyTurnTap(input, init) {
+	window.fetch = async function veloTurnTap(input, init) {
 		const url = typeof input === 'string' ? input : input?.url || '';
 		const approve = APPROVE_ROUTE.exec(url);
 		if (approve && (init?.method ?? 'GET').toUpperCase() === 'POST') {

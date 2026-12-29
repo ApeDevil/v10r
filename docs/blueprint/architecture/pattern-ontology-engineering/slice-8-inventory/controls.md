@@ -228,7 +228,7 @@ export const COMPONENT_FIRST_EXCEPTIONS: readonly ComponentFirstException[] = [
 | C/shell/SidebarDrawer.svelte | 1 |  |  |  |  | 1 |  |
 | C/shell/SidebarTriggers.svelte | 2 |  |  |  |  | 2 |  |
 | C/shell/ThemeToggle.svelte | 1 |  |  |  |  | 1 |  |
-| C/shell/VelyMinimizedBubble.svelte | 1 |  |  |  |  | 1 |  |
+| C/shell/VeloMinimizedBubble.svelte | 1 |  |  |  |  | 1 |  |
 | C/shell/session/SessionWarningBanner.svelte | 3 |  |  |  | 2 | 1 |  |
 | C/showcases/cycle/CycleDetail.svelte | 3 |  |  |  | 3 |  |  |
 | C/showcases/cycle/CycleVizCard.svelte | 1 |  |  |  |  | 1 |  |
@@ -453,7 +453,7 @@ export const COMPONENT_FIRST_EXCEPTIONS: readonly ComponentFirstException[] = [
 | C/shell/SidebarTriggers.svelte:42 | `button[type=button]` | 5 | IconButton (missing; nearest Button size="icon" is fixed 40px with lift-hover, no compact/ghost-icon size) |
 | C/shell/SidebarTriggers.svelte:65 | `button[type=button]` | 5 | IconButton (missing; nearest Button size="icon" is fixed 40px with lift-hover, no compact/ghost-icon size) |
 | C/shell/ThemeToggle.svelte:45 | `button[type=button]` | 5 | IconButton (missing; nearest Button size="icon" is fixed 40px with lift-hover, no compact/ghost-icon size) |
-| C/shell/VelyMinimizedBubble.svelte:14 | `button[type=button]` | 5 | IconButton (missing; nearest Button size="icon" is fixed 40px with lift-hover, no compact/ghost-icon size) |
+| C/shell/VeloMinimizedBubble.svelte:14 | `button[type=button]` | 5 | IconButton (missing; nearest Button size="icon" is fixed 40px with lift-hover, no compact/ghost-icon size) |
 | C/shell/session/SessionWarningBanner.svelte:50 | `button[type=button]` | 4 | Button (variant/size exist) |
 | C/shell/session/SessionWarningBanner.svelte:60 | `button[type=button]` | 4 | Button (variant/size exist) |
 | C/shell/session/SessionWarningBanner.svelte:70 | `button[type=button]` | 5 | IconButton (missing; nearest Button size="icon" is fixed 40px with lift-hover, no compact/ghost-icon size) |

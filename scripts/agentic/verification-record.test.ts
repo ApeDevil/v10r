@@ -64,7 +64,7 @@ describe('verdictOf', () => {
 
 	it('a missing mandatory manual attestation blocks; missing optional ones do not', () => {
 		expect(verdictOf('strict', [step()], parseAttestations(null), true).verdict).toBe('blocked');
-		const report = verdictOf('strict', [step()], parseAttestations('vely-grounded pass'), true);
+		const report = verdictOf('strict', [step()], parseAttestations('velo-grounded pass'), true);
 		expect(report.reasons.some((r) => r.includes('genui-form'))).toBe(true);
 		expect(report.reasons.some((r) => r.includes('webmcp'))).toBe(false);
 	});
@@ -101,8 +101,8 @@ describe('parsing', () => {
 	});
 
 	it('reads attestations, ignoring comments; an unknown verdict is not recorded', () => {
-		const parsed = parseAttestations('# comment\nvely-grounded pass looked right\ngenui-form maybe\n');
-		expect(parsed.find((m) => m.id === 'vely-grounded')).toMatchObject({ status: 'passed', note: 'looked right' });
+		const parsed = parseAttestations('# comment\nvelo-grounded pass looked right\ngenui-form maybe\n');
+		expect(parsed.find((m) => m.id === 'velo-grounded')).toMatchObject({ status: 'passed', note: 'looked right' });
 		expect(parsed.find((m) => m.id === 'genui-form')?.status).toBe('not_recorded');
 	});
 });

@@ -30,7 +30,7 @@ beforeEach(() => {
 describe('snapshot', () => {
 	it('carries every key of the trace, with block text, tool I/O and tool definitions withheld', () => {
 		const recorder = recorderFor();
-		recorder.block({ id: 'role', section: 'identity', text: 'You are Vely.', stable: true });
+		recorder.block({ id: 'role', section: 'identity', text: 'You are Velo.', stable: true });
 		recorder.toolsOffered({ search_catalog: { description: 'Find a page' } } as never);
 		recorder.tool({ toolCallId: 'c1', toolName: 'search_catalog', input: { query: 'auth' }, output: { rows: [] } });
 
@@ -65,7 +65,7 @@ describe('snapshot', () => {
 		expect(snapshot).not.toHaveProperty('toolset');
 		// The full trace keeps them.
 		const trace = recorder.trace();
-		expect(trace.blocks[0].text).toBe('You are Vely.');
+		expect(trace.blocks[0].text).toBe('You are Velo.');
 		expect(trace.toolExecutions[0].output).toEqual({ rows: [] });
 		expect(trace.toolset).toEqual([{ name: 'search_catalog', description: 'Find a page', inputSchema: null }]);
 	});
@@ -306,7 +306,7 @@ describe('history outline', () => {
 describe('persist', () => {
 	it('writes the trace once, with the profile version hashed from the stable blocks and the tool definitions', async () => {
 		const recorder = recorderFor();
-		recorder.block({ id: 'role', section: 'identity', text: 'You are Vely.', stable: true });
+		recorder.block({ id: 'role', section: 'identity', text: 'You are Velo.', stable: true });
 		recorder.block({ id: 'retrieval-context', section: 'grounding', text: 'chunk body', stable: false });
 		recorder.outcome('ok');
 		await recorder.persist();
@@ -317,7 +317,7 @@ describe('persist', () => {
 		expect(trace.profileVersion).toMatch(/^sys:/);
 		// The dynamic block does not move the profile version.
 		const other = recorderFor();
-		other.block({ id: 'role', section: 'identity', text: 'You are Vely.', stable: true });
+		other.block({ id: 'role', section: 'identity', text: 'You are Velo.', stable: true });
 		other.block({ id: 'retrieval-context', section: 'grounding', text: 'a different chunk', stable: false });
 		expect(other.trace().profileVersion).toBe(trace.profileVersion);
 	});

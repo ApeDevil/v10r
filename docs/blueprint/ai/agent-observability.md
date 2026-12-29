@@ -15,7 +15,7 @@ exporter-neutral spans:
 
 | Span | Name | Key attributes |
 |---|---|---|
-| Turn | `invoke_agent Vely` / `invoke_agent Workspace operator` | `gen_ai.agent.name`, `v10r.surface`, summed `gen_ai.usage.*`, `error.type`; no `gen_ai.agent.id`, which 0.1.0 dropped from internal agent spans |
+| Turn | `invoke_agent Velo` / `invoke_agent Workspace operator` | `gen_ai.agent.name`, `v10r.surface`, summed `gen_ai.usage.*`, `error.type`; no `gen_ai.agent.id`, which 0.1.0 dropped from internal agent spans |
 | Provider request | `chat {model}` | `gen_ai.provider.name` (`google` → `gcp.gemini`), `gen_ai.request.model`, `gen_ai.response.*`, `gen_ai.usage.input_tokens`/`output_tokens`/`cache_read.input_tokens` |
 | Tool execution | `execute_tool {tool}` | `gen_ai.tool.name`, `gen_ai.tool.call.id`, `gen_ai.tool.type`, `gen_ai.agent.name`; `v10r.tool.risk`, `v10r.tool.executor` |
 

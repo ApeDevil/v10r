@@ -52,7 +52,7 @@ export interface ManualAttestation {
  * `<id> pass|fail <note>`. Optional ones are recorded when attested and never block.
  */
 export const MANUAL_CHECKS: readonly ManualCheck[] = [
-	{ id: 'vely-grounded', title: 'Vely grounded answer with pattern chips and a trace', requirement: 'mandatory' },
+	{ id: 'velo-grounded', title: 'Velo grounded answer with pattern chips and a trace', requirement: 'mandatory' },
 	{
 		id: 'genui-form',
 		title: 'Generative requirements form: submit, follow-up, restore on reload, repeat refused',

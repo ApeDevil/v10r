@@ -71,7 +71,7 @@ write, in the register.
 | `/showcases/mcp` | re-inlined `adoptedIds` (a second definition of the adoption relation) | reads the schema's `adoptionTargets`; links to the explorer. The DAG keeps its short labels: they are a renderer fit (80 px nodes), pinned by a test against the deep records, not an ontology |
 | Showcases and Studio | linked to docs only | "Patterns shown here", derived from the registry's showcase evidence paths (`shown-at.ts`), no hand map; 125 pages are cited |
 | Workflows | no link | **gap reported, not filled**: no registry record cites a workflow page or its content, so nothing can be derived. A hand map would be a second source of truth. |
-| Vely (`search_pattern_library`) | reads the registry, maturity with health | unchanged; now in the consistency gate |
+| Velo (`search_pattern_library`) | reads the registry, maturity with health | unchanged; now in the consistency gate |
 
 Information architecture: **Docs › Pattern Library** is the catalog (every record, one line each); **Explorer**
 is the investigation surface (one record at a time, five perspectives); a **pattern page** is the canonical
@@ -109,7 +109,7 @@ adoption, mobile, catalog).
 ## 5. Cross-surface consistency gate
 
 `src/lib/server/patterns/surface-consistency.gate.test.ts` (in `bun run test`, so in `validate`): for every
-record, the catalog, the explorer focus and its perspectives, Vely's row, `get_pattern`'s card, the generated page
+record, the catalog, the explorer focus and its perspectives, Velo's row, `get_pattern`'s card, the generated page
 and any agent-skill reference print the same derived maturity and health; kind, category and needs agree;
 `partOf`, specializations, references and foundations equal the graph's edges; a reference is never an adoption
 step; composition lists distinct records; pages and skill references link to the explorer. Identities and counts:

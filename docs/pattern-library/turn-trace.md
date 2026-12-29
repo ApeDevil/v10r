@@ -57,7 +57,7 @@ _What each check covers and its current result (generated ledger)._
 
 ## Proof
 
-- [`/showcases/ai/chatbot`](/showcases/ai/chatbot) — #orchestration — the turn graph over the authored turn or the viewer’s own, following the embedded Vely thread above it
+- [`/showcases/ai/chatbot`](/showcases/ai/chatbot) — #orchestration — the turn graph over the authored turn or the viewer’s own, following the embedded Velo thread above it
 - [`/showcases/ai/deskbot`](/showcases/ai/deskbot) — #orchestration — the same graph and tree with the proposal and its receipts as nodes
 
 ## Relationships

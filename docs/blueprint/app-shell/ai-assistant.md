@@ -1,6 +1,6 @@
 # AI Assistant
 
-The **Vely** chatbot: a persistent, minimizable, **non-modal** assistant docked beside the page content. The conversation survives navigation, minimize, and reload — only the `×` button ends it.
+The **Velo** chatbot: a persistent, minimizable, **non-modal** assistant docked beside the page content. The conversation survives navigation, minimize, and reload — only the `×` button ends it.
 
 This is the app-shell view. The lifecycle deep-dive (state machine, ownership, spatial spec, resume, security) lives in [../ai/persistent-chatbot.md](../ai/persistent-chatbot.md). The chatbot-vs-deskbot product contract lives in [../ai/surfaces.md](../ai/surfaces.md).
 
@@ -16,9 +16,9 @@ Three states, owned by a **client-only module singleton** (`src/lib/state/chatbo
 | `open` | Non-modal, page interactive. Docks as a column (desktop) / bottom sheet (mobile). |
 | `minimized` | Thread + any in-flight stream alive, parked. Surfaced in the sidebar / mobile bubble. |
 
-- **Minimize** (never destroys): the `—` button; `Esc` (focus inside the panel); `Ctrl+J`; following one of Vely's same-tab links; another modal opening.
+- **Minimize** (never destroys): the `—` button; `Esc` (focus inside the panel); `Ctrl+J`; following one of Velo's same-tab links; another modal opening.
 - **Destroy** (`closed`): the `×` button only.
-- **Restore**: the sidebar "Resume Vely" trigger (desktop), the `VelyMinimizedBubble` (mobile), or `Ctrl+J`.
+- **Restore**: the sidebar "Resume Velo" trigger (desktop), the `VeloMinimizedBubble` (mobile), or `Ctrl+J`.
 - **Teardown**: `AppShell` calls `chatbotConversation.setUser()`, which resets the thread when the account leaves or changes (aborts the stream, clears the resume pointer).
 
 ---
@@ -27,15 +27,15 @@ Three states, owned by a **client-only module singleton** (`src/lib/state/chatbo
 
 | Location | Element | Behavior |
 |----------|---------|----------|
-| **Sidebar trigger** | `SidebarTriggers.svelte` "Ask / Resume Vely" | Open-or-restore (`chatbotConversation.open()`); state-aware label + alive/answer-ready indicator |
-| **Mobile bubble** | `VelyMinimizedBubble.svelte` (root layout, `md:hidden`) | Restores a minimized thread where the sidebar is offscreen |
+| **Sidebar trigger** | `SidebarTriggers.svelte` "Ask / Resume Velo" | Open-or-restore (`chatbotConversation.open()`); state-aware label + alive/answer-ready indicator |
+| **Mobile bubble** | `VeloMinimizedBubble.svelte` (root layout, `md:hidden`) | Restores a minimized thread where the sidebar is offscreen |
 | **Keyboard** | `⌘J` / `Ctrl+J` | Toggle from anywhere: closed→open, open→minimized, minimized→open |
 
 ---
 
 ## Key Differences from Quick Search
 
-| Aspect | Quick Search | Vely Chatbot |
+| Aspect | Quick Search | Velo Chatbot |
 |--------|-------------|--------------|
 | **Purpose** | Navigation & actions | Conversational help |
 | **Interaction** | One-shot selection | Multi-turn conversation |
@@ -49,11 +49,11 @@ Three states, owned by a **client-only module singleton** (`src/lib/state/chatbo
 
 Non-modal: desktop docks as a full-height right-hand column (`<main>` reflows via `md:pr-[28rem]`, never overlaid); mobile is a bottom sheet. Header carries four buttons — history, new chat (`+`), minimize (`—`), close (`×`).
 
-On public pages a **site-awareness** disclosure chip ("Asking about <page>") sits above the input, signalling that Vely knows your current route; it is absent on private routes (`/app`, `/admin`, `/auth`). The chip shows if and only if the route is in the prompt this turn. See [../ai/site-awareness.md](../ai/site-awareness.md). *v1 built (dev, uncommitted).*
+On public pages a **site-awareness** disclosure chip ("Asking about <page>") sits above the input, signalling that Velo knows your current route; it is absent on private routes (`/app`, `/admin`, `/auth`). The chip shows if and only if the route is in the prompt this turn. See [../ai/site-awareness.md](../ai/site-awareness.md). *v1 built (dev, uncommitted).*
 
 ```
 ┌─────────────────────────────────────────────────────┐
-│  Vely chatbot              [⟳] [＋] [－] [✕]        │
+│  Velo chatbot              [⟳] [＋] [－] [✕]        │
 ├─────────────────────────────────────────────────────┤
 │                                                     │
 │  ┌─────────────────────────────────────────────┐   │
@@ -78,7 +78,7 @@ On public pages a **site-awareness** disclosure chip ("Asking about <page>") sit
 
 | Key | Action |
 |-----|--------|
-| `⌘J` / `Ctrl+J` | Toggle Vely (global): open ↔ minimize |
+| `⌘J` / `Ctrl+J` | Toggle Velo (global): open ↔ minimize |
 | `Escape` | Minimize (parks the thread; never destroys) |
 | `Enter` | Send message |
 | `Shift+Enter` | New line in input |
@@ -102,8 +102,8 @@ src/lib/
     │   ├── ToolCallStatus.svelte        # Tool-call status row
     │   └── index.ts
     └── shell/
-        ├── SidebarTriggers.svelte       # "Ask / Resume Vely" trigger (open-or-restore)
-        └── VelyMinimizedBubble.svelte   # Mobile restore bubble (root layout)
+        ├── SidebarTriggers.svelte       # "Ask / Resume Velo" trigger (open-or-restore)
+        └── VeloMinimizedBubble.svelte   # Mobile restore bubble (root layout)
 ```
 
 `AppShell.svelte` mounts the panel only while `chatbotConversation.phase !== 'closed'` (the heavy AI graph stays out of the initial payload). See [../ai/persistent-chatbot.md](../ai/persistent-chatbot.md) for ownership and resume, and [../ai/README.md](../ai/README.md) for provider configuration.
@@ -116,7 +116,7 @@ src/lib/
 
 ```
 ┌─────────────────────────────────────────────────────┐
-│  Vely chatbot              [⟳] [＋] [－] [✕]        │
+│  Velo chatbot              [⟳] [＋] [－] [✕]        │
 ├─────────────────────────────────────────────────────┤
 │                                                     │
 │  ┌─────────────────────────────────────────────┐   │
@@ -174,7 +174,7 @@ and arrives in one of two shapes, decided by whether the answer had started:
 `chatbotConversation.lastError` holds the frame text the SDK reports through `onError`; the panel
 reads it before `chat.error`, parses the `[kind]` prefix (`parseAiErrorKind`,
 `#lib/types/ai-error.ts`) and words the box itself — the user-safe server text is a fallback for
-other clients, not what Vely shows. Both are cleared by the next send and by a new chat.
+other clients, not what Velo shows. Both are cleared by the next send and by a new chat.
 
 An `error` frame after content is never sent: the client would drop the partial answer on it
 (`ai` #7562). The rule and its rotation semantics live in
@@ -410,7 +410,7 @@ await db.insert(aiAuditLog).values({
 ## Related
 
 - [../quick-search/](../quick-search/) - Quick Search (similar modal pattern)
-- [../ai/site-awareness.md](../ai/site-awareness.md) - Vely's site-awareness (current public route as context) + the disclosure chip
+- [../ai/site-awareness.md](../ai/site-awareness.md) - Velo's site-awareness (current public route as context) + the disclosure chip
 - [../ai/README.md](../ai/README.md) - Full AI implementation
 - [../abuse/rate-limits.md](../abuse/rate-limits.md) - Rate limiting patterns
 - [../error-handling.md](../error-handling.md) - Error handling patterns

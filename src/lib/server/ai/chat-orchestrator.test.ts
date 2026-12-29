@@ -638,7 +638,7 @@ describe('chatbot turn persistence and framing', () => {
 		expect(Object.keys(opts.tools).sort()).toEqual(
 			['render_surface', 'resolve_ref', 'search_catalog', 'search_pattern_library', 'search_project_docs'].sort(),
 		);
-		expect(opts.instructions).toContain('You are Vely');
+		expect(opts.instructions).toContain('You are Velo');
 		expect(
 			persistedTrace()
 				.toolset.map((t) => t.name)

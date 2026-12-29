@@ -9,7 +9,7 @@ import { setVercelAnalyticsConsent, trackVercelPageview } from '#lib/analytics/v
 import { BRAND_NAME } from '#lib/branding.ts';
 import PairingStrip from '#lib/components/shell/PairingStrip.svelte';
 import UpdatePrompt from '#lib/components/shell/UpdatePrompt.svelte';
-import VelyMinimizedBubble from '#lib/components/shell/VelyMinimizedBubble.svelte';
+import VeloMinimizedBubble from '#lib/components/shell/VeloMinimizedBubble.svelte';
 import { localizeHref } from '#lib/i18n/index.ts';
 import { baseLocale, locales } from '#lib/paraglide/runtime.js';
 import { initKeyboardHandler, registerShortcut } from '#lib/shortcuts/index.ts';
@@ -193,9 +193,9 @@ $effect(() => {
 	<PairingStrip />
 {/if}
 
-<!-- Mobile restore affordance for a minimized Vely (sidebar trigger is offscreen on
+<!-- Mobile restore affordance for a minimized Velo (sidebar trigger is offscreen on
 	phones). Outside the locale {#key} so a minimized thread survives a locale switch. -->
-<VelyMinimizedBubble />
+<VeloMinimizedBubble />
 
 <UpdatePrompt />
 

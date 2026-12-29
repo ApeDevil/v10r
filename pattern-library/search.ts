@@ -1,6 +1,6 @@
 /**
  * Pattern search: the ONE tokenizer and scorer behind every reader of the registry — the
- * stdio MCP (relative import, bare Bun), the hosted MCP and Vely's `search_pattern_library`
+ * stdio MCP (relative import, bare Bun), the hosted MCP and Velo's `search_pattern_library`
  * (through `$patterns`). Pure and deterministic: same query, same registry → same ranking.
  * Framework-free and filesystem-free, like `schema.ts`.
  *

@@ -13,7 +13,7 @@ Read from the code at `72c2e51`. "Consumers" are the code paths that read a mech
 | M5 | Technology → infrastructure need | `INFRASTRUCTURE_NEEDS[].technologies` → `TECHNOLOGY_NEED` in `schema.ts` (`postgres` → relational database, `redis` → key-value store, …) | Which product words a target may name instead of a capability | planner `target_infra`, `recommend_emulation_plan` | en |
 | M6 | Naming vocabulary | `docs/naming.md` (canonical term per concept, retired terms, metaphors) | Code and documentation names | `naming.gate.test.ts` (retired-term table only) | en |
 | M7 | Translation term lock | `content/glossary.md` (en/de/ru, 15 terms, do-not-translate list) | How UI and content terms are translated | translators (human and agent); no code reads it | en, de, ru |
-| M8 | Navigation words | `SURFACE_WORDS`, `SUBJECT_SYNONYMS`, `NAVIGATION_NOISE` in `src/lib/server/ai/capabilities/navigation.ts` (`tutorial`/`Anleitung`/`руководство` → workflows) | How Vely maps a navigation question to a catalog query | Vely navigation capability | en, de, ru |
+| M8 | Navigation words | `SURFACE_WORDS`, `SUBJECT_SYNONYMS`, `NAVIGATION_NOISE` in `src/lib/server/ai/capabilities/navigation.ts` (`tutorial`/`Anleitung`/`руководство` → workflows) | How Velo maps a navigation question to a catalog query | Velo navigation capability | en, de, ru |
 | M9 | Perspective and label text | `explorer-vocabulary.ts` (Pattern Explorer perspectives), Atlas DAG short labels (owner issue #115) | Display labels | Explorer, Atlas, MCP App View | en |
 | M10 | Semantic lane | `semantic-index.ts` (index bound to registry digest and model) | Nothing: meaning evidence for candidates | planner `semantic` evidence; production wiring proposed, not shipped (Slice 4.1 §3) | model-dependent |
 
@@ -21,7 +21,7 @@ Two tokenizers exist. The site search (`src/lib/search/match.ts`) is Unicode-awa
 the pattern search (`tokenizePatternQuery`) splits on `[^a-z0-9]+`, so it is ASCII-only.
 
 Surfaces that read the pattern search (M1–M5) are the same three as for the scorer: stdio MCP, hosted
-MCP (`/api/mcp/public`, `/api/mcp/private`) and Vely's `search_pattern_library`; the MCP tool names
+MCP (`/api/mcp/public`, `/api/mcp/private`) and Velo's `search_pattern_library`; the MCP tool names
 cannot move (`docs/naming.md`, Names we cannot move) and stdio/HTTP parity is tested in
 `src/lib/server/mcp/patterns/parity.test.ts`. Every string argument is capped at `MAX_ARG_CHARS` = 512.
 
