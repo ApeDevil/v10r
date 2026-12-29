@@ -87,8 +87,8 @@ export const EXPOSURE_MODES: readonly ExposureMode[] = [
 		id: 'model-consumption',
 		growth: GROWTH.callerInput,
 		records: ['rate-limiting'],
-		contracts: ['createLimiter'],
-		findings: [1, 12, 13, 18, 19, 21, 22, 23, 27, 40],
+		contracts: ['createLimiter', 'TRANSCRIPTION_BOUNDS'],
+		findings: [1, 12, 13, 18, 19, 21, 22, 23, 27, 40, 45],
 		example: null,
 	},
 	{
@@ -127,7 +127,7 @@ export type ContractKind = 'admission' | 'budget' | 'rate' | 'size' | 'degradati
  */
 export const CONTRACT_KINDS: readonly { kind: ContractKind; where: readonly string[] }[] = [
 	{ kind: 'admission', where: ['DYNAMIC_PUBLIC_ROUTES', 'REQUEST_STATE', 'browserQuery', 'CRAWLABLE_QUERY'] },
-	{ kind: 'budget', where: ['RENDER_BUDGET', 'CRAWL_PLAN'] },
+	{ kind: 'budget', where: ['RENDER_BUDGET', 'CRAWL_PLAN', 'TRANSCRIPTION_BOUNDS'] },
 	{ kind: 'rate', where: ['createLimiter'] },
 	{ kind: 'size', where: ['ContentLength', 'maxDuration', 'ceilings'] },
 	{ kind: 'degradation', where: ['logRepeatedFailure'] },
