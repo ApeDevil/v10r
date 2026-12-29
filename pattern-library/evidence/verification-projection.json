@@ -5,20 +5,20 @@
 	"summary": {
 		"maturity": {
 			"planned": 5,
-			"implemented": 9,
-			"demonstrated": 180,
+			"implemented": 8,
+			"demonstrated": 181,
 			"proven": 6
 		},
 		"health": {
 			"not-run": 5,
-			"stale": 24,
+			"stale": 21,
 			"unscoped": 9,
 			"unverified-showcase": 184
 		},
 		"invariants": {
 			"verified": 146,
-			"partial": 325,
-			"unverified": 70,
+			"partial": 327,
+			"unverified": 68,
 			"failing": 0
 		}
 	},
@@ -2831,20 +2831,26 @@
 			]
 		},
 		"component-system": {
-			"maturity": "implemented",
-			"reason": "code exists; no applicable evidence with a stated scope",
+			"maturity": "demonstrated",
+			"reason": "shown working; 3 of 3 invariants not verified",
 			"invariants": [
 				{
 					"invariant": "component-system#no-raw-elements",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"component-system/component-first-gate"
+					],
+					"gap": "Every native control outside the primitive layer must be a listed disposition; the list allows named exceptions."
 				},
 				{
 					"invariant": "component-system#token-styling-pipeline",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"component-system/color-token-gate"
+					],
+					"gap": "Colour literals only, with listed data sources and exceptions; spacing literals are not checked."
 				},
 				{
 					"invariant": "component-system#zero-margin-gap-layout",
@@ -2856,21 +2862,6 @@
 			"health": [
 				{
 					"evidence": "component-system/ui-showcases",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "component-system/component-first-gate",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "component-system/color-token-gate",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "component-system/form-field-wiring",
 					"state": "stale",
 					"detail": "the files, packages or declaration it verified changed since it ran"
 				},
@@ -3050,34 +3041,44 @@
 				{
 					"evidence": "component-system/component-first-gate",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"component-system#no-raw-elements"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "component-system/color-token-gate",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"component-system#token-styling-pipeline"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "component-system/form-field-wiring",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				}
 			]

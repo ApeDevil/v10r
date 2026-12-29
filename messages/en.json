@@ -6981,5 +6981,16 @@
 	"composites_voice_input_no_microphone": "No microphone was found.",
 	"composites_voice_input_no_speech": "No speech was heard. Press the microphone to try again.",
 	"composites_voice_input_connection": "The browser could not reach its online service.",
-	"composites_voice_input_failed": "Dictation stopped unexpectedly. Press the microphone to try again."
+	"composites_voice_input_failed": "Dictation stopped unexpectedly. Press the microphone to try again.",
+	"tribe_age_title": "Age level",
+	"tribe_age_level": "From {age} years",
+	"tribe_age_community": "The community recommends this from {age} years.",
+	"tribe_age_community_none": "The community has not suggested an age level.",
+	"tribe_age_suggest": "Suggest an age level",
+	"tribe_age_own": "Your suggestion: from {age} years",
+	"tribe_age_question": "From what age is this suitable?",
+	"tribe_age_rule": "The level rises only when enough members agree. Votes of new accounts count less, and no vote lowers the author’s own level.",
+	"tribe_age_send": "Send suggestion",
+	"tribe_age_withdraw": "Withdraw suggestion",
+	"tribe_age_failed": "That did not work. Please try again."
 }

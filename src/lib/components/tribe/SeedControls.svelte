@@ -19,9 +19,7 @@ let { controls, seed, opening, refresh }: Props = $props();
 
 <style>
 	.seed-controls {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: flex-start;
-		gap: var(--spacing-3) var(--spacing-5);
+		display: grid;
+		gap: var(--spacing-4);
 	}
 </style>
