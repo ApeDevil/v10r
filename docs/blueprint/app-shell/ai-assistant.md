@@ -97,7 +97,8 @@ src/lib/
     ├── composites/chatbot/
     │   ├── Chatbot.svelte               # Non-modal panel; binds to chatbotConversation.chat
     │   ├── ChatMessage.svelte           # Message bubble
-    │   ├── ChatInput.svelte             # Input + send button
+    │   ├── ChatInput.svelte             # Input, microphone and send button
+    │   ├── VoiceInput.svelte            # Voice input, loaded by the first press of the microphone
     │   ├── PlanCard.svelte              # Plan/proposal card
     │   ├── ToolCallStatus.svelte        # Tool-call status row
     │   └── index.ts
@@ -107,6 +108,32 @@ src/lib/
 ```
 
 `AppShell.svelte` mounts the panel only while `chatbotConversation.phase !== 'closed'` (the heavy AI graph stays out of the initial payload). See [../ai/persistent-chatbot.md](../ai/persistent-chatbot.md) for ownership and resume, and [../ai/README.md](../ai/README.md) for provider configuration.
+
+---
+
+## Voice input
+
+The microphone in `ChatInput.svelte` turns speech into text in the message field, on every chat
+surface. The person edits the text and sends it. Nothing about audio loads, asks for permission or
+starts before the button is pressed. `#lib/voice-input/` holds the framework-free part; a further
+transcription path is one more `TranscriptionPath` with its words in `VoiceInput.svelte`, and the
+composer stays as it is.
+
+| Path | Where the audio goes | Starts |
+|---|---|---|
+| `on-device` | nowhere: the browser's `SpeechRecognition` with `processLocally = true` | on the press, once the language is on the device; its download is a button of its own |
+| `browser-service` | to the browser's maker | only after the person agreed in the notice; the agreement stays in this browser (`v10r:voice-input`) and can be withdrawn in the voice input settings |
+
+- A path never starts because another one failed: a failure is explained and ends there.
+- `available()` answers `downloadable` for a language the device already has until this site has
+  called `install()` once ([Web Speech API](https://webaudio.github.io/web-speech-api/), download
+  masking), so the first "Download language" may finish at once.
+- Typing, sending, minimizing the chat or starting Read aloud ends a dictation; the words already
+  written stay.
+- The online path ends at a pause (`continuous = false`), because Chrome for Android repeats earlier
+  words in a continuous session.
+- `Permissions-Policy` allows the microphone to this site itself only
+  (`src/lib/server/security/page-security-headers.ts`).
 
 ---
 

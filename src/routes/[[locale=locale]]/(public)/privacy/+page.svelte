@@ -17,27 +17,21 @@ import { BackLink, Card, PageHeader } from '#lib/components/composites/index.ts'
 import { PageContainer, Stack } from '#lib/components/layout/index.ts';
 import { localizeHref } from '#lib/i18n/index.ts';
 import * as m from '#lib/paraglide/messages.js';
-import PolicyDe from './_policy/PolicyDe.svelte';
-import PolicyEn from './_policy/PolicyEn.svelte';
-import PolicyRu from './_policy/PolicyRu.svelte';
 
 let { data } = $props();
 
 const versions = {
 	de: {
-		Policy: PolicyDe,
 		title: 'Datenschutzerklärung',
 		description: 'Informationen nach Art. 13 und 14 DSGVO',
 		binding: null,
 	},
 	en: {
-		Policy: PolicyEn,
 		title: 'Privacy policy',
 		description: 'Information under Art. 13 and 14 GDPR',
 		binding: { text: 'This is a translation. Only the', link: 'German version', rest: 'is legally binding.' },
 	},
 	ru: {
-		Policy: PolicyRu,
 		title: 'Политика конфиденциальности',
 		description: 'Информация согласно ст. 13 и 14 GDPR',
 		binding: { text: 'Это перевод. Юридически обязательна только', link: 'немецкая версия', rest: '' },
@@ -45,7 +39,6 @@ const versions = {
 } as const;
 
 const version = $derived(versions[data.locale as keyof typeof versions] ?? versions.en);
-const facts = $derived({ operator: data.operator, cookieNames: data.cookies, retention: data.retention });
 </script>
 
 <svelte:head>
@@ -68,7 +61,7 @@ const facts = $derived({ operator: data.operator, cookieNames: data.cookies, ret
 						: '.'}
 				</p>
 			{/if}
-			<version.Policy {...facts} />
+			{@html data.policyHtml}
 		</Stack>
 	</Card>
 </div>

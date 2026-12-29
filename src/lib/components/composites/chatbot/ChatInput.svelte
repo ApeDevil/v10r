@@ -1,7 +1,9 @@
 <script lang="ts">
+import { tick } from 'svelte';
 import { Button } from '#lib/components/primitives/button/index.ts';
 import { Textarea } from '#lib/components/primitives/textarea/index.ts';
 import * as m from '#lib/paraglide/messages.js';
+import type { VoiceInputState } from '#lib/voice-input/voice-input.ts';
 
 interface Props {
 	value: string;
@@ -31,6 +33,27 @@ let {
 	onopensettings,
 }: Props = $props();
 
+let field: HTMLTextAreaElement | null = $state(null);
+let VoiceInput: typeof import('./VoiceInput.svelte').default | undefined = $state();
+let voiceInput: { press: () => Promise<void> | undefined } | undefined = $state();
+let voicePhase = $state<VoiceInputState['phase']>('idle');
+let voiceInputMissing = $state(false);
+
+const dictating = $derived(voicePhase === 'listening' || voicePhase === 'finishing');
+const voicePreparing = $derived(voicePhase === 'checking' || voicePhase === 'downloading');
+
+async function pressMicrophone() {
+	voiceInputMissing = false;
+	try {
+		VoiceInput ??= (await import('./VoiceInput.svelte')).default;
+	} catch {
+		voiceInputMissing = true;
+		return;
+	}
+	await tick();
+	await voiceInput?.press();
+}
+
 function handleKeydown(e: KeyboardEvent) {
 	if (e.key === 'Enter' && !e.shiftKey) {
 		e.preventDefault();
@@ -52,6 +75,13 @@ function handleKeydown(e: KeyboardEvent) {
 	Identification leads the sentence ("AI assistant — …") so the legally
 	load-bearing fact is first, not buried behind the caveat.
 -->
+{#if VoiceInput}
+	<VoiceInput bind:this={voiceInput} bind:value bind:phase={voicePhase} {field} locked={signedOut} />
+{/if}
+{#if voiceInputMissing}
+	<p role="alert" class="voice-input-missing">{m.ai_chat_error_generic()}</p>
+{/if}
+
 <div class="chat-input-container flex items-end gap-2 border-t border-border p-3">
 	{#if onopensettings}
 		<Button
@@ -70,6 +100,7 @@ function handleKeydown(e: KeyboardEvent) {
 
 	<Textarea
 		bind:value
+		bind:ref={field}
 		look="composer"
 		autosize={160}
 		onkeydown={handleKeydown}
@@ -79,6 +110,19 @@ function handleKeydown(e: KeyboardEvent) {
 		rows={1}
 		class="flex-1"
 	/>
+	<Button
+		variant="ghost"
+		size="icon"
+		type="button"
+		onclick={pressMicrophone}
+		disabled={signedOut}
+		aria-describedby={signedOut ? signedOutHintId : undefined}
+		class={dictating ? 'microphone-live shrink-0' : 'shrink-0'}
+		aria-expanded={voicePhase === 'offering'}
+		aria-label={dictating ? m.composites_voice_input_stop() : m.composites_voice_input_start()}
+	>
+		<span class={voicePreparing ? 'i-lucide-loader-2 h-4 w-4 animate-spin' : 'i-lucide-mic h-4 w-4'}></span>
+	</Button>
 	{#if loading && onstop}
 		<Button variant="primary" size="icon" onclick={onstop} class="shrink-0" aria-label={m.ai_chat_stop()}>
 			<span class="i-lucide-square h-4 w-4"></span>
@@ -119,6 +163,18 @@ function handleKeydown(e: KeyboardEvent) {
 		color: color-mix(in srgb, var(--color-fg) 62%, transparent);
 	}
 
+
+	.voice-input-missing {
+		margin: 0;
+		padding: var(--spacing-2) var(--spacing-3) 0;
+		font-size: var(--text-fluid-xs);
+		color: var(--color-error-fg);
+	}
+
+	:global(.microphone-live) {
+		color: var(--color-error-fg);
+		background-color: color-mix(in srgb, var(--color-error) 15%, transparent);
+	}
 
 	:global(.settings-btn) {
 		position: relative;
