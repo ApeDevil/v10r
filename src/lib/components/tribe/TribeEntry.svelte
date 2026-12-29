@@ -31,7 +31,8 @@ const count = $derived(shownCount === null ? null : formatNumber(shownCount, pag
 const name = $derived(count === null ? label : m.tribe_entry_name({ label, count }));
 
 async function show() {
-	if (!browser || isLoading) return;
+	if (!browser) return;
+	if (isLoading) return;
 	hasFailed = false;
 	isLoading = true;
 	try {
