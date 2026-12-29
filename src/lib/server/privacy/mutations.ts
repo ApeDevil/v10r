@@ -20,6 +20,9 @@
  *   composite `(folder_id, owner)` with NO ACTION, so a folder that still holds rows cannot go.
  * - `blog.comment.author_id` (RESTRICT) → HARD-DELETED. A comment is the user's own speech
  *   under their own name, so Art 17 takes it.
+ * - Tribe posts, ratings and memberships (RESTRICT) → deleted by `eraseTribeParticipation`, which
+ *   recounts each tribe's stored totals; reports and decisions stay without the person
+ *   (docs/blueprint/tribe/README.md).
  *
  * Feedback splits by status (`eraseSubmitterFeedback`, docs/blueprint/feedback/
  *   request-driven-development.md §R.1): a row that never held engineering state CASCADES
@@ -84,6 +87,7 @@ import { deleteUserGraph, graphConfigured } from '#lib/server/graph/index.ts';
 import { ownerGraphFootprintState, withdrawOwnerDocuments } from '#lib/server/retrieval/index.ts';
 import { deleteImagemetaObject } from '#lib/server/store/image.ts';
 import { BUCKET, ownAvatarKey, s3 } from '#lib/server/store/index.ts';
+import { eraseTribeParticipation } from '#lib/server/tribe/index.ts';
 
 /**
  * Erasure stopped before the account row was deleted: the graph could not be swept (or its
@@ -208,6 +212,7 @@ export async function deleteUserData(userId: string): Promise<void> {
 		await eraseSubmitterFeedback(tx, userId);
 
 		await tx.delete(comment).where(eq(comment.authorId, userId));
+		await eraseTribeParticipation(tx, userId);
 
 		await tx.delete(user).where(eq(user.id, userId));
 	});

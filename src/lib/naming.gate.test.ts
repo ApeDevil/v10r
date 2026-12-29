@@ -181,6 +181,7 @@ const I18N_AREAS = [
 	'showcase',
 	'studio',
 	'tour',
+	'tribe',
 	'viz',
 	'workflow',
 	'workspace',

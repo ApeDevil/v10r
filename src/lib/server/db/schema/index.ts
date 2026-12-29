@@ -13,3 +13,4 @@ export * from './notifications';
 export * from './personalization';
 export * from './retrieval';
 export * from './showcase';
+export * from './tribe';

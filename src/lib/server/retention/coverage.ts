@@ -69,6 +69,10 @@ export const tableEndings: Record<string, TableEnding> = {
 		kind: 'erasure',
 		note: 'A comment is deleted by its author, a moderator, or its author’s erasure; it also goes with its post.',
 	},
+	'tribe.tribe': {
+		kind: 'bounded',
+		note: 'At most one row per seed of a registered type, holding counts and no personal data once its people are erased.',
+	},
 	'blog.asset': {
 		kind: 'editorial',
 		note: 'Blog media; survives its uploader’s erasure. Unreferenced objects are reaped by blog-orphan-reaper.',
