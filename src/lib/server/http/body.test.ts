@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { payloadTooLargeResponse, readJsonBounded, readTextBounded } from './body';
+import { payloadTooLargeResponse, readBytesBounded, readJsonBounded, readTextBounded } from './body';
 
 function post(body: BodyInit | null, headers: Record<string, string> = {}): Request {
 	return new Request('https://example.test/x', { method: 'POST', body, headers });
@@ -129,5 +129,15 @@ describe('payloadTooLargeResponse', () => {
 		// The MCP transport reuses this shape for its 413; keep it free of any
 		// JSON-RPC envelope, which newer clients branch on.
 		expect(body).not.toHaveProperty('jsonrpc');
+	});
+});
+
+describe('readBytesBounded', () => {
+	it('keeps every byte of a body that arrives in parts', async () => {
+		await expect(readBytesBounded(chunked(['ab', 'c']), 3)).resolves.toEqual(new TextEncoder().encode('abc'));
+	});
+
+	it('stops at the first part past the budget', async () => {
+		await expect(readBytesBounded(chunked(['ab', 'cd']), 3)).resolves.toBeNull();
 	});
 });
