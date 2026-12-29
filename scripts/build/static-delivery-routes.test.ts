@@ -121,6 +121,11 @@ describe('staticDeliveryRoutes', () => {
 		expect(request('/docs/stack/redis').headers['content-type']).toBeUndefined();
 	});
 
+	it('lets only this site itself ask for the microphone, on every page file', () => {
+		for (const path of ['/docs/stack/redis', '/de/docs/stack/redis', '/ontology'])
+			expect(request(path).headers['Permissions-Policy']).toBe('camera=(), microphone=(self), geolocation=()');
+	});
+
 	it('sends a page file with the headers it declares, in every language (#317)', () => {
 		for (const address of ['/impressum', '/de/impressum']) {
 			const answer = request(address);

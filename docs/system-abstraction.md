@@ -133,7 +133,7 @@ The terminating error handler `handleError` mints an `errorId` (`crypto.randomUU
 | `X-Frame-Options` | `DENY` | |
 | `X-Content-Type-Options` | `nosniff` | |
 | `Referrer-Policy` | `strict-origin-when-cross-origin` | |
-| `Permissions-Policy` | `camera=(), microphone=(), geolocation=()` | |
+| `Permissions-Policy` | `camera=(), microphone=(self), geolocation=()` | |
 | `Strict-Transport-Security` | `max-age=…; includeSubDomains; preload` | |
 | `Cross-Origin-Opener-Policy` | `same-origin-allow-popups` | Popups (OAuth) still work |
 | `Cross-Origin-Resource-Policy` | `same-site` | |
