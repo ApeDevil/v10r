@@ -40,7 +40,7 @@ Indexes on `desk.file`: `(user_id, type)` for filtered listing, `(user_id, updat
 
 ### Why STI, not a polymorphic join
 
-Each file type has different detail columns (spreadsheets have `cells` JSONB; future diagrams might have `svg` TEXT). A single `desk.file` table with a `type` enum keeps Explorer queries simple (`SELECT * FROM desk.file WHERE user_id = ? ORDER BY updated_at DESC`) while detail tables hold type-specific data. Adding a new file type = new enum value + new detail table + new API branch.
+Each file type has different detail columns (spreadsheets have `cells` JSONB; future diagrams might have `svg` TEXT). A single `desk.file` table with a `type` enum keeps Explorer queries simple (`SELECT * FROM desk.file WHERE user_id = ? ORDER BY updated_at DESC`) while detail tables hold type-specific data.
 
 **Markdown is the concrete second STI instance.** `type = 'markdown'` files store their body in the `desk.markdown` detail table (`createMarkdownFile` / `updateMarkdownByFileId` / `getMarkdownByFileId`). The desk-files adapter renders them with `i-lucide-file-text` and a reduced capability set (no duplicate).
 
@@ -86,10 +86,6 @@ Update file name and/or type-specific data. Content writes require the version r
   without changing content, metadata, or revision history. AI writes use the same check.
 - Move and AI-context changes must be separate requests from content writes; missing
   versions and mixed requests are rejected before any mutations.
-
-The `version` column is part of the push-only schema. Apply the normal containerized
-schema-sync workflow before running this code against an existing database; no
-compatibility fallback or migration shim is provided.
 
 ### `DELETE /api/desk/files/:id`
 
@@ -149,7 +145,7 @@ are unchanged. The grid therefore never reuses one. `createGridResolver`
 reference — typed, loaded from storage, or reached through a range — is resolved depth-first
 through it.
 
-Two consequences follow, and both were live defects before the resolver existed:
+Two consequences follow:
 
 - **Storage order carries no dependency information.** A cell's inputs may be stored after
   it, so a single sweep that reads the previous pass's values loses one generation per link
@@ -175,9 +171,7 @@ value may have been written by a writer whose inputs have since changed.
 
 The cell store is a `SvelteMap`, not a `Map` under `$state`: `$state` proxies only plain
 objects and arrays, so a recalculation that rewrote a dependent cell in place was invisible
-to that cell's `<td>` — the model held `1`, the screen kept showing the old value until the
-sheet was reloaded, which is how the chain above looked "fixed" in unit tests and broken in
-the browser. With `SvelteMap` every `get` in the grid subscribes to its key.
+to that cell's `<td>`: right in unit tests, stale on the screen. With `SvelteMap` every `get` in the grid subscribes to its key.
 
 ### One stored form, many ways to write it
 
@@ -206,11 +200,9 @@ keeps them while the sheet is open.
 ### The write door re-derives too
 
 The grid is not the sheet's only writer. `desk_update_cells` and `desk_create_spreadsheet`
-hand the database a merged map with no grid in the loop, and before 2026-09-11 that map was
-stored as given: writing an input of an existing formula left the formula's stored `v` at its
-old value, and a formula the AI wrote was stored as text with no `f`. `desk_read_file` and the
-retrieval copy (`spreadsheetToText`) both read stored `v`, so the assistant's next turn
-reported the stale total as fact.
+hand the database a merged map with no grid in the loop. Stored as given, a formula would keep its
+old `v` after its input changed, and `desk_read_file` and the retrieval copy (`spreadsheetToText`)
+would report that stale total as fact.
 
 The rule therefore sits where every writer passes: `createSpreadsheetFile` and
 `updateSpreadsheetByFileId` run `recalculateCells` (`#lib/desk/spreadsheet-cells.ts`) before
@@ -229,10 +221,8 @@ write happens in `POST /api/ai/proposals/[id]/approve` through `executeDeskToolC
 replay is the only moment the mutation exists, so it is also the only place the desk can be
 told about it: each executed step returns `DeskEffect[]` (`desk:refresh_file` and a
 `modified` tab indicator for a cell write), the endpoint returns them beside the execution
-result, and `ChatPanel` dispatches them before resuming the conversation. Before 2026-09-11
-nothing sent `ai:refresh_file`, so an approved AI write left the panel on the pre-AI sheet
-at a stale version, and the user's next keystroke was refused as a conflict with a change
-made on their behalf.
+result, and `ChatPanel` dispatches them before resuming the conversation. Without them the panel
+stays at a stale version and refuses the person's next keystroke as a conflict.
 
 ### AI Context
 
