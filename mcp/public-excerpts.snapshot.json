@@ -291,7 +291,7 @@
       "served": false
     },
     "src": {
-      "total": 10807,
+      "total": 10837,
       "files": [
         "src/app.css",
         "src/app.d.ts",
@@ -2024,7 +2024,7 @@
       "served": true
     },
     "src/lib/server": {
-      "total": 1415,
+      "total": 1429,
       "files": [
         "src/lib/server/a2a/agent-card.ts",
         "src/lib/server/a2a/config.ts",
@@ -2074,6 +2074,12 @@
         "src/lib/server/admin/audit.ts",
         "src/lib/server/admin/config.ts",
         "src/lib/server/admin/index.ts",
+        "src/lib/server/age-gate/age-gate.test.ts",
+        "src/lib/server/age-gate/age-gate.ts",
+        "src/lib/server/age-gate/age-proof.ts",
+        "src/lib/server/age-gate/connected-age-proof.test.ts",
+        "src/lib/server/age-gate/connected-age-proof.ts",
+        "src/lib/server/age-gate/index.ts",
         "src/lib/server/ai/_shared/streaming-turn.test.ts",
         "src/lib/server/ai/_shared/streaming-turn.ts",
         "src/lib/server/ai/ag-ui/run-input.ts",
@@ -2219,13 +2225,7 @@
         "src/lib/server/ai/proposals/turn-proposal.test.ts",
         "src/lib/server/ai/proposals/turn-proposal.ts",
         "src/lib/server/ai/provider-key-reseal.ts",
-        "src/lib/server/ai/provider-limits.test.ts",
-        "src/lib/server/ai/provider-limits.ts",
-        "src/lib/server/ai/provider-registry.test.ts",
-        "src/lib/server/ai/provider-usage.ts",
-        "src/lib/server/ai/providers.test.ts",
-        "src/lib/server/ai/providers.ts",
-        "src/lib/server/ai/quota.ts"
+        "src/lib/server/ai/provider-limits.test.ts"
       ],
       "served": false
     },
@@ -3552,7 +3552,7 @@
       "served": true
     },
     "src/routes/api": {
-      "total": 161,
+      "total": 164,
       "files": [
         "src/routes/api/a2a/+server.ts",
         "src/routes/api/account/+server.ts",
@@ -3571,6 +3571,7 @@
         "src/routes/api/admin/grant-requests/+server.ts",
         "src/routes/api/admin/grant-requests/[id]/approve/+server.ts",
         "src/routes/api/admin/grant-requests/[id]/deny/+server.ts",
+        "src/routes/api/admin/tribe/age/+server.ts",
         "src/routes/api/admin/users/[id]/grants/+server.ts",
         "src/routes/api/admin/users/[id]/grants/[kind]/+server.ts",
         "src/routes/api/ai/ag-ui/deskbot/+server.ts",
@@ -3710,6 +3711,8 @@
         "src/routes/api/style/palettes/[id]/+server.ts",
         "src/routes/api/style/pick/+server.ts",
         "src/routes/api/style/roll/+server.ts",
+        "src/routes/api/tribe/age-vote/+server.ts",
+        "src/routes/api/tribe/age-vote/age-vote.pglite.test.ts",
         "src/routes/api/voice-assistance/[locale]/+server.ts",
         "src/routes/api/webhooks/stripe/+server.ts",
         "src/routes/api/webhooks/stripe/refusal.test.ts",
