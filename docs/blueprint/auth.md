@@ -720,7 +720,7 @@ twoFactor({
 
 `authClient` calls hit Better Auth's plugin endpoints directly, so form actions can't carry the audit/notify/revoke duties. Two global `createAuthMiddleware` hooks in `auth/index.ts` are the single un-skippable seam:
 
-**`hooks.before`** — gates step-up-sensitive operations server-side. `/two-factor/disable`, `/two-factor/generate-backup-codes`, `/two-factor/get-totp-uri` (it returns the TOTP secret) passkey registration, `/two-factor/enable` and `/link-social` need a fresh proof (substitutes for the upstream password gate, which we don't have — open bug [#9248](https://github.com/better-auth/better-auth/issues/9248)).
+**`hooks.before`** — gates step-up-sensitive operations server-side. `/two-factor/disable`, `/two-factor/generate-backup-codes`, `/two-factor/get-totp-uri` (it returns the TOTP secret), passkey registration, `/two-factor/enable` and `/link-social` need a fresh proof (substitutes for the upstream password gate, which we don't have — open bug [#9248](https://github.com/better-auth/better-auth/issues/9248)).
 
 **`hooks.after`** — branches on `ctx.path` to fire factor-change side effects:
 
@@ -959,8 +959,6 @@ src/
 │   │   │   ├── step-up.ts        # Redis step-up freshness gate + twoFactorVerifyLimitKey (no auth import)
 │   │   │   ├── factor-changes.ts # Audit + revoke + notify chokepoint
 │   │   │   ├── ways-in.ts        # Which proof a change needs, last way in
-│   │   │   ├── account-recovery-codes.ts # Create, find and spend recovery codes
-│   │   │   ├── account-recovery-session.ts # Session issued for a recovery code
 │   │   │   ├── public-user.ts    # publicUser() — client-safe {id,email,name,image,emailVerified}
 │   │   │   └── send-auth-email.ts # Magic-link / OTP / factor-change templates
 │   │   └── db/user/queries.ts    # listPasskeyDtos, countPasskeys
@@ -1011,7 +1009,6 @@ from `VERCEL_PROJECT_PRODUCTION_URL` (that names the shortest custom domain, the
 | OAuth providers | GitHub, Google (built-in) |
 | Passkey | First-factor sign-in credential (phishing-resistant) |
 | TOTP | Step-up factor for sensitive actions — never a login challenge |
-| Recovery code | Single-use sign-in without email |
 | Step-up gate | Redis `stepup:session:<sessionId>`, 600s freshness, bound to one session, per-instance memory copy when Redis is down |
 | Route protection | Per-route in `+page.server.ts` |
 | Session access | `event.locals` → page data (SSR-safe) |
@@ -1040,7 +1037,6 @@ This approach requires implementing sessions, cookies, magic link flows, and OAu
 - [api.md](./api.md) - Protected API endpoints
 - [pages.md](./pages.md) - Auth routes (`/auth/*`) and protected routes (`/account/*`)
 - [security/cross-device-sign-in.md](./security/cross-device-sign-in.md) - Phone passkey sign-in and QR session transfer to a second device
-- [security/account-recovery.md](./security/account-recovery.md) - Recovery codes, linked providers and the last way in
 
 ---
 

@@ -827,6 +827,7 @@ GDPR compliance routes.
 |-------|---------|
 | `/account` | Account overview |
 | `/account/data` | View stored data; data export served by `/api/account/data/export` |
+| `/account/tribes` | Tribes the person joined, with news and following |
 | `/account/security` | Sessions, passkeys, account deletion |
 
 ---
@@ -854,10 +855,6 @@ GDPR compliance routes.
 | Code expiry | 10-minute TTL | Better Auth |
 | Resend throttling | Rate limiting | Better Auth built-in |
 | Email verification | Token verification | Better Auth plugin |
-
-### /auth/recovery
-
-Signs in with a recovery code, then offers a new passkey: [account recovery](./security/account-recovery.md).
 
 ---
 

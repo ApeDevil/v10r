@@ -9776,12 +9776,12 @@
 					"claims": [
 						{
 							"scope": "security",
-							"claim": "A provider is linked only from the signed-in account, a provider account of somebody else is refused, and the last way in besides email cannot be removed, also by two removals at once."
+							"claim": "A provider is linked only from the signed-in account, and the last way in besides email cannot be removed."
 						}
 					],
 					"environments": ["node", "pglite"],
 					"packages": ["better-auth"],
-					"note": "Real Better Auth instance; provider HTTP answers are faked. PGlite is one connection, so the two removals never overlap inside the database."
+					"note": "Provider HTTP answers are faked."
 				}
 			],
 			"emulation_notes": [
@@ -10136,7 +10136,7 @@
 					"claims": [
 						{
 							"scope": "security",
-							"claim": "Registering a passkey needs a sign-in within the last ten minutes on that session: not by email once the account has a passkey or provider, and a second factor once it has an authenticator app."
+							"claim": "Registering a passkey needs a recent sign-in on that session, not by email once a passkey or provider exists."
 						}
 					],
 					"environments": ["node", "pglite"],
