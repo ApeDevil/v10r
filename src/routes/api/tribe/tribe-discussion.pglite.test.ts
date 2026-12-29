@@ -294,11 +294,50 @@ describe('reading the discussion', () => {
 		});
 	});
 
-	it('reads one page of rows in a long thread, in two statements for a whole opening', async () => {
+	it('reads one page of rows in a long thread, in three statements for a whole opening', async () => {
 		await fillThread(2000);
 		const costs = await costsOfScreen(testClient, sent, () => open(BEN));
-		expect(costs).toHaveLength(2);
+		expect(costs).toHaveLength(3);
 		for (const { rowsRead } of costs) expect(rowsRead).toBeLessThan(3 * TRIBE_POSTS_PER_PAGE);
+	});
+});
+
+describe('a seed whose age level withholds it', () => {
+	const RESTRICTED = { status: 403, error: { code: 'age_restricted' } };
+
+	it('shows no reader or writer anything once the community raised the level', async () => {
+		const { data } = await write(ADA, 'Words for adults');
+		await db.update(tribe).set({ communityAgeLevel: 18 });
+		const attempts = {
+			opening: () => open(null),
+			'signed-in opening': () => open(ADA),
+			list: () => list(BEN),
+			post: () => write(BEN),
+			edit: () => ask(onePost.PATCH, { as: ADA, id: data.id, body: { body: 'Changed' } }),
+			join: () => ask(membership.POST, { as: BEN, body: { seed: SEED } }),
+		};
+		for (const [name, attempt] of Object.entries(attempts)) {
+			const answer = await attempt();
+			expect(answer, name).toMatchObject(RESTRICTED);
+			expect(JSON.stringify(answer), name).not.toContain('Words for adults');
+		}
+		expect(await db.select({ body: tribePost.body }).from(tribePost)).toEqual([{ body: 'Words for adults' }]);
+		await expectCounts(1, 1);
+	});
+
+	it('still lets a person delete their post and leave', async () => {
+		const { data } = await write(ADA);
+		await db.update(tribe).set({ communityAgeLevel: 18 });
+		expect((await ask(onePost.DELETE, { as: ADA, id: data.id })).status).toBe(204);
+		expect((await ask(membership.DELETE, { as: ADA, body: { seed: SEED } })).status).toBe(204);
+		await expectCounts(0, 0);
+	});
+
+	it('gets no tribe when its author set the level', async () => {
+		const seed = { ...SEED, id: 'adults-only' };
+		expect(await write(ADA, 'Hello', undefined, seed)).toMatchObject(RESTRICTED);
+		expect(await open(null, `type=${seed.type}&id=${seed.id}`)).toMatchObject(RESTRICTED);
+		expect(await db.select().from(tribe)).toEqual([]);
 	});
 });
 

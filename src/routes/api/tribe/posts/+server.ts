@@ -10,7 +10,7 @@ export const GET: RequestHandler = async ({ url, locals }) => {
 	return (
 		(await overReadLimit(locals)) ??
 		answerInput(listTribePostsQuerySchema, asked, async (query) =>
-			apiOk(await listTribePosts(query, { viewerId: locals.user?.id, locale: locals.locale })),
+			apiOk(await listTribePosts(query, { viewerId: locals.user?.id ?? null, locale: locals.locale })),
 		)
 	);
 };

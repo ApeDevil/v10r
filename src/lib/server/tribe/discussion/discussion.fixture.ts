@@ -1,10 +1,16 @@
 import { and, eq, isNull } from 'drizzle-orm';
 import type { DbHandle } from '#lib/server/db/index.ts';
 import { tribe, tribeMember, tribePost } from '#lib/server/db/schema/tribe/index.ts';
-import { createSeedTypes } from '../seed-types.ts';
+import { createSeedTypes, type SeedDescription } from '../seed-types.ts';
 
-const describedSeeds = new Map(
-	['comments', 'drafts'].map((id) => [id, { title: id, href: `/${id}`, authorId: null, authorAgeLevel: 0 as const }]),
+const describedSeeds = new Map<string, SeedDescription>(
+	(
+		[
+			['comments', 0],
+			['drafts', 0],
+			['adults-only', 18],
+		] as const
+	).map(([id, authorAgeLevel]) => [id, { title: id, href: `/${id}`, authorId: null, authorAgeLevel }]),
 );
 
 export const testSeedTypes = createSeedTypes([

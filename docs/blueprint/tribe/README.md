@@ -65,17 +65,19 @@ nothing. One seed has one tribe in all languages.
   author.
 - An author can edit for `TRIBE_POST_EDIT_WINDOW_MS`, while the post is visible: afterwards people
   have answered it, or moderation has to judge what was reported.
+- Reading, posting, editing and joining pass the age gate. Deleting one's own post and leaving do not.
+  Counts stay open: they are numbers, the same for everyone.
 - Leaving keeps the person's posts, rating and vote.
 
 What one request costs at most, whatever the size of the tribe:
 
 | Request | Database | Limit |
 |---|---|---|
-| Opening | 2 statements, 21 posts | 120 a minute per client, 1,200 per instance, shared by all reads |
-| Page of posts | 1 statement, 21 posts | same |
+| Opening | 3 statements, 21 posts | 120 a minute per client, 1,200 per instance, shared by all reads |
+| Page of posts | 2 statements, 21 posts | same |
 | Counts | 1 statement, 50 tribes; one CDN copy for everyone, 60 s | same, only past the CDN |
-| New post | 1 transaction | 5 a minute, 30 an hour per person |
-| Edit, delete, join, leave | 1 transaction or 3 statements | 20 a minute per person, together |
+| New post | 1 statement, 1 transaction | 5 a minute, 30 an hour per person |
+| Edit, delete, join, leave | 1 transaction and 1 statement, or 4 statements | 20 a minute per person, together |
 
 `describe` comes on top and is the app's own cost. The read limits count in process memory, so
 reading spends nothing of the Redis allowance.

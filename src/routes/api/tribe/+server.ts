@@ -7,5 +7,5 @@ import { answerInput, overReadLimit, seedInQuery } from './tribe-request.ts';
 export const GET: RequestHandler = async ({ url, locals }) =>
 	(await overReadLimit(locals)) ??
 	answerInput(tribeSeedSchema, seedInQuery(url.searchParams), async (seed) =>
-		apiOk(await readTribeOpening(seed, { viewerId: locals.user?.id, locale: locals.locale })),
+		apiOk(await readTribeOpening(seed, { viewerId: locals.user?.id ?? null, locale: locals.locale })),
 	);

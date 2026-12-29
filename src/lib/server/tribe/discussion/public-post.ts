@@ -12,7 +12,7 @@ export const postColumns = {
 
 type PostRow = Pick<typeof tribePost.$inferSelect, keyof typeof postColumns> & { authorName: string };
 
-export function toPublicPost(row: PostRow, viewerId: string | undefined): PublicTribePost {
+export function toPublicPost(row: PostRow, viewerId: string | null): PublicTribePost {
 	const isOwn = row.authorId === viewerId;
 	return {
 		id: row.id,

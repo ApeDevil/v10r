@@ -13,16 +13,13 @@ import { TRIBE_POSTS_PER_PAGE, type TribeCountsBySeedId, type TribePostPage } fr
 import type { TribeOpening } from '#lib/tribe/opening.ts';
 import { averageStars } from '#lib/tribe/rating.ts';
 import type { TribeSeed } from '#lib/tribe/seed.ts';
+import { seedIs } from '../age/community-age-level.ts';
+import { admitTribeReader } from '../age/index.ts';
 import { registeredSeedTypes } from '../registered-seed-types.ts';
 import { SeedRefusedError, type SeedType } from '../seed-types.ts';
-import { isAbout } from './about-seed.ts';
+import { admitToDiscussion, type TribeReader } from './admission.ts';
 import { createdAtMicros, olderThanCursor, postCursor } from './post-cursor.ts';
 import { postColumns, toPublicPost } from './public-post.ts';
-
-interface TribeReader {
-	viewerId: string | undefined;
-	locale: string;
-}
 
 const NOBODY = '';
 
@@ -32,8 +29,8 @@ function registeredSeedType(type: string): SeedType {
 	return seedType;
 }
 
-async function readPostPage(seed: TribeSeed, viewerId: string | undefined, cursor?: string): Promise<TribePostPage> {
-	const tribeOfSeed = db.select({ id: tribe.id }).from(tribe).where(isAbout(seed));
+async function readPostPage(seed: TribeSeed, viewerId: string | null, cursor?: string): Promise<TribePostPage> {
+	const tribeOfSeed = db.select({ id: tribe.id }).from(tribe).where(seedIs(seed));
 	const rows = await db
 		.select({ ...postColumns, authorName: user.name, createdAtMicros })
 		.from(tribePost)
@@ -56,7 +53,7 @@ async function readPostPage(seed: TribeSeed, viewerId: string | undefined, curso
 	};
 }
 
-async function readStanding(seed: TribeSeed, viewerId: string | undefined): Promise<Omit<TribeOpening, 'discussion'>> {
+async function readStanding(seed: TribeSeed, viewerId: string | null): Promise<Omit<TribeOpening, 'discussion'>> {
 	const reader = viewerId ?? NOBODY;
 	const [row] = await db
 		.select({
@@ -71,7 +68,7 @@ async function readStanding(seed: TribeSeed, viewerId: string | undefined): Prom
 		.leftJoin(tribeFollow, and(eq(tribeFollow.tribeId, tribe.id), eq(tribeFollow.userId, reader)))
 		.leftJoin(tribeRating, and(eq(tribeRating.tribeId, tribe.id), eq(tribeRating.userId, reader)))
 		.leftJoin(tribeAgeVote, and(eq(tribeAgeVote.tribeId, tribe.id), eq(tribeAgeVote.userId, reader)))
-		.where(isAbout(seed));
+		.where(seedIs(seed));
 
 	return {
 		summary: row
@@ -98,7 +95,9 @@ async function readStanding(seed: TribeSeed, viewerId: string | undefined): Prom
 export async function readTribeOpening(seed: TribeSeed, { viewerId, locale }: TribeReader): Promise<TribeOpening> {
 	const seedType = registeredSeedType(seed.type);
 	const described = await seedType.describe([seed.id], locale);
-	if (!described.has(seed.id)) throw new SeedRefusedError('seed_not_found');
+	const description = described.get(seed.id);
+	if (!description) throw new SeedRefusedError('seed_not_found');
+	await admitTribeReader({ seed, authorAgeLevel: description.authorAgeLevel, viewerId });
 
 	const [standing, discussion] = await Promise.all([
 		readStanding(seed, viewerId),
@@ -109,10 +108,10 @@ export async function readTribeOpening(seed: TribeSeed, { viewerId, locale }: Tr
 
 export async function listTribePosts(
 	{ seed, cursor }: { seed: TribeSeed; cursor?: string },
-	{ viewerId, locale }: TribeReader,
+	reader: TribeReader,
 ): Promise<TribePostPage> {
-	await registeredSeedTypes.admit(seed, 'discussion', locale);
-	return readPostPage(seed, viewerId, cursor);
+	await admitToDiscussion(seed, reader);
+	return readPostPage(seed, reader.viewerId, cursor);
 }
 
 export async function countTribes(seedType: string, seedIds: readonly string[]): Promise<TribeCountsBySeedId> {

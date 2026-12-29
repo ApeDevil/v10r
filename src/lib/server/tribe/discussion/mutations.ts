@@ -5,9 +5,9 @@ import { type DbHandle, db } from '#lib/server/db/index.ts';
 import { tribe, tribeMember, tribePost } from '#lib/server/db/schema/tribe/index.ts';
 import { type PublicTribePost, TRIBE_POST_EDIT_WINDOW_MS } from '#lib/tribe/discussion.ts';
 import type { TribeSeed } from '#lib/tribe/seed.ts';
+import { seedIs } from '../age/community-age-level.ts';
 import { joinTribe, openTribe } from '../open-tribe.ts';
-import { registeredSeedTypes } from '../registered-seed-types.ts';
-import { isAbout } from './about-seed.ts';
+import { admitToDiscussion } from './admission.ts';
 import { postColumns, toPublicPost } from './public-post.ts';
 import { DiscussionRefusedError } from './refusal.ts';
 
@@ -29,7 +29,7 @@ export async function createTribePost(
 	author: PostAuthor,
 	locale: string,
 ): Promise<{ post: PublicTribePost; isRepeat: boolean }> {
-	await registeredSeedTypes.admit(seed, 'discussion', locale);
+	await admitToDiscussion(seed, { viewerId: author.id, locale });
 
 	return db.transaction(async (tx) => {
 		const tribeId = await openTribe(tx, seed);
@@ -79,7 +79,7 @@ export async function editOwnTribePost(
 		.innerJoin(tribe, eq(tribe.id, tribePost.tribeId))
 		.where(isStanding(postId, author.id));
 	if (!current) throw new DiscussionRefusedError('post_not_found');
-	await registeredSeedTypes.admit(current, 'discussion', locale);
+	await admitToDiscussion(current, { viewerId: author.id, locale });
 
 	const [edited] = await db
 		.update(tribePost)
@@ -120,9 +120,9 @@ export async function deleteOwnTribePost(postId: string, authorId: string): Prom
 }
 
 export async function joinOpenTribe(seed: TribeSeed, userId: string, locale: string): Promise<void> {
-	await registeredSeedTypes.admit(seed, 'discussion', locale);
+	await admitToDiscussion(seed, { viewerId: userId, locale });
 	await db.transaction(async (tx) => {
-		const tribeId = await lockTribe(tx, isAbout(seed));
+		const tribeId = await lockTribe(tx, seedIs(seed));
 		if (!tribeId) throw new DiscussionRefusedError('tribe_not_open');
 		await joinTribe(tx, tribeId, userId);
 	});
@@ -130,7 +130,7 @@ export async function joinOpenTribe(seed: TribeSeed, userId: string, locale: str
 
 export async function leaveTribe(seed: TribeSeed, userId: string): Promise<void> {
 	await db.transaction(async (tx) => {
-		const tribeId = await lockTribe(tx, isAbout(seed));
+		const tribeId = await lockTribe(tx, seedIs(seed));
 		if (!tribeId) return;
 		const left = await tx
 			.delete(tribeMember)
