@@ -12721,8 +12721,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-29T09:08:57.731Z",
-			"contentIdentity": "8964f92a4879099caf67e1c182e5b54a",
+			"executedAt": "2026-12-29T09:19:51.117Z",
+			"contentIdentity": "2e3bbfbc726631c52871c9782c3f4ebe",
 			"packages": {},
 			"invariantDigests": {
 				"domain-lexicon#explicit-outcomes": "0f7087ad138c7a76",
@@ -12734,7 +12734,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "81ec7b1c-fce3-43ca-8154-9da5ffff15df"
+			"run": "1579dfcb-293a-4cce-8d75-4e3c8f2dbee7"
 		},
 		{
 			"evidence": "durable-step-execution/dbops-idempotency-lock",
