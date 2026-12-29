@@ -19,7 +19,11 @@ describe('readAccountShell', () => {
 			{ user, session: { expiresAt, token: 'secret' } } as unknown as Pick<App.Locals, 'user' | 'session'>,
 			'de',
 		);
-		expect(shell.session).toEqual({ expiresAt, user: { id: 'u1', email: 'a@example.com', name: 'A', image: null } });
+		expect(shell.session).toEqual({
+			expiresAt,
+			user: { id: 'u1', email: 'a@example.com', name: 'A', image: null },
+			transcriptionOffered: false,
+		});
 		expect(JSON.stringify(shell)).not.toContain('secret');
 		expect(announcements).toHaveBeenCalledWith('u1');
 	});
@@ -34,7 +38,11 @@ describe('renderedAccount', () => {
 			'user' | 'session'
 		>);
 		expect(account).toEqual({
-			session: { expiresAt, user: { id: 'u1', email: 'a@example.com', name: 'A', image: 'i.png' } },
+			session: {
+				expiresAt,
+				user: { id: 'u1', email: 'a@example.com', name: 'A', image: 'i.png' },
+				transcriptionOffered: false,
+			},
 			isAdmin: false,
 			staticDelivery: false,
 		});
