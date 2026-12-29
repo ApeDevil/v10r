@@ -5,84 +5,66 @@
 	"summary": {
 		"maturity": {
 			"planned": 5,
-			"implemented": 8,
-			"demonstrated": 179,
+			"implemented": 6,
+			"demonstrated": 181,
 			"proven": 6
 		},
 		"health": {
 			"not-run": 5,
-			"stale": 19,
+			"stale": 8,
 			"unscoped": 9,
-			"unverified-showcase": 182
+			"unverified-showcase": 173
 		},
 		"invariants": {
-			"verified": 135,
-			"partial": 319,
-			"unverified": 70,
+			"verified": 136,
+			"partial": 324,
+			"unverified": 64,
 			"failing": 0
 		}
 	},
 	"records": {
 		"multi-client-core": {
-			"maturity": "implemented",
-			"reason": "code exists; no applicable evidence with a stated scope",
+			"maturity": "demonstrated",
+			"reason": "shown working; 3 of 4 invariants not verified",
 			"invariants": [
 				{
 					"invariant": "multi-client-core#domains-framework-free",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"multi-client-core/architecture-gate-framework-free"
+					],
+					"gap": "Static import scan (static and dynamic specifiers) of src/lib/server: no @sveltejs/kit (any entry point) or $app/ import outside the adapter shapes (server/http/**, *.hook.ts, *.adapter.ts), with an empty ratchet and planted violations. $app/env variable reads are ratcheted separately (26 recorded) and the dev/building flags are allowed, so the literal 'nothing from $app/' is not asserted; a re-export through a non-domain module is not followed."
 				},
 				{
 					"invariant": "multi-client-core#tools-return-errors",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"multi-client-core/multi-client-tool-adapter"
+					],
+					"gap": "Every manifest tool that calls a domain is run with that domain rejecting: all return { error } without the driver text. Tools that reach no domain are not run."
 				},
 				{
 					"invariant": "multi-client-core#manifest-fail-closed",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"multi-client-core/profile-manifest-equivalence"
+					],
+					"gap": "Each profile, fully granted, mounts exactly the TOOL_MANIFEST tools of its surface (infrastructure tools set aside), so a tool absent from the manifest is not mounted; that AI tools get a narrower permission set than the human UI is not asserted."
 				},
 				{
 					"invariant": "multi-client-core#userid-by-closure",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "verified",
+					"by": [
+						"multi-client-core/multi-client-tool-adapter",
+						"multi-client-core/signed-out-turn"
+					]
 				}
 			],
 			"health": [
-				{
-					"evidence": "multi-client-core/handle-chain-order",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "multi-client-core/csrf-transport-gate",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "multi-client-core/architecture-gate-framework-free",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "multi-client-core/profile-manifest-equivalence",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "multi-client-core/multi-client-tool-adapter",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "multi-client-core/signed-out-turn",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
 				{
 					"evidence": "multi-client-core/showcase-showcases-cycle-form",
 					"state": "unverified-showcase",
@@ -103,45 +85,57 @@
 				{
 					"evidence": "multi-client-core/handle-chain-order",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "multi-client-core/csrf-transport-gate",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "multi-client-core/architecture-gate-framework-free",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"multi-client-core#domains-framework-free"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "multi-client-core/profile-manifest-equivalence",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"multi-client-core#manifest-fail-closed"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
@@ -180,23 +174,34 @@
 				{
 					"evidence": "multi-client-core/multi-client-tool-adapter",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "verifies",
+					"counts": true,
 					"result": "passed",
-					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"verifies": [
+						"multi-client-core#userid-by-closure"
+					],
+					"partial": [
+						"multi-client-core#tools-return-errors"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "multi-client-core/signed-out-turn",
 					"kind": "db-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "verifies",
+					"counts": true,
 					"result": "passed",
-					"verifies": [],
+					"verifies": [
+						"multi-client-core#userid-by-closure"
+					],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node",
+						"pglite"
+					],
 					"unobserved": []
 				}
 			]
@@ -2838,20 +2843,26 @@
 			]
 		},
 		"component-system": {
-			"maturity": "implemented",
-			"reason": "code exists; no applicable evidence with a stated scope",
+			"maturity": "demonstrated",
+			"reason": "shown working; 3 of 3 invariants not verified",
 			"invariants": [
 				{
 					"invariant": "component-system#no-raw-elements",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"component-system/component-first-gate"
+					],
+					"gap": "Every native control outside the primitive layer must be a listed disposition; the list allows named exceptions."
 				},
 				{
 					"invariant": "component-system#token-styling-pipeline",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"component-system/color-token-gate"
+					],
+					"gap": "Colour literals only, with listed data sources and exceptions; spacing literals are not checked."
 				},
 				{
 					"invariant": "component-system#zero-margin-gap-layout",
@@ -2860,78 +2871,17 @@
 					"by": []
 				}
 			],
-			"health": [
-				{
-					"evidence": "component-system/ui-showcases",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "component-system/component-first-gate",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "component-system/color-token-gate",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "component-system/form-field-wiring",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "component-system/showcase-showcases-ui-components",
-					"state": "unverified-showcase",
-					"detail": "its check component-system/ui-showcases has no applicable passing result"
-				},
-				{
-					"evidence": "component-system/showcase-showcases-ui-layouts",
-					"state": "unverified-showcase",
-					"detail": "its check component-system/ui-showcases has no applicable passing result"
-				},
-				{
-					"evidence": "component-system/showcase-showcases-ui-tokens",
-					"state": "unverified-showcase",
-					"detail": "its check component-system/ui-showcases has no applicable passing result"
-				},
-				{
-					"evidence": "component-system/showcase-showcases-ui-components-primitives",
-					"state": "unverified-showcase",
-					"detail": "its check component-system/ui-showcases has no applicable passing result"
-				},
-				{
-					"evidence": "component-system/showcase-showcases-ui-components-composites",
-					"state": "unverified-showcase",
-					"detail": "its check component-system/ui-showcases has no applicable passing result"
-				},
-				{
-					"evidence": "component-system/showcase-showcases-ui-tables",
-					"state": "unverified-showcase",
-					"detail": "its check component-system/ui-showcases has no applicable passing result"
-				},
-				{
-					"evidence": "component-system/showcase-showcases-ui-menus",
-					"state": "unverified-showcase",
-					"detail": "its check component-system/ui-showcases has no applicable passing result"
-				},
-				{
-					"evidence": "component-system/showcase-showcases-ui-splits",
-					"state": "unverified-showcase",
-					"detail": "its check component-system/ui-showcases has no applicable passing result"
-				}
-			],
+			"health": [],
 			"evidence": [
 				{
 					"evidence": "component-system/showcase-showcases-ui-components",
 					"kind": "showcase",
-					"decision": "unverified-showcase",
-					"counts": false,
+					"decision": "demonstrates",
+					"counts": true,
 					"result": "none",
 					"via": {
 						"evidence": "component-system/ui-showcases",
-						"decision": "stale"
+						"decision": "supports-claims"
 					},
 					"verifies": [],
 					"partial": [],
@@ -2941,12 +2891,12 @@
 				{
 					"evidence": "component-system/showcase-showcases-ui-layouts",
 					"kind": "showcase",
-					"decision": "unverified-showcase",
-					"counts": false,
+					"decision": "demonstrates",
+					"counts": true,
 					"result": "none",
 					"via": {
 						"evidence": "component-system/ui-showcases",
-						"decision": "stale"
+						"decision": "supports-claims"
 					},
 					"verifies": [],
 					"partial": [],
@@ -2956,12 +2906,12 @@
 				{
 					"evidence": "component-system/showcase-showcases-ui-tokens",
 					"kind": "showcase",
-					"decision": "unverified-showcase",
-					"counts": false,
+					"decision": "demonstrates",
+					"counts": true,
 					"result": "none",
 					"via": {
 						"evidence": "component-system/ui-showcases",
-						"decision": "stale"
+						"decision": "supports-claims"
 					},
 					"verifies": [],
 					"partial": [],
@@ -2971,12 +2921,12 @@
 				{
 					"evidence": "component-system/showcase-showcases-ui-components-primitives",
 					"kind": "showcase",
-					"decision": "unverified-showcase",
-					"counts": false,
+					"decision": "demonstrates",
+					"counts": true,
 					"result": "none",
 					"via": {
 						"evidence": "component-system/ui-showcases",
-						"decision": "stale"
+						"decision": "supports-claims"
 					},
 					"verifies": [],
 					"partial": [],
@@ -2986,12 +2936,12 @@
 				{
 					"evidence": "component-system/showcase-showcases-ui-components-composites",
 					"kind": "showcase",
-					"decision": "unverified-showcase",
-					"counts": false,
+					"decision": "demonstrates",
+					"counts": true,
 					"result": "none",
 					"via": {
 						"evidence": "component-system/ui-showcases",
-						"decision": "stale"
+						"decision": "supports-claims"
 					},
 					"verifies": [],
 					"partial": [],
@@ -3001,12 +2951,12 @@
 				{
 					"evidence": "component-system/showcase-showcases-ui-tables",
 					"kind": "showcase",
-					"decision": "unverified-showcase",
-					"counts": false,
+					"decision": "demonstrates",
+					"counts": true,
 					"result": "none",
 					"via": {
 						"evidence": "component-system/ui-showcases",
-						"decision": "stale"
+						"decision": "supports-claims"
 					},
 					"verifies": [],
 					"partial": [],
@@ -3016,12 +2966,12 @@
 				{
 					"evidence": "component-system/showcase-showcases-ui-menus",
 					"kind": "showcase",
-					"decision": "unverified-showcase",
-					"counts": false,
+					"decision": "demonstrates",
+					"counts": true,
 					"result": "none",
 					"via": {
 						"evidence": "component-system/ui-showcases",
-						"decision": "stale"
+						"decision": "supports-claims"
 					},
 					"verifies": [],
 					"partial": [],
@@ -3031,12 +2981,12 @@
 				{
 					"evidence": "component-system/showcase-showcases-ui-splits",
 					"kind": "showcase",
-					"decision": "unverified-showcase",
-					"counts": false,
+					"decision": "demonstrates",
+					"counts": true,
 					"result": "none",
 					"via": {
 						"evidence": "component-system/ui-showcases",
-						"decision": "stale"
+						"decision": "supports-claims"
 					},
 					"verifies": [],
 					"partial": [],
@@ -3046,45 +2996,58 @@
 				{
 					"evidence": "component-system/ui-showcases",
 					"kind": "browser-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"browser",
+						"chromium"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "component-system/component-first-gate",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"component-system#no-raw-elements"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "component-system/color-token-gate",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"component-system#token-styling-pipeline"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "component-system/form-field-wiring",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				}
 			]
@@ -12401,19 +12364,9 @@
 					"detail": "the files, packages or declaration it verified changed since it ran"
 				},
 				{
-					"evidence": "desk-workspace/ui-showcases",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
 					"evidence": "desk-workspace/showcase-showcases-desk",
 					"state": "unverified-showcase",
 					"detail": "no executed check of the route"
-				},
-				{
-					"evidence": "desk-workspace/showcase-showcases-ui-dock",
-					"state": "unverified-showcase",
-					"detail": "its check desk-workspace/ui-showcases has no applicable passing result"
 				},
 				{
 					"evidence": "desk-workspace/showcase-showcases-ui-splits-reorderable",
@@ -12525,12 +12478,12 @@
 				{
 					"evidence": "desk-workspace/showcase-showcases-ui-dock",
 					"kind": "showcase",
-					"decision": "unverified-showcase",
-					"counts": false,
+					"decision": "demonstrates",
+					"counts": true,
 					"result": "none",
 					"via": {
 						"evidence": "desk-workspace/ui-showcases",
-						"decision": "stale"
+						"decision": "supports-claims"
 					},
 					"verifies": [],
 					"partial": [],
@@ -12540,12 +12493,15 @@
 				{
 					"evidence": "desk-workspace/ui-showcases",
 					"kind": "browser-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"browser",
+						"chromium"
+					],
 					"unobserved": []
 				},
 				{
