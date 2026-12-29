@@ -113,27 +113,20 @@ src/lib/
 
 ## Voice input
 
-The microphone in `ChatInput.svelte` turns speech into text in the message field, on every chat
-surface. The person edits the text and sends it. Nothing about audio loads, asks for permission or
-starts before the button is pressed. `#lib/voice-input/` holds the framework-free part; a further
-transcription path is one more `TranscriptionPath` with its words in `VoiceInput.svelte`, and the
-composer stays as it is.
+The microphone in `ChatInput.svelte` turns speech into text in the message field on every chat
+surface; the person edits and sends it. Nothing about audio loads or starts before the press.
+`#lib/voice-input/` is framework-free: a further path is one more `TranscriptionPath` and its words
+in `VoiceInput.svelte`.
 
-| Path | Where the audio goes | Starts |
+| Path | Audio goes | Starts |
 |---|---|---|
-| `on-device` | nowhere: the browser's `SpeechRecognition` with `processLocally = true` | on the press, once the language is on the device; its download is a button of its own |
-| `browser-service` | to the browser's maker | only after the person agreed in the notice; the agreement stays in this browser (`v10r:voice-input`) and can be withdrawn in the voice input settings |
+| `on-device` | nowhere (`processLocally = true`) | on the press, once the language is there |
+| `browser-service` | to the browser's maker | after an agreement kept in this browser, which can be withdrawn |
 
-- A path never starts because another one failed: a failure is explained and ends there.
-- `available()` answers `downloadable` for a language the device already has until this site has
-  called `install()` once ([Web Speech API](https://webaudio.github.io/web-speech-api/), download
-  masking), so the first "Download language" may finish at once.
-- Typing, sending, minimizing the chat or starting Read aloud ends a dictation; the words already
-  written stay.
-- The online path ends at a pause (`continuous = false`), because Chrome for Android repeats earlier
-  words in a continuous session.
-- `Permissions-Policy` allows the microphone to this site itself only
-  (`src/lib/server/security/page-security-headers.ts`).
+- No path starts because another failed.
+- `available()` says `downloadable` until this site has called `install()` once, even for a language
+  the device already has.
+- The online path ends at a pause: Chrome for Android repeats words in a continuous session.
 
 ---
 
