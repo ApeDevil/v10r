@@ -164,14 +164,17 @@ test('takes the name from the app, and leaves out what the app has not switched 
 	await expect(drawer(page).locator('[data-tribe-action]')).toHaveCount(0);
 });
 
-test('puts the control of a switched on action above the discussion', async ({ page }) => {
+test('puts the controls of switched on actions above the discussion, in the agreed order', async ({ page }) => {
 	await serveTribe(page, { posts: [samplePost('one')] });
-	await showSeed(page, { actions: ['discussion', 'age'] });
+	await showSeed(page, { actions: ['follow', 'discussion', 'age'] });
 	await openTribe(page);
-	const control = drawer(page).locator('[data-tribe-action]');
-	await expect(control).toHaveAttribute('data-tribe-action', 'age');
+	const controls = drawer(page).locator('[data-tribe-action]');
+	await expect(controls).toHaveCount(2);
+	expect(
+		await controls.evaluateAll((places) => places.map((place) => (place as HTMLElement).dataset.tribeAction)),
+	).toEqual(['age', 'follow']);
 	const discussion = drawer(page).getByRole('region', { name: 'Conversation' });
-	expect((await control.boundingBox())?.y).toBeLessThan((await discussion.boundingBox())?.y ?? 0);
+	expect((await controls.last().boundingBox())?.y).toBeLessThan((await discussion.boundingBox())?.y ?? 0);
 });
 
 for (const [language, path] of [
