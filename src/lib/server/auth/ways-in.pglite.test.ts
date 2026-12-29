@@ -2,9 +2,9 @@ import { and, eq } from 'drizzle-orm';
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { adminAuditLog } from '#lib/server/db/schema/admin/index.ts';
 import { account, passkey, user } from '#lib/server/db/schema/auth/index.ts';
-import { newSoftwareAuthenticator } from '#lib/server/test/software-authenticator.ts';
 import { AuthBrowser } from './auth-browser.fixtures';
 import { STEPUP_TTL } from './config';
+import { newSoftwareAuthenticator } from './software-authenticator.fixtures';
 
 const ORIGIN = 'https://www.v10r.test';
 process.env.BETTER_AUTH_URL = ORIGIN;

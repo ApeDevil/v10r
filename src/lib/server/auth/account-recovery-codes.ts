@@ -3,7 +3,7 @@ import { and, count, eq, isNull, min, or } from 'drizzle-orm';
 import { db } from '#lib/server/db/index.ts';
 import { user } from '#lib/server/db/schema/auth/_better-auth.ts';
 import { accountRecoveryCode } from '#lib/server/db/schema/auth/account-recovery-code.ts';
-import { deriveSubkey, SUBKEY_PURPOSES } from '#lib/server/security/subkey.ts';
+import { deriveSubkey, SUBKEY_PURPOSES } from '#lib/server/security/index.ts';
 import { ACCOUNT_RECOVERY_CODE_COUNT } from './config';
 
 const CROCKFORD_BASE32 = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';

@@ -1,8 +1,8 @@
 import { eq } from 'drizzle-orm';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AuthBrowser } from '#lib/server/auth/auth-browser.fixtures.ts';
+import { newSoftwareAuthenticator } from '#lib/server/auth/software-authenticator.fixtures.ts';
 import { accountRecoveryCode, passkey, session, user } from '#lib/server/db/schema/auth/index.ts';
-import { newSoftwareAuthenticator } from '#lib/server/test/software-authenticator.ts';
 
 const ORIGIN = 'https://www.v10r.test';
 process.env.BETTER_AUTH_URL = ORIGIN;

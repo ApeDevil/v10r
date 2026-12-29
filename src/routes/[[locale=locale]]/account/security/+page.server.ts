@@ -55,10 +55,10 @@ async function removeWayInFrom(
 	remove: (userId: string, id: string) => Promise<WayInRemoval>,
 	action: FactorChangeAction,
 ) {
-	const command = await readCommandFields(event.request, ['id']);
-	if (!command.ok) return fail(400, { problem: 'not-found' as const });
 	const admitted = await admitWayInChange(event);
 	if (admitted.refusal) return admitted.refusal;
+	const command = await readCommandFields(event.request, ['id']);
+	if (!command.ok) return fail(400, { problem: 'not-found' as const });
 	const removal = await remove(admitted.userId, command.fields.id);
 	if (removal !== 'removed') return fail(removal === 'last-way-in' ? 409 : 404, { problem: removal });
 	await admitted.report(action, true);

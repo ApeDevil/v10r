@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AuthBrowser } from '#lib/server/auth/auth-browser.fixtures.ts';
 import { STEPUP_TTL, WAY_IN_CHANGE_LIMIT } from '#lib/server/auth/config.ts';
-import { newSoftwareAuthenticator } from '#lib/server/test/software-authenticator.ts';
+import { newSoftwareAuthenticator } from '#lib/server/auth/software-authenticator.fixtures.ts';
 
 const ORIGIN = 'https://www.v10r.test';
 process.env.BETTER_AUTH_URL = ORIGIN;

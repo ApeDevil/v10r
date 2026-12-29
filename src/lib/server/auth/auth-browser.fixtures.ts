@@ -1,11 +1,7 @@
 import { base32 } from '@better-auth/utils/base32';
 import { createOTP } from '@better-auth/utils/otp';
 import { expect } from 'vitest';
-import {
-	assertionResponse,
-	registrationResponse,
-	type SoftwareAuthenticator,
-} from '#lib/server/test/software-authenticator.ts';
+import { assertionResponse, registrationResponse, type SoftwareAuthenticator } from './software-authenticator.fixtures';
 
 export const TOTP_STEP_MS = 30_000;
 

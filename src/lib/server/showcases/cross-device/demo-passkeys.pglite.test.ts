@@ -3,7 +3,7 @@ import {
 	assertionResponse,
 	newSoftwareAuthenticator,
 	registrationResponse,
-} from '#lib/server/test/software-authenticator.ts';
+} from '#lib/server/auth/software-authenticator.fixtures.ts';
 
 /**
  * Passkey registration and sign-in for demo accounts, driven by a software authenticator that
