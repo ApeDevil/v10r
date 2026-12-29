@@ -109,6 +109,7 @@ has it; a hub of cards and links has none.
 | Landing page (`/`) | the page's one reading (`_sections/home-reading.ts`), drawn on the server | the "Use it with your agent" section's heading, line and explanation: about 50 words, an `always` reading (below) |
 | Code Garden (`/code-garden`) | the page's inventory (`code-garden/reading-targets.ts`) | hand-composed sections drawn with `ReadAloud`; equivalent to `always` on each listed section; and one reading per perspective, as on `/cost-efficiency` |
 | Ontology (`/ontology`) | the page's server load | one reading in the header: the page's introduction, not its list of records |
+| Chat answers (Velo, the chatbot showcase, the Desk Bot) | `chatbot/AnswerReading.svelte`, in the browser | every finished answer with prose, however short (Chat answers, below) |
 
 Code Garden keeps its inventory for now. Its perspectives are drawn in the build like `/cost-efficiency`'s and
 could move to `narrateHtml` (their HTML would also shrink, one template instead of eight drawn
@@ -304,6 +305,18 @@ are German and the doctrine excerpts English (`lang="en"`): each is spoken with 
 language. A target needs a voice for every language it contains, or it is unavailable as a whole;
 reading German with an English voice would be worse than not reading.
 
+### Chat answers
+
+A finished answer offers one control under its text; a question, an answer that is still being
+written and an answer of only code or tables offer none. The control is drawn in the browser, because
+the answer was never in the build, and its code loads with the first finished answer. Closing or
+minimizing the chat, a new chat and the microphone stop the reading.
+
+An answer declares no language, so `proseLanguage` (`#lib/read-aloud/prose-language.ts`) recognises
+English, German and Russian by their function words or script and writes `lang` on the answer, and on
+a passage that is clearly in another of the three. A foreign word inside a sentence is read with the
+sentence's voice. Where the text does not show its language, the page's applies.
+
 ### Interaction
 
 - Starts only on activation (click, Enter, Space); nothing autoplays.
@@ -456,27 +469,6 @@ keeps it for the page. Its script is in the narration chunk, which already loads
 activation; the stylesheet shows the part true to the condition the script sets
 (`data-voice-condition`), so the script carries no words and no show/hide logic. Nothing runs before
 a reader acts: no voice list, no storage read, no request.
-
-Measured on the production build (gzip, against main 330946a):
-
-| Ratchet | main | with Voice Assistance | Ceiling |
-|---|---|---|---|
-| `baseline_js_kb` | 99.531 | 99.561 | 99.6 |
-| `total_client_js_kb` | 2,725.998 | 2,727.615 | 2,726 (**over**) |
-| `route_js_kb` | 534.007 | 534.041 | 546 |
-| `median_route_js_kb` | 247.627 | 247.656 | 252 |
-| `doc_html_kb` (largest page) | 97.688 | 97.823 | 99 |
-| `doc_total_kb` | 36,406.0 | 36,635.1 | 37,300 |
-| `data_total_kb` | 11,947.2 | 12,044.9 | 12,230 |
-
-The script is +1.6 KB: about 0.3 KB in the narration (voice per block with the stored choice,
-failure and recovery, the settings button) and about 1.3 KB for the dialog (condition, facts, the
-voice groups, recheck, Escape inside the site's global shortcut). It was +2.6 KB before the dialog
-moved into the narration chunk, its conditions into the stylesheet and its perspectives into native
-disclosures. The baseline +30 B is the new player button and the `Voice setup` icon in the control
-template. `total_client_js_kb` ends 1.6 KB over its ceiling (main itself sits 2 B under it); the issue forbids raising it, so the
-raise (narrowest fit 2,728, or ~3% headroom at 2,800) waits for ApeDevil. No cut found keeps every
-required part: the largest, the Voices perspective, is about 0.4 KB.
 
 ### The downloaded voice
 
