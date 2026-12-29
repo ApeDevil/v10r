@@ -14,7 +14,7 @@ const describedSeeds = new Map<string, SeedDescription>(
 );
 
 export const testSeedTypes = createSeedTypes([
-	{ type: 'pattern', actions: ['discussion', 'rating'], describe: async () => describedSeeds },
+	{ type: 'pattern', actions: ['discussion', 'rating', 'follow'], describe: async () => describedSeeds },
 	{ type: 'silent', actions: ['rating'], describe: async () => describedSeeds },
 ]);
 

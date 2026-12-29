@@ -12,6 +12,7 @@ import { type PublicTribePost, TRIBE_POST_EDIT_WINDOW_MS, TRIBE_POSTS_PER_PAGE }
 let testClient: PGlite;
 const sent: SentStatement[] = [];
 const allowance = vi.hoisted(() => ({ isSpent: false, asked: [] as string[] }));
+const afterwards = vi.hoisted(() => ({ work: [] as (() => Promise<unknown>)[], sendNotification: vi.fn() }));
 
 vi.mock('#lib/server/db/index.ts', async () => {
 	const { createTestDb } = await import('#lib/server/test/db.ts');
@@ -23,6 +24,11 @@ vi.mock('#lib/server/db/index.ts', async () => {
 });
 vi.mock('#lib/server/tribe/registered-seed-types.ts', async () => ({
 	registeredSeedTypes: (await import('#lib/server/tribe/discussion/discussion.fixture.ts')).testSeedTypes,
+}));
+vi.mock('#lib/server/notifications/index.ts', () => ({ sendNotification: afterwards.sendNotification }));
+vi.mock('#lib/server/platform/index.ts', async (original) => ({
+	...(await original<typeof import('#lib/server/platform/index.ts')>()),
+	deferAfterResponse: (_label: string, work: () => Promise<unknown>) => afterwards.work.push(work),
 }));
 vi.mock('#lib/server/http/rate-limit.ts', async (original) => ({
 	...(await original<typeof import('#lib/server/http/rate-limit.ts')>()),
@@ -82,6 +88,10 @@ const moderate = (id: string, status: 'hidden' | 'removed') =>
 		await tx.update(tribe).set({ postCount: sql`${tribe.postCount} - 1` });
 	});
 
+async function finishDeferredWork() {
+	for (const work of afterwards.work.splice(0)) await work();
+}
+
 async function expectCounts(memberCount: number, postCount: number) {
 	const expected = { memberCount, postCount };
 	expect(await countedAndActual(db)).toEqual([{ seedId: SEED.id, counted: expected, actual: expected }]);
@@ -94,6 +104,8 @@ afterAll(async () => {
 beforeEach(async () => {
 	allowance.isSpent = false;
 	allowance.asked = [];
+	afterwards.work = [];
+	afterwards.sendNotification.mockReset();
 	for (const table of [tribeFollow, tribeRating, tribePost, tribeMember, tribe, user]) await db.delete(table);
 	await db.insert(user).values([ADA, BEN]);
 });
@@ -193,6 +205,41 @@ describe('membership', () => {
 		});
 		expect((await open(ADA)).data.viewer).toMatchObject({ isMember: true, isFollowing: false, stars: null });
 		expect((await open(null)).data.viewer).toBeNull();
+	});
+});
+
+describe('news for followers', () => {
+	const notified = () => afterwards.sendNotification.mock.calls.map(([notice]) => notice.userId);
+
+	it('goes out after a new post, not after a repeated one, and again once the follower came back', async () => {
+		await write(ADA);
+		const [{ id: tribeId }] = await db.select().from(tribe);
+		await db.insert(tribeFollow).values({ tribeId, userId: BEN.id });
+		await finishDeferredWork();
+		expect(notified()).toEqual([BEN.id]);
+
+		await write(ADA, 'Second', SAME_NONCE);
+		await finishDeferredWork();
+		expect(notified()).toEqual([BEN.id]);
+
+		await open(BEN);
+		await finishDeferredWork();
+		await write(ADA, 'Second', SAME_NONCE);
+		expect(afterwards.work).toEqual([]);
+
+		await write(ADA, 'Third');
+		await finishDeferredWork();
+		expect(notified()).toEqual([BEN.id, BEN.id]);
+	});
+
+	it('is not marked as read by someone signed out or refused, nor for a seed without a tribe', async () => {
+		await open(ADA);
+		await write(ADA);
+		afterwards.work = [];
+		await open(null);
+		await db.update(tribe).set({ communityAgeLevel: 18 });
+		await open(BEN);
+		expect(afterwards.work).toEqual([]);
 	});
 });
 
