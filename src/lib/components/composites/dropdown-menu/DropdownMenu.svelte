@@ -1,12 +1,5 @@
-<script lang="ts">
-import { DropdownMenu as DropdownMenuPrimitive } from 'bits-ui';
-import type { Snippet } from 'svelte';
-import { followHref } from '#lib/nav/follow.ts';
-import { useSurface } from '#lib/styles/elevation.ts';
-import { cn } from '#lib/utils/cn.ts';
-import { dropdownMenuContentVariants, dropdownMenuItemVariants, dropdownMenuSeparatorVariants } from './dropdown-menu';
-
-type DropdownItem =
+<script module lang="ts">
+export type DropdownItem =
 	| {
 			label: string;
 			/** CSS icon class (e.g., 'i-lucide-home') */
@@ -27,6 +20,15 @@ type DropdownItem =
 			onclick?: never;
 			disabled?: never;
 	  };
+</script>
+
+<script lang="ts">
+import { DropdownMenu as DropdownMenuPrimitive } from 'bits-ui';
+import type { Snippet } from 'svelte';
+import { followHref } from '#lib/nav/follow.ts';
+import { useSurface } from '#lib/styles/elevation.ts';
+import { cn } from '#lib/utils/cn.ts';
+import { dropdownMenuContentVariants, dropdownMenuItemVariants, dropdownMenuSeparatorVariants } from './dropdown-menu';
 
 interface TriggerProps {
 	props: Record<string, unknown>;

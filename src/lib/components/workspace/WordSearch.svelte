@@ -9,6 +9,7 @@ import { FormField } from '#lib/components/composites/form-field/index.ts';
 import { Button } from '#lib/components/primitives/button/index.ts';
 import Input from '#lib/components/primitives/input/Input.svelte';
 import { RadioGroup } from '#lib/components/primitives/radio-group/index.ts';
+import { byteText } from '#lib/i18n/byte-text.ts';
 import * as m from '#lib/paraglide/messages.js';
 import { DocumentIndex } from '#lib/workspace/document-index.ts';
 import { createWorkerIndexer } from '#lib/workspace/document-indexer.ts';
@@ -24,7 +25,7 @@ import { INDEXING_LIMITS, indexProject, MAX_INDEX_WORDS } from '#lib/workspace/i
 import { runRemotely, type SentDocument } from '#lib/workspace/remote-run.ts';
 import type { WorkspaceStorage } from '#lib/workspace/storage.ts';
 import ProjectSelect from './ProjectSelect.svelte';
-import { amountText, byteText, RESOURCE_NAME } from './workspace-figures.ts';
+import { amountText, RESOURCE_NAME } from './workspace-figures.ts';
 
 interface Props {
 	storage: WorkspaceStorage;

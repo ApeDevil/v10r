@@ -9,6 +9,8 @@ import {
 } from '#lib/components/composites/context-menu/index.ts';
 import type { MenuBarMenu } from '#lib/components/composites/menu-bar/types.ts';
 import type { LeafNode } from '#lib/desk/layout.types.ts';
+import * as m from '#lib/paraglide/messages.js';
+import { shownShortcut } from '#lib/shortcuts/index.ts';
 import { useSurface } from '#lib/styles/elevation.ts';
 import { cn } from '#lib/utils/cn.ts';
 import { CLOSE_PANEL_SHORTCUT } from './compose-menus';
@@ -223,7 +225,7 @@ function removeGhost() {
 									role="button"
 									data-close-btn
 									class="dock-tab-close"
-									aria-label="Close {panel.label}"
+									aria-label={m.desk_menu_close_named({ panel: panel.label })}
 									tabindex={-1}
 									onclick={(e) => handleClose(e, panelId)}
 									onkeydown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.stopPropagation(); dock.requestClose(panelId); } }}
@@ -249,8 +251,8 @@ function removeGhost() {
 							onclick={() => runTabCommand('Close', () => dock.requestClose(panelId))}
 						>
 							<span class="i-lucide-x ctx-icon"></span>
-							<span class="flex-1">Close</span>
-							<span class={contextMenuShortcutVariants()}>{CLOSE_PANEL_SHORTCUT}</span>
+							<span class="flex-1">{m.desk_menu_close()}</span>
+							<span class={contextMenuShortcutVariants()}>{shownShortcut(CLOSE_PANEL_SHORTCUT)}</span>
 						</ContextMenuPrimitive.Item>
 						<ContextMenuPrimitive.Item
 							class={contextMenuItemVariants()}
@@ -258,14 +260,14 @@ function removeGhost() {
 							onclick={() => runTabCommand('Close Others', () => closeOthers(panelId))}
 						>
 							<span class="i-lucide-x-circle ctx-icon"></span>
-							Close Others
+							{m.desk_menu_close_others()}
 						</ContextMenuPrimitive.Item>
 						<ContextMenuPrimitive.Item
 							class={contextMenuItemVariants()}
 							onclick={() => runTabCommand('Close All', closeAll)}
 						>
 							<span class="i-lucide-x-square ctx-icon"></span>
-							Close All
+							{m.desk_menu_close_all()}
 						</ContextMenuPrimitive.Item>
 						<ContextMenuPrimitive.Separator class={contextMenuSeparatorVariants()} />
 						<ContextMenuPrimitive.Item
@@ -273,14 +275,14 @@ function removeGhost() {
 							onclick={() => runTabCommand('Split Right', () => duplicatePanel(dock, panelId, 'right'))}
 						>
 							<span class="i-lucide-columns-2 ctx-icon"></span>
-							Split Right
+							{m.desk_menu_split_right()}
 						</ContextMenuPrimitive.Item>
 						<ContextMenuPrimitive.Item
 							class={contextMenuItemVariants()}
 							onclick={() => runTabCommand('Split Down', () => duplicatePanel(dock, panelId, 'bottom'))}
 						>
 							<span class="i-lucide-rows-2 ctx-icon"></span>
-							Split Down
+							{m.desk_menu_split_down()}
 						</ContextMenuPrimitive.Item>
 						<ContextMenuPrimitive.Separator class={contextMenuSeparatorVariants()} />
 						<ContextMenuPrimitive.Item
@@ -288,8 +290,8 @@ function removeGhost() {
 							onclick={() => runTabCommand('Preferences…', () => deskSettings.openDialog())}
 						>
 							<span class="i-lucide-settings ctx-icon"></span>
-							<span class="flex-1">Preferences…</span>
-							<span class={contextMenuShortcutVariants()}>{PREFERENCES_SHORTCUT}</span>
+							<span class="flex-1">{m.desk_menu_preferences()}</span>
+							<span class={contextMenuShortcutVariants()}>{shownShortcut(PREFERENCES_SHORTCUT)}</span>
 						</ContextMenuPrimitive.Item>
 					</ContextMenuPrimitive.Content>
 				</ContextMenuPrimitive.Portal>

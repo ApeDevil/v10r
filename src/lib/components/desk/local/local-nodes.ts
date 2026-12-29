@@ -1,8 +1,17 @@
 import * as m from '#lib/paraglide/messages.js';
+import type { DocumentId } from '#lib/workspace/identity.ts';
 import type { AssetEntry, DocumentEntry } from '#lib/workspace/manifest.ts';
-import { documentPathProblem } from '#lib/workspace/portable-path.ts';
 import type { ExplorerNode, NodeCapability, NodeSource } from '../panels/explorer/node.ts';
-import { endingOf, folderOf, foldersOf, nameOf, type ProjectTree } from './project-tree.ts';
+import { type DocumentKind, shownName } from './document-kind.ts';
+import {
+	adoptionOf,
+	endingOf,
+	folderOf,
+	foldersOf,
+	nameOf,
+	type ProjectTree,
+	visibleUnlisted,
+} from './project-tree.ts';
 
 export const LOCAL_ROOT = 'virtual:local';
 
@@ -11,16 +20,16 @@ const folderNodeId = (path: string) => (path ? `folder:${path}` : LOCAL_ROOT);
 const node = (
 	source: NodeSource,
 	path: string,
-	look: Pick<ExplorerNode, 'id' | 'icon' | 'iconColor' | 'badge' | 'subtitle'>,
+	look: Pick<ExplorerNode, 'id' | 'icon' | 'iconColor' | 'badge' | 'subtitle'> & { label?: string },
 	capabilities: readonly NodeCapability[],
 ): ExplorerNode => {
 	const isFolder = source === 'local-folder';
 	return {
+		label: nameOf(path),
 		...look,
 		source,
 		sourceData: { path },
 		parentId: folderNodeId(folderOf(path)),
-		label: nameOf(path),
 		isFolder,
 		capabilities: new Set(capabilities),
 		sortKey: `${isFolder ? 0 : 1}_${nameOf(path).toLowerCase()}`,
@@ -49,18 +58,32 @@ const NEW_ENTRIES: readonly NodeCapability[] = [
 	'new-folder',
 ];
 
-const documentIcon = (path: string) => {
+const KIND_TEXT: Record<DocumentKind, () => string> = {
+	sheet: m.workspace_local_kind_sheet,
+	record: m.workspace_local_kind_record,
+};
+const KIND_ICON: Record<DocumentKind, string> = { sheet: 'i-lucide-sheet', record: 'i-lucide-list-tree' };
+
+export const documentIcon = (path: string, kind?: DocumentKind) => {
+	if (kind) return KIND_ICON[kind];
 	const ending = endingOf(path);
 	if (ending === '.csv') return 'i-lucide-table';
 	return ending === '.json' ? 'i-lucide-braces' : 'i-lucide-file-text';
 };
 
-const documentNode = ({ id, path }: DocumentEntry, missing: boolean) =>
+const documentNode = ({ id, path }: DocumentEntry, missing: boolean, kind: DocumentKind | undefined) =>
 	node(
 		'local-document',
 		path,
-		{ id, icon: documentIcon(path), iconColor: 'var(--color-primary)', badge: missingBadge(missing) },
-		missing ? ['open', 'forget'] : ['open', 'rename', 'move', 'duplicate', 'delete'],
+		{
+			id,
+			label: shownName(path, kind),
+			icon: documentIcon(path, kind),
+			iconColor: 'var(--color-primary)',
+			badge: missingBadge(missing),
+			subtitle: kind && KIND_TEXT[kind](),
+		},
+		missing ? ['open', 'forget'] : ['open', 'rename', 'move', 'duplicate', 'earlier-versions', 'delete'],
 	);
 
 const assetNode = ({ id, path }: AssetEntry, missing: boolean) =>
@@ -71,15 +94,21 @@ const assetNode = ({ id, path }: AssetEntry, missing: boolean) =>
 		missing ? [] : ['delete'],
 	);
 
+const ADOPTING: Record<ReturnType<typeof adoptionOf>, readonly NodeCapability[]> = {
+	'as-it-is': ['adopt'],
+	renamed: ['adopt-renamed'],
+	impossible: [],
+};
+
 const unlistedNode = (path: string) =>
 	node(
 		'local-unlisted',
 		path,
 		{ id: `unlisted:${path}`, icon: 'i-lucide-file', subtitle: m.workspace_local_unlisted() },
-		documentPathProblem(path) ? [] : ['adopt'],
+		ADOPTING[adoptionOf(path)],
 	);
 
-export function localNodes(tree: ProjectTree): ExplorerNode[] {
+export function localNodes(tree: ProjectTree, kinds: ReadonlyMap<DocumentId, DocumentKind>): ExplorerNode[] {
 	const { contents } = tree;
 	const missing = new Set<string>(contents.missing);
 	return [
@@ -103,8 +132,8 @@ export function localNodes(tree: ProjectTree): ExplorerNode[] {
 				'delete',
 			]),
 		),
-		...contents.documents.map((entry) => documentNode(entry, missing.has(entry.id))),
+		...contents.documents.map((entry) => documentNode(entry, missing.has(entry.id), kinds.get(entry.id))),
 		...contents.assets.map((entry) => assetNode(entry, missing.has(entry.id))),
-		...contents.unlisted.map(unlistedNode),
+		...visibleUnlisted(contents).map(unlistedNode),
 	];
 }

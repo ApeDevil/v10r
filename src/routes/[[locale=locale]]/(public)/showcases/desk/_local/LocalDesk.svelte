@@ -4,8 +4,9 @@ The Desk on a folder of this device, or on a workspace that exists only in this 
 folders. It needs no account and sends nothing: the Explorer and the documents come from there, the saved layout never names a document, and telemetry rests while this is open.
 -->
 <script lang="ts">
-import { untrack } from 'svelte';
+import { onMount, untrack } from 'svelte';
 import { suspendTelemetry } from '#lib/analytics/telemetry.ts';
+import { type DropdownItem, DropdownMenu } from '#lib/components/composites/dropdown-menu/index.ts';
 import {
 	collectLeaves,
 	collectPanelIds,
@@ -19,7 +20,7 @@ import {
 	LocalDocumentPanel,
 	LocalExplorerPanel,
 	localWorkspaceSession,
-	nameOf,
+	shownName,
 } from '#lib/components/desk/local/index.ts';
 import { Button } from '#lib/components/primitives/index.ts';
 import { WorkspaceLeaveQuestion, WorkspaceSetupDialog, WorkspaceTabNotice } from '#lib/components/workspace/index.ts';
@@ -28,14 +29,15 @@ import * as m from '#lib/paraglide/messages.js';
 import { getToast } from '#lib/state/toast.svelte.ts';
 import { canWorkInFolder } from '#lib/workspace/folder-connection.ts';
 import type { DocumentId } from '#lib/workspace/identity.ts';
-import { createTabWorkspace } from '#lib/workspace/tab-workspace.ts';
-import OfflineReadiness from './OfflineReadiness.svelte';
+import { rememberedFolder, rememberFolder } from '#lib/workspace/remembered-folders.ts';
+import LocalDeskStart from './LocalDeskStart.svelte';
+import { OfflineReadiness } from './offline-readiness.svelte.ts';
 
 const NAMESPACE = 'desk-local';
 const EXPLORER: PanelDefinition = {
 	id: 'explorer',
 	type: 'explorer',
-	label: 'Explorer',
+	label: m.desk_explorer_title(),
 	icon: 'i-lucide-folder-tree',
 	closable: true,
 };
@@ -47,6 +49,9 @@ const toast = getToast();
 
 let dock = $state.raw<DockState | null>(null);
 let setupOpen = $state(false);
+let setupStart = $state<'start' | 'create' | 'open'>('start');
+let remembered = $state(true);
+const offline = new OfflineReadiness();
 let backupOpen = $state(false);
 /** The dialog is loaded when it is first asked for, and stays. */
 let backupWanted = $state(false);
@@ -54,6 +59,10 @@ const folders = canWorkInFolder();
 let question = $state<{ ask: (next: () => void) => Promise<void> }>();
 
 $effect(() => suspendTelemetry());
+
+onMount(offline.refresh);
+
+const titleOf = (id: DocumentId, path: string) => shownName(path, session.kinds.get(id));
 
 const documentOf = (panel: PanelDefinition | undefined) =>
 	panel?.type === 'document' ? (panel.meta?.fileId as DocumentId) : null;
@@ -72,7 +81,7 @@ function showDocument(id: DocumentId) {
 	const panel: PanelDefinition = {
 		id: `document-${id}`,
 		type: 'document',
-		label: nameOf(document.path),
+		label: titleOf(id, document.path),
 		icon: 'i-lucide-file-text',
 		closable: true,
 		meta: { fileId: id },
@@ -122,7 +131,7 @@ $effect(() => {
 			continue;
 		}
 		const indicator = document.needsAttention ? 'unsaved' : document.holdsUnsavedText ? 'saving' : undefined;
-		dock.updatePanel(panel.id, { label: nameOf(document.path), indicator });
+		dock.updatePanel(panel.id, { label: titleOf(id, document.path), indicator });
 	}
 });
 
@@ -133,39 +142,123 @@ async function openBackups() {
 	backupOpen = true;
 }
 
-function showUnsaved() {
-	for (const document of session.unsaved) showDocument(document.ref.document);
+/** Documents that a new, opened or reconnected workspace starts with. */
+$effect(() => {
+	const { toShow } = session;
+	if (!dock || toShow.length === 0) return;
+	untrack(() => {
+		session.toShow = [];
+		for (const id of toShow) showDocument(id);
+	});
+});
+
+$effect(() => {
+	const { connection } = session;
+	remembered = true;
+	if (connection)
+		void rememberedFolder(connection.workspace).then((known) => {
+			if (session.connection === connection) remembered = known !== undefined;
+		});
+});
+
+async function remember() {
+	const { connection } = session;
+	if (!connection) return;
+	remembered = await rememberFolder(connection.folder, connection.workspace);
+	toast?.show({
+		type: remembered ? 'success' : 'warning',
+		message: remembered ? m.workspace_local_remembered() : m.workspace_setup_not_remembered(),
+	});
 }
+
+/** Asked once there is something to come back to, and not again for this folder in this tab. */
+let askedToRemember: string | undefined;
+$effect(() => {
+	const { connection, savedHere } = session;
+	if (!connection || !savedHere || remembered || askedToRemember === connection.workspace) return;
+	askedToRemember = connection.workspace;
+	untrack(() =>
+		toast?.show({
+			type: 'info',
+			message: m.workspace_local_remember_question(),
+			duration: 20_000,
+			action: { label: m.workspace_local_remember(), onclick: remember },
+		}),
+	);
+});
+
+const isOnTop = (id: DocumentId) =>
+	dock !== null && collectLeaves(dock.root).some((leaf) => documentOf(dock?.panels[leaf.activeTab ?? '']) === id);
+
+/** A document that is on the screen says itself what is wrong. */
+const hiddenInNeed = $derived(
+	[...session.documents.values()].find(({ needsAttention, ref }) => needsAttention && !isOnTop(ref.document)),
+);
+
+function openSetup(start: typeof setupStart) {
+	setupStart = start;
+	setupOpen = true;
+}
+
+const leaveThen = (next: () => void) => () => void question?.ask(next);
+
+const workspaceMenu = $derived<DropdownItem[]>([
+	{ label: m.workspace_backup_title(), icon: 'i-lucide-archive', onclick: openBackups },
+	...(folders
+		? [
+				{
+					label: session.connection ? m.workspace_local_change_folder() : m.workspace_setup_choose(),
+					icon: 'i-lucide-folder-open',
+					onclick: leaveThen(() => openSetup('start')),
+				},
+			]
+		: []),
+	...(session.connection && !remembered
+		? [{ label: m.workspace_local_remember_folder(), icon: 'i-lucide-bookmark', onclick: remember }]
+		: []),
+	...(offline.canPrepare
+		? [{ label: m.workspace_offline_prepare(), icon: 'i-lucide-cloud-off', onclick: offline.prepare }]
+		: offline.text
+			? [{ label: offline.text, icon: 'i-lucide-cloud-off', disabled: true }]
+			: []),
+	{ separator: true },
+	{
+		label: session.connection ? m.workspace_local_disconnect() : m.workspace_local_end_tab(),
+		icon: 'i-lucide-log-out',
+		onclick: leaveThen(() => session.disconnect()),
+	},
+]);
 </script>
 
-<div class="local-desk" data-testid="local-desk">
+<svelte:window onfocus={offline.refresh} />
+
+<div class="local-desk" data-testid="local-desk" data-offline={offline.state}>
 	{#if session.place}
-		{#if session.tab}<WorkspaceTabNotice tab={session.tab} onsave={openBackups} />{/if}
+		{#if session.tab && !session.tabNoticeRead}
+			<WorkspaceTabNotice tab={session.tab} onsave={openBackups} onread={() => (session.tabNoticeRead = true)} />
+		{/if}
 		<header>
-			{#if session.connection}
-				<p>
-					<strong>{m.workspace_local_working_in({ folder: session.connection.folder.name })}</strong>
-					<span class="note">{m.workspace_local_only_copy()}</span>
-				</p>
-			{/if}
-			{#if session.unsaved.length > 0}
-				<p role="status">
-					{m.workspace_local_unsaved({ count: session.unsaved.length })}
-					<Button size="sm" variant="outline" onclick={showUnsaved}>{m.workspace_local_show()}</Button>
-				</p>
-			{/if}
-			<OfflineReadiness />
-			<div class="actions">
-				<Button size="sm" variant="outline" onclick={openBackups}>{m.workspace_backup_title()}</Button>
-				{#if folders}
-					<Button size="sm" variant="outline" onclick={() => question?.ask(() => (setupOpen = true))}>
-						{session.connection ? m.workspace_local_change_folder() : m.workspace_setup_choose()}
-					</Button>
+			<p>
+				<strong>{session.connection?.name ?? m.workspace_local_only_in_tab()}</strong>
+				{#if hiddenInNeed}
+					<span role="status">{m.workspace_local_attention({ name: titleOf(hiddenInNeed.ref.document, hiddenInNeed.path) })}</span>
+				{:else if session.connection}
+					<span class="note">{offline.state === 'preparing' ? offline.text : m.workspace_local_only_copy()}</span>
+				{:else if session.onlyInThisTab}
+					<span class="note">{m.workspace_local_tab_changed()}</span>
 				{/if}
-				<Button size="sm" variant="outline" onclick={() => question?.ask(() => session.disconnect())}>
-					{session.connection ? m.workspace_local_disconnect() : m.workspace_local_end_tab()}
-				</Button>
-			</div>
+			</p>
+			{#if hiddenInNeed}
+				{@const { document } = hiddenInNeed.ref}
+				<Button size="sm" variant="outline" onclick={() => showDocument(document)}>{m.workspace_local_show()}</Button>
+			{:else if session.tab && session.tabNoticeRead}
+				<Button size="sm" variant="ghost" onclick={openBackups}>{m.workspace_backup_save()}</Button>
+			{/if}
+			<DropdownMenu items={workspaceMenu}>
+				{#snippet trigger({ props })}
+					<Button {...props} size="sm" variant="outline">{m.workspace_local_menu()}</Button>
+				{/snippet}
+			</DropdownMenu>
 		</header>
 		{#if session.accessLost}
 			<div class="lost" role="alert">
@@ -176,7 +269,7 @@ function showUnsaved() {
 		<DockLayout
 			initialRoot={START}
 			initialPanels={{ explorer: EXPLORER }}
-			activityBarItems={[{ panelType: 'explorer', icon: 'i-lucide-folder-tree', label: 'Explorer', shortcut: 'Ctrl+Shift+E' }]}
+			activityBarItems={[{ panelType: 'explorer', icon: 'i-lucide-folder-tree', label: m.desk_explorer_title(), shortcut: 'Ctrl+Shift+E' }]}
 			persist={`${NAMESPACE}:layout`}
 			storageNamespace={NAMESPACE}
 			privatePanelTypes={['document']}
@@ -194,27 +287,15 @@ function showUnsaved() {
 			{/snippet}
 		</DockLayout>
 	{:else}
-		<div class="start">
-			<h2>{m.workspace_setup_title()}</h2>
-			{#if folders}
-				<p>{m.workspace_setup_intro()}</p>
-				<p>{m.workspace_setup_risk_text()}</p>
-				<Button onclick={() => (setupOpen = true)}>{m.workspace_setup_choose()}</Button>
-			{:else}
-				<p>{m.workspace_setup_unsupported_title()}. {m.workspace_setup_unsupported_text()}</p>
-				<p>{m.workspace_backup_tab_text()}</p>
-				<Button onclick={() => session.openTab(createTabWorkspace())}>{m.workspace_local_start_in_tab()}</Button>
-			{/if}
-			<Button variant="outline" onclick={openBackups}>{m.workspace_backup_open_heading()}</Button>
-			<OfflineReadiness />
-		</div>
+		<LocalDeskStart {offline} onsetup={openSetup} onbackup={openBackups} />
 	{/if}
 </div>
 
 <WorkspaceSetupDialog
 	bind:open={setupOpen}
+	start={setupStart}
 	locale={getLocale()}
-	onconnected={(connection) => void session.connect(connection)}
+	onconnected={(connection, how) => void session.enter(connection, how)}
 />
 {#if backupWanted}
 	{#await import('#lib/components/workspace/WorkspaceBackupDialog.svelte') then { default: WorkspaceBackupDialog }}
@@ -241,16 +322,34 @@ function showUnsaved() {
 	header,
 	.lost {
 		display: flex;
-		flex-wrap: wrap;
 		align-items: center;
-		gap: var(--spacing-2) var(--spacing-4);
-		padding: var(--spacing-2) var(--spacing-4);
+		gap: var(--spacing-2);
+		padding: 0 var(--spacing-4);
 		font-size: var(--text-fluid-sm);
 		border-bottom: 1px solid var(--color-border);
 	}
 
+	/* The height never depends on what is said here, so nothing below moves while a person types. */
+	header {
+		flex: none;
+		height: 2.5rem;
+	}
+
+	header p {
+		flex: 1;
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
 	.lost {
-		background: var(--color-error-bg);
+		flex-wrap: wrap;
+		padding-block: var(--spacing-2);
+	}
+
+	.lost {
+		background: color-mix(in srgb, var(--color-error) 12%, var(--color-bg));
 	}
 
 	p {
@@ -259,26 +358,5 @@ function showUnsaved() {
 
 	.note {
 		color: var(--color-muted);
-	}
-
-	.actions {
-		display: flex;
-		flex-wrap: wrap;
-		gap: var(--spacing-2);
-		margin-left: auto;
-	}
-
-	.start {
-		display: grid;
-		justify-items: start;
-		gap: var(--spacing-4);
-		max-width: 40rem;
-		margin: auto;
-		padding: var(--spacing-6);
-	}
-
-	h2 {
-		margin: 0;
-		font-size: var(--text-fluid-lg);
 	}
 </style>

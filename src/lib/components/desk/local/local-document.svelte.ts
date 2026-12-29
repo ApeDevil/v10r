@@ -25,6 +25,7 @@ export const AUTOSAVE = { afterPauseMs: 2_000, atLatestMs: 10_000 } as const;
 export interface DocumentHost {
 	readonly storage: WorkspaceStorage;
 	onrefused(refusal: StorageRefusal): void;
+	onsaved?(): void;
 }
 
 export type DocumentPhase =
@@ -50,6 +51,8 @@ export class LocalDocument {
 	lastSave = $state.raw<{ interrupted: boolean; content: string } | null>(null);
 	/** Another program changed the file, nothing was typed here, and its text is now shown. */
 	updatedFromFile = $state(false);
+	/** How long the text was when it was read first. */
+	openedLength = $state(0);
 
 	#host: DocumentHost;
 	#turn: Promise<unknown> = Promise.resolve();
@@ -106,6 +109,7 @@ export class LocalDocument {
 		}
 		if (this.text) return this.#reconcile(read.value);
 		this.text = openedDocument(read.value, this.#host.storage.capabilities.lasting);
+		this.openedLength = read.value.content.length;
 		this.phase = { name: 'open' };
 		await this.#compareWithLastSave(read.value.content);
 	}
@@ -180,7 +184,10 @@ export class LocalDocument {
 			this.#waitingSince = null;
 			const options = { keepReplaced: this.#keepReplaced };
 			const answer = await this.#ask((storage) => storage.saveDocument(this.ref, sent.content, sent.revision, options));
-			if (answer.status === 'done') this.#keepReplaced = false;
+			if (answer.status === 'done') {
+				this.#keepReplaced = false;
+				this.#host.onsaved?.();
+			}
 			if (!this.text) return;
 			this.text = settleSave(this.text, answer);
 			if (answer.status === 'done') this.lastSave = null;

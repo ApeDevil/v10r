@@ -32,7 +32,9 @@ async function show() {
 }
 </script>
 
-<Button size="sm" variant="ghost" icon="i-lucide-hard-drive" aria-haspopup="dialog" onclick={show}>{m.workspace_controls_title()}</Button>
+<Button size="sm" variant="ghost" icon="i-lucide-hard-drive" aria-haspopup="dialog" onclick={show}>
+	<span class="max-sm:sr-only">{m.workspace_controls_title()}</span>
+</Button>
 
 <Dialog bind:open title={m.workspace_controls_title()} class="sm:max-w-3xl">
 	{#if loaded}

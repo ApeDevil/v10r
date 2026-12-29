@@ -1,7 +1,7 @@
 <!--
 @component
 What a person can see and change about their workspaces, wherever a page shows it: which are connected, whether work is saved
-and backed up, how much space it takes, what a cloud would include, and where work may run. It needs no account.
+and backed up, and how much space it takes. It needs no account.
 -->
 <script lang="ts">
 import type { Snippet } from 'svelte';
@@ -9,16 +9,17 @@ import { suspendTelemetry } from '#lib/analytics/telemetry.ts';
 import { Alert } from '#lib/components/composites/alert/index.ts';
 import Badge from '#lib/components/primitives/badge/Badge.svelte';
 import { Button } from '#lib/components/primitives/button/index.ts';
+import Input from '#lib/components/primitives/input/Input.svelte';
 import { RadioGroup } from '#lib/components/primitives/radio-group/index.ts';
 import type { DeskMode } from '#lib/desk/desk-mode.ts';
 import { formatDate, formatRelative } from '#lib/i18n/index.ts';
 import * as m from '#lib/paraglide/messages.js';
-import { type ExampleService, exampleService } from '#lib/workspace/example-service.ts';
-import { preferExecutionPolicy, preferredExecutionPolicy } from '#lib/workspace/execution-preference.ts';
 import {
 	canWorkInFolder,
 	type FolderConnection,
 	type FolderProblem,
+	lookAtRemembered,
+	type RememberedState,
 	reconnectWorkspace,
 } from '#lib/workspace/folder-connection.ts';
 import {
@@ -27,13 +28,9 @@ import {
 	rememberedFolders,
 	rememberFolder,
 } from '#lib/workspace/remembered-folders.ts';
-import type { ResourceUsage } from '#lib/workspace/resource-account.ts';
-import { createTabWorkspace } from '#lib/workspace/tab-workspace.ts';
 import type { WorkspaceSession } from '#lib/workspace/workspace-session.ts';
 import { FOLDER_PROBLEM_TEXT } from './folder-problem-text.ts';
 import ProjectTransfer from './ProjectTransfer.svelte';
-import WordSearch from './WordSearch.svelte';
-import WorkspaceAllowances from './WorkspaceAllowances.svelte';
 import WorkspaceBackupDialog from './WorkspaceBackupDialog.svelte';
 import WorkspaceLeaveQuestion from './WorkspaceLeaveQuestion.svelte';
 import WorkspaceSetupDialog from './WorkspaceSetupDialog.svelte';
@@ -52,10 +49,9 @@ interface Props {
 let { session, locale, preferred, onopendesk }: Props = $props();
 
 const folders = canWorkInFolder();
-let remembered = $state.raw<RememberedFolder[]>([]);
-let service = $state.raw<ExampleService | null>(null);
-let usage = $state.raw<ResourceUsage[]>([]);
-let policy = $state.raw(preferredExecutionPolicy());
+let remembered = $state.raw<{ entry: RememberedFolder; look: RememberedState }[]>([]);
+/** Null while the name is not being changed. */
+let newName = $state<string | null>(null);
 let problem = $state<FolderProblem | null>(null);
 let setupOpen = $state(false);
 let backupOpen = $state(false);
@@ -65,24 +61,19 @@ let question = $state<{ ask: (next: () => void) => Promise<void> }>();
 
 const place = $derived(session.place);
 const storage = $derived(place?.kind === 'tab' ? place.tab.storage : (place?.storage ?? null));
-const placeName = $derived(session.connection?.folder.name ?? m.workspace_backup_tab_title());
-const others = $derived(remembered.filter(({ workspace }) => workspace !== session.connection?.workspace));
+const placeName = $derived(session.connection?.name ?? m.workspace_backup_tab_title());
+const others = $derived(remembered.filter(({ entry }) => entry.workspace !== session.connection?.workspace));
 
 $effect(() => suspendTelemetry());
 $effect(() => {
 	void readRemembered();
-	void exampleService().then((opened) => {
-		service = opened;
-		void readUsage();
-	});
 });
 
 async function readRemembered() {
-	remembered = await rememberedFolders();
-}
-
-async function readUsage() {
-	usage = (await service?.usage()) ?? [];
+	const found = await rememberedFolders();
+	remembered = await Promise.all(
+		found.map(async (entry) => ({ entry, look: await lookAtRemembered(entry.folder, entry.workspace) })),
+	);
 }
 
 /** The control that was used is often gone afterwards, so the keyboard goes on from the top of this panel. */
@@ -91,8 +82,8 @@ function settle() {
 	void readRemembered();
 }
 
-function connect(connection: FolderConnection) {
-	const go = () => void session.connect(connection).then(settle);
+function connect(connection: FolderConnection, how?: { created: boolean }) {
+	const go = () => void session.enter(connection, how).then(settle);
 	if (connection.workspace === session.connection?.workspace) go();
 	else void question?.ask(go);
 }
@@ -109,6 +100,13 @@ async function reconnect({ folder, workspace }: RememberedFolder) {
 
 async function forget({ workspace }: RememberedFolder) {
 	await forgetFolder(workspace);
+	settle();
+}
+
+async function rename(event: SubmitEvent) {
+	event.preventDefault();
+	if (newName?.trim()) await session.renameWorkspace(newName);
+	newName = null;
 	settle();
 }
 
@@ -142,30 +140,46 @@ const dated = (at: number) => formatDate(new Date(at), locale, { dateStyle: 'med
 {#snippet workspaces()}
 	{#if place}
 		<p>
-			<strong>{session.connection ? m.workspace_local_working_in({ folder: placeName }) : placeName}</strong>
+			<strong>{placeName}</strong>
 			<Badge variant="success">{m.workspace_controls_open_now()}</Badge>
 		</p>
 		<div class="actions">
 			{#if onopendesk}<Button size="sm" onclick={onopendesk}>{m.workspace_controls_open_desk()}</Button>{/if}
+			{#if session.connection && newName === null}
+				<Button size="sm" variant="outline" onclick={() => (newName = placeName)}>{m.workspace_controls_rename()}</Button>
+			{/if}
 			<Button size="sm" variant="outline" onclick={disconnect}>
 				{session.connection ? m.workspace_local_disconnect() : m.workspace_local_end_tab()}
 			</Button>
 		</div>
+		{#if newName !== null}
+			<form class="actions" autocomplete="off" onsubmit={rename}>
+				<Input class="h-9 w-auto flex-1" aria-label={m.workspace_setup_name()} autocomplete="off" maxlength={80} bind:value={newName} />
+				<Button size="sm" type="submit" disabled={!newName.trim()}>{m.workspace_controls_save_name()}</Button>
+			</form>
+		{/if}
 	{:else}
 		<p>{m.workspace_controls_none_open()}</p>
 	{/if}
 	{#if others.length > 0}
 		<h4>{m.workspace_setup_remembered_heading()}</h4>
 		<ul>
-			{#each others as entry (entry.workspace)}
+			{#each others as { entry, look } (entry.workspace)}
 				<li>
 					<span id="known-{entry.workspace}" class="folder">
-						<strong>{entry.folder.name}</strong>
-						<span class="note">{m.workspace_setup_remembered_when({ when: formatRelative(new Date(entry.connectedAt), locale) })}</span>
+						<strong>{look.state === 'known' ? look.name : entry.folder.name}</strong>
+						{#if look.state === 'known' && look.projects.length > 0}
+							<span class="note">{m.workspace_setup_projects({ names: look.projects.join(', ') })}</span>
+						{/if}
+						<span class="note">
+							{look.state === 'gone' ? m.workspace_setup_gone() : m.workspace_setup_remembered_when({ when: formatRelative(new Date(entry.connectedAt), locale) })}
+						</span>
 					</span>
-					<Button size="sm" variant="outline" aria-describedby="known-{entry.workspace}" onclick={() => reconnect(entry)}>
-						{place ? m.workspace_controls_switch() : m.workspace_setup_reconnect()}
-					</Button>
+					{#if look.state !== 'gone'}
+						<Button size="sm" variant="outline" aria-describedby="known-{entry.workspace}" onclick={() => reconnect(entry)}>
+							{place ? m.workspace_controls_switch() : m.workspace_setup_reconnect()}
+						</Button>
+					{/if}
 					<Button size="sm" variant="ghost" aria-describedby="known-{entry.workspace}" onclick={() => forget(entry)}>{m.workspace_setup_forget()}</Button>
 				</li>
 			{/each}
@@ -179,7 +193,7 @@ const dated = (at: number) => formatDate(new Date(at), locale, { dateStyle: 'med
 			<p>{m.workspace_setup_unsupported_title()}. {m.workspace_setup_unsupported_text()}</p>
 		{/if}
 		{#if !place}
-			<Button size="sm" variant="outline" onclick={() => void session.openTab(createTabWorkspace()).then(settle)}>{m.workspace_local_start_in_tab()}</Button>
+			<Button size="sm" variant="outline" onclick={() => void session.startInTab(m.workspace_local_first_name()).then(settle)}>{m.workspace_local_start_in_tab()}</Button>
 		{/if}
 	</div>
 	<p class="note">{m.workspace_controls_this_browser()}</p>
@@ -212,7 +226,7 @@ const dated = (at: number) => formatDate(new Date(at), locale, { dateStyle: 'med
 		<Button size="sm" variant="outline" onclick={openBackups}>
 			{place ? m.workspace_controls_backup() : m.workspace_backup_open_heading()}
 		</Button>
-		{#if place && service}
+		{#if place && folders}
 			<Button size="sm" variant="outline" onclick={() => (copying = true)}>{m.workspace_controls_transfer_heading()}</Button>
 		{/if}
 	</div>
@@ -223,35 +237,12 @@ const dated = (at: number) => formatDate(new Date(at), locale, { dateStyle: 'med
 	<p class="note">{m.workspace_controls_account_not_measured()}</p>
 {/snippet}
 
-{#snippet allowances()}
-	<p>{m.workspace_controls_allowances_text()}</p>
-	<WorkspaceAllowances {usage} {locale} />
-{/snippet}
-
-{#snippet computation()}
-	<RadioGroup
-		aria-label={m.workspace_controls_computation_heading()}
-		bind:value={() => policy.remote, (remote) => (policy = preferExecutionPolicy({ remote: remote === 'ask' ? 'ask' : 'never' }))}
-		options={[
-			{ value: 'never', label: m.workspace_controls_computation_never(), description: m.workspace_controls_computation_never_text() },
-			{ value: 'ask', label: m.workspace_controls_computation_ask(), description: m.workspace_controls_computation_ask_text() },
-		]}
-	/>
-	<p class="note">{m.workspace_controls_computation_ai()}</p>
-	{#if storage && service}
-		<h4>{m.workspace_controls_search_heading()}</h4>
-		{#key storage}<WordSearch {storage} {policy} {service} {locale} onserviceused={readUsage} />{/key}
-	{/if}
-{/snippet}
-
 <div class="controls" bind:this={content} tabindex="-1" data-testid="workspace-controls">
-	{#if copying && storage && service}
+	{#if copying && storage}
 		<ProjectTransfer
 			{session}
 			here={{ name: placeName, storage }}
-			{service}
 			{locale}
-			onservicechanged={readUsage}
 			onswitch={(connection) => {
 				copying = false;
 				connect(connection);
@@ -273,8 +264,6 @@ const dated = (at: number) => formatDate(new Date(at), locale, { dateStyle: 'med
 		{/if}
 		{@render section(m.workspace_controls_saved_heading(), saved)}
 		{@render section(m.workspace_controls_space_heading(), space)}
-		{@render section(m.workspace_controls_allowances_heading(), allowances)}
-		{@render section(m.workspace_controls_computation_heading(), computation)}
 	{/if}
 </div>
 

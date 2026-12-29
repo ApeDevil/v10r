@@ -2,11 +2,14 @@
 import type { Component } from 'svelte';
 import type { MenuBarMenu } from '#lib/components/composites/menu-bar/types.ts';
 import { Button } from '#lib/components/primitives/index.ts';
+import { byteText } from '#lib/i18n/byte-text.ts';
+import { getLocale } from '#lib/i18n/index.ts';
 import * as m from '#lib/paraglide/messages.js';
 import type { DocumentId } from '#lib/workspace/identity.ts';
 import { getPanelMenus } from '../panel-menus.state.svelte.ts';
 import { DOCUMENT_EDITORS, type DocumentEditorProps } from './document-editors.ts';
-import { refusalText } from './local-messages.ts';
+import { shownName } from './document-kind.ts';
+import { refusalText, unreadableText } from './local-messages.ts';
 import { localWorkspaceSession } from './local-workspace-session.svelte.ts';
 import { endingOf, nameOf } from './project-tree.ts';
 import TextSource from './TextSource.svelte';
@@ -19,6 +22,9 @@ interface Props {
 
 let { panelId, documentId, onopen }: Props = $props();
 
+/** A text field takes seconds to draw a text longer than this, and the page stands still meanwhile. */
+const LARGE_TEXT = 1_000_000;
+
 const session = localWorkspaceSession();
 const panelMenus = getPanelMenus();
 
@@ -28,11 +34,28 @@ const refusal = $derived(document?.text?.obstacle?.kind === 'failed' ? document.
 const fileIsGone = $derived(refusal === 'missing' || refusal === 'damaged');
 const ending = $derived(document && endingOf(document.path));
 let Editor = $state.raw<Component<DocumentEditorProps> | null>(null);
+let previewing = $state(false);
+let opensLarge = $state(false);
+let panel = $state<HTMLElement>();
+let TextDifference = $state.raw<typeof import('./TextDifference.svelte').default | null>(null);
+let EarlierVersions = $state.raw<typeof import('./EarlierVersions.svelte').default | null>(null);
+
+const name = $derived(document ? shownName(document.path, session.kinds.get(documentId)) : '');
+const isLarge = $derived(!opensLarge && (document?.openedLength ?? 0) > LARGE_TEXT);
+const otherText = $derived.by(() => {
+	if (!document?.text) return null;
+	if (status === 'conflict' && document.stored)
+		return { heading: m.workspace_local_stored_text(), content: document.stored.content };
+	return document.lastSave && { heading: m.workspace_local_last_save(), content: document.lastSave.content };
+});
+const showsVersions = $derived(session.versionsOf === documentId);
 
 const statusText = $derived.by(() => {
 	switch (status) {
 		case 'saved':
-			return m.workspace_local_saved({ folder: session.connection?.folder.name ?? '' });
+			return document?.updatedFromFile
+				? m.workspace_local_updated_from_file()
+				: m.workspace_local_saved({ folder: session.connection?.name ?? '' });
 		case 'only-in-this-tab':
 			return m.workspace_local_only_in_tab();
 		case 'saving':
@@ -48,13 +71,21 @@ const statusText = $derived.by(() => {
 
 const menus = $derived<MenuBarMenu[]>([
 	{
-		label: 'File',
+		label: m.desk_menu_file(),
+		command: 'File',
 		items: [
 			{
-				label: 'Save',
+				label: m.desk_menu_save(),
+				command: 'Save',
 				icon: 'i-lucide-save',
 				shortcut: 'Ctrl+S',
 				onSelect: () => void document?.save(),
+			},
+			{
+				label: m.desk_explorer_earlier_versions(),
+				command: 'Earlier Versions',
+				icon: 'i-lucide-history',
+				onSelect: () => (session.versionsOf = documentId),
 			},
 		],
 	},
@@ -78,6 +109,40 @@ $effect(() => {
 	};
 });
 
+$effect(() => {
+	if (otherText && !TextDifference)
+		void import('./TextDifference.svelte').then(
+			(loaded) => {
+				TextDifference = loaded.default;
+			},
+			() => undefined,
+		);
+});
+
+$effect(() => {
+	if (showsVersions && !EarlierVersions)
+		void import('./EarlierVersions.svelte').then(
+			(loaded) => {
+				EarlierVersions = loaded.default;
+			},
+			() => (session.versionsOf = null),
+		);
+});
+
+/** A document that was just created waits for its first word. */
+$effect(() => {
+	if (!Editor || !document?.text || session.typeInto !== documentId) return;
+	const field = panel?.querySelector('textarea');
+	if (!field) return;
+	field.focus();
+	session.typeInto = null;
+});
+
+async function keepBoth() {
+	const copy = document && (await session.keepBoth(document, (name) => m.workspace_local_copy({ name })));
+	if (copy) onopen(copy);
+}
+
 $effect(() => panelMenus.register(panelId, { menuBar: menus }));
 </script>
 
@@ -88,11 +153,23 @@ $effect(() => panelMenus.register(panelId, { menuBar: menus }));
 	</details>
 {/snippet}
 
-<div class="local-document">
+{#snippet compared(own: string)}
+	{#if otherText}
+		{#if TextDifference}
+			<TextDifference
+				left={{ heading: otherText.heading, text: otherText.content }}
+				right={{ heading: status === 'conflict' ? m.workspace_local_your_text() : m.workspace_local_stored_text(), text: own }}
+			/>
+		{/if}
+		{@render keptText(otherText.heading, otherText.content)}
+	{/if}
+{/snippet}
+
+<div class="local-document" bind:this={panel}>
 	{#if document?.phase.name === 'refused'}
 		{@const { reason, recovered } = document.phase}
 		<div class="notice" role="alert">
-			<p>{refusalText(reason)}</p>
+			<p>{unreadableText(document.path, reason)}</p>
 			{#if recovered !== null}
 				{@render keptText(m.workspace_local_recovered(), recovered)}
 				<Button size="sm" onclick={() => document.writeAgain(recovered)}>{m.workspace_local_write_again()}</Button>
@@ -109,8 +186,9 @@ $effect(() => panelMenus.register(panelId, { menuBar: menus }));
 			onedit: (content) => document.edit(content),
 			documentAt: (target) => session.linkedDocument(document, target),
 			onopen,
+			previewing,
 		}}
-		<div class="status">
+		<div class="status" class:needs-room={document.needsAttention}>
 			<span role="status" data-status={status}>{statusText}</span>
 			{#if fileIsGone}
 				<Button size="sm" onclick={() => document.writeAgain(text.content)}>{m.workspace_local_write_again()}</Button>
@@ -119,20 +197,26 @@ $effect(() => panelMenus.register(panelId, { menuBar: menus }));
 			{:else if status === 'unsaved'}
 				<Button size="sm" variant="outline" onclick={() => document.save()}>{m.workspace_local_save()}</Button>
 			{/if}
+			{#if ending === '.md' && !isLarge}
+				<Button size="sm" variant="ghost" icon="i-lucide-eye" aria-pressed={previewing} onclick={() => (previewing = !previewing)}>
+					<span class="max-sm:sr-only">{previewing ? m.showcase_desk_guest_notes_hide_preview() : m.showcase_desk_guest_notes_show_preview()}</span>
+				</Button>
+			{/if}
 		</div>
 		{#if status === 'conflict' && document.stored}
 			<div class="notice" role="alert">
 				<p>{m.workspace_local_conflict()}</p>
-				{@render keptText(m.workspace_local_stored_text(), document.stored.content)}
+				{@render compared(text.content)}
 				<div class="choices">
 					<Button size="sm" onclick={() => document.resolve('typed')}>{m.workspace_local_keep_typed()}</Button>
+					<Button size="sm" variant="outline" onclick={keepBoth}>{m.workspace_local_keep_both()}</Button>
 					<Button size="sm" variant="outline" onclick={() => document.resolve('stored')}>{m.workspace_local_use_stored()}</Button>
 				</div>
 			</div>
 		{:else if document.lastSave}
 			<div class="notice" role="alert">
 				<p>{document.lastSave.interrupted ? m.workspace_local_interrupted() : m.workspace_local_changed_elsewhere()}</p>
-				{@render keptText(m.workspace_local_last_save(), document.lastSave.content)}
+				{@render compared(text.content)}
 				<div class="choices">
 					<Button size="sm" onclick={() => document.settleLastSave('stored')}>{m.workspace_local_keep_stored()}</Button>
 					<Button size="sm" variant="outline" onclick={() => document.settleLastSave('last-save')}>{m.workspace_local_use_last_save()}</Button>
@@ -140,10 +224,21 @@ $effect(() => panelMenus.register(panelId, { menuBar: menus }));
 			</div>
 		{/if}
 		<div class="editor">
-			{#if Editor}<Editor {...editing} />{/if}
+			{#if isLarge}
+				<div class="notice">
+					<p>{m.workspace_local_large({ size: byteText(document.openedLength, getLocale()) })}</p>
+					<Button size="sm" onclick={() => (opensLarge = true)}>{m.workspace_local_large_open()}</Button>
+				</div>
+			{:else if Editor}
+				<Editor {...editing} />
+			{/if}
 		</div>
 	{/if}
 </div>
+
+{#if document && showsVersions && EarlierVersions}
+	<EarlierVersions {document} {name} onclose={() => (session.versionsOf = null)} />
+{/if}
 
 <style>
 	.local-document {
@@ -156,26 +251,45 @@ $effect(() => panelMenus.register(panelId, { menuBar: menus }));
 	.status,
 	.choices {
 		display: flex;
-		flex-wrap: wrap;
 		align-items: center;
 		gap: var(--spacing-2);
 	}
 
+	.choices,
+	.needs-room {
+		flex-wrap: wrap;
+	}
+
 	.status {
+		flex: none;
 		min-height: 2.5rem;
-		padding: var(--spacing-1) var(--spacing-3);
+		padding: 0 var(--spacing-3);
 		font-size: var(--text-fluid-xs);
 		color: var(--color-muted);
 		border-bottom: 1px solid var(--color-border);
 	}
 
-	.status span {
+	.status:not(.needs-room) {
+		height: 2.5rem;
+	}
+
+	.status > span {
 		flex: 1;
+		min-width: 0;
+	}
+
+	.status:not(.needs-room) > span {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
 	}
 
 	.notice {
 		display: grid;
+		flex-shrink: 0;
 		justify-items: start;
+		max-height: 60%;
+		overflow: auto;
 		gap: var(--spacing-2);
 		padding: var(--spacing-3);
 		font-size: var(--text-fluid-sm);

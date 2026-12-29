@@ -11,6 +11,8 @@ export interface DocumentEditorProps {
 	/** The document of the open project that a link in this one leads to. */
 	documentAt: (target: string) => DocumentId | null;
 	onopen: (document: DocumentId) => void;
+	/** The person wants to see how a Markdown text looks when it is drawn. */
+	previewing: boolean;
 }
 
 /** Which editor opens which ending, loaded when it is first needed. An ending without one opens as plain text. */

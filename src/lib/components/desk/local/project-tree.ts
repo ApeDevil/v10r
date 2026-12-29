@@ -48,7 +48,8 @@ function withParents(folder: string): string[] {
 }
 
 export function foldersOf({ contents, emptyFolders }: ProjectTree): string[] {
-	const parents = filePaths(contents).map(folderOf).filter(Boolean);
+	const shown = { ...contents, unlisted: visibleUnlisted(contents) };
+	const parents = filePaths(shown).map(folderOf).filter(Boolean);
 	return [...new Set([...parents, ...emptyFolders].flatMap(withParents))];
 }
 
@@ -73,7 +74,7 @@ export function freePathLike(tree: ProjectTree, path: string): string {
 
 /** Files a file manager adds by itself. They are nobody's work and stay out of sight. */
 const isBookkeeping = (path: string) =>
-	nameOf(path).startsWith('.') || /^(?:thumbs\.db|desktop\.ini)$/i.test(nameOf(path));
+	path.split('/').some((part) => part.startsWith('.')) || /^(?:thumbs\.db|desktop\.ini)$/i.test(nameOf(path));
 
 export const visibleUnlisted = ({ unlisted }: ProjectContents) => unlisted.filter((path) => !isBookkeeping(path));
 

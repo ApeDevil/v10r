@@ -7,8 +7,11 @@ import {
 	dropdownMenuSeparatorVariants,
 } from '#lib/components/composites/dropdown-menu/dropdown-menu.ts';
 import type { MenuBarItem, MenuBarMenu } from '#lib/components/composites/menu-bar/types.ts';
+import * as m from '#lib/paraglide/messages.js';
+import { shownShortcut } from '#lib/shortcuts/index.ts';
 import { elevationAttr, useSurface } from '#lib/styles/elevation.ts';
 import { cn } from '#lib/utils/cn.ts';
+import { commandName } from './compose-menus';
 
 interface Props {
 	menus: MenuBarMenu[];
@@ -24,13 +27,13 @@ const s = useSurface();
 // (consent-gated, label only) is recorded here, beside the action, never inside it.
 function run(menu: MenuBarMenu, item: MenuBarItem) {
 	if (!item.onSelect) return;
-	trackCommand('menu', `${menu.label} › ${item.label}`);
+	trackCommand('menu', commandName(menu, item));
 	item.onSelect();
 }
 </script>
 
 <DropdownMenuPrimitive.Root>
-	<DropdownMenuPrimitive.Trigger class="dock-leaf-menu-trigger" aria-label="Panel commands">
+	<DropdownMenuPrimitive.Trigger class="dock-leaf-menu-trigger" aria-label={m.desk_menu_panel_commands()}>
 		<span class="i-lucide-ellipsis-vertical"></span>
 	</DropdownMenuPrimitive.Trigger>
 
@@ -70,7 +73,7 @@ function run(menu: MenuBarMenu, item: MenuBarItem) {
 									{/if}
 									<span>{item.label}</span>
 									{#if item.shortcut}
-										<span class="dock-leaf-menu-shortcut">{item.shortcut}</span>
+										<span class="dock-leaf-menu-shortcut">{shownShortcut(item.shortcut)}</span>
 									{/if}
 								</DropdownMenuPrimitive.CheckboxItem>
 							{:else}
@@ -84,7 +87,7 @@ function run(menu: MenuBarMenu, item: MenuBarItem) {
 									{/if}
 									<span>{item.label}</span>
 									{#if item.shortcut}
-										<span class="dock-leaf-menu-shortcut">{item.shortcut}</span>
+										<span class="dock-leaf-menu-shortcut">{shownShortcut(item.shortcut)}</span>
 									{/if}
 								</DropdownMenuPrimitive.Item>
 							{/if}

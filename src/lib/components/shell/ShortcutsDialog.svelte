@@ -1,7 +1,7 @@
 <script lang="ts">
 import { Dialog } from '#lib/components/primitives/dialog/index.ts';
 import { Kbd } from '#lib/components/primitives/kbd/index.ts';
-import { formatShortcut, getShortcutsByCategory } from '#lib/shortcuts/index.ts';
+import { formatShortcut, getShortcutsByCategory, shownShortcut } from '#lib/shortcuts/index.ts';
 import { getModals } from '#lib/state/modals.svelte.ts';
 
 const modals = getModals();
@@ -33,7 +33,7 @@ const sections = $derived.by(() => {
 						<div class="flex items-center justify-between gap-4 p-2 rounded-sm transition-bg duration-normal hover:bg-fg-alpha motion-reduce:transition-none">
 							<dt class="flex-1 m-0 font-normal text-fg">{shortcut.description}</dt>
 							<dd class="m-0">
-								<Kbd keys={formatShortcut(shortcut.keys)} size="md" />
+								<Kbd keys={shownShortcut(formatShortcut(shortcut.keys))} size="md" />
 							</dd>
 						</div>
 					{/each}

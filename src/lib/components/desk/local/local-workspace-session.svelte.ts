@@ -28,10 +28,13 @@ import type {
 	WorkspaceStorage,
 } from '#lib/workspace/storage.ts';
 import type { TabWorkspace, WorkspacePlace } from '#lib/workspace/tab-workspace.ts';
+import { createTabWorkspace } from '#lib/workspace/tab-workspace.ts';
 import type { StartedBackup, WorkspaceSession } from '#lib/workspace/workspace-session.ts';
 import { ExplorerState } from '../panels/explorer/explorer.state.svelte.ts';
+import { type DocumentKind, kindOf } from './document-kind.ts';
 import { LocalDocument } from './local-document.svelte.ts';
 import { LOCAL_ROOT } from './local-nodes.ts';
+import { NEW_DOCUMENTS } from './new-documents.ts';
 import {
 	adoptionOf,
 	endingOf,
@@ -73,6 +76,9 @@ export interface JustDeleted {
 	folder: string | undefined;
 }
 
+/** Reading more of them only to name them would hold up the folder. */
+const MAX_KINDS_READ = 200;
+
 type ConnectedFolder = Omit<FolderConnection, 'status'>;
 
 /** The ending as it is written, and the name without it. */
@@ -102,6 +108,18 @@ export class LocalWorkspaceSession implements WorkspaceSession {
 	busy = $state(false);
 	justDeleted = $state.raw<JustDeleted | null>(null);
 	linksToUpdate = $state.raw<LinksToUpdate | null>(null);
+	/** Documents the Desk shows as soon as it can, and forgets here once it has. */
+	toShow = $state.raw<readonly DocumentId[]>([]);
+	/** The document whose earlier versions a person wants to see. */
+	versionsOf = $state<DocumentId | null>(null);
+	/** A document that was just created. The cursor goes into it once. */
+	typeInto = $state<DocumentId | null>(null);
+	/** What `.json` documents of the open project are, as far as it was read. */
+	kinds = $state.raw<ReadonlyMap<DocumentId, DocumentKind>>(new Map());
+	/** Something was saved in the connected folder since it was connected. */
+	savedHere = $state(false);
+	/** What a workspace that exists only in this tab means was read. */
+	tabNoticeRead = $state(false);
 	readonly documents = new SvelteMap<DocumentId, LocalDocument>();
 	/** Which folders are unfolded and what is chosen, kept while the Explorer is closed. */
 	readonly explorer = new ExplorerState();
@@ -109,6 +127,7 @@ export class LocalWorkspaceSession implements WorkspaceSession {
 	#unwatchTab: (() => void) | undefined;
 	#operations = 0;
 	#looking: Promise<void> | undefined;
+	readonly #kindsRead = new Set<DocumentId>();
 
 	constructor() {
 		this.explorer.expanded.add(LOCAL_ROOT);
@@ -141,6 +160,30 @@ export class LocalWorkspaceSession implements WorkspaceSession {
 	onrefused = ({ reason }: StorageRefusal) => {
 		if (reason === 'access-lost') this.accessLost = true;
 	};
+
+	onsaved = () => {
+		this.savedHere = this.connection !== null;
+	};
+
+	/** Connects, and leads to something to write in: a first document where the workspace is new, and else the last ones. */
+	async enter(connection: ConnectedFolder, { created = false } = {}): Promise<void> {
+		await this.connect(connection);
+		this.toShow = created ? await this.#startWriting(connection.name) : await this.resume();
+	}
+
+	async startInTab(name: string): Promise<void> {
+		await this.openTab(createTabWorkspace());
+		this.toShow = await this.#startWriting(name);
+	}
+
+	async #startWriting(projectName: string): Promise<DocumentId[]> {
+		await this.createProject(projectName);
+		if (!this.contents) return [];
+		const { baseName, content, ending } = NEW_DOCUMENTS.markdown;
+		const created = await this.createDocument('', baseName(), content, ending);
+		this.typeInto = created;
+		return created ? [created] : [];
+	}
 
 	/** Text that is still unsaved belongs to the old folder, so it survives only when this is the same workspace. */
 	async connect({ folder, workspace, name, storage }: ConnectedFolder): Promise<void> {
@@ -244,6 +287,11 @@ export class LocalWorkspaceSession implements WorkspaceSession {
 		this.#operations += 1;
 		this.justDeleted = null;
 		this.linksToUpdate = null;
+		this.toShow = [];
+		this.versionsOf = null;
+		this.kinds = new Map();
+		this.#kindsRead.clear();
+		this.savedHere = false;
 		this.connection = null;
 		this.#unwatchTab?.();
 		this.tab = null;
@@ -310,6 +358,22 @@ export class LocalWorkspaceSession implements WorkspaceSession {
 		for (const { id, path } of contents.documents) {
 			const document = this.documents.get(id);
 			if (document?.ref.project === contents.id) document.path = path;
+		}
+		void this.#readKinds(contents);
+	}
+
+	/** One after the other and without a word when one cannot be read: it is only about how they are called. */
+	async #readKinds({ id: project, documents, missing }: ProjectContents) {
+		const { storage } = this;
+		const absent = new Set<string>(missing);
+		const unread = documents.filter(
+			({ id, path }) => endingOf(path) === '.json' && !absent.has(id) && !this.#kindsRead.has(id),
+		);
+		for (const { id, path } of unread.slice(0, MAX_KINDS_READ - this.#kindsRead.size)) {
+			this.#kindsRead.add(id);
+			const kind = kindOf(path, (await this.#storedText(storage, project, id)) ?? '');
+			if (this.contents?.id !== project) return;
+			if (kind) this.kinds = new Map(this.kinds).set(id, kind);
 		}
 	}
 

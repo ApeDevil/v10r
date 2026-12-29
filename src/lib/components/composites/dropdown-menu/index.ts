@@ -1,4 +1,4 @@
-export { default as DropdownMenu } from './DropdownMenu.svelte';
+export { type DropdownItem, default as DropdownMenu } from './DropdownMenu.svelte';
 export {
 	dropdownMenuContentVariants,
 	dropdownMenuItemVariants,

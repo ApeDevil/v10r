@@ -121,6 +121,12 @@
 		<g stroke="var(--color-muted)" stroke-opacity=".55"><path d="M14 44h172" stroke-dasharray="3 3"/></g>
 		<g fill="var(--color-primary)"><rect x="84" y="40" width="8" height="8" rx="1"/><rect x="96" y="40" width="8" height="8" rx="1"/><rect x="108" y="40" width="8" height="8" rx="1"/></g>
 	</symbol>
+	<symbol id="allowances" viewBox="0 0 200 88" fill="none" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
+		<g stroke="var(--color-muted)" stroke-opacity=".55"><rect x="22" y="12" width="156" height="14" rx="7"/><rect x="22" y="37" width="156" height="14" rx="7"/><rect x="22" y="62" width="156" height="14" rx="7"/></g>
+		<g fill="var(--color-primary)" fill-opacity=".3"><rect x="22" y="12" width="52" height="14" rx="7"/><rect x="22" y="37" width="96" height="14" rx="7"/></g>
+		<rect x="22" y="62" width="136" height="14" rx="7" fill="var(--color-warning)" fill-opacity=".4"/>
+		<g stroke="var(--color-primary)" stroke-width="1.75"><path d="M74 8v22M118 33v22M158 58v22"/></g>
+	</symbol>
 	<symbol id="notifications" viewBox="0 0 200 88" fill="none" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
 		<g stroke="var(--color-primary)" stroke-width="1.75"><path d="M28 56V42a14 14 0 0 1 28 0v14l5 6H23zM37 66a5 5 0 0 0 10 0"/></g>
 		<g fill="var(--color-primary)"><circle cx="56" cy="28" r="6"/></g>

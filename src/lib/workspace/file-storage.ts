@@ -432,8 +432,17 @@ export function createFileStorage(options: FileStorageOptions): WorkspaceStorage
 		return (await files.list(at))
 			.flatMap((file) => {
 				const [, time, id, path] = DELETED_COPY.exec(file.slice(at.length + 1)) ?? [];
-				if (!path || !v.is(DocumentIdSchema, id)) return [];
-				return [{ id, path: path.normalize('NFC'), deletedAt: Number(time), helpers: `${at}/${time}-${id}`, file }];
+				const known = v.safeParse(DocumentIdSchema, id);
+				if (!path || !known.success) return [];
+				return [
+					{
+						id: known.output,
+						path: path.normalize('NFC'),
+						deletedAt: Number(time),
+						helpers: `${at}/${time}-${id}`,
+						file,
+					},
+				];
 			})
 			.sort((a, b) => b.deletedAt - a.deletedAt);
 	}

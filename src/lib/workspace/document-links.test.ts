@@ -1,4 +1,4 @@
-import { expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { relativeLinks, relinkedText } from './document-links.ts';
 
 const paths = (text: string, document = 'notes/plan.md') => relativeLinks(document, text).map(({ path }) => path);

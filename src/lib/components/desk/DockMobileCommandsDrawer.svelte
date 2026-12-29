@@ -21,7 +21,7 @@ import { DESK_PANEL_HELP } from '#lib/desk/help.ts';
 import type { DeskPanelType } from '#lib/desk/panels.ts';
 import * as m from '#lib/paraglide/messages.js';
 import { cn } from '#lib/utils/cn.ts';
-import { collectTypeInstances, composePanelMenus, shortcutTableMarkdown } from './compose-menus';
+import { collectTypeInstances, commandName, composePanelMenus, shortcutTableMarkdown } from './compose-menus';
 import { getDockContext } from './dock.state.svelte';
 import { getDockMobile } from './dock-mobile.state.svelte';
 import { focusPanel } from './panel-actions';
@@ -71,7 +71,7 @@ const menus = $derived<MenuBarMenu[]>(
 
 function runItem(menu: MenuBarMenu, item: MenuBarItem) {
 	if (item.disabled || !item.onSelect) return;
-	trackCommand('sheet', `${menu.label} › ${item.label}`);
+	trackCommand('sheet', commandName(menu, item));
 	if (item.type === 'checkbox') {
 		item.onSelect();
 		return;

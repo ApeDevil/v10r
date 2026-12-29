@@ -1,14 +1,15 @@
 <!--
 @component
-Sets up a portable workspace in a folder on this device: create one, open one, or reconnect a remembered one.
+Sets up a portable workspace in a folder on this device: create one, open one or a folder of notes, or reconnect one.
 It says where the only copy will be and what the browser's permission covers before the browser's own window opens.
 -->
 <script lang="ts">
 import { tick } from 'svelte';
 import { Alert } from '#lib/components/composites/alert/index.ts';
+import { FormField } from '#lib/components/composites/form-field/index.ts';
 import { Button } from '#lib/components/primitives/button/index.ts';
-import Checkbox from '#lib/components/primitives/checkbox/Checkbox.svelte';
 import { Dialog } from '#lib/components/primitives/dialog/index.ts';
+import Input from '#lib/components/primitives/input/Input.svelte';
 import { RadioGroup } from '#lib/components/primitives/radio-group/index.ts';
 import { formatRelative } from '#lib/i18n/index.ts';
 import * as m from '#lib/paraglide/messages.js';
@@ -19,10 +20,14 @@ import {
 	createWorkspaceInside,
 	type FolderAnswer,
 	type FolderConnection,
+	type FolderPreview,
 	type FolderProblem,
+	lookAtRemembered,
 	openWorkspaceFolder,
+	previewFolder,
+	type RememberedState,
 	reconnectWorkspace,
-	WORKSPACE_FOLDER_NAME,
+	useFolder,
 } from '#lib/workspace/folder-connection.ts';
 import { folderReplacement } from '#lib/workspace/folder-storage.ts';
 import {
@@ -35,40 +40,50 @@ import { FOLDER_PROBLEM_TEXT } from './folder-problem-text.ts';
 
 interface Props {
 	open: boolean;
+	/** What the person already chose before this opened. */
+	start?: 'start' | 'create' | 'open';
 	locale: string;
-	onconnected: (connection: FolderConnection) => void;
+	/** `created` is false where documents may already be there. */
+	onconnected: (connection: FolderConnection, how: { created: boolean }) => void;
 }
 
-let { open = $bindable(), locale, onconnected }: Props = $props();
+let { open = $bindable(), start = 'start', locale, onconnected }: Props = $props();
 
 type Step =
 	| { name: 'start' | 'create' | 'open' }
 	| { name: 'exists'; folder: FileSystemDirectoryHandle }
-	| { name: 'connected'; folderName: string; created: boolean; rememberFailed: boolean };
+	| ({ name: 'use'; folder: FileSystemDirectoryHandle } & FolderPreview);
 
-const folderText = { folder: WORKSPACE_FOLDER_NAME };
+const MAX_NAMES_SHOWN = 12;
 
 let step = $state.raw<Step>({ name: 'start' });
 let problem = $state<FolderProblem | null>(null);
 let waiting = $state(false);
 let place = $state('inside');
-let remember = $state(false);
-let remembered = $state.raw<RememberedFolder[]>([]);
+let workspaceName = $state('');
+let remembered = $state.raw<{ entry: RememberedFolder; look: RememberedState }[]>([]);
 let supported = $state(true);
 let interruptedSavesDamage = $state(false);
 let content = $state<HTMLElement>();
 let problemText = $state<HTMLElement>();
 /** Counts how often the dialog was opened: an answer that arrives after it was closed is dropped. */
 let visit = 0;
+/** Told once the dialog has given the focus back, so that the cursor can go where the person types next. */
+let connected: (() => void) | null = null;
+
+function closed() {
+	connected?.();
+	connected = null;
+}
 
 $effect(() => {
 	if (!open) return;
 	visit += 1;
-	step = { name: 'start' };
+	step = { name: start };
 	problem = null;
 	waiting = false;
 	place = 'inside';
-	remember = false;
+	workspaceName = m.workspace_local_first_name();
 	supported = canWorkInFolder();
 	interruptedSavesDamage = folderReplacement() === 'none';
 	void readRemembered();
@@ -78,7 +93,10 @@ $effect(() => {
 });
 
 async function readRemembered() {
-	remembered = await rememberedFolders();
+	const found = await rememberedFolders();
+	remembered = await Promise.all(
+		found.map(async (entry) => ({ entry, look: await lookAtRemembered(entry.folder, entry.workspace) })),
+	);
 }
 
 async function goTo(next: Step) {
@@ -88,7 +106,9 @@ async function goTo(next: Step) {
 	content?.focus();
 }
 
-async function settle(answer: FolderAnswer, { created, keep }: { created: boolean; keep: boolean }) {
+type Found = FolderAnswer | { status: 'usable'; folder: FileSystemDirectoryHandle; preview: FolderPreview };
+
+async function settle(answer: Found, how: { created: boolean }) {
 	if (answer.status === 'refused') {
 		problem = answer.problem;
 		await tick();
@@ -96,16 +116,21 @@ async function settle(answer: FolderAnswer, { created, keep }: { created: boolea
 		return;
 	}
 	if (answer.status === 'already-a-workspace') return goTo({ name: 'exists', folder: answer.folder });
-	const kept = !keep || (await rememberFolder(answer.folder, answer.workspace));
-	await goTo({ name: 'connected', folderName: answer.folder.name, created, rememberFailed: !kept });
-	onconnected(answer);
+	if (answer.status === 'usable') return goTo({ name: 'use', folder: answer.folder, ...answer.preview });
+	connected = () => onconnected(answer, how);
+	open = false;
+}
+
+/** A workspace is opened. Of any other folder the person first sees what would be added. */
+async function openAny(folder: FileSystemDirectoryHandle): Promise<Found> {
+	const answer = await openWorkspaceFolder(folder);
+	if (answer.status !== 'refused' || answer.problem !== 'not-a-workspace') return answer;
+	const preview = await previewFolder(folder);
+	return preview.status === 'refused' ? preview : { status: 'usable', folder, preview };
 }
 
 /** `act` starts inside the click, because the browser opens its window only then. */
-async function connect(
-	act: (stillOpen: () => boolean) => Promise<FolderAnswer>,
-	how: { created: boolean; keep: boolean },
-) {
+async function connect(act: (stillOpen: () => boolean) => Promise<Found>, how: { created: boolean }) {
 	const current = visit;
 	const stillOpen = () => current === visit;
 	problem = null;
@@ -116,18 +141,33 @@ async function connect(
 	await settle(answer, how);
 }
 
-const choose = (use: (folder: FileSystemDirectoryHandle) => Promise<FolderAnswer>, created: boolean) =>
+const choose = (use: (folder: FileSystemDirectoryHandle) => Promise<Found>, created: boolean) =>
 	connect(
 		async (stillOpen) => {
 			const chosen = await chooseFolder();
 			if (chosen.status === 'refused') return chosen;
 			return stillOpen() ? use(chosen.folder) : { status: 'refused', problem: 'cancelled' };
 		},
-		{ created, keep: remember },
+		{ created },
 	);
 
 const reconnect = ({ folder, workspace }: RememberedFolder) =>
-	connect(() => reconnectWorkspace(folder, workspace), { created: false, keep: true });
+	connect(
+		async () => {
+			const answer = await reconnectWorkspace(folder, workspace);
+			if (answer.status === 'connected') void rememberFolder(folder, workspace);
+			return answer;
+		},
+		{ created: false },
+	);
+
+function create(event: SubmitEvent) {
+	event.preventDefault();
+	const name = workspaceName.trim();
+	if (waiting || !name) return;
+	const make = place === 'inside' ? createWorkspaceInside : createWorkspaceIn;
+	void choose((folder) => make(folder, name), true);
+}
 
 async function forget({ workspace }: RememberedFolder) {
 	await forgetFolder(workspace);
@@ -143,21 +183,7 @@ async function forget({ workspace }: RememberedFolder) {
 	</Alert>
 {/snippet}
 
-{#snippet rememberChoice()}
-	<div>
-		<Checkbox bind:checked={remember} label={m.workspace_setup_remember()} />
-		<p class="note">{m.workspace_setup_remember_text()}</p>
-	</div>
-{/snippet}
-
-{#snippet actions(onchoose: () => void)}
-	<div class="actions">
-		<Button variant="outline" disabled={waiting} onclick={() => goTo({ name: 'start' })}>{m.workspace_setup_back()}</Button>
-		<Button disabled={waiting} onclick={onchoose}>{m.workspace_setup_choose()}</Button>
-	</div>
-{/snippet}
-
-<Dialog bind:open title={m.workspace_setup_title()} description={m.workspace_setup_intro()} class="max-w-xl">
+<Dialog bind:open title={m.workspace_setup_title()} description={m.workspace_setup_intro()} class="max-w-xl" onclosed={closed}>
 	<div class="steps" bind:this={content} tabindex="-1">
 		{#if step.name === 'start'}
 			{#if !supported}
@@ -167,17 +193,24 @@ async function forget({ workspace }: RememberedFolder) {
 					<section>
 						<h3>{m.workspace_setup_remembered_heading()}</h3>
 						<ul>
-							{#each remembered as entry (entry.workspace)}
+							{#each remembered as { entry, look } (entry.workspace)}
 								<li>
 									<span id="remembered-{entry.workspace}" class="remembered-folder">
-										<strong>{entry.folder.name}</strong>
+										<strong>{look.state === 'known' ? look.name : entry.folder.name}</strong>
+										{#if look.state === 'known' && look.projects.length > 0}
+											<span class="note">{m.workspace_setup_projects({ names: look.projects.join(', ') })}</span>
+										{/if}
 										<span class="note">
-											{m.workspace_setup_remembered_when({ when: formatRelative(new Date(entry.connectedAt), locale) })}
+											{look.state === 'gone'
+												? m.workspace_setup_gone()
+												: m.workspace_setup_remembered_when({ when: formatRelative(new Date(entry.connectedAt), locale) })}
 										</span>
 									</span>
-									<Button size="sm" disabled={waiting} aria-describedby="remembered-{entry.workspace}" onclick={() => reconnect(entry)}>
-										{m.workspace_setup_reconnect()}
-									</Button>
+									{#if look.state !== 'gone'}
+										<Button size="sm" disabled={waiting} aria-describedby="remembered-{entry.workspace}" onclick={() => reconnect(entry)}>
+											{m.workspace_setup_reconnect()}
+										</Button>
+									{/if}
 									<Button size="sm" variant="outline" disabled={waiting} aria-describedby="remembered-{entry.workspace}" onclick={() => forget(entry)}>
 										{m.workspace_setup_forget()}
 									</Button>
@@ -192,44 +225,65 @@ async function forget({ workspace }: RememberedFolder) {
 				</div>
 			{/if}
 		{:else if step.name === 'create'}
-			<h3>{m.workspace_setup_create()}</h3>
-			{@render beforeChoosing()}
-			<RadioGroup
-				legend={m.workspace_setup_place_legend()}
-				bind:value={place}
-				disabled={waiting}
-				options={[
-					{ value: 'inside', label: m.workspace_setup_place_inside(), description: m.workspace_setup_place_inside_text(folderText) },
-					{ value: 'dedicated', label: m.workspace_setup_place_dedicated(), description: m.workspace_setup_place_dedicated_text() },
-				]}
-			/>
-			<p class="note">{m.workspace_setup_place_hint()}</p>
-			{@render rememberChoice()}
-			{@render actions(() => choose(place === 'inside' ? createWorkspaceInside : createWorkspaceIn, true))}
+			<form class="steps" autocomplete="off" onsubmit={create}>
+				<h3>{m.workspace_setup_create()}</h3>
+				<FormField label={m.workspace_setup_name()} description={m.workspace_setup_name_text()}>
+					{#snippet children({ fieldId, describedBy })}
+						<Input id={fieldId} aria-describedby={describedBy} autocomplete="off" maxlength={80} disabled={waiting} bind:value={workspaceName} />
+					{/snippet}
+				</FormField>
+				<RadioGroup
+					legend={m.workspace_setup_place_legend()}
+					bind:value={place}
+					disabled={waiting}
+					options={[
+						{ value: 'inside', label: m.workspace_setup_place_inside(), description: m.workspace_setup_place_inside_text() },
+						{ value: 'dedicated', label: m.workspace_setup_place_dedicated(), description: m.workspace_setup_place_dedicated_text() },
+					]}
+				/>
+				<p class="note">{m.workspace_setup_place_hint()}</p>
+				{@render beforeChoosing()}
+				<div class="actions">
+					<Button type="button" variant="outline" disabled={waiting} onclick={() => goTo({ name: 'start' })}>{m.workspace_setup_back()}</Button>
+					<Button type="submit" disabled={waiting || !workspaceName.trim()}>{m.workspace_setup_choose()}</Button>
+				</div>
+			</form>
 		{:else if step.name === 'open'}
 			<h3>{m.workspace_setup_open()}</h3>
-			<p>{m.workspace_setup_open_hint(folderText)}</p>
+			<p>{m.workspace_setup_open_hint()}</p>
+			<div class="actions">
+				<Button variant="outline" disabled={waiting} onclick={() => goTo({ name: 'start' })}>{m.workspace_setup_back()}</Button>
+				<Button disabled={waiting} onclick={() => choose(openAny, false)}>{m.workspace_setup_choose()}</Button>
+			</div>
+		{:else if step.name === 'use'}
+			{@const { folder, documents, others } = step}
+			<h3>{m.workspace_setup_use_title({ folder: folder.name })}</h3>
+			<p>{m.workspace_setup_use_text()}</p>
+			<div>
+				<p>{m.workspace_setup_use_documents({ count: documents.length })}</p>
+				<ul class="names">
+					{#each documents.slice(0, MAX_NAMES_SHOWN) as path (path)}<li>{path}</li>{/each}
+					{#if documents.length > MAX_NAMES_SHOWN}
+						<li class="note">{m.workspace_setup_use_more({ count: documents.length - MAX_NAMES_SHOWN })}</li>
+					{/if}
+				</ul>
+				{#if others > 0}<p class="note">{m.workspace_setup_use_others({ count: others })}</p>{/if}
+			</div>
 			{@render beforeChoosing()}
-			{@render rememberChoice()}
-			{@render actions(() => choose(openWorkspaceFolder, false))}
+			<div class="actions">
+				<Button variant="outline" disabled={waiting} onclick={() => goTo({ name: 'open' })}>{m.workspace_setup_back()}</Button>
+				<Button disabled={waiting} onclick={() => connect(() => useFolder(folder, folder.name), { created: false })}>{m.workspace_setup_use()}</Button>
+			</div>
 		{:else if step.name === 'exists'}
 			{@const { folder } = step}
 			<h3>{m.workspace_setup_exists_title()}</h3>
 			<p>{m.workspace_setup_exists_text({ folder: folder.name })}</p>
 			<div class="actions">
 				<Button variant="outline" disabled={waiting} onclick={() => goTo({ name: 'create' })}>{m.workspace_setup_back()}</Button>
-				<Button disabled={waiting} onclick={() => connect(() => openWorkspaceFolder(folder), { created: false, keep: remember })}>
+				<Button disabled={waiting} onclick={() => connect(() => openWorkspaceFolder(folder), { created: false })}>
 					{m.workspace_setup_exists_open()}
 				</Button>
 			</div>
-		{:else if step.name === 'connected'}
-			<Alert
-				variant="success"
-				title={m.workspace_setup_connected_title({ folder: step.folderName })}
-				description={step.created ? m.workspace_setup_connected_created() : m.workspace_setup_connected_opened()}
-			/>
-			{#if step.rememberFailed}<p>{m.workspace_setup_not_remembered()}</p>{/if}
-			<div class="actions"><Button onclick={() => (open = false)}>{m.workspace_setup_done()}</Button></div>
 		{/if}
 
 		{#if problem}<div bind:this={problemText}><Alert variant="error" description={FOLDER_PROBLEM_TEXT[problem]()} /></div>{/if}
@@ -266,6 +320,14 @@ async function forget({ workspace }: RememberedFolder) {
 	.note {
 		font-size: var(--text-fluid-xs);
 		color: var(--color-muted);
+	}
+
+	.names li {
+		display: list-item;
+		padding: 0;
+		margin-inline-start: 1.2em;
+		overflow-wrap: anywhere;
+		list-style: disc;
 	}
 
 	li {

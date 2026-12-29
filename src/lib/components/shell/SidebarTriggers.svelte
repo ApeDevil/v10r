@@ -7,6 +7,7 @@
 
 import { Kbd } from '#lib/components/primitives/kbd/index.ts';
 import * as m from '#lib/paraglide/messages.js';
+import { shownShortcut } from '#lib/shortcuts/index.ts';
 import { chatbotConversation } from '#lib/state/chatbot-conversation.svelte.ts';
 import { getModals } from '#lib/state/modals.svelte.ts';
 import { getSidebar } from '#lib/state/sidebar.svelte.ts';
@@ -25,7 +26,11 @@ const modals = getModals();
 
 const isExpanded = $derived(forceExpanded || sidebar.expanded);
 
-const cmdKey = 'Ctrl+';
+/** The server cannot know the keyboard, so a Mac gets its key once the page runs. */
+let cmdKey = $state('Ctrl+');
+$effect(() => {
+	cmdKey = shownShortcut(cmdKey);
+});
 
 // Vely trigger doubles as the restore affordance for a minimized/active conversation.
 const chatActive = $derived(chatbotConversation.phase !== 'closed');
