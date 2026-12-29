@@ -39,7 +39,8 @@ async function openBrowser(context: BrowserContext) {
 	return { page, change, asked };
 }
 
-const accountButton = (page: Page, name: string) => page.getByRole('button', { name: `User menu for ${name}` });
+const accountButton = (page: Page, name: string) =>
+	page.getByRole('button', { name: 'User menu' }).filter({ hasText: name });
 const comeBackTo = (page: Page) => page.evaluate(() => void window.dispatchEvent(new Event('focus')));
 const mark = (page: Page) => page.evaluate(() => void Object.assign(window, { servedAda: true }));
 const isMarked = (page: Page) => page.evaluate(() => 'servedAda' in window);

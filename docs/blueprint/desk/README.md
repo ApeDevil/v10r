@@ -27,7 +27,9 @@ A signed-out visitor is not sent to sign-in. The layout load returns `deskGuest:
 - **Without a connection** it keeps working in an open tab, and it opens again where the person chose "Make available offline": [the offline Desk](../../../src/lib/pwa/offline-desk.md).
 - Links with `?open`, `?panel` or `?post` mean the account's Desk and open that one.
 
-Checked by `tests/browser/desk-local.spec.ts`, `desk-local-tables.spec.ts`, `desk-offline.spec.ts` and `workspace-controls.spec.ts`.
+- **Every field that takes a person's words has `autocomplete="off"`.** Chrome otherwise writes its text into the profile for "Restore pages".
+
+Checked by `tests/browser/desk-local.spec.ts`, `desk-local-tables.spec.ts`, `desk-offline.spec.ts`, `desk-privacy.spec.ts` and `workspace-controls.spec.ts`, and [once from end to end in real windows](../../../scripts/workspace/scenario/README.md).
 
 ## Desk Infrastructure
 

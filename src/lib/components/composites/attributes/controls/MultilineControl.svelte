@@ -8,6 +8,7 @@ let { attribute, limits, inputId, labelledBy, disabled, commit }: AttributeContr
 <Textarea
 	id={inputId}
 	aria-labelledby={labelledBy}
+	autocomplete="off"
 	maxlength={limits.multilineLength}
 	rows={3}
 	{disabled}

@@ -1,8 +1,9 @@
 /**
  * Saves into a real folder on disk through Chromium: two tabs at once, another program writing at the same moment,
- * a browser killed while it saves, a full disk, and files damaged between two visits.
+ * a browser killed while it saves, a full disk, files damaged between two visits, and the same operations against the
+ * stand-in service behind a pretended journey.
  *
- *   node --experimental-strip-types scripts/workspace/folder-saves/probe.ts [--only tabs,program,disk,damage,kills] [--rounds 20] [--kills 8]
+ *   node --experimental-strip-types scripts/workspace/folder-saves/probe.ts [--only tabs,program,disk,damage,service,kills] [--rounds 20] [--kills 8]
  *
  * About a minute. Needs Xvfb, openbox and xdotool; the full disk needs the right to mount a small tmpfs.
  */
@@ -22,7 +23,7 @@ declare const lab: FolderSavesLab;
 
 const { values } = parseArgs({
 	options: {
-		only: { type: 'string', default: 'tabs,program,disk,damage,kills' },
+		only: { type: 'string', default: 'tabs,program,disk,damage,service,kills' },
 		rounds: { type: 'string', default: '20' },
 		kills: { type: 'string', default: '8' },
 	},
@@ -36,6 +37,8 @@ const WORK = mkdtempSync(join(tmpdir(), 'folder-saves-'));
 const FOLDER = join(WORK, 'chosen');
 const SCREEN = { ...process.env, DISPLAY: `:${100 + (process.pid % 400)}` };
 const LONG = 200_000;
+/** Invented, so the time of a call can be told from the time of the work. */
+const JOURNEY_MS = 50;
 
 const pause = (ms: number) => new Promise((done) => setTimeout(done, ms));
 const documentIn = (name: string) => join(FOLDER, name, 'projects/Plans/plan.md');
@@ -242,6 +245,18 @@ async function damagedBetweenVisits(page: Page) {
 	report('damaged document and project list:', { restored: true });
 }
 
+async function besideService(page: Page) {
+	mkdirSync(join(FOLDER, 'timed'));
+	const rounds = Math.min(ROUNDS, 15);
+	const inFolder = await page.evaluate((rounds) => lab.timeFolder('timed', rounds), rounds);
+	const inService = await page.evaluate(([ms, rounds]) => lab.timeService(ms, rounds), [JOURNEY_MS, rounds] as const);
+	const middle = (all: { ms: number }[]) => Math.round(all.map(({ ms }) => ms).sort((a, b) => a - b)[all.length >> 1]);
+	for (const [name, times] of Object.entries(inFolder)) {
+		const [{ calls, bytes }] = inService[name];
+		report(`${name}:`, { folderMs: middle(times), serviceMs: middle(inService[name]), calls, bytes });
+	}
+}
+
 const screen = spawn('Xvfb', [SCREEN.DISPLAY, '-screen', '0', '1280x800x24'], { stdio: 'ignore' });
 await pause(600);
 const windows = spawn('openbox', [], { env: SCREEN, stdio: 'ignore' });
@@ -256,6 +271,7 @@ try {
 		if (only.includes('program')) await anotherProgram(browser.page);
 		if (only.includes('disk')) await fullDisk(browser.page, disk);
 		if (only.includes('damage')) await damagedBetweenVisits(browser.page);
+		if (only.includes('service')) await besideService(browser.page);
 		await browser.close();
 	}
 	if (only.includes('kills')) await killedWhileSaving(origin);

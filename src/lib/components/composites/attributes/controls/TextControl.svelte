@@ -8,6 +8,7 @@ let { attribute, limits, inputId, labelledBy, disabled, commit }: AttributeContr
 <Input
 	id={inputId}
 	aria-labelledby={labelledBy}
+	autocomplete="off"
 	maxlength={limits.textLength}
 	{disabled}
 	bind:value={() => attribute.value as string, (next) => commit(next ?? '')}

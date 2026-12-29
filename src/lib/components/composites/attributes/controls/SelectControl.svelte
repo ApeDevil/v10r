@@ -47,6 +47,7 @@ function setOptions(next: SelectOption[]) {
 				<li class="option-row">
 					<Input
 						aria-label={m.attributes_select_option_label({ number: i + 1 })}
+						autocomplete="off"
 						maxlength={limits.labelLength}
 						bind:value={
 							() => option.label,

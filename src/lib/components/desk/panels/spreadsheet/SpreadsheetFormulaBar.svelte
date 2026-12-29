@@ -30,6 +30,7 @@ function handleFormulaInput(event: Event) {
 	{#if sheet.reading === 'values'}<span class="sheet-fx">fx</span>{/if}
 	<textarea
 		class="sheet-formula-input"
+		autocomplete="off"
 		rows={sheet.reading === 'text' ? 2 : 1}
 		aria-label={sheet.activeCellLabel}
 		value={sheet.editing ? sheet.editValue : sheet.activeCellRaw}
