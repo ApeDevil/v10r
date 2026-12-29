@@ -21,16 +21,18 @@ const STATUS_LABELS: Record<TribePostStatus, () => string> = {
 	removed: m.admin_tribe_status_removed,
 };
 
-const DECISION_LABELS: Partial<Record<TribeDecisionType, () => string>> = {
+const DECISION_LABELS: Record<TribeDecisionType, () => string> = {
 	hide: m.admin_tribe_type_hide,
 	restore: m.admin_tribe_type_restore,
 	uphold: m.admin_tribe_type_uphold,
 	remove: m.admin_tribe_type_remove,
 	dismiss: m.admin_tribe_type_dismiss,
+	age_raise: m.admin_tribe_type_age_raise,
+	age_undo: m.admin_tribe_type_age_undo,
 };
 
 export const targetKindLabel = (target: TribeReportTarget) => KIND_LABELS[target.kind]();
-export const decisionTypeLabel = (type: TribeDecisionType) => DECISION_LABELS[type]?.() ?? type;
+export const decisionTypeLabel = (type: TribeDecisionType) => DECISION_LABELS[type]();
 export const contentStatusLabel = ({ status, isDeleted }: ReviewedContent) =>
 	isDeleted ? m.admin_tribe_status_deleted() : STATUS_LABELS[status]();
 

@@ -8,6 +8,9 @@ const ASKS_THE_GATE = /\b(admitTribeReader|admittedSeedIds)\(/;
 
 const OPEN_ROUTES: Record<string, string> = {
 	'src/routes/api/tribe/counts/+server.ts': 'numbers only, the same for every reader',
+	'src/routes/api/tribe/reports/+server.ts': 'withheld content has to stay reportable, and the answer shows none of it',
+	'src/routes/api/tribe/appeals/+server.ts': 'the author answers a decision about their own words',
+	'src/routes/api/tribe/decisions/+server.ts': 'the author reads a decision about their own words',
 };
 
 function asksTheGate(route: string): boolean {

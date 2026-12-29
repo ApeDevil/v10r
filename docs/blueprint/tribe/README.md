@@ -121,7 +121,8 @@ author and administrators can read them. Restoring turns the reports behind the 
 which is what corrects a reporter's weight.
 
 **Seed types do not gate the way back.** Filing calls `admit`; appeals, notices and rulings do not,
-so they still work when a seed is gone or its type is turned off.
+so they still work when a seed is gone or its type is turned off. None of them asks the age gate:
+withheld content stays reportable, and no answer shows any of it.
 
 | Endpoint | Limit | Most work per request |
 |---|---|---|

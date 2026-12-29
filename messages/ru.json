@@ -4375,6 +4375,8 @@
 	"admin_tribe_type_uphold": "Подтвердить жалобы",
 	"admin_tribe_type_remove": "Удалить",
 	"admin_tribe_type_dismiss": "Отклонить жалобы",
+	"admin_tribe_type_age_raise": "Возрастной уровень повышен",
+	"admin_tribe_type_age_undo": "Повышение возрастного уровня отменено",
 	"admin_tribe_explanation": "Пояснение",
 	"admin_tribe_explanation_hint": "Автор сможет это прочитать. Не называйте тех, кто пожаловался.",
 	"admin_tribe_save": "Сохранить решение",

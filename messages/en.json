@@ -4375,6 +4375,8 @@
 	"admin_tribe_type_uphold": "Confirm the reports",
 	"admin_tribe_type_remove": "Remove",
 	"admin_tribe_type_dismiss": "Dismiss the reports",
+	"admin_tribe_type_age_raise": "Age level raised",
+	"admin_tribe_type_age_undo": "Age level raise undone",
 	"admin_tribe_explanation": "Explanation",
 	"admin_tribe_explanation_hint": "The author can read this. Do not name anyone who reported.",
 	"admin_tribe_save": "Save decision",

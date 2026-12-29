@@ -4375,6 +4375,8 @@
 	"admin_tribe_type_uphold": "Meldungen bestätigen",
 	"admin_tribe_type_remove": "Entfernen",
 	"admin_tribe_type_dismiss": "Meldungen abweisen",
+	"admin_tribe_type_age_raise": "Altersstufe angehoben",
+	"admin_tribe_type_age_undo": "Anhebung der Altersstufe aufgehoben",
 	"admin_tribe_explanation": "Erklärung",
 	"admin_tribe_explanation_hint": "Der Autor kann das lesen. Nennen Sie niemanden, der gemeldet hat.",
 	"admin_tribe_save": "Entscheidung speichern",
