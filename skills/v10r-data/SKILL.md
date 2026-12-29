@@ -1,10 +1,10 @@
 ---
 name: v10r-data
-description: "v10r reference patterns for Data in SvelteKit + TypeScript apps (Databases & Storage; Database Operations). Use when designing, building or reviewing: db connection, schema definition, code organization, graph modeling, graph traversal, cross-store consistency, object storage, valid time, schema migration workflow, branch reset, seeding — before writing it from scratch, read the matching pattern's contraindications, invariants and emulation notes. 12 patterns, 0 with full emulation cards."
+description: "v10r reference patterns for Data in SvelteKit + TypeScript apps (Databases & Storage; Database Operations). Use when designing, building or reviewing: db connection, schema definition, code organization, graph modeling, graph traversal, cross-store consistency, object storage, valid time, schema migration workflow, branch reset, seeding, user-owned documents — before writing it from scratch, read the matching pattern's contraindications, invariants and emulation notes. 13 patterns, 1 with full emulation cards."
 license: MIT
 metadata:
   source: "v10r pattern-library registry"
-  registry-digest: "ec5ba42ff4b80741"
+  registry-digest: "79875883bd849df6"
   generated: "true"
 ---
 
@@ -42,6 +42,9 @@ Maturity is derived from the evidence, never declared: **proven** = every declar
 - Polyglot freshness (`polyglot-freshness`, **demonstrated**) — Keeps references between Postgres and Neo4j valid without cross-store foreign keys: retire the…
 - Object storage adapter (`object-storage-adapter`, **demonstrated**) — S3-compatible object storage on Cloudflare R2, accessed via @aws-sdk/client-s3 with presigned URLs…
 - Temporal data modeling (`temporal-data-modeling`, **demonstrated**) — A four-rung ladder — last write, transaction time (revision rows), valid time (periods…
+- **[Portable workspace](references/portable-workspace.md)** (**demonstrated** · needs conditional relational-db) — People keep documents in a place they choose: a folder on their disk, one browser tab, or a service. Ordinary files with a small…
+  - Use when people should own their documents: work without an account or connection, open the files with other programs, and take…
+  - Avoid when: Several people edit one document live, or a server must search or check it: keep it on the server
 
 ### Database Operations
 

@@ -60,6 +60,10 @@ _What each check covers and its current result (generated ledger)._
 
 - [File uploads](/docs/pattern-library/file-uploads)
 
+**Referenced by**
+
+- [Portable workspace](/docs/pattern-library/portable-workspace)
+
 
 ---
 

@@ -1986,5 +1986,25 @@
 		"Collect bot visit counts and store them in groups",
 		"log sampling, Datadog ingestion charges, deduplicate messages, noisy logs",
 		"Pino, Winston, Loki, log spam, suppressed message counter, buffered inserts, flush interval"
+	],
+	"portable-workspace": [
+		"let people keep their documents in a folder on their own computer",
+		"customers refuse to upload their notes to us but want to edit them on our site",
+		"it said saved but the text on the disk was the old one",
+		"someone changed the file in another program while it was open in our editor",
+		"write without signing up and take the whole project along afterwards",
+		"laptop crashed halfway through storing and the file is broken",
+		"Obsidian vault, showDirectoryPicker, File System Access, local-first notes, own your data",
+		"download everything as one archive and put it back later, change computers, unplugged work"
+	],
+	"consented-remote-run": [
+		"ask me before my files are sent to a cloud service for processing",
+		"the app quietly switched to the server when my machine was too slow",
+		"let me choose whether this is calculated on my computer or on yours",
+		"show how much it will use up before I press start",
+		"I agreed once and now everything gets transmitted",
+		"stop the calculation at once and tell me if my text already went out",
+		"Ollama or OpenAI switch, on-device versus hosted inference, Private Cloud Compute",
+		"privacy prompt per task, cloud processing opt-in, bring your own compute, usage preview"
 	]
 }

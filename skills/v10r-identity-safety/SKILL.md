@@ -1,10 +1,10 @@
 ---
 name: v10r-identity-safety
-description: "v10r reference patterns for Identity & Safety in SvelteKit + TypeScript apps (Identity & Access; Anti-Abuse; Admin & Privacy). Use when designing, building or reviewing: magic link, oauth sign-in, authorization guards, capability grants, passkeys, step-up totp, cross-device sign-in, proof-of-work, hidden field trap, sliding window, token budget, decision aggregation, admin area layout, data aggregation, consent state, scheduled purge, pairing code, audit log, caller class from validated identity, criticality per operation, key rotation — before writing it from scratch, read the matching pattern's contraindications, invariants and emulation notes. 21 patterns, 8 with full emulation cards."
+description: "v10r reference patterns for Identity & Safety in SvelteKit + TypeScript apps (Identity & Access; Anti-Abuse; Admin & Privacy). Use when designing, building or reviewing: magic link, oauth sign-in, authorization guards, capability grants, passkeys, step-up totp, cross-device sign-in, proof-of-work, hidden field trap, sliding window, token budget, decision aggregation, admin area layout, data aggregation, consent state, scheduled purge, pairing code, audit log, caller class from validated identity, criticality per operation, key rotation — before writing it from scratch, read the matching pattern's contraindications, invariants and emulation notes. 22 patterns, 9 with full emulation cards."
 license: MIT
 metadata:
   source: "v10r pattern-library registry"
-  registry-digest: "ec5ba42ff4b80741"
+  registry-digest: "79875883bd849df6"
   generated: "true"
 ---
 
@@ -76,3 +76,6 @@ Maturity is derived from the evidence, never declared: **proven** = every declar
 - **[Encryption key ring](references/encryption-key-ring.md)** (**demonstrated** · needs required relational-db, scheduler) — Stored credentials are AES-256-GCM envelopes that name the key sealing them (a derived key id), opened by a ring of current and…
   - Use when the app stores third-party credentials or other secrets encrypted under a deployment key that must be rotatable.
   - Avoid when: The secrets can live in a managed KMS or secret store that does the envelope encryption and rotation for you
+- **[Consented remote run](references/consented-remote-run.md)** (**demonstrated** · needs conditional external-api, relational-db · v10r's implementation uses web-worker) — A person picks where a job on their documents runs. On the device it needs no account, network or allowance. On a service it is…
+  - Use when the same job can run on the device or on a service, and what is sent is private or uses a limited allowance.
+  - Avoid when: The job only exists on a server and people come for exactly that: one clear notice is enough

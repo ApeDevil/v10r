@@ -1,7 +1,7 @@
 # Portable workspace contracts
 
 What a person's own workspace is, whatever keeps it: a folder they chose, a managed service, or one browser tab.
-Pieces #601 to #613 of Adaptive Workspace & Resources (#597). It rests on what was found about
+Pieces #601 to #614 of Adaptive Workspace & Resources (#597). It rests on what was found about
 [the Desk](../../../docs/blueprint/desk/workspace-audit.md), [folder access](../../../scripts/workspace/folder-access/README.md)
 and [storage formats](../../../scripts/perf/workspace-storage/README.md).
 
@@ -14,6 +14,10 @@ project between two of these places. The Desk uses the folder, the tab workspace
 without an account. The only remote services are stand-ins. [One run through all of it](../../../scripts/workspace/scenario/README.md) says what was proven and what was not tried.
 Nothing here imports the Desk, Svelte or the network. Two files use browser storage: `remembered-folders.ts` for a
 reference to the folder and two dates, never for anything in it, and `execution-preference.ts` for one choice.
+
+To use this in another application, start with the [adoption guide](../../../docs/blueprint/desk/portable-workspace.md) and the catalog
+records `portable-workspace` and `consented-remote-run`. A [command-line program](../../../tests/workspace-consumer/field-notes.ts)
+already does; `independent-consumer.test.ts` runs it in an empty project with only the files those records name.
 
 A *portable workspace* is not the Desk's `Workspace`, which is a saved panel layout.
 
