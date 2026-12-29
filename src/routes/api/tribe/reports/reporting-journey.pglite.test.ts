@@ -37,10 +37,7 @@ vi.mock('#lib/server/tribe/registered-seed-types.ts', () => ({
 				new Map(
 					ids
 						.filter((id) => id === 'comments')
-						.map((id) => [
-							id,
-							{ title: 'Comments', href: '/patterns/comments', authorId: null, authorAgeLevel: 'all' },
-						]),
+						.map((id) => [id, { title: 'Comments', href: '/patterns/comments', authorId: null, authorAgeLevel: 0 }]),
 				),
 		},
 		{ type: 'recipe', actions: ['discussion'], describe: async () => new Map() },
