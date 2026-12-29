@@ -10,7 +10,7 @@ category: "UI Components & Design System"
 
 **Kind:** principle — apply it to the work; it builds nothing and is never a step to build first
 
-**Category:** UI Components & Design System · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · 0/5 invariants verified, 4 partial · **Risk:** low — a review heuristic and pure composition code; no persistence, no external services
+**Category:** UI Components & Design System · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 stale · 2 unverified-showcase) · 0/5 invariants verified, 4 partial · **Risk:** low — a review heuristic and pure composition code; no persistence, no external services
 
 A review heuristic, not a rule: when a menu, toolbar or page offers more than ~5 ± 2 simultaneous choices, structure capability as directions that narrow intent (Overview → Direction → Context → Action → Detail), promote actions by context, keep an expert path beside every discovery path, and project one semantic hierarchy per device. The desk's panel menus embody it: one composed array rendered as desktop sub-menus and as a flat mobile sheet, with shortcuts declared on the same items.
 
@@ -52,7 +52,7 @@ A review heuristic, not a rule: when a menu, toolbar or page offers more than ~5
 _What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/components/desk/compose-menus.test.ts` — partially verifies (passed, current) · covers same-set-every-projection (partly), expert-path-beside-item (partly), context-promotion-temporary (partly) · claims: The Panel floor menu always carries Close Panel (Ctrl+W) for a closable panel, places About <title> last only when help is given, and drops empty registered menus and Close for closable:false panels. Separators are normalised once for every projection, and Close Other Instances is destructive and closes all siblings in one batch call. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/desk/compose-menus.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/desk/compose-menus.test.ts))
-- browser-test `tests/browser/ui-showcases.spec.ts` (2 selected test groups) — supports claims only (passed, current; covers no invariant) · claims: Overflow, context menu, menu bar, palette and selection bar offer their actions. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/tests/browser/ui-showcases.spec.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/tests/browser/ui-showcases.spec.ts))
+- browser-test `tests/browser/ui-showcases.spec.ts` (2 selected test groups) — stale · claims: Overflow, context menu, menu bar, palette and selection bar offer their actions. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/tests/browser/ui-showcases.spec.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/tests/browser/ui-showcases.spec.ts))
 - unit-test `src/lib/components/desk/panels/explorer/context-menu-items.test.ts` (1 selected test group) — partially verifies (passed, current) · covers expert-path-beside-item (partly), availability-not-visibility (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/desk/panels/explorer/context-menu-items.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/desk/panels/explorer/context-menu-items.test.ts))
 
 ## Proof

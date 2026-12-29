@@ -18,7 +18,7 @@ const PROJECT = 'Plans/Velociraptor/projects/Diary';
 async function started() {
 	const disk = new PretendDisk();
 	disk.put('Plans');
-	const connection = await createWorkspaceInside(disk.folder('Plans'));
+	const connection = await createWorkspaceInside(disk.folder('Plans'), 'Velociraptor');
 	if (connection.status !== 'connected') throw new Error('The pretend disk refused the workspace.');
 	const session = new LocalWorkspaceSession();
 	await session.connect(connection);
@@ -62,8 +62,8 @@ describe('saving', () => {
 		expect(session.unsaved).toEqual([]);
 	});
 
-	it('waits for a pause, and keeps its own saves apart', async () => {
-		const { document } = await writing();
+	it('waits for a pause, never longer than its limit, and leaves one version of many saves', async () => {
+		const { session, document } = await writing();
 		const save = vi.spyOn(document, 'save');
 		document.edit('a');
 		vi.advanceTimersByTime(AUTOSAVE.afterPauseMs - 1);
@@ -73,11 +73,15 @@ describe('saving', () => {
 		vi.advanceTimersByTime(1);
 		await save.mock.results[0].value;
 		expect(document.status).toBe('saved');
-		document.edit('abc');
-		vi.advanceTimersByTime(AUTOSAVE.apartMs - 1);
-		expect(save).toHaveBeenCalledTimes(1);
-		vi.advanceTimersByTime(1);
+		for (let typed = 0; typed * 1000 < AUTOSAVE.atLatestMs; typed++) {
+			expect(save).toHaveBeenCalledTimes(1);
+			document.edit(`abc ${typed}`);
+			vi.advanceTimersByTime(1000);
+		}
 		expect(save).toHaveBeenCalledTimes(2);
+		await save.mock.results[1].value;
+		await expect(document.earlierVersions()).resolves.toHaveLength(1);
+		expect(session.unsaved).toEqual([]);
 	});
 
 	it('keeps the text when the disk is full, and saves it later', async () => {
@@ -117,6 +121,218 @@ describe('saving', () => {
 		await document.writeAgain(document.text?.content ?? '');
 		expect(document.status).toBe('saved');
 		expect(disk.contents()[`${PROJECT}/Monday.md`]).toBe('still here');
+	});
+});
+
+describe('changes from elsewhere', () => {
+	it('shows the new text without a question when nothing was typed, and keeps it as a version', async () => {
+		const { disk, session, document } = await writing();
+		disk.put(`${PROJECT}/Monday.md`, 'from another program');
+		disk.put(`${PROJECT}/new.md`, 'x');
+		await session.lookAgain();
+		expect(document.text?.content).toBe('from another program');
+		expect([document.updatedFromFile, document.status]).toEqual([true, 'saved']);
+		expect(session.contents?.unlisted).toEqual(['new.md']);
+		document.edit('typed here');
+		expect(document.updatedFromFile).toBe(false);
+		await document.save();
+		const [version] = (await document.earlierVersions()) ?? [];
+		expect(await document.earlierText(version)).toBe('from another program');
+		await document.goBackTo('from another program');
+		expect(disk.contents()[`${PROJECT}/Monday.md`]).toBe('from another program');
+		await session.lookAgain();
+		expect(document.updatedFromFile).toBe(false);
+	});
+
+	it('asks at once when something was typed, and can keep both texts', async () => {
+		const { disk, session, document } = await writing();
+		document.edit('mine');
+		disk.put(`${PROJECT}/Monday.md`, 'theirs');
+		await session.lookAgain();
+		expect([document.status, document.stored?.content]).toEqual(['conflict', 'theirs']);
+		const copy = await session.keepBoth(document, (name) => `${name} copy`);
+		expect(session.contents?.documents.find(({ id }) => id === copy)?.path).toBe('Monday copy.md');
+		expect(document.status).toBe('saved');
+		expect(disk.contents()).toMatchObject({
+			[`${PROJECT}/Monday.md`]: 'theirs',
+			[`${PROJECT}/Monday copy.md`]: 'mine',
+		});
+	});
+
+	it('forgets what it found when the person did something meanwhile', async () => {
+		const { session } = await writing();
+		const looking = session.lookAgain();
+		await session.createDocument('', 'Tuesday');
+		await looking;
+		expect(paths(session)).toEqual(['Monday.md', 'Tuesday.md']);
+		expect(session.problem).toBeNull();
+	});
+});
+
+describe('a copied project folder', () => {
+	it('stays readable, is told once, and becomes two projects', async () => {
+		const { disk, session, document } = await writing();
+		document.edit('text');
+		await document.save();
+		for (const [path, text] of Object.entries(disk.contents()))
+			if (path.startsWith(`${PROJECT}/`)) disk.put(path.replace('/Diary/', '/Diary copy/'), text);
+		await session.refresh();
+		expect(session.projects).toMatchObject([{ state: 'duplicate-project', folders: ['Diary', 'Diary copy'] }]);
+		expect(paths(session)).toEqual(['Monday.md']);
+		document.edit('more');
+		await document.save();
+		expect(document.text?.obstacle).toMatchObject({ refusal: { reason: 'duplicate-project' } });
+		const { id } = session.contents ?? {};
+		if (!id) throw new Error('Nothing is open.');
+		await session.keepBothProjects(id, (name) => `${name} copy`);
+		expect(session.problem).toBeNull();
+		expect(session.projects).toMatchObject([
+			{ state: 'ready', name: 'Diary' },
+			{ state: 'ready', name: 'Diary copy' },
+		]);
+		await vi.waitFor(() => expect(document.status).toBe('saved'));
+		expect(disk.contents()[`${PROJECT} copy/Monday.md`]).toBe('text');
+	});
+});
+
+describe('deleting by mistake', () => {
+	it('is undone at once, and later beside whatever took the place', async () => {
+		const { disk, session, id, document } = await writing();
+		document.edit('precious');
+		await document.save();
+		await session.deleteDocument(id);
+		expect(session.justDeleted?.documents).toEqual([{ id, path: 'Monday.md' }]);
+		await session.undoDelete();
+		expect([paths(session), session.justDeleted, session.emptyFolders]).toEqual([['Monday.md'], null, []]);
+		await session.deleteDocument(id);
+		await session.createDocument('', 'Monday');
+		expect(session.justDeleted).toBeNull();
+		await session.restoreDeleted((await session.deletedDocuments()) ?? []);
+		expect(disk.contents()[`${PROJECT}/Monday 2.md`]).toBe('precious');
+		expect(await session.deletedDocuments()).toEqual([]);
+	});
+
+	it('brings a whole folder back', async () => {
+		const { session, id } = await writing();
+		await session.moveDocument(id, 'Week/Monday.md');
+		await session.createDocument('Week', 'Tuesday');
+		await session.deleteFolder('Week');
+		await session.undoDelete();
+		expect(paths(session)).toEqual(['Week/Monday.md', 'Week/Tuesday.md']);
+	});
+});
+
+describe('files from elsewhere', () => {
+	it('copies chosen files under free names, and says which it could not take', async () => {
+		const { disk, session } = await writing();
+		const added = await session.importFiles(
+			[
+				new File(['one'], 'Monday.md'),
+				new File(['two'], 'Monday.markdown'),
+				new File(['three'], 'letter.docx'),
+				new File([new Uint8Array([0xfc, 0x3b])], 'table.csv'),
+			],
+			'In',
+		);
+		expect(added).toHaveLength(2);
+		expect(paths(session)).toEqual(['In/Monday 2.md', 'In/Monday.md', 'Monday.md']);
+		expect(disk.contents()[`${PROJECT}/In/Monday 2.md`]).toBe('two');
+		expect(session.problem).toEqual({
+			kind: 'not-imported',
+			files: [
+				{ name: 'letter.docx', reason: 'invalid-path' },
+				{ name: 'table.csv', reason: 'invalid-content' },
+			],
+		});
+	});
+
+	it('adds everything it finds in one step, and renames only when asked', async () => {
+		const { disk, session } = await writing();
+		for (const name of ['a.md', 'O\u0308l.md', 'old.markdown', 'photo.png', '.DS_Store'])
+			disk.put(`${PROJECT}/${name}`, 'x');
+		await session.refresh();
+		expect(session.adoptable.sort()).toEqual(['O\u0308l.md', 'a.md']);
+		await session.adoptAll();
+		expect(paths(session)).toEqual(['Monday.md', 'a.md', '\u00d6l.md']);
+		await session.adoptFile('old.markdown');
+		expect(paths(session)).toContain('old.md');
+		expect(session.adoptable).toEqual([]);
+	});
+});
+
+describe('links after a move', () => {
+	it('are counted, and written only after a yes', async () => {
+		const { disk, session, id } = await writing();
+		await session.createDocument('', 'Index', 'See [Monday](Monday.md).');
+		await session.createDocument('', 'Other', 'Nothing.');
+		await session.moveDocument(id, 'Week/Day.md');
+		await vi.waitFor(() => expect(session.linksToUpdate?.documents).toHaveLength(1));
+		expect(disk.contents()[`${PROJECT}/Index.md`]).toContain('(Monday.md)');
+		await session.updateLinks();
+		expect([session.problem, session.linksToUpdate]).toEqual([null, null]);
+		expect(disk.contents()[`${PROJECT}/Index.md`]).toBe('See [Monday](Week/Day.md).');
+	});
+});
+
+describe('coming back another day', () => {
+	it('opens the project and the documents that were open last', async () => {
+		const { session, connection, id } = await writing();
+		const project = session.contents?.id;
+		await session.createProject('A second one');
+		await session.selectProject(project as NonNullable<typeof project>);
+		await opened(session, await session.createDocument('', 'Tuesday'));
+		const later = new LocalWorkspaceSession();
+		await vi.waitFor(async () => {
+			await later.connect(connection);
+			expect(await later.resume()).toHaveLength(2);
+		});
+		expect(later.contents?.id).toBe(project);
+		expect(await later.resume()).toContain(id);
+	});
+
+	it('keeps the name a person gives the workspace', async () => {
+		const { session, connection } = await started();
+		await session.renameWorkspace(' Work ');
+		expect(session.connection?.name).toBe('Work');
+		expect(session.connection?.folder).toBe(connection.folder);
+	});
+});
+
+describe('entering a workspace', () => {
+	it('leads from a new workspace to an empty document, and from a known one to what was open', async () => {
+		const disk = new PretendDisk();
+		disk.put('Plans');
+		const connection = await createWorkspaceInside(disk.folder('Plans'), 'Household');
+		if (connection.status !== 'connected') throw new Error('The pretend disk refused the workspace.');
+		const first = new LocalWorkspaceSession();
+		await first.enter(connection, { created: true });
+		expect(paths(first)).toEqual(['Untitled.md']);
+		expect(first.toShow).toEqual([first.typeInto]);
+		expect(first.savedHere).toBe(false);
+		const document = await opened(first, first.toShow[0]);
+		document.edit('milk');
+		await document.save();
+		expect(first.savedHere).toBe(true);
+		await vi.waitFor(() =>
+			expect(disk.contents()['Plans/Household/.workspace/last-opened.json']).toContain(document.ref.document),
+		);
+
+		const later = new LocalWorkspaceSession();
+		await later.enter(connection);
+		expect(later.toShow).toEqual([document.ref.document]);
+		expect(later.typeInto).toBeNull();
+		expect(paths(later)).toEqual(['Untitled.md']);
+	});
+
+	it('starts to write in a tab without a folder', async () => {
+		const session = new LocalWorkspaceSession();
+		await session.startInTab('Household');
+		expect(paths(session)).toEqual(['Untitled.md']);
+		expect(session.toShow).toEqual([session.typeInto]);
+		const document = await opened(session, session.toShow[0]);
+		document.edit('milk');
+		await document.save();
+		expect(session.savedHere).toBe(false);
 	});
 });
 

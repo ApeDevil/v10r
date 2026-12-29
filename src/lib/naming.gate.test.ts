@@ -162,6 +162,7 @@ const I18N_AREAS = [
 	'composites',
 	'consent',
 	'credits',
+	'desk',
 	'docs',
 	'errors',
 	'feedback',

@@ -13,11 +13,12 @@ export async function importDocuments(
 	storage: Pick<WorkspaceStorage, 'capabilities' | 'createDocument'>,
 	project: ProjectId,
 	files: Iterable<File>,
+	placeOf: (name: string) => string = (name) => name.normalize('NFC'),
 ): Promise<ImportedDocuments> {
 	const imported: { id: DocumentId; path: string }[] = [];
 	const refused: { name: string; reason: StorageRefusalReason }[] = [];
 	for (const file of files) {
-		const entry = { id: newDocumentId(), path: file.name.normalize('NFC') };
+		const entry = { id: newDocumentId(), path: placeOf(file.name) };
 		const refuse = (reason: StorageRefusalReason) => refused.push({ name: file.name, reason });
 		if (documentPathProblem(entry.path)) refuse('invalid-path');
 		else if (file.size > storage.capabilities.maxDocumentBytes) refuse('too-large');

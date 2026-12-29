@@ -11,6 +11,7 @@ import {
 	settleSave,
 } from '#lib/workspace/save-state.ts';
 import type {
+	EarlierRevision,
 	StorageAnswer,
 	StorageRefusal,
 	StorageRefusalReason,
@@ -18,12 +19,13 @@ import type {
 	WorkspaceStorage,
 } from '#lib/workspace/storage.ts';
 
-/** Ten earlier revisions are kept, so saves nobody asked for keep their distance. */
-export const AUTOSAVE = { afterPauseMs: 5_000, apartMs: 30_000 } as const;
+/** The storage decides which of these saves leave an earlier version behind. */
+export const AUTOSAVE = { afterPauseMs: 2_000, atLatestMs: 10_000 } as const;
 
 export interface DocumentHost {
 	readonly storage: WorkspaceStorage;
 	onrefused(refusal: StorageRefusal): void;
+	onsaved?(): void;
 }
 
 export type DocumentPhase =
@@ -47,12 +49,17 @@ export class LocalDocument {
 	stored = $state.raw<StoredDocument | null>(null);
 	/** Text of the last save, when the document holds something else. */
 	lastSave = $state.raw<{ interrupted: boolean; content: string } | null>(null);
+	/** Another program changed the file, nothing was typed here, and its text is now shown. */
+	updatedFromFile = $state(false);
+	/** How long the text was when it was read first. */
+	openedLength = $state(0);
 
 	#host: DocumentHost;
 	#turn: Promise<unknown> = Promise.resolve();
 	#timer: ReturnType<typeof setTimeout> | undefined;
 	#dropped = false;
-	#savedAt = Number.NEGATIVE_INFINITY;
+	/** The next save replaces text that came from outside this editor, or that the person would want back. */
+	#keepReplaced = true;
 	#waitingSince: number | null = null;
 
 	constructor(ref: DocumentRef, path: string, host: DocumentHost) {
@@ -102,12 +109,25 @@ export class LocalDocument {
 		}
 		if (this.text) return this.#reconcile(read.value);
 		this.text = openedDocument(read.value, this.#host.storage.capabilities.lasting);
+		this.openedLength = read.value.content.length;
 		this.phase = { name: 'open' };
 		await this.#compareWithLastSave(read.value.content);
 	}
 
+	/** Looks for changes by another program. Text typed here is never touched, a difference becomes a question. */
+	lookAgain = () =>
+		this.#inTurn(async () => {
+			if (!this.text || this.lastSave || this.status === 'conflict') return;
+			const before = this.text.content;
+			const read = await this.#ask((storage) => storage.readDocument(this.ref));
+			if (read.status === 'refused') return;
+			this.#reconcile(read.value);
+			if (this.text?.content !== before && read.value.content === this.text?.content) this.updatedFromFile = true;
+		});
+
 	#reconcile(found: StoredDocument) {
 		if (!this.text) return;
+		if (found.revision !== this.text.revision) this.#keepReplaced = true;
 		this.text = reconcileDocument(this.text, found);
 		this.stored = this.status === 'conflict' ? found : null;
 	}
@@ -142,6 +162,7 @@ export class LocalDocument {
 	#type(content: string) {
 		if (!this.text || content === this.text.content) return;
 		this.text = editDocument(this.text, content);
+		this.updatedFromFile = false;
 		this.#waitingSince ??= Date.now();
 		this.#saveLater();
 	}
@@ -150,8 +171,7 @@ export class LocalDocument {
 		clearTimeout(this.#timer);
 		if (this.status !== 'unsaved' && this.status !== 'failed' && this.status !== 'saving') return;
 		const now = Date.now();
-		const paused = Math.min(now + AUTOSAVE.afterPauseMs, (this.#waitingSince ?? now) + AUTOSAVE.apartMs);
-		const due = Math.max(paused, this.#savedAt + AUTOSAVE.apartMs);
+		const due = Math.min(now + AUTOSAVE.afterPauseMs, (this.#waitingSince ?? now) + AUTOSAVE.atLatestMs);
 		this.#timer = setTimeout(() => void this.save(), Math.max(due - now, 0));
 	}
 
@@ -162,8 +182,12 @@ export class LocalDocument {
 			if (!sent) return;
 			this.text = sent;
 			this.#waitingSince = null;
-			const answer = await this.#ask((storage) => storage.saveDocument(this.ref, sent.content, sent.revision));
-			this.#savedAt = Date.now();
+			const options = { keepReplaced: this.#keepReplaced };
+			const answer = await this.#ask((storage) => storage.saveDocument(this.ref, sent.content, sent.revision, options));
+			if (answer.status === 'done') {
+				this.#keepReplaced = false;
+				this.#host.onsaved?.();
+			}
 			if (!this.text) return;
 			this.text = settleSave(this.text, answer);
 			if (answer.status === 'done') this.lastSave = null;
@@ -183,7 +207,29 @@ export class LocalDocument {
 		if (!this.text || !this.stored) return;
 		this.text = resolveConflict(this.text, this.stored, keep === 'typed' ? this.text.content : this.stored.content);
 		this.stored = null;
+		this.#keepReplaced = true;
 		await this.save();
+	}
+
+	/** Newest first, null when they could not be read. */
+	async earlierVersions(): Promise<EarlierRevision[] | null> {
+		const found = await this.#inTurn(() => this.#ask((storage) => storage.earlierRevisions(this.ref)));
+		return found.status === 'done' ? found.value : null;
+	}
+
+	async earlierText({ revision }: EarlierRevision): Promise<string | null> {
+		const found = await this.#ask((storage) => storage.readRevision(this.ref, revision));
+		return found.status === 'done' ? found.value : null;
+	}
+
+	/** Puts an earlier text back as an ordinary saved change. What it replaces becomes an earlier version itself. */
+	async goBackTo(content: string): Promise<boolean> {
+		await this.save();
+		if (this.holdsUnsavedText || this.lastSave) return false;
+		this.#keepReplaced = true;
+		this.#type(content);
+		await this.save();
+		return !this.holdsUnsavedText;
 	}
 
 	/** Settles the difference to the last save: with its text, or by saving once more what the document holds. */
@@ -191,6 +237,7 @@ export class LocalDocument {
 		const { lastSave } = this;
 		if (!lastSave) return;
 		if (use === 'last-save') {
+			this.#keepReplaced = true;
 			this.#type(lastSave.content);
 			return this.save();
 		}

@@ -16,10 +16,12 @@ it.each([
 	['cafe\u0301', [first, second]],
 	['BUDGET café', [first]],
 	['бюджет', [second]],
-	['budg', []],
+	['budg', [first]],
+	['bud caf', [first]],
+	['udget', []],
 	['constructor', []],
 	[' … ', []],
-])('finds the documents that hold every word of "%s"', (query, found) => {
+])('finds the documents that hold words beginning like "%s"', (query, found) => {
 	expect(filled().search(query)).toEqual(found);
 });
 

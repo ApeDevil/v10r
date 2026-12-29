@@ -9,6 +9,7 @@ import { Alert } from '#lib/components/composites/alert/index.ts';
 import { Button } from '#lib/components/primitives/button/index.ts';
 import { Progress } from '#lib/components/primitives/progress/index.ts';
 import { RadioGroup } from '#lib/components/primitives/radio-group/index.ts';
+import { byteText } from '#lib/i18n/byte-text.ts';
 import { formatDate } from '#lib/i18n/index.ts';
 import * as m from '#lib/paraglide/messages.js';
 import type { ExampleService } from '#lib/workspace/example-service.ts';
@@ -31,18 +32,18 @@ import type { WorkspaceStorage } from '#lib/workspace/storage.ts';
 import type { WorkspaceSession } from '#lib/workspace/workspace-session.ts';
 import ProjectSelect from './ProjectSelect.svelte';
 import WorkspaceSetupDialog from './WorkspaceSetupDialog.svelte';
-import { byteText } from './workspace-figures.ts';
 
 interface Props {
-	session: WorkspaceSession;
+	session: Pick<WorkspaceSession, 'unsaved' | 'saveAll' | 'refresh'>;
 	/** Where the open workspace is, with its name. */
 	here: { name: string; storage: WorkspaceStorage };
-	service: ExampleService;
+	/** Left out where only folders are offered. */
+	service?: ExampleService;
 	locale: string;
 	/** Something was copied into or out of the example service. */
-	onservicechanged: () => void;
+	onservicechanged?: () => void;
 	/** The person wants to work in the folder that now holds the compared copy. */
-	onswitch: (connection: FolderConnection) => void;
+	onswitch?: (connection: FolderConnection) => void;
 	onback: () => void;
 }
 
@@ -83,7 +84,7 @@ let work = $state.raw<{ progress: TransferProgress; stop: AbortController } | nu
 let folderOpen = $state(false);
 let content = $state<HTMLElement>();
 
-const source = $derived(direction === 'from-service' ? service.storage : here.storage);
+const source = $derived((direction === 'from-service' && service?.storage) || here.storage);
 
 $effect(() => () => work?.stop.abort());
 
@@ -121,7 +122,7 @@ const onDevice = (name: string, storage: WorkspaceStorage): Place => ({
 	allowances: async () => UNKNOWN_DISK_SPACE,
 });
 
-const inService = (): Place => ({
+const inService = (service: ExampleService): Place => ({
 	kind: 'service',
 	name: m.workspace_controls_example_service(),
 	storage: service.storage,
@@ -150,20 +151,21 @@ async function begin(to: () => TransferDestination, connection: FolderConnection
 			return;
 		}
 	}
-	const from = direction === 'from-service' ? inService() : onDevice(here.name, here.storage);
+	const from = direction === 'from-service' && service ? inService(service) : onDevice(here.name, here.storage);
 	await prepare({ project: project as ProjectId, from, to: to() }, connection);
 }
 
 function look() {
 	problem = null;
 	if (direction === 'to-folder') folderOpen = true;
-	else void begin(direction === 'to-service' ? inService : () => onDevice(here.name, here.storage));
+	else if (service)
+		void begin(direction === 'to-service' ? () => inService(service) : () => onDevice(here.name, here.storage));
 }
 
 function takeFolder(connection: FolderConnection) {
 	folderOpen = false;
 	if (connection.workspace === here.storage.workspace) problem = 'same-workspace';
-	else void begin(() => onDevice(connection.folder.name, connection.storage), connection);
+	else void begin(() => onDevice(connection.name, connection.storage), connection);
 }
 
 function copyBeside({ request, projectName, connection }: Extract<Step, { name: 'taken' }>) {
@@ -174,7 +176,7 @@ function copyBeside({ request, projectName, connection }: Extract<Step, { name: 
 
 async function copy({ prepared, connection }: Extract<Step, { name: 'agree' }>) {
 	const outcome = await run((watch) => prepared.run(consentToTransfer(prepared.disclosure), watch));
-	onservicechanged();
+	onservicechanged?.();
 	if (direction === 'from-service') void session.refresh();
 	if (outcome) await goTo({ name: 'end', outcome, connection });
 }
@@ -193,16 +195,20 @@ function outcomeText(outcome: TransferOutcome): string {
 	<h3>{m.workspace_controls_transfer_heading()}</h3>
 	{#if step.name === 'choose'}
 		<p>{m.workspace_controls_transfer_text()}</p>
-		<RadioGroup
-			legend={m.workspace_controls_transfer_where()}
-			bind:value={direction}
-			disabled={work !== null}
-			options={[
-				{ value: 'to-folder', label: m.workspace_controls_transfer_to_folder(), description: folders ? undefined : m.workspace_setup_unsupported_text(), disabled: !folders },
-				{ value: 'to-service', label: m.workspace_controls_transfer_to_service(), description: m.workspace_controls_service_text() },
-				{ value: 'from-service', label: m.workspace_controls_transfer_from_service() },
-			]}
-		/>
+		{#if service}
+			<RadioGroup
+				legend={m.workspace_controls_transfer_where()}
+				bind:value={direction}
+				disabled={work !== null}
+				options={[
+					{ value: 'to-folder', label: m.workspace_controls_transfer_to_folder(), description: folders ? undefined : m.workspace_setup_unsupported_text(), disabled: !folders },
+					{ value: 'to-service', label: m.workspace_controls_transfer_to_service(), description: m.workspace_controls_service_text() },
+					{ value: 'from-service', label: m.workspace_controls_transfer_from_service() },
+				]}
+			/>
+		{:else}
+			<p>{m.workspace_controls_transfer_to_folder()}</p>
+		{/if}
 		{#key source}<ProjectSelect storage={source} bind:value={project} label={m.workspace_local_project()} disabled={work !== null} />{/key}
 		<div class="actions">
 			<Button variant="outline" onclick={onback}>{m.workspace_setup_back()}</Button>
@@ -248,8 +254,8 @@ function outcomeText(outcome: TransferOutcome): string {
 		<Alert variant={outcome.status === 'verified' ? 'success' : 'warning'} description={outcomeText(outcome)} />
 		<div class="actions">
 			<Button variant="outline" onclick={onback}>{m.workspace_setup_done()}</Button>
-			{#if outcome.status === 'verified' && connection}
-				<Button onclick={() => onswitch(connection)}>{m.workspace_controls_transfer_switch({ folder: connection.folder.name })}</Button>
+			{#if outcome.status === 'verified' && connection && onswitch}
+				<Button onclick={() => onswitch(connection)}>{m.workspace_controls_transfer_switch({ folder: connection.name })}</Button>
 			{/if}
 		</div>
 	{/if}

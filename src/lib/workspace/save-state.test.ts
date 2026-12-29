@@ -86,6 +86,12 @@ describe('reading the document again', () => {
 		expect([saveStatus(kept), kept.content]).toEqual(['conflict', 'mine']);
 	});
 
+	it('sees no conflict in a file that was only touched', () => {
+		const typed = reconcileDocument(conflicted, at('first', 'r2'));
+		expect([saveStatus(typed), typed.content]).toEqual(['unsaved', 'mine']);
+		expect(sent(typed)).toMatchObject({ sending: 'mine', revision: 'r2' });
+	});
+
 	it('ignores a read that overlaps a save', () => {
 		const saving = sent(editDocument(opened, 'second'));
 		expect(reconcileDocument(saving, at('second', 'r2'))).toBe(saving);

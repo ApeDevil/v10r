@@ -1,13 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import type { AssetId, DocumentId, ProjectId } from '#lib/workspace/identity.ts';
 import {
+	adoptabilityOf,
 	foldersOf,
 	freeDocumentPath,
 	freeFolderPath,
+	freePathLike,
 	type ProjectTree,
 	planDocumentMove,
 	planFolderMove,
 	typedName,
+	visibleUnlisted,
 } from './project-tree.ts';
 
 const id = (path: string) => `document-${path.replaceAll(/[^a-z]/g, '-')}` as DocumentId;
@@ -40,6 +43,38 @@ describe('names nobody has to think about', () => {
 		expect(freeDocumentPath(project, '', 'Untitled')).toBe('Untitled 3.md');
 		expect(freeFolderPath(project, '', 'New folder')).toBe('New folder 2');
 		expect(freeFolderPath(project, 'New folder', 'New folder')).toBe('New folder/New folder');
+	});
+
+	it.each([
+		'.md',
+		'.txt',
+		'.json',
+		'.csv',
+		'.jsonl',
+	])('finds one for %s inside a folder that holds nothing', (ending) => {
+		const project = tree(['Untitled.md'], { emptyFolders: ['Ideas', 'Ideas/Deep/Deeper'] });
+		for (const folder of ['Ideas', 'Ideas/Deep', 'Ideas/Deep/Deeper'])
+			expect(freeDocumentPath(project, folder, 'Untitled', ending)).toBe(`${folder}/Untitled${ending}`);
+	});
+
+	it('comes to an end where files stand in the way, also where a file has the name of the folder', () => {
+		const names = ['Untitled.md', ...Array.from({ length: 300 }, (_, copy) => `Untitled ${copy + 2}.md`)];
+		expect(freeDocumentPath(tree(names), '', 'Untitled')).toBe('Untitled 302.md');
+		expect(freeDocumentPath(tree(['a.md']), 'a.md', 'Untitled')).toBe('a.md/Untitled.md');
+		expect(freePathLike(tree(['b/Plan.MD']), 'b/plan.md')).toBe('b/plan 2.md');
+		expect(freePathLike(tree([]), 'b/plan.md')).toBe('b/plan.md');
+	});
+
+	it('knows how a found file can join, and keeps what a file manager left out of sight', () => {
+		const found = ['a.md', 'O\u0308l.md', 'old.markdown', 'why?.md', 'a.docx', '.DS_Store', 'b/Thumbs.db'];
+		const { contents } = tree([], { unlisted: found });
+		expect(visibleUnlisted(contents).map((path) => [path, adoptabilityOf(path)])).toEqual([
+			['a.md', 'as-it-is'],
+			['O\u0308l.md', 'as-it-is'],
+			['old.markdown', 'renamed'],
+			['why?.md', 'renamed'],
+			['a.docx', 'impossible'],
+		]);
 	});
 
 	it('keeps the ending when a person types none, and normalizes what was typed', () => {

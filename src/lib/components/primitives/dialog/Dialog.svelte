@@ -11,9 +11,11 @@ interface Props {
 	description?: string;
 	children?: Snippet;
 	class?: string;
+	/** Nothing of it is on the screen any more, and it holds the focus no longer. */
+	onclosed?: () => void;
 }
 
-let { open = $bindable(false), title, description, children, class: className }: Props = $props();
+let { open = $bindable(false), title, description, children, class: className, onclosed }: Props = $props();
 
 // Relative elevation: one rung above the surface this dialog was opened from (its scrim
 // carries the separation from the page, so the resolved tone need not be the extreme).
@@ -29,7 +31,7 @@ $effect(() => {
 });
 </script>
 
-<DialogPrimitive.Root bind:open>
+<DialogPrimitive.Root bind:open onOpenChangeComplete={(shown) => shown || onclosed?.()}>
 	<DialogPrimitive.Portal>
 		<DialogPrimitive.Overlay
 			class="fixed inset-0 z-overlay bg-scrim backdrop-blur-sm data-[state=open]:animate-in data-[state=closed]:animate-out"

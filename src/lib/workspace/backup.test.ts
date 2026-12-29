@@ -40,10 +40,12 @@ function inMemory(files = new MemoryFiles()) {
 async function inFolder({ ignoresCase = false } = {}) {
 	const disk = new PretendDisk({ ignoresCase });
 	disk.put('Mine');
-	const connection = await createWorkspaceIn(disk.folder('Mine'));
+	const connection = await createWorkspaceIn(disk.folder('Mine'), 'Mine');
 	if (connection.status !== 'connected') throw new Error(connection.status);
-	const { folder, workspace, storage } = connection;
-	return { disk, storage, reopen: () => createFolderStorage(folder, workspace) };
+	const { folder, workspace } = connection;
+	const reopened = () => createFolderStorage(folder, workspace, { historyApartMs: 0 });
+	const storage = reopened();
+	return { disk, storage, reopen: reopened };
 }
 
 async function created(request: BackupRequest): Promise<CreatedBackup> {

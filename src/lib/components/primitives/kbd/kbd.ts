@@ -22,9 +22,9 @@ export type KbdVariants = VariantProps<typeof kbdVariants>;
  * Map common key names to their display labels (Linux/Windows style)
  */
 export const keySymbols: Record<string, string> = {
-	cmd: 'Ctrl',
-	meta: 'Ctrl',
-	command: 'Ctrl',
+	cmd: 'Cmd',
+	meta: 'Cmd',
+	command: 'Cmd',
 	ctrl: 'Ctrl',
 	control: 'Ctrl',
 	alt: 'Alt',

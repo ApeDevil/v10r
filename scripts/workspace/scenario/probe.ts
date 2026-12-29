@@ -1,7 +1,7 @@
 /**
  * The scenario of the Adaptive Workspace program in one go, with a real folder, Chromium's own windows and questions,
  * and the production build: create, edit offline, end the browser during a save, clear the site data, open the folder
- * from another profile, back up and restore, copy to the example service and back. Words made up for the run then
+ * from another profile, back up and restore, copy into a third folder. Words made up for the run then
  * must not be anywhere outside the folder: not in a request, not in what the browser keeps on disk.
  *
  *   bun run build
@@ -19,7 +19,18 @@ import { parseArgs } from 'node:util';
 import { expect } from '@playwright/test';
 import { type BrowserContext, chromium, type Page } from 'playwright';
 import { CONSENT_COOKIE } from '../../../src/lib/analytics/consent-cookie.ts';
-import { choose, desk, mode, newDocument, row, status, text } from '../../../tests/browser/local-desk.ts';
+import {
+	choose,
+	chooseInWorkspaceMenu,
+	desk,
+	goOn,
+	mode,
+	newDocument,
+	rename,
+	row,
+	status,
+	text,
+} from '../../../tests/browser/local-desk.ts';
 import { answerChooser, capture, clickAt, pause, press } from '../folder-access/desktop.ts';
 import { filesBelow, privateWords, readNetLog, tracesBelow, wordsIn } from './private-traces.ts';
 import { openRecordedSite } from './recorded-site.ts';
@@ -74,7 +85,6 @@ writeFileSync(join(home, '.config/user-dirs.dirs'), 'XDG_DOCUMENTS_DIR="$HOME/Do
 for (const beside of ['letters', 'scans']) mkdirSync(join(original, beside));
 writeFileSync(join(original, 'taxes.txt'), 'not part of any workspace');
 const workspace = join(original, 'Velociraptor');
-const PROJECT = `projects/${words.project}`;
 const NOTE = `${words.document}.md`;
 const TABLE = `${words.table}.csv`;
 const TABLE_TEXT = `\uFEFFitem;price\r\n${words.table};1,50\r\n`;
@@ -163,13 +173,22 @@ async function allow(name: string) {
 	press('Tab', 'Return');
 }
 
-async function chooseFolder(folder: string, how: 'inside' | 'dedicated' | 'open', { remember = false } = {}) {
-	await click(how === 'open' ? 'Open a workspace' : 'Create a workspace');
+async function chooseFolder(folder: string, how: 'inside' | 'dedicated' | 'open') {
+	const name = dialog().getByRole('textbox', { name: 'Name' });
+	await expect(dialog()).toBeVisible();
+	if (how === 'open') {
+		const step = dialog().getByRole('button', { name: 'Open a folder' });
+		if (await step.isVisible()) await step.click();
+	} else {
+		if (!(await name.isVisible())) await click('Create a workspace');
+		await name.fill('Velociraptor');
+	}
 	if (how === 'dedicated') await dialog().getByText('In an empty folder made for this').click();
-	if (remember) await dialog().getByText('Remember this folder in this browser').click();
 	await click('Choose folder');
 	await answerChooser(folder);
 	await allow(`allow-${how}`);
+	await expect(dialog()).toHaveCount(0);
+	if (how !== 'open') await expect(text(page, 'Untitled.md')).toBeFocused();
 }
 
 const saveNow = async () => {
@@ -191,17 +210,27 @@ async function typeInCell(column: number, line: number, typed: string) {
 	await page.keyboard.press('Enter');
 }
 
-const read = (path: string, from = workspace) => readFileSync(join(from, PROJECT, path), 'utf8');
+/** The project is found by its name, because its folder keeps the one it was made with. */
+function projectIn(folder: string) {
+	const all = join(folder, 'projects');
+	const found = readdirSync(all).find(
+		(name) => JSON.parse(readFileSync(join(all, name, 'project.json'), 'utf8')).name === words.project,
+	);
+	if (!found) throw new Error('The project is not in this folder');
+	return join(all, found);
+}
+
+const read = (path: string) => readFileSync(join(projectIn(workspace), path), 'utf8');
 
 /** The documents as any other program sees them, by name and digest. */
 const visibleFiles = (folder: string) =>
 	Object.fromEntries(
-		filesBelow(join(folder, PROJECT))
+		filesBelow(projectIn(folder))
 			.filter((path) => !path.startsWith('.workspace') && path !== 'project.json')
 			.map((path) => [
 				path,
 				createHash('sha256')
-					.update(readFileSync(join(folder, PROJECT, path)))
+					.update(readFileSync(join(projectIn(folder), path)))
 					.digest('hex'),
 			]),
 	);
@@ -228,7 +257,7 @@ async function step(name: string, work: () => Promise<unknown>) {
 }
 
 async function endDuringSave(profile: string) {
-	const project = join(workspace, PROJECT);
+	const project = projectIn(workspace);
 	const [{ id }] = JSON.parse(readFileSync(join(project, 'project.json'), 'utf8')).documents.filter(
 		({ path }: { path: string }) => path === NOTE,
 	);
@@ -263,15 +292,12 @@ async function endDuringSave(profile: string) {
 	throw new Error('Every save finished before the browser ended');
 }
 
+/** The workspace opens with the project and the documents that were open. */
 async function openAgain() {
-	await desk(page).getByRole('button', { name: 'Choose folder' }).click();
-	await click('Reconnect');
+	await goOn(page);
 	await pause(QUESTION_MS);
-	shoot('reconnect');
-	const connected = page.getByText('Connected to Velociraptor');
-	if (!(await connected.isVisible())) clickAt(...ALLOW_THIS_TIME);
-	await expect(connected).toBeVisible();
-	await click('Done');
+	shoot('continue');
+	if (!(await row(page, NOTE).isVisible())) clickAt(...ALLOW_THIS_TIME);
 	await row(page, NOTE).click();
 }
 
@@ -281,18 +307,16 @@ try {
 	await agreeToAnalytics();
 	await step('create in a folder', async () => {
 		await openLocal();
-		await desk(page).getByRole('button', { name: 'Choose folder' }).click();
-		await chooseFolder(original, 'inside', { remember: true });
-		await expect(page.getByText('Connected to Velociraptor')).toBeVisible();
-		await click('Done');
-		await desk(page).getByRole('textbox', { name: 'Project name' }).fill(words.project);
-		await desk(page).getByRole('button', { name: 'Create', exact: true }).click();
+		await desk(page).getByRole('button', { name: 'Create a workspace' }).click();
+		await chooseFolder(original, 'inside');
+		await rename(page, 'Velociraptor', words.project);
 		await newDocument(page, words.document, `# ${words.paragraph}\n`);
-		await choose(page, words.project, 'New Spreadsheet');
+		await desk(page).getByRole('button', { name: 'Remember', exact: true }).click();
+		await choose(page, words.project, 'New spreadsheet');
 		await typeInCell(0, 0, words.cell);
 		await typeInCell(1, 0, '=SUM(1,2)');
 		await saveNow();
-		writeFileSync(join(workspace, PROJECT, TABLE), TABLE_TEXT);
+		writeFileSync(join(projectIn(workspace), TABLE), TABLE_TEXT);
 		assert.equal(read(NOTE), `# ${words.paragraph}\n`);
 		assert.equal(JSON.parse(read('Sheet.json')).cells.A1.v, words.cell);
 		return { files: Object.keys(visibleFiles(workspace)).length };
@@ -301,7 +325,7 @@ try {
 		await cell(0, 0).click();
 		await pause(BROWSER_NOTES_MS);
 		const sheet = tracesBelow(join(home, 'first'), words);
-		await choose(page, words.project, 'New Record');
+		await choose(page, words.project, 'New record');
 		await desk(page).getByRole('button', { name: 'Add', exact: true }).click();
 		await page.keyboard.type(words.record);
 		await saveNow();
@@ -309,8 +333,8 @@ try {
 		assert.deepEqual([sheet, tracesBelow(join(home, 'first'), words)], [{}, {}]);
 	});
 	await step('make it available offline', async () => {
-		await desk(page).getByRole('button', { name: 'Make available offline' }).click();
-		await expect(desk(page).locator('[data-offline="ready"]')).toBeVisible({ timeout: 60_000 });
+		await chooseInWorkspaceMenu(page, 'Make available offline');
+		await expect(desk(page)).toHaveAttribute('data-offline', 'ready', { timeout: 60_000 });
 	});
 	await step('edit in a new tab without a connection', async () => {
 		site.disappear();
@@ -325,12 +349,12 @@ try {
 		await text(page, NOTE).press('ControlOrMeta+End');
 		await page.keyboard.type(words.offline);
 		await saveNow();
-		await choose(page, TABLE, 'Add to Project');
+		await choose(page, TABLE, 'Add to project');
 		await expect(row(page, TABLE)).not.toContainText('not in the project');
 		await row(page, TABLE).click();
 		await typeInCell(1, 1, '2,75');
 		await saveNow();
-		await row(page, 'Sheet.json').click();
+		await row(page, 'Sheet').click();
 		await expect(cell(0, 0)).toHaveText(words.cell);
 		await expect(cell(1, 0)).toHaveText('3');
 		await typeInCell(0, 1, words.offline);
@@ -354,9 +378,12 @@ try {
 	});
 
 	const afterEditing = visibleFiles(workspace);
+	/** Which documents were open is noted in the folder; nothing else may change without a person's doing. */
 	const everyByte = () =>
 		Object.fromEntries(
-			filesBelow(original).map((path) => [path, readFileSync(join(original, path)).toString('base64')]),
+			filesBelow(original)
+				.filter((path) => !path.endsWith('.workspace/last-opened.json'))
+				.map((path) => [path, readFileSync(join(original, path)).toString('base64')]),
 		);
 	const folderBefore = everyByte();
 	await step('clear the site data', async () => {
@@ -372,9 +399,8 @@ try {
 		await page.close();
 		page = watch(await context.newPage());
 		await openLocal();
-		await desk(page).getByRole('button', { name: 'Choose folder' }).click();
-		await expect(dialog().getByRole('button', { name: 'Create a workspace' })).toBeVisible();
-		await expect(dialog().getByRole('button', { name: 'Reconnect' })).toHaveCount(0);
+		await expect(desk(page).getByRole('button', { name: 'Create a workspace' })).toBeVisible();
+		await expect(desk(page).getByRole('button', { name: 'Continue in' })).toHaveCount(0);
 		assert.deepEqual(everyByte(), folderBefore);
 		await context.close();
 	});
@@ -383,11 +409,9 @@ try {
 	await agreeToAnalytics();
 	await step('open the folder from a profile that never saw it', async () => {
 		await openLocal();
-		await desk(page).getByRole('button', { name: 'Choose folder' }).click();
+		await desk(page).getByRole('button', { name: 'Open a folder' }).click();
 		await chooseFolder(original, 'open');
-		await expect(page.getByText('Connected to Velociraptor')).toBeVisible();
-		await click('Done');
-		await row(page, 'Sheet.json').click();
+		await row(page, 'Sheet').click();
 		await expect(cell(0, 0)).toHaveText(words.cell);
 		await expect(cell(0, 1)).toHaveText(words.offline);
 		await row(page, TABLE).click();
@@ -397,7 +421,7 @@ try {
 		assert.deepEqual(everyByte(), folderBefore);
 	});
 	await step('back up, refuse a damaged copy, restore into an empty folder', async () => {
-		await desk(page).getByRole('button', { name: 'Backup files' }).click();
+		await chooseInWorkspaceMenu(page, 'Backup files');
 		const started = page.waitForEvent('download');
 		await click('Save a backup file');
 		const download = await started;
@@ -406,11 +430,10 @@ try {
 		const backup = join(home, name);
 		await download.saveAs(backup);
 		await page.keyboard.press('Escape');
-		await desk(page).getByRole('button', { name: 'Change folder' }).click();
+		await chooseInWorkspaceMenu(page, 'Change folder');
 		await chooseFolder(restored, 'dedicated');
-		await expect(page.getByText('Connected to restored')).toBeVisible();
-		await click('Done');
-		await desk(page).getByRole('button', { name: 'Backup files' }).click();
+		const fresh = filesBelow(restored);
+		await chooseInWorkspaceMenu(page, 'Backup files');
 		const input = dialog().locator('input[type=file]').first();
 		const damaged = join(home, 'damaged.zip');
 		const bytes = readFileSync(backup);
@@ -418,7 +441,7 @@ try {
 		writeFileSync(damaged, bytes);
 		await input.setInputFiles(damaged);
 		await expect(dialog()).toContainText('incomplete or was changed');
-		assert.deepEqual(filesBelow(restored), ['workspace.json']);
+		assert.deepEqual(filesBelow(restored), fresh);
 		await input.setInputFiles(backup);
 		await click('Add to this workspace');
 		await expect(dialog()).toContainText('Added');
@@ -428,31 +451,24 @@ try {
 	});
 	const controls = page.getByTestId('workspace-controls');
 	const press1 = (name: string) => controls.getByRole('button', { name }).click();
-	await step('copy to the example service and from there into a third folder', async () => {
-		await page.getByRole('button', { name: 'Workspace and resources' }).click();
+	await step('copy into a third folder', async () => {
+		await page.getByRole('button', { name: 'Workspaces and storage' }).click();
 		await press1('Copy a project to another place');
-		await controls.getByRole('radio', { name: 'To the example service' }).click();
-		await press1('See what will be copied');
-		await press1('Copy now');
-		await expect(controls).toContainText('Copied and compared.');
-		await press1('Done');
-		const used = await controls.locator('[data-resource="storage-bytes"]').innerText();
-		await page.keyboard.press('Escape');
-		await desk(page).getByRole('button', { name: 'Change folder' }).click();
-		await chooseFolder(returned, 'dedicated');
-		await expect(page.getByText('Connected to returned')).toBeVisible();
-		await click('Done');
-		await page.getByRole('button', { name: 'Workspace and resources' }).click();
-		await press1('Copy a project to another place');
-		await controls.getByRole('radio', { name: 'From the example service' }).click();
-		await press1('See what will be copied');
-		shoot('from-service');
+		await controls.getByRole('radio', { name: words.project }).click();
+		await controls.getByRole('button', { name: 'Choose folder' }).click();
+		await dialog().last().getByRole('button', { name: 'Create a workspace' }).click();
+		await dialog().last().getByRole('textbox', { name: 'Name' }).fill('Velociraptor');
+		await dialog().last().getByText('In an empty folder made for this').click();
+		await dialog().last().getByRole('button', { name: 'Choose folder' }).click({ noWaitAfter: true });
+		await answerChooser(returned);
+		await allow('allow-copy');
+		await expect(page.getByTestId('transfer-disclosure')).toBeVisible();
+		shoot('copy-to-folder');
 		await press1('Copy now');
 		await expect(controls).toContainText('Copied and compared.');
 		await page.keyboard.press('Escape');
 		assert.deepEqual(visibleFiles(returned), afterEditing);
 		assert.deepEqual(everyByte(), folderBefore);
-		return { shownAsUsed: used.match(/[\d.,]+ \w+ of [\d.,]+ \w+ used/)?.[0] };
 	});
 	await context.close();
 

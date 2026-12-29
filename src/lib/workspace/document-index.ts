@@ -47,11 +47,21 @@ export class DocumentIndex {
 		return true;
 	}
 
-	/** The documents that contain every word asked for, in the order they were added. */
+	private documentsWith(beginning: string): Set<number> {
+		const found = new Set<number>();
+		for (const [word, positions] of this.positions)
+			if (word.startsWith(beginning)) for (const at of positions) found.add(at);
+		return found;
+	}
+
+	/** The documents in which, for every word asked for, a word begins like it. In the order they were added. */
 	search(query: string): DocumentId[] {
-		const [first, ...others] = [...wordsOf(query)].map((word) => new Set(this.positions.get(word)));
+		const [first, ...others] = [...wordsOf(query)].map((word) => this.documentsWith(word));
 		if (!first) return [];
-		return [...first].filter((at) => others.every((found) => found.has(at))).map((at) => this.documents[at]);
+		return [...first]
+			.filter((at) => others.every((found) => found.has(at)))
+			.sort((a, b) => a - b)
+			.map((at) => this.documents[at]);
 	}
 
 	entries = (): IndexEntries => ({ documents: [...this.documents], words: [...this.positions] });

@@ -1,3 +1,5 @@
+import { pathCollisionKey } from './portable-path.ts';
+
 const INLINE_TARGET = /\]\(\s*(?:<([^<>\n]*)>|((?:[^\s()<>]|\([^\s()<>]*\))+))/g;
 const DEFINED_TARGET = /^ {0,3}\[[^\]\n]+\]:[ \t]*(?:<([^<>\n]*)>|(\S+))/gm;
 const LEAVES_THE_FOLDERS = /^(?:[a-z][a-z0-9+.-]*:|[/\\#?])/i;
@@ -38,4 +40,50 @@ export function relativeLinks(document: string, text: string): RelativeLink[] {
 		Array.from(text.matchAll(pattern), ([, bracketed, bare]) => bracketed ?? bare),
 	);
 	return [...new Set(targets)].flatMap((target) => relativeLink(document, target) ?? []);
+}
+
+/** What a link needs so that a reader finds its end again. Anything already written encoded stays encoded throughout. */
+function writtenTarget(path: string, encoded: boolean): string {
+	const segment = encoded
+		? (part: string) => encodeURIComponent(part).replace(/[()]/g, (bracket) => `%${bracket.charCodeAt(0).toString(16)}`)
+		: (part: string) =>
+				part
+					.replace(/[%\s()<>?#]/g, encodeURIComponent)
+					.replace(/[()]/g, (bracket) => `%${bracket.charCodeAt(0).toString(16)}`);
+	return path.split('/').map(segment).join('/');
+}
+
+function pathFrom(document: string, target: string): string {
+	const from = document.split('/').slice(0, -1);
+	const to = target.split('/');
+	let shared = 0;
+	while (shared < from.length && shared < to.length - 1 && from[shared] === to[shared]) shared += 1;
+	return [...from.slice(shared).map(() => '..'), ...to.slice(shared)].join('/');
+}
+
+export interface MovedDocument {
+	from: string;
+	to: string;
+}
+
+/**
+ * The text of a document with its relative links written so that they lead to the same files after documents have moved.
+ * `document` says where this one was and is; the two are equal when it stayed.
+ */
+export function relinkedText(document: MovedDocument, text: string, moved: readonly MovedDocument[]): string {
+	if (!/\.md$/i.test(document.from)) return text;
+	const places = new Map(moved.map(({ from, to }) => [pathCollisionKey(from), to]));
+	const relinked = (written: string, bracketed: string | undefined, bare: string | undefined) => {
+		const target = bracketed ?? bare ?? '';
+		const link = relativeLink(document.from, target);
+		if (!link?.path) return written;
+		const path = places.get(pathCollisionKey(link.path)) ?? link.path;
+		if (relativeLink(document.to, target)?.path === path) return written;
+		const end = bracketed === undefined ? '' : '>';
+		const [address] = target.split(/[?#]/, 1);
+		const next =
+			writtenTarget(pathFrom(document.to, path), decoded(address) !== address) + target.slice(address.length);
+		return written.slice(0, written.length - end.length - target.length) + next + end;
+	};
+	return text.replace(INLINE_TARGET, relinked).replace(DEFINED_TARGET, relinked);
 }

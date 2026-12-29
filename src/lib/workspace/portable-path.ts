@@ -53,6 +53,19 @@ export function documentPathProblem(path: string): PathProblem | null {
 	return DOCUMENT_ENDINGS.some((ending) => path.toLowerCase().endsWith(ending)) ? null : 'not-a-document-ending';
 }
 
+/** The nearest path a document can have, null when its ending says that it is none. `Cafe\u0301.markdown` becomes `Café.md`. */
+export function usableDocumentPath(path: string): string | null {
+	const usable = path
+		.normalize('NFC')
+		.replace(/\.markdown$/i, '.md')
+		.split('/')
+		.map((segment) =>
+			segment.replace(new RegExp(UNSAFE_CHARACTER.source, 'gu'), ' ').replace(/^ +| +(?=\.[a-z]+$)|[. ]+$/g, ''),
+		)
+		.join('/');
+	return documentPathProblem(usable) === null ? usable : null;
+}
+
 /** Two paths with the same key are one file on a disk that ignores case or normalizes Unicode. */
 export function pathCollisionKey(path: string): string {
 	return path.normalize('NFC').toUpperCase().toLowerCase().normalize('NFC');

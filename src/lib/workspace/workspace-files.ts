@@ -26,21 +26,27 @@ export interface WorkspaceFiles {
 	 * that revision, checked as late as these files allow.
 	 */
 	replace(path: string, content: Uint8Array, expected?: RevisionToken): Promise<RevisionToken>;
-	/** Changes only the case or Unicode form of a file's name, in its own folder. */
-	respell(path: string, name: string): Promise<RevisionToken>;
 	/** With `expected`, a file that changed meanwhile stays and the answer is `conflict`. */
 	remove(path: string, expected?: RevisionToken): Promise<void>;
 	/** Removes a helper folder with all it holds. A folder that is not there is fine. */
 	removeHelpers(folder: string): Promise<void>;
 	/** A folder that holds anything, or is not there, stays as it is. */
 	removeEmptyFolder(folder: string): Promise<void>;
-	/** Paths of all files below a folder, without the helper folder unless `folder` is inside it. */
+	/** Paths of all files below a folder, '' for all, without what lies in hidden folders unless `folder` is inside one. */
 	list(folder: string): Promise<string[]>;
 	/** Names of the folders directly in a folder. */
 	folders(folder: string): Promise<string[]>;
 	/** Runs one piece of work after the other for everybody who shares these files. */
 	inTurn<T>(work: () => Promise<T>): Promise<T>;
 }
+
+const TIME_DIGITS = 15;
+
+/** Every token begins with the time its text was written, so tokens of one file sort by age. */
+export const revisionToken = (time: number, content: string) =>
+	`${String(time).padStart(TIME_DIGITS, '0')}-${content}` as RevisionToken;
+
+export const writtenAt = (revision: RevisionToken) => Number(revision.slice(0, TIME_DIGITS));
 
 /** Carries codes only, like the refusal it turns into. */
 export class WorkspaceFileProblem extends Error {

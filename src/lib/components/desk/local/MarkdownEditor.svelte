@@ -1,25 +1,25 @@
 <script lang="ts">
-import { Button } from '#lib/components/primitives/index.ts';
 import * as m from '#lib/paraglide/messages.js';
 import type { DocumentEditorProps } from './document-editors.ts';
 import TextSource from './TextSource.svelte';
 
-let { content, readonly, label, onedit, documentAt, onopen }: DocumentEditorProps = $props();
+let { content, readonly, label, onedit, documentAt, onopen, previewing }: DocumentEditorProps = $props();
 
-let previewing = $state(false);
 let DocumentPreview = $state.raw<typeof import('./DocumentPreview.svelte').default | null>(null);
 let unloadable = $state(false);
 
-async function togglePreview() {
-	previewing = !previewing;
+$effect(() => {
 	if (!previewing || DocumentPreview) return;
 	unloadable = false;
-	try {
-		DocumentPreview = (await import('./DocumentPreview.svelte')).default;
-	} catch {
-		unloadable = true;
-	}
-}
+	import('./DocumentPreview.svelte').then(
+		(loaded) => {
+			DocumentPreview = loaded.default;
+		},
+		() => {
+			unloadable = true;
+		},
+	);
+});
 </script>
 
 {#snippet unavailable()}
@@ -27,12 +27,6 @@ async function togglePreview() {
 {/snippet}
 
 <div class="markdown-editor">
-	<div class="tools">
-		<Button size="sm" variant="ghost" aria-pressed={previewing} onclick={togglePreview}>
-			<span class="i-lucide-eye" aria-hidden="true"></span>
-			{previewing ? m.showcase_desk_guest_notes_hide_preview() : m.showcase_desk_guest_notes_show_preview()}
-		</Button>
-	</div>
 	<div class="views" class:previewing>
 		<TextSource {content} {readonly} {label} {onedit} />
 		{#if previewing}
@@ -56,10 +50,6 @@ async function togglePreview() {
 		flex-direction: column;
 		height: 100%;
 		min-height: 0;
-	}
-
-	.tools {
-		padding: var(--spacing-1) var(--spacing-3);
 	}
 
 	.views {

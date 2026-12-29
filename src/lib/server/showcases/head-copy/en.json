@@ -331,6 +331,10 @@
 		"use": "Something has to happen every night without anyone pressing a button.",
 		"first": "Look at the list of jobs and the times of the last runs."
 	},
+	"/showcases/allowances": {
+		"use": "You offer a service with free limits and want people to see what is left before they spend it.",
+		"first": "Search for “tent” on this device, then allow the example service and search again."
+	},
 	"/showcases/workers": {
 		"use": "A long calculation freezes the page, or a pile of tasks must be worked off later.",
 		"first": "Drop in a picture and run it both ways: watch the animation stop or keep going."

@@ -5,10 +5,10 @@ way to open, change or delete a file.
 -->
 <script lang="ts">
 import { Button } from '#lib/components/primitives/button/index.ts';
+import { byteText } from '#lib/i18n/byte-text.ts';
 import * as m from '#lib/paraglide/messages.js';
 import type { WorkspaceStorage } from '#lib/workspace/storage.ts';
 import { LARGE_FILE_BYTES, measureWorkspace, type WorkspaceSizes } from '#lib/workspace/workspace-sizes.ts';
-import { byteText } from './workspace-figures.ts';
 
 let { storage, locale }: { storage: WorkspaceStorage; locale: string } = $props();
 

@@ -6,6 +6,7 @@ import {
 	pathCollisionKey,
 	pathProblem,
 	pathsCanCoexist,
+	usableDocumentPath,
 } from '#lib/workspace/portable-path.ts';
 import type { ProjectContents } from '#lib/workspace/storage.ts';
 
@@ -47,30 +48,41 @@ function withParents(folder: string): string[] {
 }
 
 export function foldersOf({ contents, emptyFolders }: ProjectTree): string[] {
-	const parents = filePaths(contents).map(folderOf).filter(Boolean);
+	const shown = { ...contents, unlisted: visibleUnlisted(contents) };
+	const parents = filePaths(shown).map(folderOf).filter(Boolean);
 	return [...new Set([...parents, ...emptyFolders].flatMap(withParents))];
 }
 
-function firstFree(folder: string, base: string, ending: string, taken: readonly string[]): string {
-	for (let copy = 1; ; copy++) {
-		const path = pathIn(folder, `${base}${copy === 1 ? '' : ` ${copy}`}${ending}`);
-		if (taken.every((other) => pathsCanCoexist(path, other))) return path;
-	}
+/** A name stands for one file or folder, so of one more name than there are paths, one is free. */
+function firstFree(tree: ProjectTree, folder: string, base: string, ending: string): string {
+	const taken = new Set([...filePaths(tree.contents), ...foldersOf(tree)].map(pathCollisionKey));
+	const named = (copy: number) => pathIn(folder, `${base}${copy === 1 ? '' : ` ${copy}`}${ending}`);
+	for (let copy = 1; copy <= taken.size; copy++) if (!taken.has(pathCollisionKey(named(copy)))) return named(copy);
+	return named(taken.size + 1);
 }
 
-export const freeDocumentPath = (
-	{ contents, emptyFolders }: ProjectTree,
-	folder: string,
-	base: string,
-	ending = '.md',
-) => firstFree(folder, base, ending, [...filePaths(contents), ...emptyFolders]);
+export const freeDocumentPath = (tree: ProjectTree, folder: string, base: string, ending = '.md') =>
+	firstFree(tree, folder, base, ending);
 
-export function freeFolderPath(tree: ProjectTree, folder: string, base: string): string {
-	const taken = new Set([...filePaths(tree.contents), ...foldersOf(tree)].map(pathCollisionKey));
-	for (let copy = 1; ; copy++) {
-		const path = pathIn(folder, copy === 1 ? base : `${base} ${copy}`);
-		if (!taken.has(pathCollisionKey(path))) return path;
-	}
+export const freeFolderPath = (tree: ProjectTree, folder: string, base: string) => firstFree(tree, folder, base, '');
+
+/** The path itself while nothing is there, and otherwise the same name with a number. */
+export function freePathLike(tree: ProjectTree, path: string): string {
+	const ending = nameOf(path).slice(nameOf(path).length - (endingOf(path) ?? '').length);
+	return firstFree(tree, folderOf(path), nameOf(path).slice(0, nameOf(path).length - ending.length), ending);
+}
+
+/** Files a file manager adds by itself. They are nobody's work and stay out of sight. */
+const isBookkeeping = (path: string) =>
+	path.split('/').some((part) => part.startsWith('.')) || /^(?:thumbs\.db|desktop\.ini)$/i.test(nameOf(path));
+
+export const visibleUnlisted = ({ unlisted }: ProjectContents) => unlisted.filter((path) => !isBookkeeping(path));
+
+/** How an unlisted file can join the project: under its own name, under a changed one, or not at all. */
+export function adoptabilityOf(path: string): 'as-it-is' | 'renamed' | 'impossible' {
+	const usable = usableDocumentPath(path);
+	if (usable === null) return 'impossible';
+	return usable === path.normalize('NFC') ? 'as-it-is' : 'renamed';
 }
 
 /** What was typed, in the form a path needs. A document typed without an ending keeps the one it has. */
@@ -101,7 +113,7 @@ export function planFolderMove(tree: ProjectTree, from: string, to: string): Rea
 	if (isInFolder(to, from)) return { status: 'refused', problem: 'into-itself' };
 	const inside = contents.documents.filter(({ path }) => isInFolder(path, from));
 	const missing = new Set<DocumentId | AssetId>(contents.missing);
-	const immovable = [...contents.assets.map(({ path }) => path), ...contents.unlisted].some((path) =>
+	const immovable = [...contents.assets.map(({ path }) => path), ...visibleUnlisted(contents)].some((path) =>
 		isInFolder(path, from),
 	);
 	if (immovable || inside.some(({ id }) => missing.has(id))) return { status: 'refused', problem: 'holds-other-files' };

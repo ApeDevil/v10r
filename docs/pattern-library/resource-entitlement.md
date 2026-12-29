@@ -10,7 +10,7 @@ category: "Anti-Abuse"
 
 **Kind:** principle — apply it to the work; it builds nothing and is never a step to build first
 
-**Category:** Anti-Abuse · **Tier:** deep · **Maturity (derived):** demonstrated · 0/5 invariants verified, 5 partial · **Risk:** medium — allocation decides who is refused; any refusal of a class that has access today is an owner decision, crawlers on paid compute excepted
+**Category:** Anti-Abuse · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · 0/5 invariants verified, 5 partial · **Risk:** medium — allocation decides who is refused; any refusal of a class that has access today is an owner decision, crawlers on paid compute excepted
 
 Cost-Efficient Design read for who may spend a scarce resource. Public knowledge is a file for every caller, crawlers included; only work that costs per request (a model call, a personal render, a dynamic render) is admitted per caller class, resolved from what the server validated, under bounds declared once per operation and class. Identity, entitlement, analytics consent and cost are four questions answered apart: an account is never consent and never a promise of unlimited spend.
 
@@ -49,6 +49,10 @@ _What each check covers and its current result (generated ledger)._
 - unit-test `src/lib/server/entitlement/caller.test.ts` (1 selected test group) — partially verifies (passed, current) · covers validated-class (partly) · claims: A validated session resolves to an account class; a user without a session, a session naming another user and an empty user agent resolve to public; a self-declared crawler without an account resolves to crawler. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/entitlement/caller.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/entitlement/caller.test.ts))
 - unit-test `src/lib/server/entitlement/resource-allowances.test.ts` (1 selected test group) — partially verifies (passed, current) · covers allowance-per-class (partly), reading-stays-open (partly), consent-apart (partly) · claims: Every operation has an allowance for every caller class, public reading is open to all of them, and the entitlement domain reads nothing about analytics consent. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/entitlement/resource-allowances.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/entitlement/resource-allowances.test.ts))
 - unit-test `src/lib/server/entitlement/admission.test.ts` (2 selected test groups) — partially verifies (passed, current) · covers refused-before-spend (partly), reading-stays-open (partly) · claims: A crawler is refused before any count is spent, an exhausted address is refused with a retry time without spending a shared slot, and registered callers keep running when the public class is exhausted. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/entitlement/admission.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/entitlement/admission.test.ts))
+
+## Proof
+
+- [`/showcases/allowances`](/showcases/allowances) — Invented allowances of a service in the tab: what is included, used and left, and a question before each use
 
 ## Invariants
 

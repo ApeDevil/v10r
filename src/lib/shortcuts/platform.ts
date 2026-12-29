@@ -1,3 +1,12 @@
+/** ⌘W, ⌘N, ⌘T, ⌘Q and ⌘, belong to the browser on a Mac, so there these stay on Ctrl. */
+const TAKEN_ON_A_MAC = /^Ctrl\+[WNTQ,]$/;
+
+const isMac = () => typeof navigator !== 'undefined' && /^(?:mac|iphone|ipad)/i.test(navigator.platform);
+
+/** A declared shortcut such as `Ctrl+S`, named after the key this person has. A server answers `Ctrl`. */
+export const shownShortcut = (shortcut: string, onMac = isMac()) =>
+	onMac && !TAKEN_ON_A_MAC.test(shortcut) ? shortcut.replace(/^Ctrl(?=\+)/, 'Cmd') : shortcut;
+
 /**
  * Converts 'mod+k' → 'Ctrl+K'.
  * Converts 'g h' → 'G then H' for sequences.

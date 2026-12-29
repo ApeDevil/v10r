@@ -1,5 +1,6 @@
 <script lang="ts">
 import { Dialog } from '#lib/components/primitives/index.ts';
+import * as m from '#lib/paraglide/messages.js';
 import type { ExplorerState } from './explorer.state.svelte';
 import { isSameVirtualTree, VIRTUAL_ROOT } from './explorer-actions';
 import type { ExplorerNode } from './node';
@@ -58,12 +59,6 @@ let candidates = $derived.by<Candidate[]>(() => {
 			return { id: n.id, label: n.label, path, disabled };
 		});
 	return [root, ...rest];
-});
-
-let rootLabel = $derived.by(() => {
-	if (!source) return 'matching';
-	const rootId = VIRTUAL_ROOT[source.source];
-	return explorerState.getNode(rootId ?? '')?.label ?? 'matching';
 });
 
 let filtered = $derived.by(() => {
@@ -129,7 +124,7 @@ function highlightMatch(label: string, query: string): { head: string; mark: str
 }
 </script>
 
-<Dialog bind:open title="Move to…" description={source ? `Move "${source.label}" into…` : ''}>
+<Dialog bind:open title={m.desk_explorer_move_title()} description={source ? m.desk_explorer_move_text({ name: source.label }) : ''}>
 	<div class="move-dialog" role="presentation" onkeydown={handleKeydown}>
 		<input
 			bind:this={searchInput}
@@ -137,18 +132,14 @@ function highlightMatch(label: string, query: string): { head: string; mark: str
 			type="text"
 			class="move-search"
 			autocomplete="off"
-			placeholder="Search folders…"
-			aria-label="Search folders"
+			placeholder={m.desk_explorer_move_search()}
+			aria-label={m.desk_explorer_move_search()}
 		/>
 
-		<ul class="move-list" role="listbox" aria-label="Move target">
+		<ul class="move-list" role="listbox" aria-label={m.desk_explorer_move_target()}>
 			{#if filtered.length === 0}
 				<li class="move-empty">
-					{#if search.trim()}
-						No {rootLabel} folders match "{search.trim()}".
-					{:else}
-						No {rootLabel} folders yet.
-					{/if}
+					{m.desk_explorer_move_none()}
 				</li>
 			{:else}
 				{#each filtered as cand, i (cand.id ?? 'root')}
@@ -188,7 +179,7 @@ function highlightMatch(label: string, query: string): { head: string; mark: str
 		</ul>
 
 		<div class="move-footer">
-			<span class="move-hint">↑↓ navigate · Enter confirm · Esc cancel</span>
+			<span class="move-hint">{m.desk_explorer_move_keys()}</span>
 		</div>
 	</div>
 </Dialog>

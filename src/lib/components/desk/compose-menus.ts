@@ -20,9 +20,15 @@
 
 import type { MenuBarItem, MenuBarMenu } from '#lib/components/composites/menu-bar/types.ts';
 import type { PanelDefinition } from '#lib/desk/layout.types.ts';
+import * as m from '#lib/paraglide/messages.js';
+import { shownShortcut } from '#lib/shortcuts/index.ts';
 
 /** Declared once; the tab context menu prints it beside its own Close row. */
 export const CLOSE_PANEL_SHORTCUT = 'Ctrl+W';
+
+/** The same in every language, so that usage counts of one command add up. */
+export const commandName = (menu: MenuBarMenu, item: MenuBarItem) =>
+	`${menu.command ?? menu.label} › ${item.command ?? item.label}`;
 
 export interface PanelInstanceRef {
 	id: string;
@@ -59,13 +65,14 @@ export interface ComposeMenusInput {
 export function composePanelMenus(input: ComposeMenusInput): MenuBarMenu[] {
 	const { registered, panel, instances, viewMenu, actions, help } = input;
 
-	const floor: MenuBarMenu = { label: 'Panel', items: [] };
+	const floor: MenuBarMenu = { label: m.desk_menu_panel(), command: 'Panel', items: [] };
 	if (panel) {
 		const siblings = instances.filter((inst) => inst.id !== panel.id);
 		if (siblings.length > 0) {
 			for (const sibling of siblings) {
 				floor.items.push({
-					label: `Switch to ${sibling.label}`,
+					label: m.desk_menu_switch_to({ panel: sibling.label }),
+					command: 'Switch',
 					icon: panel.icon,
 					onSelect: () => actions.focusPanel(sibling.id),
 				});
@@ -76,7 +83,8 @@ export function composePanelMenus(input: ComposeMenusInput): MenuBarMenu[] {
 		// a panel that cannot be closed has no row for the chord to reach.
 		if (panel.closable !== false) {
 			floor.items.push({
-				label: 'Close Panel',
+				label: m.desk_menu_close_panel(),
+				command: 'Close Panel',
 				icon: 'i-lucide-x',
 				shortcut: CLOSE_PANEL_SHORTCUT,
 				onSelect: () => actions.closePanel(panel.id),
@@ -84,7 +92,8 @@ export function composePanelMenus(input: ComposeMenusInput): MenuBarMenu[] {
 		}
 		if (siblings.length > 0) {
 			floor.items.push({
-				label: 'Close Other Instances',
+				label: m.desk_menu_close_other_instances(),
+				command: 'Close Other Instances',
 				icon: 'i-lucide-x-circle',
 				destructive: true,
 				onSelect: () => actions.closePanels(siblings.map((sibling) => sibling.id)),
@@ -92,7 +101,12 @@ export function composePanelMenus(input: ComposeMenusInput): MenuBarMenu[] {
 		}
 		if (help) {
 			if (floor.items.length > 0) floor.items.push({ type: 'separator' });
-			floor.items.push({ label: `About ${help.title}`, icon: 'i-lucide-info', onSelect: help.open });
+			floor.items.push({
+				label: m.desk_menu_about({ panel: help.title }),
+				command: `About ${help.title}`,
+				icon: 'i-lucide-info',
+				onSelect: help.open,
+			});
 		}
 	}
 
@@ -127,7 +141,7 @@ export function shortcutTableMarkdown(menus: MenuBarMenu[]): string {
 	for (const menu of menus) {
 		for (const item of menu.items) {
 			if (item.type === 'separator' || !item.shortcut || !item.label) continue;
-			rows.push(`| ${item.shortcut} | ${menu.label} › ${item.label} |`);
+			rows.push(`| ${shownShortcut(item.shortcut)} | ${menu.label} › ${item.label} |`);
 		}
 	}
 	if (rows.length === 0) return '';

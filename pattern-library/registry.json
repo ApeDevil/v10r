@@ -24160,6 +24160,14 @@
 						}
 					],
 					"environments": ["node"]
+				},
+				{
+					"id": "showcase-showcases-allowances",
+					"kind": "showcase",
+					"path": "/showcases/allowances",
+					"covers": [],
+					"environments": ["browser"],
+					"note": "Invented allowances of a service in the tab: what is included, used and left, and a question before each use"
 				}
 			],
 			"emulation_notes": [
@@ -34435,7 +34443,7 @@
 					"claims": [
 						{
 							"scope": "capability",
-							"claim": "The dialog says what can be lost before the folder window, remembers a folder only when asked, and works with the keyboard alone. The folder window itself is pretended."
+							"claim": "The dialog says what can be lost before the folder window, goes on in a folder it was given before or forgets it, and works with the keyboard alone. The folder window itself is pretended."
 						}
 					],
 					"environments": ["browser"]
@@ -34464,6 +34472,19 @@
 						}
 					],
 					"environments": ["browser"]
+				},
+				{
+					"id": "controls-browser",
+					"kind": "browser-test",
+					"path": "tests/browser/workspace-controls.spec.ts",
+					"covers": [
+						{
+							"invariant": "copy-compared-before-switch",
+							"partial": "A copy into another folder, and the switch that has to be asked for, in Chromium."
+						}
+					],
+					"environments": ["browser"],
+					"routes": ["/showcases/desk"]
 				},
 				{
 					"id": "showcase-showcases-desk",
@@ -34621,8 +34642,8 @@
 					"path": "src/lib/utils/canonical-json.ts"
 				},
 				{
-					"path": "src/lib/components/workspace/WorkspaceControls.svelte",
-					"note": "The choice, the question and the use in one panel"
+					"path": "src/lib/components/workspace/WordSearch.svelte",
+					"note": "The choice, the question and the answer, shown on /showcases/allowances"
 				},
 				{
 					"path": "tests/workspace-consumer/field-notes.ts",
@@ -34672,7 +34693,7 @@
 					"covers": [
 						{
 							"invariant": "no-fallback-between-places",
-							"partial": "The decision; what the panel starts is in choice-browser."
+							"partial": "The decision; what the page starts is in choice-browser."
 						},
 						{
 							"invariant": "consent-covers-one-disclosure"
@@ -34805,32 +34826,32 @@
 				{
 					"id": "choice-browser",
 					"kind": "browser-test",
-					"path": "tests/browser/workspace-controls.spec.ts",
+					"path": "tests/browser/allowances.spec.ts",
 					"covers": [
 						{
 							"invariant": "remote-off-by-default",
-							"partial": "The Desk's panel in Chromium."
+							"partial": "The demo page in Chromium."
 						},
 						{
 							"invariant": "consent-covers-one-disclosure",
-							"partial": "Two runs in the Desk's panel."
+							"partial": "Two runs on the demo page."
 						},
 						{
 							"invariant": "examples-marked",
-							"partial": "The Desk's panel."
+							"partial": "The demo page."
 						}
 					],
 					"environments": ["browser"],
-					"routes": ["/showcases/desk"]
+					"routes": ["/showcases/allowances"]
 				},
 				{
-					"id": "showcase-showcases-desk",
+					"id": "showcase-showcases-allowances",
 					"kind": "showcase",
-					"path": "/showcases/desk",
+					"path": "/showcases/allowances",
 					"covers": [],
 					"environments": ["browser"],
 					"verifiedBy": "choice-browser",
-					"note": "This device, then Workspace and resources"
+					"note": "Search a sample project here or on the example service, and see what a use takes from the allowance"
 				}
 			],
 			"emulation_notes": [

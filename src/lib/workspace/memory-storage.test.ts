@@ -1,5 +1,5 @@
 import { inspect } from 'node:util';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { WriteFault } from './file-storage.ts';
 import { newAssetId, newDocumentId, newProjectId, newWorkspaceId, newWriterId } from './identity.ts';
 import { createMemoryStorage, MemoryFiles, type MemoryStorageOptions } from './memory-storage.ts';
@@ -92,6 +92,11 @@ describe('failed saves', () => {
 		accepted(await storage.createDocument(ref.project, { id: gone, path: 'gone.md' }, ''));
 		files.remove('projects/Private plans/gone.md');
 		files.put('projects/Private plans/added.md', 'added');
+		const [deleted, copied] = [newDocumentId(), newProjectId()];
+		const unwanted = accepted(await storage.createDocument(ref.project, { id: deleted, path: 'unwanted.md' }, ''));
+		accepted(await storage.deleteDocument({ ...ref, document: deleted }, unwanted));
+		accepted(await storage.createProject({ id: copied, name: 'Twice' }));
+		files.put('projects/Twice copy/project.json', files.get('projects/Twice/project.json')?.content ?? '');
 		const lost = newProjectId();
 		accepted(await storage.createProject({ id: lost, name: 'Lost' }));
 		accepted(await storage.renameProject(lost, 'Lost plans'));
@@ -105,7 +110,9 @@ describe('failed saves', () => {
 			'create-document': () => storage.createDocument(ref.project, { id: newDocumentId(), path: 'n.md' }, ''),
 			'save-document': () => storage.saveDocument(ref, 'new', revision),
 			'move-document': () => storage.moveDocument(ref, 'new.md'),
+			'separate-project': () => storage.separateProject(copied, 'Twice copy', { id: newProjectId(), name: 'New' }),
 			'delete-document': () => storage.deleteDocument(ref, revision),
+			'keep-deleted': () => storage.undeleteDocument({ ...ref, document: deleted }, 'unwanted.md'),
 			'adopt-document': () => storage.adoptDocument(ref.project, { id: newDocumentId(), path: 'added.md' }),
 			'forget-missing-document': () => storage.forgetMissingDocument({ ...ref, document: gone }),
 			'add-asset': () => storage.addAsset(ref.project, { id: newAssetId(), path: 'b.png' }, new Uint8Array(1)),
@@ -138,7 +145,7 @@ describe('the portable layout', () => {
 		expect(contents.get('projects/Private plans/plan.md')).toBe('first');
 		expect(JSON.parse(contents.get('workspace.json') ?? '')).toEqual({
 			kind: 'portable-workspace',
-			format: 1,
+			format: 2,
 			id: workspace,
 		});
 		expect(JSON.parse(contents.get('projects/Private plans/project.json') ?? '')).toEqual({
@@ -183,11 +190,69 @@ describe('the portable layout', () => {
 		const { storage, files, ref, revision } = await withDocument();
 		for (const [path, text] of files.contents())
 			if (path.startsWith('projects/')) files.put(path.replace('Private plans', 'Private plans copy'), text);
-		expect(accepted(await storage.projects()).map(({ state }) => state)).toEqual([
-			'duplicate-project',
-			'duplicate-project',
+		const id = ref.project;
+		const folders = ['Private plans', 'Private plans copy'];
+		expect(accepted(await storage.projects())).toEqual([
+			{ state: 'duplicate-project', id, name: 'Private plans', folders },
 		]);
 		expect(refusalOf(await storage.saveDocument(ref, 'second', revision))).toBe('duplicate-project');
+		expect(accepted(await storage.readDocument(ref)).content).toBe('first');
+	});
+
+	it('makes a copied folder a project of its own, each with its history', async () => {
+		const { storage, files, ref, revision } = await withDocument();
+		accepted(await storage.saveDocument(ref, 'second', revision));
+		for (const [path, text] of files.contents())
+			if (path.startsWith('projects/')) files.put(path.replace('Private plans', 'Private plans copy'), text);
+		const copy = newProjectId();
+		const separate = (folder: string) => storage.separateProject(ref.project, folder, { id: copy, name: 'Mine copy' });
+		expect(refusalOf(await separate('elsewhere'))).toBe('missing');
+		accepted(await separate('Private plans copy'));
+		expect(refusalOf(await separate('Private plans'))).toBe('conflict');
+		expect(accepted(await storage.projects())).toEqual([
+			{ state: 'ready', id: ref.project, name: 'Private plans' },
+			{ state: 'ready', id: copy, name: 'Mine copy' },
+		]);
+		const [{ id }] = accepted(await storage.openProject(copy)).documents;
+		expect(id).not.toBe(ref.document);
+		for (const document of [ref, { project: copy, document: id }]) {
+			const { content, revision } = accepted(await storage.readDocument(document));
+			accepted(await storage.saveDocument(document, 'third', revision));
+			expect([content, accepted(await storage.earlierRevisions(document)).length]).toEqual(['second', 2]);
+		}
+	});
+
+	it('works with a project in the workspace folder itself, beside others', async () => {
+		const { storage, files, ref } = await withDocument();
+		const project = newProjectId();
+		const listed = { id: newDocumentId(), path: 'notes/a.md' };
+		files.put('notes/a.md', 'here before');
+		files.put('.obsidian/settings.json', '{}');
+		files.put('photo.png', 'x');
+		files.put(
+			'project.json',
+			JSON.stringify({
+				kind: 'portable-project',
+				format: 1,
+				id: project,
+				name: 'Notes',
+				documents: [listed],
+				assets: [],
+			}),
+		);
+		expect(accepted(await storage.projects()).map((summary) => 'id' in summary && summary.id)).toEqual([
+			project,
+			ref.project,
+		]);
+		const contents = accepted(await storage.openProject(project));
+		expect([contents.missing, contents.unlisted]).toEqual([[], ['photo.png']]);
+		const document = { project, document: listed.id };
+		const { content, revision } = accepted(await storage.readDocument(document));
+		const saved = accepted(await storage.saveDocument(document, 'changed', revision));
+		const moved = accepted(await storage.moveDocument(document, 'b.md'));
+		expect([content, files.contents().get('b.md'), saved === moved]).toEqual(['here before', 'changed', false]);
+		for (const path of ['workspace.json', 'projects/x.md'])
+			expect(refusalOf(await storage.createDocument(project, { id: newDocumentId(), path }, ''))).toBe('path-taken');
 	});
 
 	it.each([
@@ -240,6 +305,22 @@ describe('changes made by other programs', () => {
 		expect(accepted(await storage.earlierRevisions(ref))).toHaveLength(1);
 	});
 
+	it('adopts a file whose name is spelled in another Unicode form or ending, under a name that works', async () => {
+		const { storage, files, ref } = await withDocument();
+		const found = 'Ol.md'.replace('O', 'O\u0308');
+		files.put(`${FOLDER}/${found}`, 'text');
+		files.put(`${FOLDER}/old.markdown`, 'older');
+		const adopt = (path: string, name: string) =>
+			storage.adoptDocument(ref.project, { id: newDocumentId(), path }, name);
+		expect(refusalOf(await adopt('plan.md', 'old.markdown'))).toBe('path-taken');
+		accepted(await adopt(found.normalize('NFC'), found));
+		accepted(await adopt('old.md', 'old.markdown'));
+		const contents = accepted(await storage.openProject(ref.project));
+		expect(contents.documents.map(({ path }) => path)).toEqual(['plan.md', '\u00d6l.md', 'old.md']);
+		expect([contents.missing, contents.unlisted]).toEqual([[], []]);
+		expect(files.contents().get(`${FOLDER}/\u00d6l.md`)).toBe('text');
+	});
+
 	it('forgets a document only once its file is gone', async () => {
 		const { storage, files, ref } = await withDocument();
 		expect(refusalOf(await storage.forgetMissingDocument(ref))).toBe('conflict');
@@ -277,6 +358,46 @@ it('bounds history by number and by bytes, and always keeps the latest earlier t
 	expect(await count({ historyRevisions: 3 })).toBe(3);
 	expect(await count({ historyBytes: 250 })).toBe(2);
 	expect(await count({ historyBytes: 10 })).toBe(1);
+});
+
+it('keeps one earlier revision for saves close together, and every one that was asked for', async () => {
+	vi.useFakeTimers({ toFake: ['Date'] });
+	try {
+		const { storage, ref, revision } = await withDocument({ historyApartMs: 60_000 });
+		let expected = revision;
+		const save = async (text: string, afterMs: number, keepReplaced = false) => {
+			vi.advanceTimersByTime(afterMs);
+			expected = accepted(await storage.saveDocument(ref, text, expected, { keepReplaced }));
+		};
+		await save('a', 1000);
+		await save('b', 1000);
+		await save('c', 1000);
+		await save('d', 1000, true);
+		await save('e', 1000);
+		await save('f', 61_000);
+		await save('g', 1000);
+		const kept = accepted(await storage.earlierRevisions(ref));
+		const texts = await Promise.all(kept.map(async (one) => accepted(await storage.readRevision(ref, one.revision))));
+		expect(texts).toEqual(['f', 'e', 'c', 'first']);
+	} finally {
+		vi.useRealTimers();
+	}
+});
+
+it('clears deleted documents after a month', async () => {
+	vi.useFakeTimers({ toFake: ['Date'] });
+	try {
+		const { storage, ref, revision, files } = await withDocument();
+		accepted(await storage.deleteDocument(ref, revision));
+		vi.advanceTimersByTime(31 * 86_400_000);
+		const next = { ...ref, document: newDocumentId() };
+		const created = accepted(await storage.createDocument(ref.project, { id: next.document, path: 'b.md' }, ''));
+		accepted(await storage.deleteDocument(next, created));
+		expect(accepted(await storage.deletedDocuments(ref.project)).map(({ path }) => path)).toEqual(['b.md']);
+		expect([...files.contents().keys()].filter((path) => path.includes(ref.document))).toEqual([]);
+	} finally {
+		vi.useRealTimers();
+	}
 });
 
 it('puts no name, path or text into a refusal', async () => {

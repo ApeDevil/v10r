@@ -9,7 +9,7 @@ import { LARGE_FILE_BYTES, measureWorkspace } from './workspace-sizes.ts';
 async function workspaceOnDisk() {
 	const disk = new PretendDisk();
 	disk.put('Mine');
-	const connection = await createWorkspaceIn(disk.folder('Mine'));
+	const connection = await createWorkspaceIn(disk.folder('Mine'), 'Mine');
 	if (connection.status !== 'connected') throw new Error(connection.status);
 	return { disk, storage: connection.storage };
 }

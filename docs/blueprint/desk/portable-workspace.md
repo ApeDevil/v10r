@@ -13,7 +13,7 @@ Everything is plain TypeScript in `src/lib/workspace/`, with Valibot as the only
 | You want | Take | Write yourself |
 |---|---|---|
 | Documents in a folder, in a browser | `folder-connection.ts`, `folder-storage.ts` and what they import | the dialog, or adapt `WorkspaceSetupDialog.svelte` |
-| Another place for files | `file-storage.ts` with a `WorkspaceFiles` of your own | eleven small file operations; [disk-files.ts](../../../tests/workspace-consumer/disk-files.ts) is one for Node |
+| Another place for files | `file-storage.ts` with a `WorkspaceFiles` of your own | ten small file operations; [disk-files.ts](../../../tests/workspace-consumer/disk-files.ts) is one for Node |
 | Documents on a service | `managed-storage.ts` | the service. Only a stand-in exists here |
 | No folder access | `tab-workspace.ts` | a notice that stays visible |
 | Honest save messages | `save-state.ts` | when to save, and the words |
@@ -51,7 +51,7 @@ Everything is plain TypeScript in `src/lib/workspace/`, with Valibot as the only
 
 ## Self-service
 
-A person can do all of this without support: create, open, reconnect and forget a workspace; see its size and large files; export one project or all; restore beside what is there; copy a project to another place and switch only after the copy was compared; take back the permission for remote runs. [What a person can see and change](../../../src/lib/workspace/README.md#what-a-person-can-see-and-change) lists the Desk's panel.
+A person can do all of this without support: create, open, reconnect and forget a workspace; use a folder of notes where it is; take back a deletion; see its size and large files; export one project or all; restore beside what is there; copy a project to another place and switch only after the copy was compared; take back the permission for remote runs. [What a person can see and change](../../../src/lib/workspace/README.md#what-a-person-can-see-and-change) lists the Desk's panel.
 
 ## Resources
 
@@ -67,6 +67,8 @@ A person can do all of this without support: create, open, reconnect and forget 
 |---|---|
 | Page or browser ended during a save | `checkDocument` names it; the stored text or the last save is offered, never put back unasked |
 | Another program changed the document | A conflict with both texts; the person chooses |
+| Document deleted by mistake | `deletedDocuments`, `undeleteDocument` for 30 days, with its earlier versions |
+| Project folder copied in a file manager | Both have one identity, so neither is opened by chance; `separateProject` gives the copy its own |
 | Document or `project.json` damaged | `restoreDocument`, `restoreProject`; the damaged file is kept |
 | Access withdrawn, folder moved or replaced | `access-lost`, nothing written; reconnect and compare the identity |
 | Folder lost | Only a backup file kept elsewhere |

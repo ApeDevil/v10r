@@ -18,7 +18,12 @@ export interface WorkspaceSession {
 	readonly accessLost: boolean;
 	readonly lastBackup: StartedBackup | null;
 	connect(connection: Omit<FolderConnection, 'status'>): Promise<void>;
+	/** Connects and leads to the documents: the last ones, or a first one in a workspace that was just created. */
+	enter(connection: Omit<FolderConnection, 'status'>, how?: { created: boolean }): Promise<void>;
+	renameWorkspace(name: string): Promise<void>;
 	openTab(tab: TabWorkspace): Promise<void>;
+	/** Opens a new workspace in this tab with a first project of this name. */
+	startInTab(name: string): Promise<void>;
 	/** Has to run directly in a click. */
 	reconnect(): Promise<void>;
 	disconnect(): void;
