@@ -15,10 +15,9 @@ import { deferAfterResponse } from '#lib/server/platform/index.ts';
 import type { NotificationType } from '#lib/types/db-enums.ts';
 import { getChannel } from './channels';
 import { deliverNotification } from './deliver';
-import type { NotificationMessageKey } from './notification-messages';
 import { createDeliveries } from './outbox';
 import { isQuietNow } from './quiet-hours';
-import { renderNotification } from './render-message';
+import { type NotificationMessageKey, renderNotification } from './render-message';
 import { channelsForSettings, emailWaitsForDigest, type NotificationChannel } from './router';
 import { notifyUser } from './stream';
 

@@ -6,7 +6,8 @@ draft: true
 
 A small community around one thing in an app: a pattern, an article, a recipe. This document is
 the contract that the pieces of program #648 build on. The tables, types and input schemas exist;
-the endpoints, the interface and the behaviour of the actions do not yet.
+the entry point and its drawer do too. The endpoints and the behaviour of the actions come with their
+own pieces.
 
 | Owner of the fact | Where |
 |---|---|
@@ -93,6 +94,26 @@ No piece edits a line another piece edits.
 | Seed types | `registered-seed-types.ts` | #656 alone |
 
 An action without a control is simply absent, so each works without the others.
+
+## The entry point and its drawer
+
+`TribeEntry` (`#lib/components/tribe/index.ts`) is what a page places on a seed: an icon with the count
+the page already has. It takes `seed`, the `actions` the app switched on, `postCount` and an own
+`label`. Before a press it loads no tribe code and sends no request. Opening costs one
+`GET /api/tribe`, every older page one more, and the conversation is read again after a post, a
+deletion, joining and leaving.
+
+| Place in the drawer, from the top | Who fills it |
+|---|---|
+| Name, close | the app's `label` |
+| Members, join or leave | `discussion`, once the tribe exists |
+| Controls about the seed: rating, age, follow, reporting | each action's `SeedControl.svelte` |
+| Writing, then the posts, newest first | `discussion` |
+| Controls on a post, after edit and delete | each action's `PostControl.svelte` |
+
+A `403` with the code `age_restricted` empties the drawer down to a short explanation. A refused post
+keeps its words, and a repeated one keeps its `clientNonce`. After its own act a control calls
+`refresh`, which reads again as many pages as the reader had open.
 
 ## News and notices
 

@@ -1,7 +1,7 @@
+import { globSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import messages from '../../../../messages/en.json';
 import { escapeHtml } from './channels/email';
-import { NOTIFICATION_MESSAGES } from './notification-messages';
 import { type DigestItem, messageOf, renderDigest, renderNotification } from './render-message';
 
 const item = (messageKey: string): DigestItem => ({ messageKey, messageParams: {} });
@@ -11,13 +11,18 @@ describe('renderNotification', () => {
 		expect(renderNotification('notif_mention', {}, 'de')).not.toBe(renderNotification('notif_mention', {}, 'en'));
 	});
 
-	it('knows every notification message', () => {
-		const written = Object.keys(messages).filter((key) => key.startsWith('notif_'));
-		expect(Object.keys(NOTIFICATION_MESSAGES)).toEqual(expect.arrayContaining(written));
-	});
-
 	it('surfaces an unknown key rather than rendering empty', () => {
 		expect(renderNotification('notif_does_not_exist', {}, 'en')).toBe('notif_does_not_exist');
+	});
+
+	it('knows every notification message there is', () => {
+		const words = Object.keys(messages).filter((key) => key.startsWith('notif_'));
+		const sent = globSync('src/**/*.ts', { exclude: ['**/*.test.ts', '**/paraglide/**'] }).flatMap((file) =>
+			[...readFileSync(file, 'utf8').matchAll(/messageKey: '(\w+)'/g)].map(([, key]) => key),
+		);
+		expect(sent).toContain('tribe_follow_notice');
+		const unknown = [...new Set([...words, ...sent])].filter((key) => renderNotification(key, {}, 'en') === key);
+		expect(unknown).toEqual([]);
 	});
 });
 
