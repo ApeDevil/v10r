@@ -8,7 +8,7 @@ import { appealDecision, ReportingRefusedError } from '#lib/server/tribe/reporti
 import type { RequestHandler } from './$types';
 
 const MAX_BODY_BYTES = 16 * 1024;
-const appealLimiter = createLimiter('rl:tribe:appeal', 10, '1 h');
+const appealLimiter = createLimiter('ratelimit:tribe:appeal', 10, '1 h');
 
 export const POST: RequestHandler = async ({ request, locals }) => {
 	const guard = guardApiUser(locals);

@@ -9,7 +9,7 @@ import { decideReport, ReportingRefusedError, tellAuthor } from '#lib/server/tri
 import type { RequestHandler } from './$types';
 
 const MAX_BODY_BYTES = 8 * 1024;
-const decisionLimiter = createLimiter('rl:tribe:decide', 60, '1 m');
+const decisionLimiter = createLimiter('ratelimit:tribe:decide', 60, '1 m');
 
 export const POST: RequestHandler = async ({ request, locals, getClientAddress }) => {
 	const guard = guardApiAdmin(locals);

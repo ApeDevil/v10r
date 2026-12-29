@@ -15,8 +15,8 @@ import {
 import type { RequestHandler } from './$types';
 
 const MAX_BODY_BYTES = 8 * 1024;
-const reportLimiter = createLimiter('rl:tribe:report', 10, '1 h');
-const alertLimiter = createLimiter('rl:tribe:child-safety-alert', 10, '1 h');
+const reportLimiter = createLimiter('ratelimit:tribe:report', 10, '1 h');
+const alertLimiter = createLimiter('ratelimit:tribe:child-safety-alert', 10, '1 h');
 
 export const POST: RequestHandler = async ({ request, locals }) => {
 	const guard = guardApiUser(locals);

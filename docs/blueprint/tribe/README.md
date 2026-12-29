@@ -72,7 +72,8 @@ Planned addresses. Each piece builds its own and declares its cost and rate limi
 | `/api/admin/tribe/decisions` | POST | `decideReportSchema` | #654 |
 | `/api/tribe/follow` | PUT | `followTribeSchema` | #655 |
 
-My tribes is a server-rendered account page: `listJoinedTribesQuerySchema` → `JoinedTribePage`.
+My tribes (`/account/tribes`) is a server-rendered account page: `listJoinedTribesQuerySchema` →
+`JoinedTribePage`.
 
 The authorization gate reads the role from the address: signed in under `/api/tribe`, admin under
 `/api/admin`. Only a **public GET** needs an entry in `PUBLIC_ENDPOINTS`, a protected file, so #650
@@ -92,6 +93,19 @@ No piece edits a line another piece edits.
 | Seed types | `registered-seed-types.ts` | #656 alone |
 
 An action without a control is simply absent, so each works without the others.
+
+## News and notices
+
+`src/lib/server/tribe/follow/` owns both. The routes of the discussion call it after their response:
+
+- **After a new post**: `announceTribePost(seed, authorId)`. Every follower who is not waiting for a
+  visit already gets one `follow` notification, through the person's own notification settings.
+- **After a signed-in person opened a tribe**: `recordTribeVisit(seed, userId)`. It ends "New" on My
+  tribes and lets the next notice through. It writes only when there is something to end.
+
+One statement claims the followers, so posts at the same moment cannot notify anyone twice
+(`single-notice.postgres.test.ts`). A notice names the seed only when its age level admits every reader,
+because it also travels by mail. Unfollowing never asks the seed type, so it works for a seed that is gone.
 
 ## Moderation
 
@@ -145,6 +159,8 @@ post and rating rows refuse a plain delete of the account, because that would le
 - An author who deletes a reported post takes its words with them. The report stays.
 - My tribes sorts one person's own memberships in memory; the index finds them by person.
 - A follower gets one notice until the next visit (`notice_sent_at`), not one per post.
+- One post notifies at most 100 followers (`NOTICES_PER_POST`); the others hear of the next one.
+- My tribes lists tribes a person joined. Someone who only follows stops following on the seed itself.
 
 ## Before this reaches production
 

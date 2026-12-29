@@ -6,7 +6,7 @@ import { apiError, apiOk, apiValidationError } from '#lib/server/http/response.t
 import { readDecisionNotice } from '#lib/server/tribe/reporting/index.ts';
 import type { RequestHandler } from './$types';
 
-const noticeLimiter = createLimiter('rl:tribe:decision-notice', 30, '1 m');
+const noticeLimiter = createLimiter('ratelimit:tribe:decision-notice', 30, '1 m');
 
 export const GET: RequestHandler = async ({ url, locals }) => {
 	const guard = guardApiUser(locals);
