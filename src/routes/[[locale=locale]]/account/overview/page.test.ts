@@ -35,7 +35,7 @@ describe('the account overview', () => {
 			props: { data: data({ conversations: 0, comments: 0, feedback: 0, palettes: 0 }) as never },
 		}).body;
 		expect(fresh).toContain('What an account gives you');
-		expect(fresh).toContain('Ask Vely');
+		expect(fresh).toContain('Ask Velo');
 		const busy = render(Page, {
 			props: { data: data({ conversations: 2, comments: 1, feedback: 3, palettes: 1 }) as never },
 		}).body;

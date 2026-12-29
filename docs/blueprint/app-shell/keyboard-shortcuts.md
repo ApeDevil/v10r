@@ -17,7 +17,7 @@ every system, so on a Mac Ctrl+K opens search too, instead of deleting to the en
 | Shortcut | Action | Component |
 |----------|--------|-----------|
 | `⌘K` / `Ctrl+K` | Open Quick Search | CommandPalette |
-| `⌘J` / `Ctrl+J` | Toggle Vely chatbot (open ↔ minimize) | Chatbot (chatbot-session) |
+| `⌘J` / `Ctrl+J` | Toggle Velo chatbot (open ↔ minimize) | Chatbot (chatbot-session) |
 | `?` | Open keyboard shortcuts help | ShortcutsDialog |
 | `Ctrl+Shift+R` / `⌘⇧R` | Shuffle the style | StyleState |
 | `Escape` | Close current modal/overlay | Global |
@@ -38,13 +38,13 @@ every system, so on a Mac Ctrl+K opens search too, instead of deleting to the en
 | `Enter` | Select highlighted item |
 | `Escape` | Close Quick Search |
 
-### Vely Chatbot Shortcuts (When Open)
+### Velo Chatbot Shortcuts (When Open)
 
 | Shortcut | Action |
 |----------|--------|
 | `Enter` | Send message |
 | `Shift+Enter` | New line |
-| `Escape` | Minimize Vely (parks the thread; does **not** destroy it) |
+| `Escape` | Minimize Velo (parks the thread; does **not** destroy it) |
 | `⌘J` / `Ctrl+J` | Minimize (toggle) |
 
 The `×` button is the only gesture that ends a thread. Esc/minimize keep it alive — restore from the sidebar trigger or the mobile bubble.
@@ -121,5 +121,5 @@ src/lib/
 ## Related
 
 - [../quick-search/](../quick-search/) - Quick Search — universal search
-- [./ai-assistant.md](./ai-assistant.md) - AI Assistant (persistent Vely chatbot)
+- [./ai-assistant.md](./ai-assistant.md) - AI Assistant (persistent Velo chatbot)
 - [./layout.md](./layout.md) - Shell integration

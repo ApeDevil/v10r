@@ -13,7 +13,7 @@ const modals = getModals();
 	</p>
 	<ul>
 		<li><Kbd keys="Ctrl+K" size="sm" /> - Quick Search</li>
-		<li><Kbd keys="Ctrl+J" size="sm" /> - Vely</li>
+		<li><Kbd keys="Ctrl+J" size="sm" /> - Velo</li>
 	</ul>
 
 	<div class="button-group">

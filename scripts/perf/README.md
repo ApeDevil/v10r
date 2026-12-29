@@ -37,7 +37,7 @@ deployment. The dev server's numbers are meaningless (unminified, HMR overhead).
 | `viewer-memory-probe.ts` | GPU contexts, estimated GPU bytes and decoded images held while the model viewer and customizer are opened, changed and closed again and again (gallery dialog, closed mid-download, viewer ↔ customizer, materials, accessories, animations); heap, listeners, nodes, contexts and images still held after forced collections; pictures on the page whose context the browser took | a build served by `serve-build-output.ts`; `CHROMIUM_PATH` if not `/opt/pw-browsers/chromium` | whether repeated use of a 3D viewer is bounded, before/after a lifecycle change (API sizes under SwiftShader, not driver memory) |
 | `dev-loop-probe.ts` | seconds from starting `vite dev` to a working page, from a reload to a working page, and from saving a file to the change on the page, with the requests and modules each takes; two or more checkouts in turn | one checkout per side, each with its own `bun install`; `.env.placeholder` in the environment; `PLAYWRIGHT_CHROMIUM_EXECUTABLE` in the cloud | whether a change to the module graph helps the developer; the one probe that measures the dev server on purpose: [removable layers](../../pattern-library/architecture-engineering/dependency-analysis/README.md) |
 | `snapshot.ts` | writes the **committed** lab snapshot: client JS, documents, and the transfer of every served class (data, fonts, icons, images, models, Wasm) | a prod `vite build` | bundle and asset regressions, via the gate test |
-| `vely-turn-tap.js` | AI turn milestones for BOTH surfaces — headers, `start`, first text, first paint, `finish`, composer ready, metadata bytes, the server's per-lane pipeline; on `/showcases/desk`, also the approval record: click → server verdict (status, steps run) → the panel's confirmed reload, with the human review gap kept apart | paste into the browser console on `/showcases/ai/chatbot` or `/showcases/desk`; **manual, costs Gemini quota** | where a chatbot turn's seconds go, and how long an approved desk change takes to become visible, before/after a change — see "Paired runs" below |
+| `velo-turn-tap.js` | AI turn milestones for BOTH surfaces — headers, `start`, first text, first paint, `finish`, composer ready, metadata bytes, the server's per-lane pipeline; on `/showcases/desk`, also the approval record: click → server verdict (status, steps run) → the panel's confirmed reload, with the human review gap kept apart | paste into the browser console on `/showcases/ai/chatbot` or `/showcases/desk`; **manual, costs Gemini quota** | where a chatbot turn's seconds go, and how long an approved desk change takes to become visible, before/after a change — see "Paired runs" below |
 
 Budgets live in **`src/lib/server/perf/budgets.json`** — one source of truth, read by
 the app (`/admin/perf`), the gate test, and these scripts (via `jq`).
@@ -90,7 +90,7 @@ shared contracts and cost per call. Its library is installed separately, never w
   `web-vitals`, or add Lighthouse CI.
 - **Embeddings-per-turn** — read the Redis embed counter before/after a chatbot turn; costs
   Gemini free-tier quota (1000/day), so it's manual on purpose. SSE first-token is covered by
-  `vely-turn-tap.js` above (also manual, same reason).
+  `velo-turn-tap.js` above (also manual, same reason).
 
 ## Paired runs (the turn tap)
 

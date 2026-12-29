@@ -130,13 +130,13 @@ Each step lists what to do and what you must see; attest each id in your copy of
 
 | Id | Requirement |
 |---|---|
-| `vely-grounded`, `genui-form`, `deskbot-approve-revert`, `mcp-peer`, `a2a-delegation`, `ag-ui`, `mcp-apps-inspector` | Mandatory |
+| `velo-grounded`, `genui-form`, `deskbot-approve-revert`, `mcp-peer`, `a2a-delegation`, `ag-ui`, `mcp-apps-inspector` | Mandatory |
 | `mcp-apps-hosts`, `webmcp`, `skills-production` | Optional |
 
-1. **`vely-grounded` — AI SDK v7 chatbot turn.** Open the site's assistant (Vely), ask "Which
+1. **`velo-grounded` — AI SDK v7 chatbot turn.** Open the site's assistant (Velo), ask "Which
    pattern handles approvals for AI tool calls?". *Expect* a streamed answer with pattern chips;
    Admin → AI → turns shows the model calls and tool executions, with your provider and model.
-2. **`genui-form` — generative UI in chat.** Ask Vely "Help me scope a new project, ask me the
+2. **`genui-form` — generative UI in chat.** Ask Velo "Help me scope a new project, ask me the
    questions in a form". *Expect* a form surface in the reply. Fill it and press its button →
    one user row "Sent from the view: …" (not the wrapped prompt) and a follow-up answer.
    Reload → the same surface and the same bubble text are restored. Press the same button again

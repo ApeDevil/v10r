@@ -10,14 +10,14 @@ import ChatMessage from './ChatMessage.svelte';
 import { surfaceViewsOf } from './surface-views';
 import { awaitingAnswer, citedCatalogSources, inspectTurnPath, traceOf, turnProgress } from './turn-progress';
 
-// The conversation as the tab's one Vely thread shows it — the messages, the status row
+// The conversation as the tab's one Velo thread shows it — the messages, the status row
 // while an answer is on its way, the sign-in gate, the empty state and the turn's error —
 // with none of the panel around it. The dock (`Chatbot.svelte`) and the chatbot showcase's
 // embedded example both render this over the same singleton; neither owns a second thread.
 interface Props {
 	/** False while the host is hidden (a minimized dock): no auto-scroll work for nothing. */
 	visible?: boolean;
-	/** The user followed one of Vely's same-tab links; the host decides what to do (the dock minimizes). */
+	/** The user followed one of Velo's same-tab links; the host decides what to do (the dock minimizes). */
 	onfollowlink?: () => void;
 	class?: string;
 }
@@ -94,7 +94,7 @@ $effect(() => {
 	}
 });
 
-// Report when the user follows one of Vely's links (same-tab, primary-button, same-origin)
+// Report when the user follows one of Velo's links (same-tab, primary-button, same-origin)
 // so the host can step aside before the destination page renders. Fired synchronously
 // BEFORE navigation; we do NOT preventDefault — SvelteKit's <a> nav proceeds. Attached
 // as a real listener (not an inline handler) to keep the messages container a plain,

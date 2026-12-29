@@ -38,7 +38,7 @@ const isDesktop = new MediaQuery('(min-width: 768px)', true);
 
 const isLoading = $derived(session.isStreaming);
 
-// Site-awareness disclosure: the human label of the page Vely is currently aware of.
+// Site-awareness disclosure: the human label of the page Velo is currently aware of.
 // Null on private/unknown routes → the chip hides (the honest "not reading this page" signal).
 // Live present-tense: reflects the CURRENT route, so it reads as the antecedent of "this".
 const pageLabel = $derived(resolveRouteLabel(siteAwareRouteKey(page.route.id, page.params.slug)));
@@ -138,7 +138,7 @@ function submitMessage() {
 <aside
 	bind:this={panelEl}
 	role="complementary"
-	aria-label="Vely assistant"
+	aria-label="Velo assistant"
 	{...s.attrs}
 	class={cn(
 		'fixed z-panel text-fg',
@@ -159,7 +159,7 @@ function submitMessage() {
 	     fleeting or purely visual indicators as insufficient. -->
 	<div class="flex items-center justify-between border-b border-border px-4 py-3">
 		<p class="text-fluid-base text-fg">
-			<span class="font-semibold">Vely</span> <span class="font-light text-muted">{m.ai_disclosure_badge()}</span>
+			<span class="font-semibold">Velo</span> <span class="font-light text-muted">{m.ai_disclosure_badge()}</span>
 		</p>
 		<div class="flex items-center gap-1">
 			<IconButton
@@ -249,7 +249,7 @@ function submitMessage() {
 			</div>
 		{/if}
 
-		<!-- Minimize when the user follows one of Vely's links so the destination
+		<!-- Minimize when the user follows one of Velo's links so the destination
 		     page renders unobstructed (the thread reports the click before navigation). -->
 		<div class="flex flex-1 flex-col overflow-hidden">
 			<ChatThread visible={session.phase === 'open'} onfollowlink={() => session.minimize()} />
@@ -262,7 +262,7 @@ function submitMessage() {
 				<div class="flex items-center gap-1.5 border-t border-border px-4 py-1.5 text-fluid-xs">
 					<span class="i-lucide-lock h-3 w-3 shrink-0 text-muted" aria-hidden="true"></span>
 					<a
-						id="vely-signin-hint"
+						id="velo-signin-hint"
 						href={loginHref}
 						onclick={() => session.markReopenIntent()}
 						class="py-1 text-fg underline"
@@ -270,13 +270,13 @@ function submitMessage() {
 						{m.ai_chat_signin_hint()}
 					</a>
 				</div>
-				<!-- Site-awareness disclosure chip: names the page Vely is aware of, directly above
+				<!-- Site-awareness disclosure chip: names the page Velo is aware of, directly above
 			     where the user types "this". Present ⟺ a route is sent this turn. Hidden on
 			     private/unknown routes. See docs/blueprint/ai/site-awareness.md. -->
 			{:else if pageLabel}
 				<div
 					class="flex items-center gap-1.5 border-t border-border px-4 py-1.5 text-fluid-xs text-muted"
-					data-testid="vely-page-context"
+					data-testid="velo-page-context"
 				>
 					<span class="i-lucide-map-pin h-3 w-3 shrink-0" aria-hidden="true"></span>
 					<span class="truncate">{m.ai_chat_page_context({ pageLabel })}</span>
@@ -287,7 +287,7 @@ function submitMessage() {
 				bind:value={inputValue}
 				loading={isLoading}
 				signedOut={gated}
-				signedOutHintId="vely-signin-hint"
+				signedOutHintId="velo-signin-hint"
 				onsubmit={submitMessage}
 				onstop={() => session.stop()}
 			/>

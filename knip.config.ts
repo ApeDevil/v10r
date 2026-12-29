@@ -78,7 +78,7 @@ const config: KnipConfig = {
 		'scripts/perf/motion-work/mount-page.ts',
 		'scripts/perf/readiness-probe.ts',
 		'scripts/perf/spatial-render-probe.ts',
-		'scripts/perf/vely-turn-tap.js',
+		'scripts/perf/velo-turn-tap.js',
 		'scripts/workspace/folder-access/{probe.ts,page.js}',
 		'scripts/workspace/folder-saves/{probe,page}.ts',
 		'scripts/perf/workspace-indexing-probe.ts',

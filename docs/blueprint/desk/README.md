@@ -40,14 +40,14 @@ Every panel's code except the record panel's arrives with the page. A measured a
 
 ### Focus Architecture
 
-Exactly one focused panel per dock instance, on every surface. Menus, Vely's page context, and the mobile visible panel all derive from it — none of them holds its own copy.
+Exactly one focused panel per dock instance, on every surface. Menus, Velo's page context, and the mobile visible panel all derive from it — none of them holds its own copy.
 
 - **Total derivation** (`dock.state.svelte.ts`): the stored `focusedLeafId` resolves to a leaf if it still exists and holds tabs; otherwise focus falls back to the first non-empty leaf. `focusedPanelId` is always the focused leaf's `activeTab`. There is no "nothing focused" state while any panel is open.
 - **Single writer**: all activation paths go through `focusPanel(dock, panelId)` (`panel-actions.ts`) — tab clicks, mobile tab strip, drawer rows, AI effects, `?open=`/`?panel=` deep links. It activates the tab *and* focuses the leaf, idempotently.
 - **`focusSeq`** — a monotonic counter bumped on every `setFocusedLeaf` call, repeats included. Overlays (panels drawer, commands sheet) auto-close by watching it, so "AI focused the already-visible panel" still dismisses the drawer.
 - **Persistence**: `focusedLeafId` is an optional field of `DockLayoutState`, saved to localStorage and the workspace DB lane. **Invariant: every `DockLayoutState` field must exist in `DockLayoutStateSchema` (`#lib/server/desk/schemas.ts`) in the same commit** — valibot strips unknown keys silently, and `schemas.parity.test.ts` gates this.
 - **Page exit**: browser writes wait 300 ms; `pagehide` delivers a waiting one at once, so the last arrangement survives (`deferred-write.ts`). It leaves a key alone that Reset or a sign-out cleared meanwhile. A signed-in workspace is sent only when the server lacks its layout.
-- **Registries are followers**: the panel-menus registry (`panel-menus.state.svelte.ts`, context-scoped per DockLayout — never module-level) and Vely's desk context both receive focus via follower effects in `DockLayout`; panels register under their **instance id** (`panelId` prop), not their type.
+- **Registries are followers**: the panel-menus registry (`panel-menus.state.svelte.ts`, context-scoped per DockLayout — never module-level) and Velo's desk context both receive focus via follower effects in `DockLayout`; panels register under their **instance id** (`panelId` prop), not their type.
 
 ### Desk Effect Contract
 
@@ -180,7 +180,7 @@ Virtual root nodes (`blog/`, `assets/`, `images/`, `data/`) are created by the a
   compose-menus.ts / view-menu.ts   # composePanelMenus() + buildViewMenu() shared desktop/mobile
   dock-mobile.state.svelte.ts       # Mobile surface discriminator ('panels'|'commands'|null)
   desk-bus.svelte.ts                # DeskBus with DeskEvents interface
-  desk-context.state.svelte.ts      # Vely page-context bridge (+ .pure.ts testable half)
+  desk-context.state.svelte.ts      # Velo page-context bridge (+ .pure.ts testable half)
   dispatch-desk-effect.ts           # AI effect dispatcher over the EffectActions facade
   io-log.state.svelte.ts            # I/O Log panel state (AI effect audit trail)
   workspace.state.svelte.ts         # Named workspaces (DB lane) + capture/switch

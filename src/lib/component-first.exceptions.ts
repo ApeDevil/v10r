@@ -130,7 +130,7 @@ export const COMPONENT_FIRST_EXCEPTIONS: Record<string, ControlDisposition> = {
 	'src/lib/components/desk/panels/spreadsheet/SpreadsheetGrid.svelte::textarea::108602ae': DESK,
 	'src/lib/components/shell/SidebarAction.svelte::button::d77a858c': {
 		disposition: 'specialized',
-		why: "SidebarAction defines the sidebar's dual-mode action button (rail icon, expanded row); Search, Vely, Theme and Shuffle render through it.",
+		why: "SidebarAction defines the sidebar's dual-mode action button (rail icon, expanded row); Search, Velo, Theme and Shuffle render through it.",
 	},
 	'src/lib/components/shell/UserMenu.svelte::button::7a15a297': {
 		disposition: 'specialized',

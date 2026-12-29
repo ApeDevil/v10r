@@ -81,7 +81,7 @@
 	--safe-bottom: env(safe-area-inset-bottom, 0px);
 
 	/* Floating-control slots (bottom-right corner) — the ONE coordinate table
-	   for every occupant: SidebarFab (row 1, corner), VelyMinimizedBubble
+	   for every occupant: SidebarFab (row 1, corner), VeloMinimizedBubble
 	   (row 2), desk mobile controls (row 1, left of the corner FAB).
 	   Occupants read slots; none hardcode offsets. Every occupant is
 	   position: fixed (same origin — the viewport) and --fab-size tall;

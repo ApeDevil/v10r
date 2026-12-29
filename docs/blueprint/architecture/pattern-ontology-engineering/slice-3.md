@@ -230,7 +230,7 @@ reachability, condition states, assumptions, need resolution, invariant inherita
 adoption order. `graphOf(registry)` caches one graph per registry object.
 
 Replaced: `topoSort` (schema), `adoptionNeeds` (infrastructure-needs), the plan's own closure (query), the
-explorer's BFS, the page generator's "Depends on" section, the skills generator's dependency graph, Vely's
+explorer's BFS, the page generator's "Depends on" section, the skills generator's dependency graph, Velo's
 need summary, the showcase DAG's edges. `infrastructure-needs.ts` keeps only display (labels, target fitness).
 `pattern-graph.gate.test.ts` fails on a retired walker in live code, on a new file reading relationship
 fields outside the listed display readers, and on a display reader that follows a relationship to read the

@@ -94,7 +94,7 @@ const sibling = localizeHref('/showcases/ai/deskbot');
 		<ReferenceSection id="spine" title={m.showcase_ai_sec_spine()}>
 			<dl class="facts">
 				<div><dt>{m.showcase_ai_fact_route()}</dt><dd><code>POST /api/ai/chatbot</code></dd></div>
-				<div><dt>{m.showcase_ai_fact_client()}</dt><dd><code>Chatbot.svelte</code> · Vely</dd></div>
+				<div><dt>{m.showcase_ai_fact_client()}</dt><dd><code>Chatbot.svelte</code> · Velo</dd></div>
 				<div><dt>{m.showcase_ai_fact_mode()}</dt><dd>{m.showcase_ai_fact_mode_chatbot()}</dd></div>
 			</dl>
 			<SurfaceFlow surface="chatbot" statuses={spine} />

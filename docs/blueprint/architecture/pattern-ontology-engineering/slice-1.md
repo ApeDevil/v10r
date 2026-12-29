@@ -33,7 +33,7 @@ Slices 3–4 and are measured against this baseline, so the step metrics below a
 | `pattern-library/registry-digest.ts` | Content digest |
 | `pattern-library/validate.ts` | Needs-evidence gate, node-kind gate, title gate |
 | `pattern-library/query.ts` | Card, rows, step verdicts and the plan's infrastructure section print needs by level |
-| `dependency-explorer.ts`, MCP Apps explorer view, docs pages (`render.ts`), Agent Skills, Vely `search_pattern_library`, `server-info` | Same needs text, digest instead of version |
+| `dependency-explorer.ts`, MCP Apps explorer view, docs pages (`render.ts`), Agent Skills, Velo `search_pattern_library`, `server-info` | Same needs text, digest instead of version |
 | `src/lib/architecture-engineering/vocabulary.ts`, `compare.ts`, Studio engineer page | Node-kind `requires` → `needs` in the need vocabulary |
 | `scripts/patterns/composition-bench.ts`, `pattern-library/bench/composition-*.json` | `bun run patterns:bench [--write F] [--compare F]` |
 
@@ -250,7 +250,7 @@ nothing a search found before is lost. Allow-listed numerals: `N+1`, `3D`, `OAut
 | `ai-surfaces` | AI surfaces (chatbot vs deskbot split over one guard) | AI surfaces | deskbot split over one guard |
 | `deskbot-approval-gate` | Deskbot approval gate (proposal → approve, plan-gated mutation) | Deskbot approval gate | proposal → approve; plan-gated mutation |
 | `retrieval-endpoints` | Retrieval ingest/search endpoints (one ingest door, /api/retrieval/*) | Retrieval ingest/search endpoints | one ingest door; /api/retrieval/* |
-| `ai-chat-assistant` | Chat assistant "Vely" (orchestrator, streaming) | Chat assistant | — |
+| `ai-chat-assistant` | Chat assistant "Velo" (orchestrator, streaming) | Chat assistant | — |
 | `ai-provider-routing` | Provider registry & routing (chat/tools/vision + circuit breaker) | Provider registry & routing | chat/tools/vision |
 | `ai-site-awareness` | Chatbot site awareness (page context) | Chatbot site awareness | — |
 | `ai-graph-rag` | Graph RAG pipeline (three tiers, RRF fusion) | Graph RAG pipeline | three tiers |

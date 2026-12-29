@@ -41,7 +41,7 @@ const BROWSE_TOKENS = new Set(['*', 'all', '_', 'list', 'everything', '.*', '%']
 const PAGES_BASE = '/docs/pattern-library';
 
 /**
- * One registry record as Vely reads it — the same canonical facts the Pattern MCP prints: its
+ * One registry record as Velo reads it — the same canonical facts the Pattern MCP prints: its
  * kind (a pattern is implemented, a workflow performed, a principle applied), typed
  * relationships, needs by level, and, for a search hit, which evidence matched (a record that
  * names or declares the capability owns it; a keyword or description match is only related).
