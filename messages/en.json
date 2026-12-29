@@ -6912,5 +6912,53 @@
 	"showcase_allowances_sample_packing": "Tent, lamp, two blankets.",
 	"showcase_allowances_sample_route": "From the station along the river to the tent site.",
 	"showcase_allowances_sample_costs": "what,amount\ntrain,24\nfood,30\n",
-	"workspace_local_remember_no": "Do not remember it"
+	"workspace_local_remember_no": "Do not remember it",
+	"tribe_rating_title": "Ratings",
+	"tribe_rating_none": "No ratings yet. Yours can be the first.",
+	"tribe_rating_average": "{average} out of {max}",
+	"tribe_rating_count": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} rating",
+				"countPlural=other": "{count} ratings"
+			}
+		}
+	],
+	"tribe_rating_stars": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} star",
+				"countPlural=other": "{count} stars"
+			}
+		}
+	],
+	"tribe_rating_rate": "Rate",
+	"tribe_rating_change": "Your rating: {stars}. Change",
+	"tribe_rating_sign_in": "Sign in to rate",
+	"tribe_rating_legend": "Your stars",
+	"tribe_rating_choose": "Choose one to five stars.",
+	"tribe_rating_critique_label": "Critique or praise (optional)",
+	"tribe_rating_critique_hint": "Everyone can read it, with your name. Up to {max} characters.",
+	"tribe_rating_critique_too_long": "Shorten it to {max} characters.",
+	"tribe_rating_words_locked": "Your critique was hidden or removed, so its words cannot be changed. You can still change your stars or withdraw your rating.",
+	"tribe_rating_save": "Save rating",
+	"tribe_rating_withdraw": "Withdraw rating",
+	"tribe_rating_cancel": "Cancel",
+	"tribe_rating_saved": "Your rating is saved.",
+	"tribe_rating_withdrawn": "Your rating is withdrawn.",
+	"tribe_rating_too_many": "Too many changes in a short time. Wait a moment and try again.",
+	"tribe_rating_signed_out": "You are signed out. Sign in again to rate.",
+	"tribe_rating_failed": "That did not work. What you wrote is still here; try again.",
+	"tribe_rating_critiques": "Critiques",
+	"tribe_rating_no_critiques": "Nobody has added words to their stars yet.",
+	"tribe_rating_more": "More critiques",
+	"tribe_rating_own": "You",
+	"tribe_rating_hidden": "Hidden: only you can read this critique.",
+	"tribe_rating_removed": "Removed: the words of this critique are gone.",
+	"tribe_rating_read_failed": "The critiques could not be loaded.",
+	"tribe_rating_retry": "Try again"
 }

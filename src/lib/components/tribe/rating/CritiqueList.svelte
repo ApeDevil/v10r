@@ -1,0 +1,37 @@
+<script lang="ts">
+import { Badge } from '#lib/components/primitives/index.ts';
+import { formatDate } from '#lib/i18n/index.ts';
+import * as m from '#lib/paraglide/messages.js';
+import { getLocale } from '#lib/paraglide/runtime.js';
+import type { PublicCritique } from '#lib/tribe/rating.ts';
+import StarRow from './StarRow.svelte';
+
+let { critiques }: { critiques: PublicCritique[] } = $props();
+</script>
+
+<ul class="m-0 flex list-none flex-col gap-4 p-0" aria-label={m.tribe_rating_critiques()}>
+	{#each critiques as { ratingId, authorName, isOwn, stars, critique, status, updatedAt } (ratingId)}
+		<li class="flex flex-col gap-1">
+			<div class="flex flex-wrap items-center gap-2 text-fluid-sm">
+				<strong>{authorName}</strong>
+				{#if isOwn}<Badge variant="secondary">{m.tribe_rating_own()}</Badge>{/if}
+				<StarRow {stars} />
+				<span class="sr-only">{m.tribe_rating_stars({ count: stars })}</span>
+				<time class="text-muted" datetime={updatedAt}>{formatDate(new Date(updatedAt), getLocale())}</time>
+			</div>
+			{#if status !== 'visible'}
+				<p class="m-0 text-fluid-xs text-muted">
+					{status === 'hidden' ? m.tribe_rating_hidden() : m.tribe_rating_removed()}
+				</p>
+			{/if}
+			{#if critique}<p class="words m-0 text-fluid-sm">{critique}</p>{/if}
+		</li>
+	{/each}
+</ul>
+
+<style>
+	.words {
+		white-space: pre-line;
+		overflow-wrap: anywhere;
+	}
+</style>

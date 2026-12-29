@@ -6912,5 +6912,53 @@
 	"showcase_allowances_sample_packing": "Zelt, Lampe, zwei Decken.",
 	"showcase_allowances_sample_route": "Vom Bahnhof am Fluss entlang zum Zeltplatz.",
 	"showcase_allowances_sample_costs": "was,Betrag\nBahn,24\nEssen,30\n",
-	"workspace_local_remember_no": "Nicht merken"
+	"workspace_local_remember_no": "Nicht merken",
+	"tribe_rating_title": "Bewertungen",
+	"tribe_rating_none": "Noch keine Bewertungen. Deine kann die erste sein.",
+	"tribe_rating_average": "{average} von {max}",
+	"tribe_rating_count": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} Bewertung",
+				"countPlural=other": "{count} Bewertungen"
+			}
+		}
+	],
+	"tribe_rating_stars": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} Stern",
+				"countPlural=other": "{count} Sterne"
+			}
+		}
+	],
+	"tribe_rating_rate": "Bewerten",
+	"tribe_rating_change": "Deine Bewertung: {stars}. Ändern",
+	"tribe_rating_sign_in": "Zum Bewerten anmelden",
+	"tribe_rating_legend": "Deine Sterne",
+	"tribe_rating_choose": "Wähle einen bis fünf Sterne.",
+	"tribe_rating_critique_label": "Kritik oder Lob (freiwillig)",
+	"tribe_rating_critique_hint": "Alle können es lesen, mit deinem Namen. Bis zu {max} Zeichen.",
+	"tribe_rating_critique_too_long": "Kürze den Text auf {max} Zeichen.",
+	"tribe_rating_words_locked": "Deine Kritik wurde ausgeblendet oder entfernt, deshalb lässt sich ihr Text nicht ändern. Deine Sterne kannst du weiterhin ändern oder deine Bewertung zurückziehen.",
+	"tribe_rating_save": "Bewertung speichern",
+	"tribe_rating_withdraw": "Bewertung zurückziehen",
+	"tribe_rating_cancel": "Abbrechen",
+	"tribe_rating_saved": "Deine Bewertung ist gespeichert.",
+	"tribe_rating_withdrawn": "Deine Bewertung ist zurückgezogen.",
+	"tribe_rating_too_many": "Zu viele Änderungen in kurzer Zeit. Warte einen Moment und versuche es erneut.",
+	"tribe_rating_signed_out": "Du bist abgemeldet. Melde dich zum Bewerten wieder an.",
+	"tribe_rating_failed": "Das hat nicht geklappt. Dein Text ist noch da; versuche es erneut.",
+	"tribe_rating_critiques": "Kritiken",
+	"tribe_rating_no_critiques": "Noch hat niemand Worte zu den Sternen geschrieben.",
+	"tribe_rating_more": "Weitere Kritiken",
+	"tribe_rating_own": "Du",
+	"tribe_rating_hidden": "Ausgeblendet: Nur du kannst diese Kritik lesen.",
+	"tribe_rating_removed": "Entfernt: Der Text dieser Kritik ist gelöscht.",
+	"tribe_rating_read_failed": "Die Kritiken konnten nicht geladen werden.",
+	"tribe_rating_retry": "Erneut versuchen"
 }

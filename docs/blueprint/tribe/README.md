@@ -91,6 +91,24 @@ No piece edits a line another piece edits.
 
 An action without a control is simply absent, so each works without the others.
 
+## Ratings
+
+`src/lib/server/tribe/rating/` changes a rating and the tribe's `rating_count` and `rating_total` in
+one transaction, under the row lock of rule 2. The average is `averageStars` of those two numbers, so
+a read never touches the rating rows. `rating-totals.postgres.test.ts` runs ratings, changes,
+withdrawals and an account erasure at once and compares the totals with the rows; a control without
+the lock drifts.
+
+| Request | Effect |
+|---|---|
+| `PUT` | The whole rating as sent: without a critique, a stored one is cleared. Sending the same again writes nothing |
+| `PUT` for a hidden or removed critique | The stars change and count, the words and their state stay; other words are refused (409 `critique_moderated`) |
+| `DELETE` | Deletes the rating with its critique, its reports and decisions. The person stays a member. Nothing to withdraw is not an error |
+
+Only a first critique moves `last_activity_at`; stars alone do not. The critique list is newest first,
+one keyset page at a time, and holds visible critiques. A signed-in reader finds their own in front of
+the first page, also when it is hidden or removed.
+
 ## Moderation
 
 A report names the seed, a post or a critique; one person reports one thing once. A decision is a
@@ -110,6 +128,8 @@ post and rating rows refuse a plain delete of the account, because that would le
 ## Known limits
 
 - An author who deletes a reported post takes its words with them. The report stays.
+- Withdrawing a rating takes the reports and decisions about its critique with it, because they point
+  at the row; the person can then write a new critique.
 - My tribes sorts one person's own memberships in memory; the index finds them by person.
 - A follower gets one notice until the next visit (`notice_sent_at`), not one per post.
 
