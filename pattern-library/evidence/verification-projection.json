@@ -5,20 +5,20 @@
 	"summary": {
 		"maturity": {
 			"planned": 5,
-			"implemented": 11,
-			"demonstrated": 176,
+			"implemented": 10,
+			"demonstrated": 177,
 			"proven": 6
 		},
 		"health": {
 			"not-run": 5,
-			"stale": 36,
+			"stale": 20,
 			"unscoped": 9,
 			"unverified-showcase": 174
 		},
 		"invariants": {
-			"verified": 133,
-			"partial": 312,
-			"unverified": 79,
+			"verified": 132,
+			"partial": 316,
+			"unverified": 76,
 			"failing": 0
 		}
 	},
@@ -4632,20 +4632,24 @@
 			]
 		},
 		"translated-messages": {
-			"maturity": "implemented",
-			"reason": "code exists; no applicable evidence with a stated scope",
+			"maturity": "demonstrated",
+			"reason": "shown working; 1 of 3 invariants not verified",
 			"invariants": [
 				{
 					"invariant": "translated-messages#every-plural-form",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "verified",
+					"by": [
+						"translated-messages/plural-forms"
+					]
 				},
 				{
 					"invariant": "translated-messages#no-foreign-syntax",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "verified",
+					"by": [
+						"translated-messages/plural-forms"
+					]
 				},
 				{
 					"invariant": "translated-messages#locale-is-passed",
@@ -4655,11 +4659,6 @@
 				}
 			],
 			"health": [
-				{
-					"evidence": "translated-messages/plural-forms",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
 				{
 					"evidence": "translated-messages/showcase-showcases-i18n",
 					"state": "unverified-showcase",
@@ -4681,12 +4680,17 @@
 				{
 					"evidence": "translated-messages/plural-forms",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "verifies",
+					"counts": true,
 					"result": "passed",
-					"verifies": [],
+					"verifies": [
+						"translated-messages#every-plural-form",
+						"translated-messages#no-foreign-syntax"
+					],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				}
 			]
@@ -12291,8 +12295,8 @@
 			]
 		},
 		"desk-workspace": {
-			"maturity": "implemented",
-			"reason": "code exists; no applicable evidence with a stated scope",
+			"maturity": "demonstrated",
+			"reason": "shown working; 6 of 6 invariants not verified",
 			"invariants": [
 				{
 					"invariant": "desk-workspace#desktop-tree-persisted",
@@ -12303,60 +12307,52 @@
 				{
 					"invariant": "desk-workspace#one-focused-panel",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"desk-workspace/focus-derivation"
+					],
+					"gap": "Asserts one derived focused panel per createDockState instance and focus moves for addPanel/ensurePanelType/focusPanel/openOrCycle; that menus, AI page context and the mobile visible panel derive from it, and that every activation path goes through focusPanel(), are not asserted."
 				},
 				{
 					"invariant": "desk-workspace#schema-field-parity",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"desk-workspace/schema-parity"
+					],
+					"gap": "Compares top-level keys of one fixture typed Required<DockLayoutState> (so a new optional field forces a typecheck error first); nested fields of PanelDefinition and LayoutNode (e.g. indicator, meta, sizes) are not round-tripped, and \"same commit\" is enforced only as far as the gate runs on that commit."
 				},
 				{
 					"invariant": "desk-workspace#no-module-state",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"desk-workspace/menu-registry-isolation",
+						"desk-workspace/mobile-surface-isolation"
+					],
+					"gap": "asserts separate registries for panel menus only; other per-dock state and the context wiring are not asserted; asserts separate mobile surface state for two instances; the context wiring is not asserted"
 				},
 				{
 					"invariant": "desk-workspace#same-menu-array",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"desk-workspace/menu-composition"
+					],
+					"gap": "The composer: same items, order and effect with registered menus, siblings and help. Nothing is rendered."
 				},
 				{
 					"invariant": "desk-workspace#effect-leaves-visible",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"desk-workspace/focus-seq",
+						"desk-workspace/effect-on-real-dock"
+					],
+					"gap": "Asserts only that focusSeq bumps on setFocusedLeaf; no test runs a desk effect and checks that an overlay auto-closes and the panel is left visible.; asserts the focused panel in the dock; that a phone overlay closes is not run"
 				}
 			],
 			"health": [
-				{
-					"evidence": "desk-workspace/focus-derivation",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "desk-workspace/focus-seq",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "desk-workspace/dock-algebra",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "desk-workspace/schema-parity",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "desk-workspace/menu-composition",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
 				{
 					"evidence": "desk-workspace/menu-parity",
 					"state": "stale",
@@ -12364,31 +12360,6 @@
 				},
 				{
 					"evidence": "desk-workspace/ui-showcases",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "desk-workspace/panel-conservation",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "desk-workspace/layout-restore",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "desk-workspace/menu-registry-isolation",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "desk-workspace/mobile-surface-isolation",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "desk-workspace/effect-on-real-dock",
 					"state": "stale",
 					"detail": "the files, packages or declaration it verified changed since it ran"
 				},
@@ -12417,56 +12388,74 @@
 				{
 					"evidence": "desk-workspace/focus-derivation",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"desk-workspace#one-focused-panel"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "desk-workspace/focus-seq",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"desk-workspace#effect-leaves-visible"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "desk-workspace/dock-algebra",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "desk-workspace/schema-parity",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"desk-workspace#schema-field-parity"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "desk-workspace/menu-composition",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"desk-workspace#same-menu-array"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
@@ -12520,56 +12509,72 @@
 				{
 					"evidence": "desk-workspace/panel-conservation",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "desk-workspace/layout-restore",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "desk-workspace/menu-registry-isolation",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"desk-workspace#no-module-state"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "desk-workspace/mobile-surface-isolation",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"desk-workspace#no-module-state"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "desk-workspace/effect-on-real-dock",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"desk-workspace#effect-leaves-visible"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
@@ -12597,30 +12602,10 @@
 			]
 		},
 		"desk-spreadsheet-panel": {
-			"maturity": "implemented",
-			"reason": "code exists; no applicable evidence with a stated scope",
+			"maturity": "demonstrated",
+			"reason": "shown working by applicable evidence; it declares no invariant, so it cannot be proven",
 			"invariants": [],
 			"health": [
-				{
-					"evidence": "desk-spreadsheet-panel/cell-derivation",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "desk-spreadsheet-panel/ai-write-path",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "desk-spreadsheet-panel/formula-evaluator",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "desk-spreadsheet-panel/sheet-state",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
 				{
 					"evidence": "desk-spreadsheet-panel/showcase-showcases-desk",
 					"state": "unverified-showcase",
@@ -12631,23 +12616,28 @@
 				{
 					"evidence": "desk-spreadsheet-panel/cell-derivation",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "desk-spreadsheet-panel/ai-write-path",
 					"kind": "db-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node",
+						"pglite"
+					],
 					"unobserved": []
 				},
 				{
@@ -12664,23 +12654,27 @@
 				{
 					"evidence": "desk-spreadsheet-panel/formula-evaluator",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "desk-spreadsheet-panel/sheet-state",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				}
 			]
@@ -14533,17 +14527,14 @@
 			]
 		},
 		"heavy-dependency-quarantine": {
-			"maturity": "demonstrated",
-			"reason": "shown working; 3 of 3 invariants not verified",
+			"maturity": "implemented",
+			"reason": "code exists; no applicable evidence with a stated scope",
 			"invariants": [
 				{
 					"invariant": "heavy-dependency-quarantine#heavy-off-shared-baseline",
 					"inherited": false,
-					"status": "partial",
-					"by": [
-						"heavy-dependency-quarantine/baseline-ratchet-gate"
-					],
-					"gap": "baseline_js_kb in the committed snapshot must stay under its ceiling; growth inside the headroom passes, the snapshot is not rebuilt by the test, and \"justification\" is review-only"
+					"status": "unverified",
+					"by": []
 				},
 				{
 					"invariant": "heavy-dependency-quarantine#browser-only-off-ssr",
@@ -14554,14 +14545,16 @@
 				{
 					"invariant": "heavy-dependency-quarantine#review-other-routes-weight",
 					"inherited": false,
-					"status": "partial",
-					"by": [
-						"heavy-dependency-quarantine/baseline-ratchet-gate"
-					],
-					"gap": "baseline_js_kb is one of the ratcheted metrics; route_js_kb is ratcheted too, and no assertion frames the review question"
+					"status": "unverified",
+					"by": []
 				}
 			],
 			"health": [
+				{
+					"evidence": "heavy-dependency-quarantine/baseline-ratchet-gate",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
 				{
 					"evidence": "heavy-dependency-quarantine/showcase-showcases-observability-budgets",
 					"state": "unverified-showcase",
@@ -14572,17 +14565,12 @@
 				{
 					"evidence": "heavy-dependency-quarantine/baseline-ratchet-gate",
 					"kind": "unit-test",
-					"decision": "partially-verifies",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
 					"verifies": [],
-					"partial": [
-						"heavy-dependency-quarantine#heavy-off-shared-baseline",
-						"heavy-dependency-quarantine#review-other-routes-weight"
-					],
-					"observed": [
-						"node"
-					],
+					"partial": [],
+					"observed": [],
 					"unobserved": []
 				},
 				{
@@ -16271,16 +16259,14 @@
 			]
 		},
 		"performance-budget-ratchet": {
-			"maturity": "demonstrated",
-			"reason": "shown working; 5 of 7 invariants not verified",
+			"maturity": "implemented",
+			"reason": "code exists; no applicable evidence with a stated scope",
 			"invariants": [
 				{
 					"invariant": "performance-budget-ratchet#targets-distinct-from-gates",
 					"inherited": false,
-					"status": "verified",
-					"by": [
-						"performance-budget-ratchet/snapshot-ratchet-gate"
-					]
+					"status": "unverified",
+					"by": []
 				},
 				{
 					"invariant": "performance-budget-ratchet#ratchets-move-down",
@@ -16291,12 +16277,8 @@
 				{
 					"invariant": "performance-budget-ratchet#dev-lab-field-separate",
 					"inherited": false,
-					"status": "partial",
-					"by": [
-						"performance-budget-ratchet/snapshot-ratchet-gate",
-						"performance-budget-ratchet/budgets-unit"
-					],
-					"gap": "asserts the committed snapshot is production and a development one is not scoreable; mixing with field data is covered by budget kinds in budgets.test.ts; asserts each budget has kind lab or field and lab/field TTFB budgets are distinct; dev-mode measurements are not addressed here"
+					"status": "unverified",
+					"by": []
 				},
 				{
 					"invariant": "performance-budget-ratchet#only-deterministic-ratcheted",
@@ -16307,11 +16289,8 @@
 				{
 					"invariant": "performance-budget-ratchet#non-production-refused",
 					"inherited": false,
-					"status": "partial",
-					"by": [
-						"performance-budget-ratchet/snapshot-ratchet-gate"
-					],
-					"gap": "isScoreable refuses a development snapshot and the gate requires it for the committed one; scoreSnapshot itself scores what it is given"
+					"status": "unverified",
+					"by": []
 				},
 				{
 					"invariant": "performance-budget-ratchet#route-scores-full-chain",
@@ -16322,13 +16301,26 @@
 				{
 					"invariant": "performance-budget-ratchet#one-measuring-tool",
 					"inherited": false,
-					"status": "verified",
-					"by": [
-						"performance-budget-ratchet/snapshot-ratchet-gate"
-					]
+					"status": "unverified",
+					"by": []
 				}
 			],
 			"health": [
+				{
+					"evidence": "performance-budget-ratchet/snapshot-ratchet-gate",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
+				{
+					"evidence": "performance-budget-ratchet/budgets-unit",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
+				{
+					"evidence": "performance-budget-ratchet/held-results",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
 				{
 					"evidence": "performance-budget-ratchet/showcase-showcases-observability-budgets",
 					"state": "unverified-showcase",
@@ -16344,49 +16336,34 @@
 				{
 					"evidence": "performance-budget-ratchet/snapshot-ratchet-gate",
 					"kind": "unit-test",
-					"decision": "verifies",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
-					"verifies": [
-						"performance-budget-ratchet#targets-distinct-from-gates",
-						"performance-budget-ratchet#one-measuring-tool"
-					],
-					"partial": [
-						"performance-budget-ratchet#dev-lab-field-separate",
-						"performance-budget-ratchet#non-production-refused"
-					],
-					"observed": [
-						"node"
-					],
+					"verifies": [],
+					"partial": [],
+					"observed": [],
 					"unobserved": []
 				},
 				{
 					"evidence": "performance-budget-ratchet/budgets-unit",
 					"kind": "unit-test",
-					"decision": "partially-verifies",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
 					"verifies": [],
-					"partial": [
-						"performance-budget-ratchet#dev-lab-field-separate",
-						"performance-budget-ratchet#one-measuring-tool"
-					],
-					"observed": [
-						"node"
-					],
+					"partial": [],
+					"observed": [],
 					"unobserved": []
 				},
 				{
 					"evidence": "performance-budget-ratchet/held-results",
 					"kind": "unit-test",
-					"decision": "supports-claims",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [
-						"node"
-					],
+					"observed": [],
 					"unobserved": []
 				},
 				{
@@ -17323,26 +17300,37 @@
 			"evidence": []
 		},
 		"derivation-key": {
-			"maturity": "implemented",
-			"reason": "code exists; no applicable evidence with a stated scope",
+			"maturity": "demonstrated",
+			"reason": "shown working; 5 of 5 invariants not verified",
 			"invariants": [
 				{
 					"invariant": "derivation-key#inputs-declared",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"derivation-key/derivation-key-fn",
+						"derivation-key/chunker-fingerprint",
+						"derivation-key/ingest-transform-pin"
+					],
+					"gap": "Shows the key reacts to the transform version and to every input passed; it cannot show that every output-affecting input is passed.; Pins one transform (the chunker) on one fixture and one option set to its version; the embedder and other ingest inputs are not covered.; Pins the 50-paragraph cap and the prefix to the ingest transform version; other ingest behaviour is not pinned."
 				},
 				{
 					"invariant": "derivation-key#key-with-output",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"derivation-key/docs-corpus-commit"
+					],
+					"gap": "Docs lane: key, chunks and retirement commit or roll back together."
 				},
 				{
 					"invariant": "derivation-key#missing-means-stale",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"derivation-key/ingest-transform-pin"
+					],
+					"gap": "derivationDecision answers derive for a null key."
 				},
 				{
 					"invariant": "derivation-key#one-input-builder",
@@ -17353,107 +17341,106 @@
 				{
 					"invariant": "derivation-key#success-only-key",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"derivation-key/deskbot-sync",
+						"derivation-key/docs-corpus-commit"
+					],
+					"gap": "Asserts that for a copy with status error the prior key passed to ingestIfChanged is null and markDocumentCurrent is not called; only the desk lane, with ingestIfChanged mocked, and not the docs ingest lane.; Docs lane: a failed store leaves no keyed row and keeps the prior copy."
 				}
 			],
-			"health": [
-				{
-					"evidence": "derivation-key/derivation-key-fn",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "derivation-key/chunker-fingerprint",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "derivation-key/chunker-behaviour",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "derivation-key/deskbot-sync",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "derivation-key/docs-corpus-commit",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "derivation-key/ingest-transform-pin",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				}
-			],
+			"health": [],
 			"evidence": [
 				{
 					"evidence": "derivation-key/derivation-key-fn",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"derivation-key#inputs-declared"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "derivation-key/chunker-fingerprint",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"derivation-key#inputs-declared"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "derivation-key/chunker-behaviour",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "derivation-key/deskbot-sync",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"derivation-key#success-only-key"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "derivation-key/docs-corpus-commit",
 					"kind": "db-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"derivation-key#key-with-output",
+						"derivation-key#success-only-key"
+					],
+					"observed": [
+						"node",
+						"pglite"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "derivation-key/ingest-transform-pin",
 					"kind": "db-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"derivation-key#inputs-declared",
+						"derivation-key#missing-means-stale"
+					],
+					"observed": [
+						"node",
+						"pglite"
+					],
 					"unobserved": []
 				}
 			]
@@ -21260,44 +21247,39 @@
 			]
 		},
 		"resource-consumption-contract": {
-			"maturity": "demonstrated",
-			"reason": "shown working; 1 of 2 invariants not verified",
+			"maturity": "implemented",
+			"reason": "code exists; no applicable evidence with a stated scope",
 			"invariants": [
 				{
 					"invariant": "resource-consumption-contract#unknown-not-zero",
 					"inherited": false,
-					"status": "partial",
-					"by": [
-						"resource-consumption-contract/workload-cost-unit"
-					],
-					"gap": "asserts an unpriced unit costs null and a total sums only priced lines (null when none); measurement coverage of a resource area is not modelled here"
+					"status": "unverified",
+					"by": []
 				},
 				{
 					"invariant": "resource-consumption-contract#units-kept-apart",
 					"inherited": false,
-					"status": "verified",
-					"by": [
-						"resource-consumption-contract/workload-cost-unit"
-					]
+					"status": "unverified",
+					"by": []
 				}
 			],
-			"health": [],
+			"health": [
+				{
+					"evidence": "resource-consumption-contract/workload-cost-unit",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				}
+			],
 			"evidence": [
 				{
 					"evidence": "resource-consumption-contract/workload-cost-unit",
 					"kind": "unit-test",
-					"decision": "verifies",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
-					"verifies": [
-						"resource-consumption-contract#units-kept-apart"
-					],
-					"partial": [
-						"resource-consumption-contract#unknown-not-zero"
-					],
-					"observed": [
-						"node"
-					],
+					"verifies": [],
+					"partial": [],
+					"observed": [],
 					"unobserved": []
 				}
 			]
