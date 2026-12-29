@@ -1,5 +1,5 @@
 {
-  "registryDigest": "0b9f3b21731a6865",
+  "registryDigest": "46089ad56bba8357",
   "directories": {
     "docs/stack/notifications": {
       "total": 4,
@@ -291,7 +291,7 @@
       "served": false
     },
     "src": {
-      "total": 10544,
+      "total": 3814,
       "files": [
         "src/app.css",
         "src/app.d.ts",

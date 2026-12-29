@@ -34114,7 +34114,7 @@
 					"path": "src/lib/workspace/memory-storage.test.ts",
 					"tests": [
 						"memory keeps the workspace storage contract",
-						"memory without optional operations keeps the workspace storage contract",
+						"memory without optional operations keeps the workspace storage contract > refuses every operation it does not list, and changes nothing",
 						"changes made by other programs"
 					],
 					"covers": [
@@ -34171,10 +34171,30 @@
 					"id": "contract-on-service",
 					"kind": "unit-test",
 					"path": "src/lib/workspace/managed-storage.test.ts",
-					"tests": ["managed keeps the workspace storage contract", "a connection that fails"],
+					"tests": [
+						"managed keeps the workspace storage contract > stores text unchanged",
+						"managed keeps the workspace storage contract > refuses a stale save and changes nothing",
+						"managed keeps the workspace storage contract > lets one of two simultaneous saves win and refuses the other",
+						"managed keeps the workspace storage contract > gives a new revision to every save, also when the text returns to an earlier one",
+						"managed keeps the workspace storage contract > refuses text that UTF-8 cannot carry and text over its limit",
+						"managed keeps the workspace storage contract > refuses unsafe, taken and colliding paths and used identities",
+						"managed keeps the workspace storage contract > keeps identity and content when a document moves",
+						"managed keeps the workspace storage contract > deletes only the revision the person saw",
+						"managed keeps the workspace storage contract > keeps earlier revisions, newest first",
+						"managed keeps the workspace storage contract > keeps one recovery copy per writer and leaves the document alone",
+						"managed keeps the workspace storage contract > returns assets byte for byte and never replaces one",
+						"managed keeps the workspace storage contract > measures the files of a project without changing it",
+						"managed keeps the workspace storage contract > keeps projects apart",
+						"managed keeps the workspace storage contract > places a whole project, or nothing of it",
+						"managed keeps the workspace storage contract > places a document with its earlier revisions, of which it keeps the newest",
+						"managed keeps the workspace storage contract > finds everything again after reopening",
+						"managed keeps the workspace storage contract > refuses every operation it does not list, and changes nothing",
+						"a connection that fails"
+					],
 					"covers": [
 						{
-							"invariant": "one-contract-every-place"
+							"invariant": "one-contract-every-place",
+							"partial": "The service does not offer checking a save afterwards or restoring a document, so those two promises are not tested there."
 						}
 					],
 					"claims": [
@@ -34233,7 +34253,8 @@
 					],
 					"covers": [
 						{
-							"invariant": "interrupted-save-recoverable"
+							"invariant": "interrupted-save-recoverable",
+							"partial": "A pretend disk that stops after every change; a killed Chrome was tried by hand on Linux, and no power loss."
 						},
 						{
 							"invariant": "no-silent-overwrite",
@@ -34363,7 +34384,8 @@
 					],
 					"covers": [
 						{
-							"invariant": "copy-compared-before-switch"
+							"invariant": "copy-compared-before-switch",
+							"partial": "The service is a stand-in in memory; no real one was tried."
 						}
 					],
 					"environments": ["node"],
