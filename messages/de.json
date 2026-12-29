@@ -6403,6 +6403,54 @@
 	"tour_end_browse": "Ein Pattern finden",
 	"tour_end_agent": "Mit Ihrem Agenten nutzen",
 	"tour_end_showcases": "Mehr davon live sehen",
+	"tribe_rating_title": "Bewertungen",
+	"tribe_rating_none": "Noch keine Bewertungen. Deine kann die erste sein.",
+	"tribe_rating_average": "{average} von {max}",
+	"tribe_rating_count": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} Bewertung",
+				"countPlural=other": "{count} Bewertungen"
+			}
+		}
+	],
+	"tribe_rating_stars": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} Stern",
+				"countPlural=other": "{count} Sterne"
+			}
+		}
+	],
+	"tribe_rating_rate": "Bewerten",
+	"tribe_rating_change": "Deine Bewertung: {stars}. Ändern",
+	"tribe_rating_sign_in": "Zum Bewerten anmelden",
+	"tribe_rating_legend": "Deine Sterne",
+	"tribe_rating_choose": "Wähle einen bis fünf Sterne.",
+	"tribe_rating_critique_label": "Kritik oder Lob (freiwillig)",
+	"tribe_rating_critique_hint": "Alle können es lesen, mit deinem Namen. Bis zu {max} Zeichen.",
+	"tribe_rating_critique_too_long": "Kürze den Text auf {max} Zeichen.",
+	"tribe_rating_words_locked": "Deine Kritik wurde ausgeblendet oder entfernt, deshalb lässt sich ihr Text nicht ändern. Deine Sterne kannst du weiterhin ändern oder deine Bewertung zurückziehen.",
+	"tribe_rating_save": "Bewertung speichern",
+	"tribe_rating_withdraw": "Bewertung zurückziehen",
+	"tribe_rating_cancel": "Abbrechen",
+	"tribe_rating_saved": "Deine Bewertung ist gespeichert.",
+	"tribe_rating_withdrawn": "Deine Bewertung ist zurückgezogen.",
+	"tribe_rating_too_many": "Zu viele Änderungen in kurzer Zeit. Warte einen Moment und versuche es erneut.",
+	"tribe_rating_signed_out": "Du bist abgemeldet. Melde dich zum Bewerten wieder an.",
+	"tribe_rating_failed": "Das hat nicht geklappt. Dein Text ist noch da; versuche es erneut.",
+	"tribe_rating_critiques": "Kritiken",
+	"tribe_rating_no_critiques": "Noch hat niemand Worte zu den Sternen geschrieben.",
+	"tribe_rating_more": "Weitere Kritiken",
+	"tribe_rating_own": "Du",
+	"tribe_rating_hidden": "Ausgeblendet: Nur du kannst diese Kritik lesen.",
+	"tribe_rating_removed": "Entfernt: Der Text dieser Kritik ist gelöscht.",
+	"tribe_rating_read_failed": "Die Kritiken konnten nicht geladen werden.",
+	"tribe_rating_retry": "Erneut versuchen",
 	"agent_start_title": "Mit Ihrem Agenten nutzen",
 	"agent_start_lead": "Ein Agent ist ein KI-Werkzeug, das mit Ihnen Code schreibt. Verbinden Sie es einmal, dann kann es beim Arbeiten in der Pattern-Bibliothek nachschlagen. Ohne Konto, ohne Schlüssel.",
 	"agent_start_connect_title": "1. Verbinden",
@@ -6913,52 +6961,30 @@
 	"showcase_allowances_sample_route": "Vom Bahnhof am Fluss entlang zum Zeltplatz.",
 	"showcase_allowances_sample_costs": "was,Betrag\nBahn,24\nEssen,30\n",
 	"workspace_local_remember_no": "Nicht merken",
-	"tribe_rating_title": "Bewertungen",
-	"tribe_rating_none": "Noch keine Bewertungen. Deine kann die erste sein.",
-	"tribe_rating_average": "{average} von {max}",
-	"tribe_rating_count": [
-		{
-			"declarations": ["input count", "local countPlural = count: plural"],
-			"selectors": ["countPlural"],
-			"match": {
-				"countPlural=one": "{count} Bewertung",
-				"countPlural=other": "{count} Bewertungen"
-			}
-		}
-	],
-	"tribe_rating_stars": [
-		{
-			"declarations": ["input count", "local countPlural = count: plural"],
-			"selectors": ["countPlural"],
-			"match": {
-				"countPlural=one": "{count} Stern",
-				"countPlural=other": "{count} Sterne"
-			}
-		}
-	],
-	"tribe_rating_rate": "Bewerten",
-	"tribe_rating_change": "Deine Bewertung: {stars}. Ändern",
-	"tribe_rating_sign_in": "Zum Bewerten anmelden",
-	"tribe_rating_legend": "Deine Sterne",
-	"tribe_rating_choose": "Wähle einen bis fünf Sterne.",
-	"tribe_rating_critique_label": "Kritik oder Lob (freiwillig)",
-	"tribe_rating_critique_hint": "Alle können es lesen, mit deinem Namen. Bis zu {max} Zeichen.",
-	"tribe_rating_critique_too_long": "Kürze den Text auf {max} Zeichen.",
-	"tribe_rating_words_locked": "Deine Kritik wurde ausgeblendet oder entfernt, deshalb lässt sich ihr Text nicht ändern. Deine Sterne kannst du weiterhin ändern oder deine Bewertung zurückziehen.",
-	"tribe_rating_save": "Bewertung speichern",
-	"tribe_rating_withdraw": "Bewertung zurückziehen",
-	"tribe_rating_cancel": "Abbrechen",
-	"tribe_rating_saved": "Deine Bewertung ist gespeichert.",
-	"tribe_rating_withdrawn": "Deine Bewertung ist zurückgezogen.",
-	"tribe_rating_too_many": "Zu viele Änderungen in kurzer Zeit. Warte einen Moment und versuche es erneut.",
-	"tribe_rating_signed_out": "Du bist abgemeldet. Melde dich zum Bewerten wieder an.",
-	"tribe_rating_failed": "Das hat nicht geklappt. Dein Text ist noch da; versuche es erneut.",
-	"tribe_rating_critiques": "Kritiken",
-	"tribe_rating_no_critiques": "Noch hat niemand Worte zu den Sternen geschrieben.",
-	"tribe_rating_more": "Weitere Kritiken",
-	"tribe_rating_own": "Du",
-	"tribe_rating_hidden": "Ausgeblendet: Nur du kannst diese Kritik lesen.",
-	"tribe_rating_removed": "Entfernt: Der Text dieser Kritik ist gelöscht.",
-	"tribe_rating_read_failed": "Die Kritiken konnten nicht geladen werden.",
-	"tribe_rating_retry": "Erneut versuchen"
+	"composites_voice_input_start": "Nachricht diktieren",
+	"composites_voice_input_stop": "Diktat beenden",
+	"composites_voice_input_close": "Schließen",
+	"composites_voice_input_settings": "Einstellungen der Spracheingabe",
+	"composites_voice_input_checking": "Es wird geprüft, was dieser Browser kann …",
+	"composites_voice_input_choose": "Wählen Sie, wo Ihre Stimme in Text umgewandelt wird. Der Text landet im Nachrichtenfeld; Sie senden ihn selbst.",
+	"composites_voice_input_language": "Sprache, die Sie sprechen",
+	"composites_voice_input_device_notice": "Auf diesem Gerät: Ihre Stimme bleibt hier. Eventuell muss der Browser die Sprache zuerst herunterladen.",
+	"composites_voice_input_device_use": "Auf diesem Gerät diktieren",
+	"composites_voice_input_device_listening": "Es wird zugehört. Ihre Stimme bleibt auf diesem Gerät.",
+	"composites_voice_input_download": "Sprache herunterladen",
+	"composites_voice_input_downloading": "Der Browser lädt die Sprache herunter. Sie können weiter tippen.",
+	"composites_voice_input_download_failed": "Die Sprache konnte nicht heruntergeladen werden.",
+	"composites_voice_input_service_notice": "Online: Ihr Browser sendet Ihre Stimme an seinen Hersteller, zum Beispiel Google oder Apple, der sie nach seiner eigenen Datenschutzerklärung in Text umwandelt. Diese Website erhält nur den Text.",
+	"composites_voice_input_service_agree": "Zustimmen und online diktieren",
+	"composites_voice_input_service_use": "Online diktieren",
+	"composites_voice_input_service_withdraw": "Zustimmung widerrufen",
+	"composites_voice_input_service_listening": "Es wird zugehört. Ihr Browser sendet Ihre Stimme an seinen Hersteller.",
+	"composites_voice_input_finishing": "Die letzten Worte werden notiert …",
+	"composites_voice_input_unavailable": "Dieser Browser kann diese Sprache hier nicht in Text umwandeln. Versuchen Sie die Mikrofontaste auf der Tastatur Ihres Geräts oder tippen Sie Ihre Nachricht.",
+	"composites_voice_input_stopped_unavailable": "Die Spracherkennung ist für diese Sprache gerade nicht verfügbar. Es wurde nichts ersatzweise woandershin gesendet.",
+	"composites_voice_input_permission_denied": "Der Browser hat das Mikrofon blockiert. Erlauben Sie es für diese Website in den Website-Einstellungen des Browsers, oder tippen Sie Ihre Nachricht.",
+	"composites_voice_input_no_microphone": "Es wurde kein Mikrofon gefunden.",
+	"composites_voice_input_no_speech": "Es war keine Sprache zu hören. Drücken Sie das Mikrofon, um es erneut zu versuchen.",
+	"composites_voice_input_connection": "Der Browser konnte seinen Online-Dienst nicht erreichen.",
+	"composites_voice_input_failed": "Das Diktat wurde unerwartet beendet. Drücken Sie das Mikrofon, um es erneut zu versuchen."
 }

@@ -6403,6 +6403,54 @@
 	"tour_end_browse": "Find a pattern",
 	"tour_end_agent": "Use it with your agent",
 	"tour_end_showcases": "See more of it working",
+	"tribe_rating_title": "Ratings",
+	"tribe_rating_none": "No ratings yet. Yours can be the first.",
+	"tribe_rating_average": "{average} out of {max}",
+	"tribe_rating_count": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} rating",
+				"countPlural=other": "{count} ratings"
+			}
+		}
+	],
+	"tribe_rating_stars": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} star",
+				"countPlural=other": "{count} stars"
+			}
+		}
+	],
+	"tribe_rating_rate": "Rate",
+	"tribe_rating_change": "Your rating: {stars}. Change",
+	"tribe_rating_sign_in": "Sign in to rate",
+	"tribe_rating_legend": "Your stars",
+	"tribe_rating_choose": "Choose one to five stars.",
+	"tribe_rating_critique_label": "Critique or praise (optional)",
+	"tribe_rating_critique_hint": "Everyone can read it, with your name. Up to {max} characters.",
+	"tribe_rating_critique_too_long": "Shorten it to {max} characters.",
+	"tribe_rating_words_locked": "Your critique was hidden or removed, so its words cannot be changed. You can still change your stars or withdraw your rating.",
+	"tribe_rating_save": "Save rating",
+	"tribe_rating_withdraw": "Withdraw rating",
+	"tribe_rating_cancel": "Cancel",
+	"tribe_rating_saved": "Your rating is saved.",
+	"tribe_rating_withdrawn": "Your rating is withdrawn.",
+	"tribe_rating_too_many": "Too many changes in a short time. Wait a moment and try again.",
+	"tribe_rating_signed_out": "You are signed out. Sign in again to rate.",
+	"tribe_rating_failed": "That did not work. What you wrote is still here; try again.",
+	"tribe_rating_critiques": "Critiques",
+	"tribe_rating_no_critiques": "Nobody has added words to their stars yet.",
+	"tribe_rating_more": "More critiques",
+	"tribe_rating_own": "You",
+	"tribe_rating_hidden": "Hidden: only you can read this critique.",
+	"tribe_rating_removed": "Removed: the words of this critique are gone.",
+	"tribe_rating_read_failed": "The critiques could not be loaded.",
+	"tribe_rating_retry": "Try again",
 	"agent_start_title": "Use it with your agent",
 	"agent_start_lead": "An agent is an AI tool that writes code with you. Connect it once, and it can look things up in the pattern library while it works. No account, no key.",
 	"agent_start_connect_title": "1. Connect",
@@ -6913,52 +6961,30 @@
 	"showcase_allowances_sample_route": "From the station along the river to the tent site.",
 	"showcase_allowances_sample_costs": "what,amount\ntrain,24\nfood,30\n",
 	"workspace_local_remember_no": "Do not remember it",
-	"tribe_rating_title": "Ratings",
-	"tribe_rating_none": "No ratings yet. Yours can be the first.",
-	"tribe_rating_average": "{average} out of {max}",
-	"tribe_rating_count": [
-		{
-			"declarations": ["input count", "local countPlural = count: plural"],
-			"selectors": ["countPlural"],
-			"match": {
-				"countPlural=one": "{count} rating",
-				"countPlural=other": "{count} ratings"
-			}
-		}
-	],
-	"tribe_rating_stars": [
-		{
-			"declarations": ["input count", "local countPlural = count: plural"],
-			"selectors": ["countPlural"],
-			"match": {
-				"countPlural=one": "{count} star",
-				"countPlural=other": "{count} stars"
-			}
-		}
-	],
-	"tribe_rating_rate": "Rate",
-	"tribe_rating_change": "Your rating: {stars}. Change",
-	"tribe_rating_sign_in": "Sign in to rate",
-	"tribe_rating_legend": "Your stars",
-	"tribe_rating_choose": "Choose one to five stars.",
-	"tribe_rating_critique_label": "Critique or praise (optional)",
-	"tribe_rating_critique_hint": "Everyone can read it, with your name. Up to {max} characters.",
-	"tribe_rating_critique_too_long": "Shorten it to {max} characters.",
-	"tribe_rating_words_locked": "Your critique was hidden or removed, so its words cannot be changed. You can still change your stars or withdraw your rating.",
-	"tribe_rating_save": "Save rating",
-	"tribe_rating_withdraw": "Withdraw rating",
-	"tribe_rating_cancel": "Cancel",
-	"tribe_rating_saved": "Your rating is saved.",
-	"tribe_rating_withdrawn": "Your rating is withdrawn.",
-	"tribe_rating_too_many": "Too many changes in a short time. Wait a moment and try again.",
-	"tribe_rating_signed_out": "You are signed out. Sign in again to rate.",
-	"tribe_rating_failed": "That did not work. What you wrote is still here; try again.",
-	"tribe_rating_critiques": "Critiques",
-	"tribe_rating_no_critiques": "Nobody has added words to their stars yet.",
-	"tribe_rating_more": "More critiques",
-	"tribe_rating_own": "You",
-	"tribe_rating_hidden": "Hidden: only you can read this critique.",
-	"tribe_rating_removed": "Removed: the words of this critique are gone.",
-	"tribe_rating_read_failed": "The critiques could not be loaded.",
-	"tribe_rating_retry": "Try again"
+	"composites_voice_input_start": "Dictate a message",
+	"composites_voice_input_stop": "Stop dictation",
+	"composites_voice_input_close": "Close",
+	"composites_voice_input_settings": "Voice input settings",
+	"composites_voice_input_checking": "Checking what this browser can do…",
+	"composites_voice_input_choose": "Choose where your voice is turned into text. The text lands in the message field; you send it yourself.",
+	"composites_voice_input_language": "Language you speak",
+	"composites_voice_input_device_notice": "On this device: your voice stays here. The browser may first have to download the language.",
+	"composites_voice_input_device_use": "Dictate on this device",
+	"composites_voice_input_device_listening": "Listening. Your voice stays on this device.",
+	"composites_voice_input_download": "Download language",
+	"composites_voice_input_downloading": "The browser is downloading the language. You can keep typing.",
+	"composites_voice_input_download_failed": "The language could not be downloaded.",
+	"composites_voice_input_service_notice": "Online: your browser sends your voice to its maker, for example Google or Apple, which turns it into text under its own privacy policy. This website receives only the text.",
+	"composites_voice_input_service_agree": "Agree and dictate online",
+	"composites_voice_input_service_use": "Dictate online",
+	"composites_voice_input_service_withdraw": "Withdraw agreement",
+	"composites_voice_input_service_listening": "Listening. Your browser sends your voice to its maker.",
+	"composites_voice_input_finishing": "Writing down the last words…",
+	"composites_voice_input_unavailable": "This browser cannot turn this language into text here. Try the microphone key on your device's keyboard, or type your message.",
+	"composites_voice_input_stopped_unavailable": "Speech recognition is not available for this language right now. Nothing was sent elsewhere instead.",
+	"composites_voice_input_permission_denied": "The browser blocked the microphone. Allow it for this website in the browser's site settings, or type your message.",
+	"composites_voice_input_no_microphone": "No microphone was found.",
+	"composites_voice_input_no_speech": "No speech was heard. Press the microphone to try again.",
+	"composites_voice_input_connection": "The browser could not reach its online service.",
+	"composites_voice_input_failed": "Dictation stopped unexpectedly. Press the microphone to try again."
 }

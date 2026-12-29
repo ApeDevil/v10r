@@ -6403,6 +6403,58 @@
 	"tour_end_browse": "Найти паттерн",
 	"tour_end_agent": "Использовать с вашим агентом",
 	"tour_end_showcases": "Увидеть больше в работе",
+	"tribe_rating_title": "Оценки",
+	"tribe_rating_none": "Пока нет оценок. Ваша может стать первой.",
+	"tribe_rating_average": "{average} из {max}",
+	"tribe_rating_count": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} оценка",
+				"countPlural=few": "{count} оценки",
+				"countPlural=many": "{count} оценок",
+				"countPlural=other": "{count} оценки"
+			}
+		}
+	],
+	"tribe_rating_stars": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} звезда",
+				"countPlural=few": "{count} звезды",
+				"countPlural=many": "{count} звёзд",
+				"countPlural=other": "{count} звезды"
+			}
+		}
+	],
+	"tribe_rating_rate": "Оценить",
+	"tribe_rating_change": "Ваша оценка: {stars}. Изменить",
+	"tribe_rating_sign_in": "Войти, чтобы оценить",
+	"tribe_rating_legend": "Ваши звёзды",
+	"tribe_rating_choose": "Выберите от одной до пяти звёзд.",
+	"tribe_rating_critique_label": "Критика или похвала (необязательно)",
+	"tribe_rating_critique_hint": "Это увидят все, вместе с вашим именем. До {max} символов.",
+	"tribe_rating_critique_too_long": "Сократите текст до {max} символов.",
+	"tribe_rating_words_locked": "Ваш отзыв скрыт или удалён, поэтому изменить его текст нельзя. Вы по-прежнему можете изменить звёзды или отозвать оценку.",
+	"tribe_rating_save": "Сохранить оценку",
+	"tribe_rating_withdraw": "Отозвать оценку",
+	"tribe_rating_cancel": "Отмена",
+	"tribe_rating_saved": "Ваша оценка сохранена.",
+	"tribe_rating_withdrawn": "Ваша оценка отозвана.",
+	"tribe_rating_too_many": "Слишком много изменений за короткое время. Подождите немного и попробуйте снова.",
+	"tribe_rating_signed_out": "Вы вышли из аккаунта. Войдите снова, чтобы оценить.",
+	"tribe_rating_failed": "Не получилось. Ваш текст сохранился; попробуйте ещё раз.",
+	"tribe_rating_critiques": "Отзывы",
+	"tribe_rating_no_critiques": "Пока никто не добавил слова к своим звёздам.",
+	"tribe_rating_more": "Ещё отзывы",
+	"tribe_rating_own": "Вы",
+	"tribe_rating_hidden": "Скрыто: этот отзыв видите только вы.",
+	"tribe_rating_removed": "Удалено: текста этого отзыва больше нет.",
+	"tribe_rating_read_failed": "Не удалось загрузить отзывы.",
+	"tribe_rating_retry": "Попробовать снова",
 	"agent_start_title": "Использовать с вашим агентом",
 	"agent_start_lead": "Агент — это ИИ-инструмент, который пишет код вместе с вами. Подключите его один раз, и он сможет искать в библиотеке паттернов во время работы. Без аккаунта и без ключа.",
 	"agent_start_connect_title": "1. Подключите",
@@ -6913,56 +6965,30 @@
 	"showcase_allowances_sample_route": "От станции вдоль реки до места для палатки.",
 	"showcase_allowances_sample_costs": "что,сумма\nпоезд,24\nеда,30\n",
 	"workspace_local_remember_no": "Не запоминать",
-	"tribe_rating_title": "Оценки",
-	"tribe_rating_none": "Пока нет оценок. Ваша может стать первой.",
-	"tribe_rating_average": "{average} из {max}",
-	"tribe_rating_count": [
-		{
-			"declarations": ["input count", "local countPlural = count: plural"],
-			"selectors": ["countPlural"],
-			"match": {
-				"countPlural=one": "{count} оценка",
-				"countPlural=few": "{count} оценки",
-				"countPlural=many": "{count} оценок",
-				"countPlural=other": "{count} оценки"
-			}
-		}
-	],
-	"tribe_rating_stars": [
-		{
-			"declarations": ["input count", "local countPlural = count: plural"],
-			"selectors": ["countPlural"],
-			"match": {
-				"countPlural=one": "{count} звезда",
-				"countPlural=few": "{count} звезды",
-				"countPlural=many": "{count} звёзд",
-				"countPlural=other": "{count} звезды"
-			}
-		}
-	],
-	"tribe_rating_rate": "Оценить",
-	"tribe_rating_change": "Ваша оценка: {stars}. Изменить",
-	"tribe_rating_sign_in": "Войти, чтобы оценить",
-	"tribe_rating_legend": "Ваши звёзды",
-	"tribe_rating_choose": "Выберите от одной до пяти звёзд.",
-	"tribe_rating_critique_label": "Критика или похвала (необязательно)",
-	"tribe_rating_critique_hint": "Это увидят все, вместе с вашим именем. До {max} символов.",
-	"tribe_rating_critique_too_long": "Сократите текст до {max} символов.",
-	"tribe_rating_words_locked": "Ваш отзыв скрыт или удалён, поэтому изменить его текст нельзя. Вы по-прежнему можете изменить звёзды или отозвать оценку.",
-	"tribe_rating_save": "Сохранить оценку",
-	"tribe_rating_withdraw": "Отозвать оценку",
-	"tribe_rating_cancel": "Отмена",
-	"tribe_rating_saved": "Ваша оценка сохранена.",
-	"tribe_rating_withdrawn": "Ваша оценка отозвана.",
-	"tribe_rating_too_many": "Слишком много изменений за короткое время. Подождите немного и попробуйте снова.",
-	"tribe_rating_signed_out": "Вы вышли из аккаунта. Войдите снова, чтобы оценить.",
-	"tribe_rating_failed": "Не получилось. Ваш текст сохранился; попробуйте ещё раз.",
-	"tribe_rating_critiques": "Отзывы",
-	"tribe_rating_no_critiques": "Пока никто не добавил слова к своим звёздам.",
-	"tribe_rating_more": "Ещё отзывы",
-	"tribe_rating_own": "Вы",
-	"tribe_rating_hidden": "Скрыто: этот отзыв видите только вы.",
-	"tribe_rating_removed": "Удалено: текста этого отзыва больше нет.",
-	"tribe_rating_read_failed": "Не удалось загрузить отзывы.",
-	"tribe_rating_retry": "Попробовать снова"
+	"composites_voice_input_start": "Надиктовать сообщение",
+	"composites_voice_input_stop": "Остановить диктовку",
+	"composites_voice_input_close": "Закрыть",
+	"composites_voice_input_settings": "Настройки голосового ввода",
+	"composites_voice_input_checking": "Проверяем, что умеет этот браузер…",
+	"composites_voice_input_choose": "Выберите, где ваша речь превращается в текст. Текст появится в поле сообщения; отправляете его вы сами.",
+	"composites_voice_input_language": "Язык, на котором вы говорите",
+	"composites_voice_input_device_notice": "На этом устройстве: ваш голос остаётся здесь. Возможно, браузеру сначала нужно загрузить язык.",
+	"composites_voice_input_device_use": "Диктовать на этом устройстве",
+	"composites_voice_input_device_listening": "Слушаю. Ваш голос остаётся на этом устройстве.",
+	"composites_voice_input_download": "Загрузить язык",
+	"composites_voice_input_downloading": "Браузер загружает язык. Вы можете продолжать печатать.",
+	"composites_voice_input_download_failed": "Не удалось загрузить язык.",
+	"composites_voice_input_service_notice": "Онлайн: браузер отправляет ваш голос своему производителю, например Google или Apple, который превращает его в текст по своей политике конфиденциальности. Этот сайт получает только текст.",
+	"composites_voice_input_service_agree": "Согласиться и диктовать онлайн",
+	"composites_voice_input_service_use": "Диктовать онлайн",
+	"composites_voice_input_service_withdraw": "Отозвать согласие",
+	"composites_voice_input_service_listening": "Слушаю. Браузер отправляет ваш голос своему производителю.",
+	"composites_voice_input_finishing": "Записываем последние слова…",
+	"composites_voice_input_unavailable": "Этот браузер не может здесь превратить этот язык в текст. Попробуйте клавишу микрофона на клавиатуре вашего устройства или введите сообщение.",
+	"composites_voice_input_stopped_unavailable": "Распознавание речи для этого языка сейчас недоступно. Взамен ничего никуда не отправлено.",
+	"composites_voice_input_permission_denied": "Браузер заблокировал микрофон. Разрешите его для этого сайта в настройках браузера или введите сообщение.",
+	"composites_voice_input_no_microphone": "Микрофон не найден.",
+	"composites_voice_input_no_speech": "Речь не слышна. Нажмите на микрофон, чтобы попробовать снова.",
+	"composites_voice_input_connection": "Браузер не смог связаться со своим онлайн-сервисом.",
+	"composites_voice_input_failed": "Диктовка неожиданно прервалась. Нажмите на микрофон, чтобы попробовать снова."
 }
