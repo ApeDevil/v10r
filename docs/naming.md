@@ -446,6 +446,8 @@ For *translation* vocabulary (en/de/ru term lock, voice per locale) see
 | What decides whether a reader may see something of an age level | the **age gate** (`#lib/server/age-gate/`); it **withholds** content (`AgeRestrictedError`, `age_restricted`) | `age check`, `age wall` |
 | What shows how old a person is | an **age proof** (`AgeProof`, `connected-age-proof.ts`); without one a person's age is **unproven** | `age verification` for what this repository does, `consent` |
 | What hides, restores or settles something reported, and why | a **tribe decision** (`tribe.decision`); its author may **appeal** | `verdict`, `strike`, `sanction` |
+| Everything open about one reported thing, as an administrator sees it | a **review case** (`ReviewCase`, `listReviewQueue`); the author sees a **decision notice** (`AuthorDecisionNotice`) instead | `ticket`, `incident` |
+| How much a member's report counts toward an automatic hide | **report weight** (`reportWeight`, `report-trust.ts`); never shown | `trust score`, `reputation`, `karma`, `level` |
 | Getting a notice when a tribe has news | tribe **follow** (`tribe.follow`); not the turn inspector's `follow` | `subscribe`, `watch` |
 | What a page places on a seed to open its tribe | a **tribe entry** (`TribeEntry`), which opens the **tribe drawer** (`TribeDrawer`) | `widget`, `launcher`, `panel` (the Desk's) |
 | Everything one tribe shows when it is opened | a **tribe opening** (`TribeOpening`) | `snapshot`, `bootstrap` |

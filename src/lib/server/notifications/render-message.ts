@@ -17,9 +17,14 @@ const NOTIFICATION_MESSAGES = {
 	notif_push_comment: m.notif_push_comment,
 	notif_push_system: m.notif_push_system,
 	notif_push_security: m.notif_push_security,
+	notif_tribe_hidden: m.notif_tribe_hidden,
+	notif_tribe_removed: m.notif_tribe_removed,
+	notif_tribe_restored: m.notif_tribe_restored,
+	notif_tribe_appeal_rejected: m.notif_tribe_appeal_rejected,
+	notif_tribe_child_safety: m.notif_tribe_child_safety,
 	tribe_follow_notice: m.tribe_follow_notice,
 	tribe_follow_notice_unnamed: m.tribe_follow_notice_unnamed,
-} as Record<string, AnyMessageFn | undefined>;
+} as unknown as Record<string, AnyMessageFn | undefined>;
 
 export function renderNotification(messageKey: string, params: NotificationParams, locale: string): string {
 	const fn = Object.hasOwn(NOTIFICATION_MESSAGES, messageKey) ? NOTIFICATION_MESSAGES[messageKey] : undefined;
