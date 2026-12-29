@@ -4,12 +4,12 @@ import numpy as np
 from velo import measured_x, rise
 
 UPPER_SIZE = [15, 17, 16.5, 14.5, 17.5, 19, 16.5, 17, 14.5, 12.5, 10]
-LOWER_SIZE = [13.5, 15.5, 16.5, 16, 16, 15, 14, 12.5, 11, 9, 7]
+LOWER_SIZE = [10.5, 12, 13.5, 13.5, 13.5, 13, 12, 11, 10, 8.5, 7]
 ERUPTING = {("Upper", "L"): {4: 0.78, 8: 0.7}, ("Upper", "R"): {6: 0.72, 10: 0.75},
             ("Lower", "L"): {4: 0.66, 9: 0.75}, ("Lower", "R"): {6: 0.60, 10: 0.7}}
 BLUNT = {("Upper", "L"): {8}, ("Upper", "R"): {4}, ("Lower", "L"): {7}, ("Lower", "R"): {3}}
 SERRATION = 0.62
-SPACE = {"Upper": 1.5, "Lower": 1.5}
+SPACE = {"Upper": 1.2, "Lower": 1.5}
 
 
 @dataclass
@@ -47,9 +47,10 @@ def row(jaw, side, arch, rim):
         grown = ERUPTING[jaw, side].get(k, 1.0)
         x, y, heading = arch.at(s)
         behind = float(measured_x(x))
+        along = 0.2 + 0.8 * np.cos(heading) ** 2
         out.append(Tooth(
             f"{jaw}Tooth.{side}.{k + 1:02d}", float(x), float(y), float(rise(behind, rim(np.array(behind)))), heading, float(full), float(full * grown),
-            float(rng.uniform(1.0, 1.6) * (0.12 + 0.6 / full)), float(np.radians(rng.normal(2, 3))), float(np.radians(rng.normal(0, 5))),
+            float(rng.uniform(1.0, 1.6) * (0.12 + 0.6 / full) * along), float(np.radians(rng.normal(2, 3)) * along), float(np.radians(rng.normal(0, 5))),
             float(np.radians(rng.normal(0, 1.5))),
             0.13 if k in BLUNT[jaw, side] else float(rng.uniform(0.0, 0.04)) if grown == 1 else 0.0, int(rng.integers(1 << 30))))
     return out

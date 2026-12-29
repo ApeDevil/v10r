@@ -66,6 +66,7 @@ Velo is the one character for v10r. The target is the private V4 concept pack (h
 
 - Muzzle about 30 % shorter in proportion, more than twice as wide, blunt in front. Roof of the skull raised into a dome.
 - Upper and lower tooth lines rise towards the corners of the mouth. That is the grin, and it is in the bone, so it stays from every side.
+- The upper tooth line also curves up around the blunt tip, the lower front teeth stand behind the upper ones and the nostrils look forwards and outwards, so the grin reads from straight ahead as well.
 - Lower jaw deeper, with a rounded chin and a U shape from above instead of a narrow V.
 - Fewer, broader teeth: 11 per row instead of 15 above and 14 below.
 - The large openings in front of the eye, at the eye and behind it are smaller, so the cheek is broader and the back of the skull calmer.
