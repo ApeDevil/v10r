@@ -37,7 +37,8 @@ nothing. One seed has one tribe in all languages.
    deleted, so hiding, restoring and deleting change it in the same transaction.
 4. **Posting, rating and voting join the tribe** through `joinTribe`. Reporting and following do not.
 5. **The community can raise an age level, never lower the author's.** `effectiveAgeLevel` takes the
-   higher one. Only the community level is stored; the author's comes from the seed description.
+   higher one. Only the community level is stored; the author's comes from the seed description. The
+   rule for a raise and the gate that withholds content are in [age.md](./age.md).
 6. **Lists are bounded and use a cursor.** The limits stand beside the types.
 
 ## What the shapes mean when they are empty
