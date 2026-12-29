@@ -123,6 +123,7 @@ in `VoiceInput.svelte`.
 |---|---|---|
 | `on-device` | nowhere (`processLocally = true`) | on the press, once the language is there |
 | `browser-service` | to the browser's maker | after an agreement kept in this browser, which can be withdrawn |
+| `site-service` | through this site to Cloudflare | after the same agreement; absent until configured (`src/lib/server/transcription/README.md`) |
 
 - No path starts because another failed.
 - `available()` says `downloadable` until this site has called `install()` once, even for a language
