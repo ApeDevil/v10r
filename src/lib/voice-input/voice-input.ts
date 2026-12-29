@@ -98,6 +98,9 @@ export function createVoiceInput(platform: VoiceInputPlatform): VoiceInput {
 				heard: (transcript) => {
 					if (current === intent) platform.ontranscript(transcript);
 				},
+				recorded: () => {
+					if (current === intent) awaitText();
+				},
 				ended: (failure) => {
 					if (current !== intent) return;
 					clearTimeout(finishTimer);
@@ -120,10 +123,16 @@ export function createVoiceInput(platform: VoiceInputPlatform): VoiceInput {
 		else show({ phase: 'offering', offers });
 	}
 
+	function awaitText() {
+		if (state.phase !== 'listening') return;
+		const { path } = state;
+		show({ phase: 'finishing', path });
+		finishTimer = setTimeout(cancel, path.finishWaitMs ?? FINISH_WAIT_MS);
+	}
+
 	function finish() {
 		if (state.phase !== 'listening') return;
-		show({ phase: 'finishing', path: state.path });
-		finishTimer = setTimeout(cancel, FINISH_WAIT_MS);
+		awaitText();
 		session?.finish();
 	}
 

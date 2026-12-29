@@ -55,7 +55,7 @@ const cookies = $derived([
 	{
 		name: 'v10r:voice-input',
 		purpose:
-			'Spracheingabe: die Sprache, die Sie sprechen, und wo Ihre Stimme nach Ihrer Wahl in Text umgewandelt wird, einschließlich Ihrer Zustimmung zum Online-Dienst Ihres Browsers. Weder Ton noch Text wird hier gespeichert.',
+			'Spracheingabe: die Sprache, die Sie sprechen, und wo Ihre Stimme nach Ihrer Wahl in Text umgewandelt wird, einschließlich Ihrer Zustimmung zu einem Online-Dienst. Weder Ton noch Text wird hier gespeichert.',
 		duration: 'bis Sie die Zustimmung widerrufen, neu wählen oder die Websitedaten löschen',
 		basis: 'vom Nutzer ausdrücklich gewünscht, § 25 Abs. 2 TDDDG',
 	},
@@ -93,7 +93,10 @@ const recipients = [
 	{ name: 'Vercel Inc., USA', role: 'Hosting der Website, Server-Logs, Web Analytics (nur nach Einwilligung)' },
 	{ name: 'Neon Inc., USA', role: 'Datenbank (Konten, Statistik, Feedback, KI-Verläufe)' },
 	{ name: 'Upstash Inc., USA', role: 'Zwischenspeicher und Missbrauchsschutz (Ratenbegrenzung)' },
-	{ name: 'Cloudflare Inc., USA', role: 'Dateispeicher (R2) für Dateien angemeldeter Nutzer' },
+	{
+		name: 'Cloudflare Inc., USA',
+		role: 'Dateispeicher (R2) für Dateien angemeldeter Nutzer; Umwandlung von Aufnahmen in Text (Workers AI), nur nach Ihrer Zustimmung',
+	},
 	{ name: 'Neo4j Inc., USA', role: 'Graphdatenbank (Aura) für Showcase-Daten' },
 	{
 		name: 'Resend Inc., USA',
@@ -283,12 +286,15 @@ const recipients = [
 		zuvor ein Sprachpaket von seinem Hersteller. Andernfalls sendet Ihr Browser den Ton, und zwar nur nachdem Sie im
 		Hinweis zugestimmt haben, an seinen eigenen Online-Dienst, den sein Hersteller betreibt (zum Beispiel Google bei
 		Chrome, Apple bei Safari) und der ihn nach seiner eigenen Datenschutzerklärung und möglicherweise in einem
-		Drittland verarbeitet. Ohne Ihre Zustimmung wird nie vom ersten auf den zweiten Weg gewechselt. Diese Website
-		erhält auf keinem der beiden Wege Ton. Der Text erscheint im Nachrichtenfeld und erreicht uns erst, wenn Sie die
+		Drittland verarbeitet. Bietet diese Website es an und sind Sie angemeldet, gibt es einen dritten Weg,
+		ebenfalls nur nach Ihrer Zustimmung im Hinweis: Eine Aufnahme von höchstens einer Minute geht über diese Website an
+		Cloudflare, Inc. (USA), das sie in Text umwandelt. Wir speichern die Aufnahme nicht, und Cloudflare nach eigener
+		Angabe auch nicht; wir zählen Ihre Aufnahmen pro Tag. Ohne Ihre Zustimmung wird der Weg nie gewechselt, und auf den
+		ersten beiden erhält diese Website keinen Ton. Der Text erscheint im Nachrichtenfeld und erreicht uns erst, wenn Sie die
 		Nachricht senden.
 	</p>
 	<p class="basis">
-		Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO (Bereitstellung der von Ihnen gewünschten Eingabe); für den
+		Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO (Bereitstellung der von Ihnen gewünschten Eingabe); für einen
 		Online-Dienst Ihre im Hinweis erteilte Einwilligung (Art. 6 Abs. 1 lit. a DSGVO). Sie widerrufen sie im Chat unter
 		„Einstellungen der Spracheingabe“ mit Wirkung für die Zukunft.
 	</p>

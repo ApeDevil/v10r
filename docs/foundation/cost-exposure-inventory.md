@@ -124,6 +124,7 @@ Ordered by exposure: what an anonymous caller can spend, on what, and how fast.
 | 42 | A cold view makes about 130 requests, four in five script chunks, and no ceiling counts them; the binding CDN limit is requests (issue #121) | **low** today: the flat request allowance per month | Open, measured in #239: `median_route_files` 123, uncapped; no grouping was safe and smaller. Deploy checks 60 → 12 per tab-hour |
 | 43 | A docs page carries its body twice, as markup and as hydration data: 22 % of docs gzip, about 6 KB brotli per load (issues #238, #260) | **low**: CDN transfer per docs view | Open: sending it once needs SSR-only load data SvelteKit lacks |
 | 44 | The Redis SDK pipelined commands, so quota refusals arrived inside `200` answers and the client never suspended (issues #253, #282) | **medium**: free-tier commands and log lines through an outage | Fixed in #282, tested, not deployed |
+| 45 | Transcription of recordings sends audio to Cloudflare Workers AI: one function run and at most 46.63 neurons each (issue #642) | **accepted**: signed in and opt-in; on Workers Free the provider refuses past its allowance; a paid account would bill | Bounded: `TRANSCRIPTION_BOUNDS` (100 a day for the site, under half of the allowance), refused when it cannot be counted, no retries; off until configured; the account's plan is the owner's to confirm |
 
 ## Remaining exposure
 

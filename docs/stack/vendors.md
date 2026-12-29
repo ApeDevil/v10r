@@ -40,7 +40,7 @@ All external services used by Velociraptor. This separates **what technology** w
 | Domain lookup | RDAP | **Registries** — Verisign, PIR, Google, DENIC pilot, … via IANA bootstrap | — |
 | Web usage search | REST | **Tavily** / **Brave** (provider seam) | Easy |
 
-No image-generation or audio/STT provider is wired — [ai/ai-sdk.md](./ai/ai-sdk.md) is the source of truth for the AI provider set.
+No image-generation provider is wired; transcription can use Cloudflare Workers AI and is off until configured (`src/lib/server/transcription/README.md`) — [ai/ai-sdk.md](./ai/ai-sdk.md) is the source of truth for the AI provider set.
 
 **Swappability:**
 - **Easy** — Standard protocol/API, drop-in replacement

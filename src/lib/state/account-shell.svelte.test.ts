@@ -23,7 +23,11 @@ const SIGNED_IN = 'v10r:signed-in-until';
 const PENDING = 'v10r:auth-pending';
 const HOUR = 3_600_000;
 const signedIn = (expiresAt = new Date(Date.now() + HOUR)) => ({
-	session: { expiresAt, user: { id: 'u1', email: 'a@example.com', name: 'A', image: null } },
+	session: {
+		expiresAt,
+		user: { id: 'u1', email: 'a@example.com', name: 'A', image: null },
+		transcriptionOffered: false,
+	},
 	isAdmin: false,
 	announcements: [],
 });
