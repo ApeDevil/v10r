@@ -6986,5 +6986,16 @@
 	"composites_voice_input_no_microphone": "Es wurde kein Mikrofon gefunden.",
 	"composites_voice_input_no_speech": "Es war keine Sprache zu hören. Drücken Sie das Mikrofon, um es erneut zu versuchen.",
 	"composites_voice_input_connection": "Der Browser konnte seinen Online-Dienst nicht erreichen.",
-	"composites_voice_input_failed": "Das Diktat wurde unerwartet beendet. Drücken Sie das Mikrofon, um es erneut zu versuchen."
+	"composites_voice_input_failed": "Das Diktat wurde unerwartet beendet. Drücken Sie das Mikrofon, um es erneut zu versuchen.",
+	"tribe_age_title": "Altersstufe",
+	"tribe_age_level": "Ab {age} Jahren",
+	"tribe_age_community": "Die Community empfiehlt dies ab {age} Jahren.",
+	"tribe_age_community_none": "Die Community hat keine Altersstufe vorgeschlagen.",
+	"tribe_age_suggest": "Altersstufe vorschlagen",
+	"tribe_age_own": "Ihr Vorschlag: ab {age} Jahren",
+	"tribe_age_question": "Ab welchem Alter ist das geeignet?",
+	"tribe_age_rule": "Die Stufe steigt nur, wenn genug Mitglieder zustimmen. Stimmen neuer Konten zählen weniger, und keine Stimme senkt die Stufe, die der Autor gesetzt hat.",
+	"tribe_age_send": "Vorschlag senden",
+	"tribe_age_withdraw": "Vorschlag zurückziehen",
+	"tribe_age_failed": "Das hat nicht geklappt. Bitte versuchen Sie es erneut."
 }

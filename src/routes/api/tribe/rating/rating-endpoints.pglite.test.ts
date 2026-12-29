@@ -19,8 +19,11 @@ vi.mock('#lib/server/tribe/registered-seed-types.ts', async () => {
 	const describeKnown = async (ids: readonly string[]) =>
 		new Map(
 			ids
-				.filter((id) => id === 'comments')
-				.map((id) => [id, { title: id, href: `/${id}`, authorId: null, authorAgeLevel: 0 as const }]),
+				.filter((id) => id !== 'missing')
+				.map((id) => [
+					id,
+					{ title: id, href: `/${id}`, authorId: null, authorAgeLevel: id === 'adult' ? (18 as const) : (0 as const) },
+				]),
 		);
 	return {
 		registeredSeedTypes: createSeedTypes([
@@ -105,6 +108,8 @@ describe('what the endpoints refuse without a trace', () => {
 			'action_not_enabled',
 		],
 		['critiques of that type', () => critiques({ seedType: 'article', seedId: 'comments' }), 403, 'action_not_enabled'],
+		['an adult seed', () => put({ seed: { ...seed, id: 'adult' }, stars: 4 }), 403, 'age_restricted'],
+		['critiques of an adult seed', () => critiques({ seedType: 'pattern', seedId: 'adult' }), 403, 'age_restricted'],
 		['critiques of no seed', () => critiques({}), 400, 'validation_failed'],
 	] as const)('%s', async (_, ask, status, code) => {
 		expect(await refusal(await ask())).toEqual([status, code]);
@@ -115,6 +120,20 @@ describe('what the endpoints refuse without a trace', () => {
 		await put({ seed, stars: 1, critique: 'Rude' });
 		await db.update(tribeRating).set({ critiqueStatus: 'hidden' });
 		expect(await refusal(await put({ seed, stars: 1, critique: 'Ruder' }))).toEqual([409, 'critique_moderated']);
+	});
+});
+
+describe('a seed the community raised to 18', () => {
+	it('is no longer rated or read, and the own rating can still be withdrawn', async () => {
+		await put({ seed, stars: 4, critique: 'Good work' });
+		await db.update(tribe).set({ communityAgeLevel: 18 });
+
+		expect(await refusal(await put({ seed, stars: 1 }))).toEqual([403, 'age_restricted']);
+		expect(await refusal(await critiques({ seedType: seed.type, seedId: seed.id }))).toEqual([403, 'age_restricted']);
+		expect(await db.select().from(tribe)).toMatchObject([{ ratingCount: 1, ratingTotal: 4 }]);
+
+		expect((await withdraw({ seed })).status).toBe(204);
+		expect(await db.select().from(tribeRating)).toEqual([]);
 	});
 });
 
