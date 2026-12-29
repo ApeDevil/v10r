@@ -131,6 +131,7 @@ function formatDisplay(value: import('#lib/desk/formula.ts').CellValue): string 
 								<textarea
 									bind:this={editInput}
 									class="sheet-edit-input"
+									autocomplete="off"
 									rows="1"
 									bind:value={sheet.editValue}
 									aria-label={sheet.activeCellLabel}

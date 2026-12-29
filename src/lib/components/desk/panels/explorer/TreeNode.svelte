@@ -270,6 +270,7 @@ const descendantCount = $derived(node.isFolder ? treeState.countDescendants(node
 								bind:this={renameInput}
 								bind:value={renameValue}
 								class="rename-input"
+								autocomplete="off"
 								onblur={commitRename}
 								onkeydown={handleRenameKeydown}
 								onclick={(e) => e.stopPropagation()}
@@ -310,6 +311,7 @@ const descendantCount = $derived(node.isFolder ? treeState.countDescendants(node
 								bind:this={renameInput}
 								bind:value={renameValue}
 								class="rename-input"
+								autocomplete="off"
 								onblur={commitRename}
 								onkeydown={handleRenameKeydown}
 								onclick={(e) => e.stopPropagation()}

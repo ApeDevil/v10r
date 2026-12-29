@@ -1,0 +1,74 @@
+{
+	"create in a folder": {
+		"files": 3,
+		"seconds": 8.7,
+		"requests": 246,
+		"otherThanGet": ["POST /api/analytics/journey/confirm", "POST /api/analytics/journey/collect"]
+	},
+	"leave a sheet and a form open until the browser has written down the page": {
+		"seconds": 14.8,
+		"requests": 0,
+		"otherThanGet": []
+	},
+	"make it available offline": {
+		"seconds": 0.4,
+		"requests": 16,
+		"otherThanGet": []
+	},
+	"edit in a new tab without a connection": {
+		"seconds": 4.1,
+		"requests": 0,
+		"otherThanGet": []
+	},
+	"end the browser during a save, and take the text back without a connection": {
+		"endedInAttempt": 1,
+		"bytes": 432400,
+		"seconds": 5.9,
+		"requests": 0,
+		"otherThanGet": []
+	},
+	"clear the site data": {
+		"seconds": 1.6,
+		"requests": 11,
+		"otherThanGet": []
+	},
+	"open the folder from a profile that never saw it": {
+		"seconds": 7,
+		"requests": 245,
+		"otherThanGet": ["POST /api/analytics/journey/confirm", "POST /api/analytics/journey/collect"]
+	},
+	"back up, refuse a damaged copy, restore into an empty folder": {
+		"backupBytes": 435319,
+		"seconds": 5.8,
+		"requests": 5,
+		"otherThanGet": []
+	},
+	"copy to the example service and from there into a third folder": {
+		"shownAsUsed": "432.8 kB of 50 MB used",
+		"seconds": 6.8,
+		"requests": 4,
+		"otherThanGet": []
+	},
+	"the search finds a word that was let out on purpose": {
+		"seconds": 0.7,
+		"requests": 109,
+		"otherThanGet": ["POST /let-out"]
+	},
+	"nothing private outside the folders": {
+		"sentBytesRead": 364190,
+		"hostsTheBrowserAsked": [
+			"accounts.google.com",
+			"clients2.google.com",
+			"content-autofill.googleapis.com",
+			"localhost:4190",
+			"redirector.gvt1.com",
+			"www.google.com"
+		],
+		"netLogEvents": 80840,
+		"profileFilesRead": 1158,
+		"pageErrors": [],
+		"seconds": 0.6,
+		"requests": 0,
+		"otherThanGet": []
+	}
+}

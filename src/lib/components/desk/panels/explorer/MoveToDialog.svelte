@@ -136,6 +136,7 @@ function highlightMatch(label: string, query: string): { head: string; mark: str
 			bind:value={search}
 			type="text"
 			class="move-search"
+			autocomplete="off"
 			placeholder="Search folders…"
 			aria-label="Search folders"
 		/>

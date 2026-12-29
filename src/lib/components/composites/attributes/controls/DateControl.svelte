@@ -15,6 +15,7 @@ function input(next: string) {
 	id={inputId}
 	type="date"
 	aria-labelledby={labelledBy}
+	autocomplete="off"
 	{disabled}
 	bind:value={() => (attribute.value as string | null) ?? '', (next) => input(next ?? '')}
 />
