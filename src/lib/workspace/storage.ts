@@ -6,10 +6,12 @@ export const STORAGE_OPERATIONS = [
 	'create-project',
 	'place-project',
 	'rename-project',
+	'separate-project',
 	'create-document',
 	'save-document',
 	'move-document',
 	'delete-document',
+	'keep-deleted',
 	'adopt-document',
 	'forget-missing-document',
 	'add-asset',
@@ -36,6 +38,8 @@ export interface StorageCapabilities {
 	/** The text that the last save replaced is kept even where it is larger than `historyBytes`. */
 	historyRevisions: number;
 	historyBytes: number;
+	/** Saves closer together than this keep one earlier revision between them. */
+	historyApartMs: number;
 }
 
 /** How many of a document's earlier revisions stay, given their sizes from the newest to the oldest. */
@@ -79,7 +83,8 @@ export type StorageAnswer<T> = { status: 'done'; value: T } | StorageRefusal;
 
 export type ProjectSummary =
 	| { state: 'ready'; id: ProjectId; name: string }
-	| { state: 'duplicate-project'; id: ProjectId; name: string }
+	/** `folders` holds the names of the copies. The first is the one that is read, and none can be changed. */
+	| { state: 'duplicate-project'; id: ProjectId; name: string; folders: readonly string[] }
 	/** `restorable` is the project as this storage last wrote it, when that copy can be read. */
 	| { state: 'damaged'; restorable: { id: ProjectId; name: string } | null }
 	| { state: 'newer-format' };
@@ -115,7 +120,16 @@ export interface StoredDocument {
 
 export interface EarlierRevision {
 	revision: RevisionToken;
+	/** When this text was written, in milliseconds. */
+	writtenAt: number;
 	bytes: number;
+}
+
+export interface DeletedDocument {
+	id: DocumentId;
+	/** Where it was. */
+	path: string;
+	deletedAt: number;
 }
 
 export interface DocumentCheck {
@@ -187,6 +201,12 @@ export interface WorkspaceStorage {
 	 */
 	placeProject(project: WholeProject, watch?: PlacingWatch): Promise<StorageAnswer<ProjectId | null>>;
 	renameProject(project: ProjectId, name: string): Promise<StorageAnswer<null>>;
+	/** Makes one of the copies of a `duplicate-project` a project of its own, with its documents and their history. */
+	separateProject(
+		project: ProjectId,
+		folder: string,
+		as: { id: ProjectId; name: string },
+	): Promise<StorageAnswer<null>>;
 	/**
 	 * Puts back the last known list of a project whose own file is damaged or gone, and keeps the damaged one as a helper.
 	 * Refuses with `conflict` while the project can be read.
@@ -195,8 +215,16 @@ export interface WorkspaceStorage {
 
 	readDocument(ref: DocumentRef): Promise<StorageAnswer<StoredDocument>>;
 	createDocument(project: ProjectId, entry: DocumentEntry, content: string): Promise<StorageAnswer<RevisionToken>>;
-	/** Refuses with `conflict`, changing nothing, unless the document is still at `expected`. */
-	saveDocument(ref: DocumentRef, content: string, expected: RevisionToken): Promise<StorageAnswer<RevisionToken>>;
+	/**
+	 * Refuses with `conflict`, changing nothing, unless the document is still at `expected`. With `keepReplaced` the text
+	 * it replaces becomes an earlier revision whatever `historyApartMs` says.
+	 */
+	saveDocument(
+		ref: DocumentRef,
+		content: string,
+		expected: RevisionToken,
+		options?: { keepReplaced?: boolean },
+	): Promise<StorageAnswer<RevisionToken>>;
 	/** Compares the document with the last save. Changes nothing. */
 	checkDocument(ref: DocumentRef): Promise<StorageAnswer<DocumentCheck>>;
 	/**
@@ -206,13 +234,18 @@ export interface WorkspaceStorage {
 	restoreDocument(ref: DocumentRef, content: string): Promise<StorageAnswer<RevisionToken>>;
 	/** The document keeps its identity, content and history. */
 	moveDocument(ref: DocumentRef, path: string): Promise<StorageAnswer<RevisionToken>>;
-	/** Also deletes its history and recovery copies. */
+	/** With `keep-deleted` it can be brought back for a while, history included; without, all of it is gone. */
 	deleteDocument(ref: DocumentRef, expected: RevisionToken): Promise<StorageAnswer<null>>;
+	/** Newest first. Bounded in number and age, so an old one may be gone. */
+	deletedDocuments(project: ProjectId): Promise<StorageAnswer<DeletedDocument[]>>;
+	/** Refuses with `path-taken` when something else is at `path` by now. */
+	undeleteDocument(ref: DocumentRef, path: string): Promise<StorageAnswer<RevisionToken>>;
 	/**
 	 * Lists a file the person put into the project's folder. With the identity of a missing document it says where that
-	 * document went, and its history stays with it.
+	 * document went, and its history stays with it. A file whose name does not work as a path is named in `found`, and is
+	 * renamed to the path of the entry.
 	 */
-	adoptDocument(project: ProjectId, entry: DocumentEntry): Promise<StorageAnswer<RevisionToken>>;
+	adoptDocument(project: ProjectId, entry: DocumentEntry, found?: string): Promise<StorageAnswer<RevisionToken>>;
 	/** Refuses with `conflict` while the document's file is there. */
 	forgetMissingDocument(ref: DocumentRef): Promise<StorageAnswer<null>>;
 

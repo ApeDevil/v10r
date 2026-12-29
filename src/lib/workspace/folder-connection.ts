@@ -1,13 +1,23 @@
 import { decodeDocumentText } from './document-text.ts';
 import { createFolderFiles, errorName } from './folder-files.ts';
 import { createFolderStorage } from './folder-storage.ts';
-import { newWorkspaceId, type WorkspaceId } from './identity.ts';
-import { MAX_MANIFEST_CHARACTERS, manifestText, parseWorkspaceManifest, WORKSPACE_FORMAT } from './manifest.ts';
+import { newDocumentId, newProjectId, newWorkspaceId, type WorkspaceId } from './identity.ts';
+import {
+	MAX_MANIFEST_CHARACTERS,
+	MAX_PROJECT_ENTRIES,
+	manifestText,
+	PROJECT_FORMAT,
+	type ProjectManifest,
+	parseWorkspaceManifest,
+	WORKSPACE_FORMAT,
+	type WorkspaceManifest,
+} from './manifest.ts';
+import { documentPathProblem, PROJECT_MANIFEST_NAME, pathCollisionKey, projectFolderName } from './portable-path.ts';
 import type { WorkspaceStorage } from './storage.ts';
 import { WORKSPACE_MANIFEST_NAME, WorkspaceFileProblem } from './workspace-files.ts';
 
-export const WORKSPACE_FOLDER_NAME = 'Velociraptor';
 const MAX_NUMBERED_FOLDERS = 50;
+const MAX_FOLDERS_LOOKED_INTO = 200;
 /** Written by file managers into a folder that looks empty. */
 const FILE_MANAGER_LEFTOVERS = new Set(['.DS_Store', 'desktop.ini', 'Thumbs.db']);
 
@@ -17,6 +27,7 @@ export type FolderProblem =
 	| 'denied'
 	| 'missing'
 	| 'not-empty'
+	| 'too-many-files'
 	| 'not-a-workspace'
 	| 'different-workspace'
 	| 'damaged'
@@ -29,6 +40,8 @@ export interface FolderConnection {
 	status: 'connected';
 	folder: FileSystemDirectoryHandle;
 	workspace: WorkspaceId;
+	/** What the person calls the workspace, or the name of its folder where it has none. */
+	name: string;
 	storage: WorkspaceStorage;
 }
 
@@ -96,14 +109,28 @@ export async function chooseFolder(): Promise<
 	}
 }
 
-const connected = (folder: FileSystemDirectoryHandle, workspace: WorkspaceId): FolderConnection => ({
+const connected = (folder: FileSystemDirectoryHandle, { id, name }: WorkspaceManifest): FolderConnection => ({
 	status: 'connected',
 	folder,
-	workspace,
-	storage: createFolderStorage(folder, workspace),
+	workspace: id,
+	name: name ?? folder.name,
+	storage: createFolderStorage(folder, id),
 });
 
-type FoundManifest = { state: 'none' } | { state: 'found'; id: WorkspaceId } | { state: 'damaged' | 'newer-format' };
+const workspaceManifest = (id: WorkspaceId, name: string): WorkspaceManifest => ({
+	kind: 'portable-workspace',
+	format: WORKSPACE_FORMAT,
+	id,
+	name,
+});
+
+const manifestBytes = (manifest: WorkspaceManifest | ProjectManifest) =>
+	new TextEncoder().encode(manifestText(manifest));
+
+type FoundManifest =
+	| { state: 'none' }
+	| { state: 'found'; manifest: WorkspaceManifest }
+	| { state: 'damaged' | 'newer-format' };
 
 async function manifestIn(folder: FileSystemDirectoryHandle): Promise<FoundManifest> {
 	const files = createFolderFiles(folder);
@@ -112,7 +139,7 @@ async function manifestIn(folder: FileSystemDirectoryHandle): Promise<FoundManif
 	if (size > MAX_MANIFEST_CHARACTERS) return { state: 'damaged' };
 	const file = await files.read(WORKSPACE_MANIFEST_NAME, MAX_MANIFEST_CHARACTERS);
 	const parsed = parseWorkspaceManifest((file && decodeDocumentText(file.content)) ?? '');
-	if (parsed.ok) return { state: 'found', id: parsed.manifest.id };
+	if (parsed.ok) return { state: 'found', manifest: parsed.manifest };
 	return { state: parsed.problem === 'newer-format' ? 'newer-format' : 'damaged' };
 }
 
@@ -133,18 +160,17 @@ async function childFolder(parent: FileSystemDirectoryHandle, name: string) {
 }
 
 /** Writes the identity file, reads it back from the disk, and takes it away again if that fails. */
-async function startWorkspace(folder: FileSystemDirectoryHandle): Promise<FolderAnswer> {
+async function startWorkspace(folder: FileSystemDirectoryHandle, name: string): Promise<FolderAnswer> {
 	const files = createFolderFiles(folder);
-	const id = newWorkspaceId();
-	const content = new TextEncoder().encode(manifestText({ kind: 'portable-workspace', format: WORKSPACE_FORMAT, id }));
+	const manifest = workspaceManifest(newWorkspaceId(), name);
 	try {
-		await files.create(WORKSPACE_MANIFEST_NAME, content);
+		await files.create(WORKSPACE_MANIFEST_NAME, manifestBytes(manifest));
 	} catch (error) {
 		const problem = folderProblem(error);
 		return refused(problem === 'failed' ? 'not-writable' : problem);
 	}
 	const stored = await manifestIn(folder).catch(() => null);
-	if (stored?.state === 'found' && stored.id === id) return connected(folder, id);
+	if (stored?.state === 'found' && stored.manifest.id === manifest.id) return connected(folder, manifest);
 	await files.remove(WORKSPACE_MANIFEST_NAME).catch(() => undefined);
 	return refused('not-writable');
 }
@@ -155,36 +181,37 @@ async function requireWritable(folder: FileSystemDirectoryHandle) {
 	await (await manifest.createWritable({ keepExistingData: true })).abort();
 }
 
-async function connectFound(folder: FileSystemDirectoryHandle, manifest: FoundManifest): Promise<FolderAnswer> {
-	if (manifest.state === 'none') return refused('not-a-workspace');
-	if (manifest.state !== 'found') return refused(manifest.state);
+async function connectFound(folder: FileSystemDirectoryHandle, found: FoundManifest): Promise<FolderAnswer> {
+	if (found.state === 'none') return refused('not-a-workspace');
+	if (found.state !== 'found') return refused(found.state);
 	await requireWritable(folder);
-	return connected(folder, manifest.id);
+	return connected(folder, found.manifest);
 }
 
-async function startIn(folder: FileSystemDirectoryHandle): Promise<FolderAnswer> {
+async function startIn(folder: FileSystemDirectoryHandle, name: string): Promise<FolderAnswer> {
 	if ((await manifestIn(folder)).state !== 'none') return { status: 'already-a-workspace', folder };
-	return (await isEmpty(folder)) ? startWorkspace(folder) : refused('not-empty');
+	return (await isEmpty(folder)) ? startWorkspace(folder, name) : refused('not-empty');
 }
 
 /**
- * Makes the workspace in a folder of its own inside `parent`, under the first free name. Nothing there is changed, and
+ * Makes the workspace in a folder of its own inside `parent`, named after it, under the first free name. Nothing there is changed, and
  * nothing here keeps `parent`: the connection holds the new folder only.
  */
-export const createWorkspaceInside = (parent: FileSystemDirectoryHandle) =>
+export const createWorkspaceInside = (parent: FileSystemDirectoryHandle, workspaceName: string) =>
 	answered(async () => {
 		if ((await manifestIn(parent)).state !== 'none') return { status: 'already-a-workspace', folder: parent };
+		const folderName = projectFolderName(workspaceName, []);
 		for (let copy = 1; copy <= MAX_NUMBERED_FOLDERS; copy++) {
-			const name = copy === 1 ? WORKSPACE_FOLDER_NAME : `${WORKSPACE_FOLDER_NAME} ${copy}`;
+			const name = copy === 1 ? folderName : `${folderName} ${copy}`;
 			const child = await childFolder(parent, name);
 			if (child.state === 'taken') continue;
 			if (child.state === 'folder') {
-				const answer = await startIn(child.folder);
+				const answer = await startIn(child.folder, workspaceName);
 				if (answer.status === 'refused' && answer.problem === 'not-empty') continue;
 				return answer;
 			}
 			const folder = await parent.getDirectoryHandle(name, { create: true });
-			const answer = await answered(() => startIn(folder));
+			const answer = await answered(() => startIn(folder, workspaceName));
 			if (answer.status === 'refused') await parent.removeEntry(name).catch(() => undefined);
 			return answer;
 		}
@@ -192,16 +219,95 @@ export const createWorkspaceInside = (parent: FileSystemDirectoryHandle) =>
 	});
 
 /** Makes the workspace in `folder` itself, which has to be empty. */
-export const createWorkspaceIn = (folder: FileSystemDirectoryHandle) => answered(() => startIn(folder));
+export const createWorkspaceIn = (folder: FileSystemDirectoryHandle, name: string) =>
+	answered(() => startIn(folder, name));
 
-/** Opens the workspace in `folder`, or the one in its folder `Velociraptor`. */
+export interface FolderPreview {
+	/** The files that would become documents of the project. */
+	documents: readonly string[];
+	/** How many files would stay as they are, outside the project. */
+	others: number;
+}
+
+/** What `useFolder` would add. Reads names only. */
+export async function previewFolder(
+	folder: FileSystemDirectoryHandle,
+): Promise<({ status: 'found' } & FolderPreview) | { status: 'refused'; problem: FolderProblem }> {
+	try {
+		const paths = await createFolderFiles(folder).list('');
+		if (paths.includes(PROJECT_MANIFEST_NAME)) return { status: 'refused', problem: 'not-empty' };
+		const taken = new Set<string>();
+		const documents = paths.sort().filter((path) => {
+			const key = pathCollisionKey(path);
+			const usable = documentPathProblem(path) === null && !taken.has(key);
+			taken.add(key);
+			return usable;
+		});
+		if (documents.length > MAX_PROJECT_ENTRIES) return { status: 'refused', problem: 'too-many-files' };
+		return { status: 'found', documents, others: paths.length - documents.length };
+	} catch (error) {
+		return { status: 'refused', problem: folderProblem(error) };
+	}
+}
+
+/** Makes a workspace of a folder that already holds files, with one project that lists them. Only the two lists are added. */
+export const useFolder = (folder: FileSystemDirectoryHandle, name: string) =>
+	answered(async () => {
+		if ((await manifestIn(folder)).state !== 'none') return { status: 'already-a-workspace', folder };
+		const preview = await previewFolder(folder);
+		if (preview.status === 'refused') return preview;
+		const answer = await startWorkspace(folder, name);
+		if (answer.status !== 'connected') return answer;
+		const files = createFolderFiles(folder);
+		const project: ProjectManifest = {
+			kind: 'portable-project',
+			format: PROJECT_FORMAT,
+			id: newProjectId(),
+			name,
+			documents: preview.documents.map((path) => ({ id: newDocumentId(), path })),
+			assets: [],
+		};
+		try {
+			await files.create(PROJECT_MANIFEST_NAME, manifestBytes(project));
+		} catch (error) {
+			await files.remove(WORKSPACE_MANIFEST_NAME).catch(() => undefined);
+			throw error;
+		}
+		return answer;
+	});
+
+/** Changes what the workspace is called, never the name of its folder. */
+export const renameWorkspace = ({ folder, workspace }: Pick<FolderConnection, 'folder' | 'workspace'>, name: string) =>
+	answered(async () => {
+		const files = createFolderFiles(folder);
+		const found = await manifestIn(folder);
+		if (found.state !== 'found') return connectFound(folder, found);
+		if (found.manifest.id !== workspace) return refused('different-workspace');
+		const manifest = workspaceManifest(workspace, name);
+		await files.replace(WORKSPACE_MANIFEST_NAME, manifestBytes(manifest));
+		return connected(folder, manifest);
+	});
+
+async function workspacesInside(folder: FileSystemDirectoryHandle) {
+	const inside: { folder: FileSystemDirectoryHandle; manifest: FoundManifest }[] = [];
+	let looked = 0;
+	for await (const [name, entry] of folder.entries()) {
+		if (entry.kind !== 'directory' || name.startsWith('.')) continue;
+		if (++looked > MAX_FOLDERS_LOOKED_INTO) break;
+		const child = entry as FileSystemDirectoryHandle;
+		const manifest = await manifestIn(child);
+		if (manifest.state !== 'none') inside.push({ folder: child, manifest });
+	}
+	return inside;
+}
+
+/** Opens the workspace in `folder`, or the only one directly inside it. */
 export const openWorkspaceFolder = (folder: FileSystemDirectoryHandle) =>
 	answered(async () => {
 		const manifest = await manifestIn(folder);
 		if (manifest.state !== 'none') return connectFound(folder, manifest);
-		const child = await childFolder(folder, WORKSPACE_FOLDER_NAME);
-		if (child.state !== 'folder') return refused('not-a-workspace');
-		return connectFound(child.folder, await manifestIn(child.folder));
+		const inside = await workspacesInside(folder);
+		return inside.length === 1 ? connectFound(inside[0].folder, inside[0].manifest) : refused('not-a-workspace');
 	});
 
 /**
@@ -216,6 +322,32 @@ export const reconnectWorkspace = (folder: FileSystemDirectoryHandle, workspace:
 			return refused('denied');
 		await folder.keys().next();
 		const manifest = await manifestIn(folder);
-		if (manifest.state === 'found' && manifest.id !== workspace) return refused('different-workspace');
+		if (manifest.state === 'found' && manifest.manifest.id !== workspace) return refused('different-workspace');
 		return connectFound(folder, manifest);
 	});
+
+/** What a remembered folder holds, as far as it can be seen without asking the person. */
+export type RememberedState =
+	| { state: 'asks-first' | 'gone' }
+	| { state: 'known'; name: string; projects: readonly string[] };
+
+export async function lookAtRemembered(
+	folder: FileSystemDirectoryHandle,
+	workspace: WorkspaceId,
+): Promise<RememberedState> {
+	try {
+		const access = folder as FileSystemDirectoryHandle & FolderWithPermission;
+		if ((await access.queryPermission({ mode: 'readwrite' })) !== 'granted') return { state: 'asks-first' };
+		const found = await manifestIn(folder);
+		if (found.state !== 'found' || found.manifest.id !== workspace) return { state: 'gone' };
+		const projects = await connected(folder, found.manifest).storage.projects();
+		return {
+			state: 'known',
+			name: found.manifest.name ?? folder.name,
+			projects:
+				projects.status === 'done' ? projects.value.flatMap((project) => ('name' in project ? project.name : [])) : [],
+		};
+	} catch (error) {
+		return { state: errorName(error) === 'NotFoundError' ? 'gone' : 'asks-first' };
+	}
+}

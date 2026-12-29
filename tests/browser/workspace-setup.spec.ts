@@ -77,11 +77,12 @@ test('creates a workspace inside a chosen folder after saying what can be lost, 
 	await expect(dialog.getByRole('alert')).toContainText('We keep no copy');
 	await expect(dialog.getByRole('radio', { name: /Inside a folder I choose/ })).toBeChecked();
 	await expect(dialog).toContainText('read and change everything in the folder you choose');
+	await dialog.getByRole('textbox', { name: 'Name' }).fill('My plans');
 	await willPick(page, 'Plans');
 	await dialog.getByRole('button', { name: 'Choose folder' }).click();
-	await expect(dialog).toContainText('Connected to Velociraptor');
-	expect(await filesIn(page, 'Plans')).toEqual(['Velociraptor/workspace.json', 'taxes.txt']);
-	expect((await connections(page)).map(({ name }) => name)).toEqual(['Velociraptor']);
+	await expect(dialog).toHaveCount(0);
+	expect(await filesIn(page, 'Plans')).toEqual(['My plans/workspace.json', 'taxes.txt']);
+	expect((await connections(page)).map(({ name }) => name)).toEqual(['My plans']);
 	expect(requests).toEqual([]);
 	const again = await openDialog(page);
 	await expect(again.getByRole('button', { name: 'Create a workspace' })).toBeVisible();
@@ -101,7 +102,8 @@ test('explains a closed window and a folder that is not empty, and can be tried 
 	await expect(dialog).toContainText('already contains something');
 	expect(await filesIn(page, 'Full')).toEqual(['taxes.txt']);
 	await choose.click();
-	await expect(dialog).toContainText('Connected to Empty');
+	await expect(dialog).toHaveCount(0);
+	expect((await connections(page)).map(({ name }) => name)).toEqual(['Empty']);
 });
 
 test('offers a workspace that is already there instead of making another', async ({ page }) => {
@@ -110,41 +112,62 @@ test('offers a workspace that is already there instead of making another', async
 	await writeFile(page, 'Plans/Velociraptor', 'workspace.json', manifest);
 	await willPick(page, 'Plans');
 	await dialog.getByRole('button', { name: 'Create a workspace' }).click();
+	await dialog.getByRole('textbox', { name: 'Name' }).fill('Velociraptor');
 	await dialog.getByRole('button', { name: 'Choose folder' }).click();
 	await expect(dialog).toContainText('We found one in Velociraptor and changed nothing');
 	await dialog.getByRole('button', { name: 'Open this one' }).click();
-	await expect(dialog).toContainText('Connected to Velociraptor');
+	await expect(dialog).toHaveCount(0);
 	expect((await connections(page)).map(({ workspace }) => workspace)).toEqual(['existing-one']);
 	expect(await filesIn(page, 'Plans')).toEqual(['Velociraptor/workspace.json']);
 });
 
-test('remembers only when asked, reconnects after a reload, notices a deleted folder, and forgets', async ({
-	page,
-}) => {
+test('goes on in a remembered folder, says when it was deleted, and forgets', async ({ page }) => {
 	let dialog = await openDialog(page);
 	await willPick(page, 'Plans');
 	await dialog.getByRole('button', { name: 'Create a workspace' }).click();
-	await dialog.getByText('Remember this folder in this browser').click();
-	await expect(dialog.getByRole('checkbox')).toBeChecked();
+	await dialog.getByRole('textbox', { name: 'Name' }).fill('Velociraptor');
 	await dialog.getByRole('button', { name: 'Choose folder' }).click();
-	await expect(dialog).toContainText('Connected to Velociraptor');
+	await expect(dialog).toHaveCount(0);
 	const [{ workspace }] = await connections(page);
+	await page.evaluate(async (workspace) => {
+		const source = '/src/lib/workspace/remembered-folders.ts';
+		const { rememberFolder } = await import(/* @vite-ignore */ source);
+		const plans = await (await navigator.storage.getDirectory()).getDirectoryHandle('Plans');
+		await rememberFolder(await plans.getDirectoryHandle('Velociraptor'), workspace);
+	}, workspace);
 
 	dialog = await openDialog(page);
 	await dialog.getByRole('button', { name: 'Reconnect' }).click();
-	await expect(dialog).toContainText('Connected to Velociraptor');
+	await expect(dialog).toHaveCount(0);
 	expect(await connections(page)).toEqual([{ name: 'Velociraptor', workspace }]);
 
-	dialog = await openDialog(page);
 	await page.evaluate(async () => {
 		const plans = await (await navigator.storage.getDirectory()).getDirectoryHandle('Plans');
 		await plans.removeEntry('Velociraptor', { recursive: true });
 	});
-	await dialog.getByRole('button', { name: 'Reconnect' }).click();
-	await expect(dialog).toContainText('no longer where it was');
-	await dialog.getByRole('button', { name: 'Forget' }).click();
+	dialog = await openDialog(page);
+	await expect(dialog).toContainText('The folder is no longer there');
 	await expect(dialog.getByRole('button', { name: 'Reconnect' })).toHaveCount(0);
+	await dialog.getByRole('button', { name: 'Forget' }).click();
+	await expect(dialog.getByRole('button', { name: 'Forget' })).toHaveCount(0);
 	expect(await connections(page)).toEqual([]);
+});
+
+test('uses a folder of notes after saying what is in it, and leaves the notes where they are', async ({ page }) => {
+	const dialog = await openDialog(page);
+	await writeFile(page, 'Notes', 'garden.md', '# Garden');
+	await writeFile(page, 'Notes/2026', 'trip.txt', 'Lisbon');
+	await writeFile(page, 'Notes', 'photo.jpg', 'x');
+	await willPick(page, 'Notes');
+	await dialog.getByRole('button', { name: 'Open a folder' }).click();
+	await dialog.getByRole('button', { name: 'Choose folder' }).click();
+	await expect(dialog).toContainText('garden.md');
+	await expect(dialog).toContainText('2026/trip.txt');
+	expect(await filesIn(page, 'Notes')).toEqual(['2026/trip.txt', 'garden.md', 'photo.jpg']);
+	await dialog.getByRole('button', { name: 'Use this folder' }).click();
+	await expect(dialog).toHaveCount(0);
+	expect((await connections(page)).map(({ name }) => name)).toEqual(['Notes']);
+	expect(await filesIn(page, 'Notes')).toEqual(expect.arrayContaining(['2026/trip.txt', 'garden.md', 'photo.jpg']));
 });
 
 test('works with the keyboard alone and keeps the focus in the dialog', async ({ page }) => {
@@ -155,13 +178,14 @@ test('works with the keyboard alone and keeps the focus in the dialog', async ({
 	await page.keyboard.press('Enter');
 	await expect(dialog.getByRole('heading', { name: 'Create a workspace' })).toBeVisible();
 	await page.keyboard.press('Tab');
+	await expect(dialog.getByRole('textbox', { name: 'Name' })).toBeFocused();
+	await page.keyboard.press('Tab');
 	await expect(dialog.getByRole('radio', { name: /Inside a folder I choose/ })).toBeFocused();
-	for (const _ of ['remember', 'back', 'choose']) await page.keyboard.press('Tab');
+	for (const _ of ['back', 'choose']) await page.keyboard.press('Tab');
 	await expect(dialog.getByRole('button', { name: 'Choose folder' })).toBeFocused();
 	await page.keyboard.press('Enter');
-	await expect(dialog).toContainText('Connected to Velociraptor');
-	await page.keyboard.press('Tab');
-	await expect(dialog.getByRole('button', { name: 'Done' })).toBeFocused();
+	await expect(dialog).toHaveCount(0);
+	expect(await connections(page)).toHaveLength(1);
 });
 
 test('says so where the browser has no folder picker', async ({ page }) => {

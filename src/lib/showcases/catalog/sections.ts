@@ -309,6 +309,12 @@ export const showcaseSections: ShowcaseSection[] = [
 	{ pageHref: '/showcases/jobs', anchorId: 'jobs-files', title: 'Job Files' },
 
 	{
+		pageHref: '/showcases/allowances',
+		anchorId: 'allowances-example',
+		title: 'Example Allowances',
+		keywords: ['quota', 'allowance', 'free tier', 'consent', 'word search'],
+	},
+	{
 		pageHref: '/showcases/workers',
 		anchorId: 'workers-meanings',
 		title: 'Two Meanings of Worker',

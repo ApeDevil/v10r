@@ -13,6 +13,7 @@ import {
 	dropdownMenuSeparatorVariants,
 } from '#lib/components/composites/dropdown-menu/dropdown-menu.ts';
 import { Badge } from '#lib/components/primitives/index.ts';
+import * as m from '#lib/paraglide/messages.js';
 import { elevationAttr, getParentLevel } from '#lib/styles/elevation.ts';
 import { cn } from '#lib/utils/cn.ts';
 import { buildContextMenuItems, type ContextMenuCallbacks, dispatchMenuAction } from './context-menu-items';
@@ -202,7 +203,7 @@ const descendantCount = $derived(node.isFolder ? treeState.countDescendants(node
 		<DropdownMenuPrimitive.Root>
 			<DropdownMenuPrimitive.Trigger
 				class="tree-kebab"
-				aria-label="Actions for {node.label}"
+				aria-label={m.desk_explorer_actions({ name: node.label })}
 				onclick={(e: MouseEvent) => e.stopPropagation()}
 			>
 				<span class="i-lucide-ellipsis-vertical" aria-hidden="true"></span>
@@ -241,6 +242,7 @@ const descendantCount = $derived(node.isFolder ? treeState.countDescendants(node
 				<div
 					{...props}
 					class="tree-folder"
+					data-node={node.id}
 					class:drag-over={dragOver}
 					class:tree-focused={isFocused}
 					class:tree-selected={isSelected}
@@ -337,8 +339,8 @@ const descendantCount = $derived(node.isFolder ? treeState.countDescendants(node
 							class="tree-action ai-pin"
 							class:ai-pinned={isAiPinned}
 							onclick={(e) => { e.stopPropagation(); callbacks.onToggleAiContext?.(node); }}
-							title={isAiPinned ? 'Unpin from AI Context' : 'Pin to AI Context'}
-							aria-label={isAiPinned ? 'Unpin from AI Context' : 'Pin to AI Context'}
+							title={isAiPinned ? m.desk_explorer_unpin() : m.desk_explorer_pin()}
+							aria-label={isAiPinned ? m.desk_explorer_unpin() : m.desk_explorer_pin()}
 						>
 							<span class={isAiPinned ? 'i-lucide-pin-off' : 'i-lucide-pin'}></span>
 						</button>
@@ -378,16 +380,16 @@ const descendantCount = $derived(node.isFolder ? treeState.countDescendants(node
 	<div class="delete-strip" style="padding-left: {paddingLeft}px" role="alert">
 		<span class="delete-strip-text">
 			{#if node.isFolder && descendantCount > 0}
-				Delete "{node.label}" and {descendantCount} item{descendantCount === 1 ? '' : 's'}?
+				{m.desk_explorer_delete_folder_question({ name: node.label, count: descendantCount })}
 			{:else}
-				Delete "{node.label}"?
+				{m.desk_explorer_delete_question({ name: node.label })}
 			{/if}
 		</span>
 		<button class="delete-strip-btn delete-strip-confirm" onclick={() => callbacks.onDelete?.(node)}>
-			{node.isFolder && descendantCount > 0 ? 'Delete All' : 'Delete'}
+			{node.isFolder && descendantCount > 0 ? m.desk_explorer_delete_all() : m.desk_explorer_delete()}
 		</button>
 		<button class="delete-strip-btn delete-strip-cancel" onclick={() => treeState.cancelDelete()}>
-			Cancel
+			{m.desk_explorer_cancel()}
 		</button>
 	</div>
 {/if}
@@ -395,7 +397,7 @@ const descendantCount = $derived(node.isFolder ? treeState.countDescendants(node
 {#if node.isFolder && isExpanded}
 	{#if children.length === 0}
 		<div class="tree-empty" style="padding-left: {paddingLeft + 16}px">
-			<span>No files yet</span>
+			<span>{m.desk_explorer_empty()}</span>
 		</div>
 	{:else}
 		{#each children as child (child.id)}
@@ -639,15 +641,13 @@ const descendantCount = $derived(node.isFolder ? treeState.countDescendants(node
 		padding: 4px 8px;
 		font-size: 12px;
 		background: var(--color-error-bg);
-		color: var(--color-error);
+		color: var(--color-fg);
 	}
 
 	.delete-strip-text {
 		flex: 1;
 		min-width: 0;
-		white-space: nowrap;
-		overflow: hidden;
-		text-overflow: ellipsis;
+		overflow-wrap: anywhere;
 	}
 
 	.delete-strip-btn {

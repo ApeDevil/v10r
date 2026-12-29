@@ -382,6 +382,11 @@ const showcaseDetails: Record<ShowcaseHref, ShowcaseDetails> = {
 		description: m.showcase_workers_description,
 		docs: [{ href: '/docs/blueprint/architecture/workers', label: 'Workers' }],
 	},
+	'/showcases/allowances': {
+		icon: 'i-lucide-gauge',
+		description: m.showcase_allowances_description,
+		docs: [{ href: '/docs/blueprint/abuse/resource-entitlement', label: 'Resource Entitlement' }],
+	},
 	'/showcases/notifications': {
 		icon: 'i-lucide-bell',
 		description: m.showcase_notifications_description,

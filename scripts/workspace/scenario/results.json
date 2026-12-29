@@ -1,8 +1,8 @@
 {
 	"create in a folder": {
 		"files": 3,
-		"seconds": 8.7,
-		"requests": 246,
+		"seconds": 10.1,
+		"requests": 254,
 		"otherThanGet": ["POST /api/analytics/journey/confirm", "POST /api/analytics/journey/collect"]
 	},
 	"leave a sheet and a form open until the browser has written down the page": {
@@ -11,51 +11,50 @@
 		"otherThanGet": []
 	},
 	"make it available offline": {
-		"seconds": 0.4,
-		"requests": 16,
+		"seconds": 1,
+		"requests": 26,
 		"otherThanGet": []
 	},
 	"edit in a new tab without a connection": {
-		"seconds": 4.1,
+		"seconds": 4.3,
 		"requests": 0,
 		"otherThanGet": []
 	},
 	"end the browser during a save, and take the text back without a connection": {
 		"endedInAttempt": 1,
 		"bytes": 432400,
-		"seconds": 5.9,
+		"seconds": 7.2,
 		"requests": 0,
 		"otherThanGet": []
 	},
 	"clear the site data": {
-		"seconds": 1.6,
-		"requests": 11,
-		"otherThanGet": []
+		"seconds": 4.5,
+		"requests": 22,
+		"otherThanGet": ["POST /api/analytics/journey/collect"]
 	},
 	"open the folder from a profile that never saw it": {
-		"seconds": 7,
-		"requests": 245,
+		"seconds": 7.2,
+		"requests": 255,
 		"otherThanGet": ["POST /api/analytics/journey/confirm", "POST /api/analytics/journey/collect"]
 	},
 	"back up, refuse a damaged copy, restore into an empty folder": {
 		"backupBytes": 435319,
-		"seconds": 5.8,
+		"seconds": 7,
 		"requests": 5,
 		"otherThanGet": []
 	},
-	"copy to the example service and from there into a third folder": {
-		"shownAsUsed": "432.8 kB of 50 MB used",
-		"seconds": 6.8,
-		"requests": 4,
+	"copy into a third folder": {
+		"seconds": 6.9,
+		"requests": 5,
 		"otherThanGet": []
 	},
 	"the search finds a word that was let out on purpose": {
-		"seconds": 0.7,
-		"requests": 109,
+		"seconds": 0.9,
+		"requests": 112,
 		"otherThanGet": ["POST /let-out"]
 	},
 	"nothing private outside the folders": {
-		"sentBytesRead": 364190,
+		"sentBytesRead": 392153,
 		"hostsTheBrowserAsked": [
 			"accounts.google.com",
 			"clients2.google.com",
@@ -64,8 +63,8 @@
 			"redirector.gvt1.com",
 			"www.google.com"
 		],
-		"netLogEvents": 80840,
-		"profileFilesRead": 1158,
+		"netLogEvents": 90061,
+		"profileFilesRead": 1229,
 		"pageErrors": [],
 		"seconds": 0.6,
 		"requests": 0,

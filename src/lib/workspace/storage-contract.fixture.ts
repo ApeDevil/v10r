@@ -126,6 +126,24 @@ export function describeWorkspaceStorage(name: string, open: () => Promise<Stora
 			expect(accepted(await storage.openProject(project)).documents).toEqual([]);
 		});
 
+		it('brings a deleted document back with its history, beside what took its place', async ({ skip }) => {
+			const { storage, project, ref, revision } = await withDocument();
+			if (!supports(storage, 'keep-deleted') || !supports(storage, 'read-history')) return skip();
+			const second = accepted(await storage.saveDocument(ref, 'second', revision));
+			accepted(await storage.deleteDocument(ref, second));
+			expect(accepted(await storage.deletedDocuments(project))).toEqual([
+				{ id: ref.document, path: 'notes/plan.md', deletedAt: expect.any(Number) },
+			]);
+			accepted(await storage.createDocument(project, { id: newDocumentId(), path: 'notes/plan.md' }, 'new'));
+			expect(refusalOf(await storage.undeleteDocument(ref, 'notes/plan.md'))).toBe('path-taken');
+			accepted(await storage.undeleteDocument(ref, 'notes/plan 2.md'));
+			expect(accepted(await storage.readDocument(ref)).content).toBe('second');
+			const [earlier] = accepted(await storage.earlierRevisions(ref));
+			expect(accepted(await storage.readRevision(ref, earlier.revision))).toBe('first');
+			expect(accepted(await storage.deletedDocuments(project))).toEqual([]);
+			expect(accepted(await storage.openProject(project)).unlisted).toEqual([]);
+		});
+
 		it('keeps earlier revisions, newest first', async ({ skip }) => {
 			const { storage, ref, revision } = await withDocument();
 			if (!supports(storage, 'read-history')) return skip();
@@ -305,7 +323,9 @@ export function describeWorkspaceStorage(name: string, open: () => Promise<Stora
 				'create-document': () => storage.createDocument(project, { id: newDocumentId(), path: 'b.md' }, ''),
 				'save-document': () => storage.saveDocument(ref, 'changed', revision),
 				'move-document': () => storage.moveDocument(ref, 'c.md'),
+				'separate-project': () => storage.separateProject(project, 'Research', { id: newProjectId(), name: 'Other' }),
 				'delete-document': () => storage.deleteDocument(ref, revision),
+				'keep-deleted': () => storage.deletedDocuments(project),
 				'adopt-document': () => storage.adoptDocument(project, { id: newDocumentId(), path: 'd.md' }),
 				'forget-missing-document': () => storage.forgetMissingDocument(ref),
 				'add-asset': () => storage.addAsset(project, { id: newAssetId(), path: 'e.png' }, new Uint8Array(1)),

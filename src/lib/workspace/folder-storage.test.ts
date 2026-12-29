@@ -11,10 +11,10 @@ const PROJECT = 'Mine/projects/Private plans';
 
 async function openedIn(disk: PretendDisk) {
 	disk.put('Mine');
-	const connection = await createWorkspaceIn(disk.folder('Mine'));
+	const connection = await createWorkspaceIn(disk.folder('Mine'), 'Mine');
 	if (connection.status !== 'connected') throw new Error(connection.status);
 	const { folder, workspace } = connection;
-	const small = { maxDocumentBytes: 100_000 };
+	const small = { maxDocumentBytes: 100_000, historyApartMs: 0 };
 	const another = () => createFolderStorage(folder, workspace, small);
 	return { disk, workspace, another, storage: another() };
 }

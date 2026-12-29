@@ -3,7 +3,7 @@ import { isWellFormedText } from '#lib/utils/well-formed-text.ts';
 import { AssetIdSchema, DocumentIdSchema, ProjectIdSchema, WorkspaceIdSchema } from './identity.ts';
 import { documentPathProblem, pathCollisionKey, pathProblem } from './portable-path.ts';
 
-export const WORKSPACE_FORMAT = 1;
+export const WORKSPACE_FORMAT = 2;
 export const PROJECT_FORMAT = 1;
 export const MAX_MANIFEST_CHARACTERS = 8_000_000;
 export const MAX_PROJECT_ENTRIES = 20_000;
@@ -38,6 +38,8 @@ export const WorkspaceManifestSchema = v.strictObject({
 	kind: v.literal('portable-workspace'),
 	format: v.literal(WORKSPACE_FORMAT),
 	id: WorkspaceIdSchema,
+	/** What the person calls it. Left out by format 1, where its folder's name has to do. */
+	name: v.optional(ProjectNameSchema),
 });
 
 export const ProjectManifestSchema = v.strictObject({
@@ -136,7 +138,7 @@ export const parseWorkspaceManifest = (text: string): ParsedManifest<WorkspaceMa
 	readManifest(text, {
 		kind: 'portable-workspace',
 		format: WORKSPACE_FORMAT,
-		migrations: {},
+		migrations: { 1: (manifest) => manifest },
 		accept: (candidate) => {
 			const parsed = v.safeParse(WorkspaceManifestSchema, candidate);
 			return parsed.success ? parsed.output : 'invalid-shape';

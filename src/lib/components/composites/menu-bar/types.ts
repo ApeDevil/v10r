@@ -1,6 +1,8 @@
 export interface MenuBarItem {
 	type?: 'item' | 'separator' | 'checkbox';
 	label?: string;
+	/** What usage counts call it, where `label` is in the reader's language. */
+	command?: string;
 	shortcut?: string;
 	disabled?: boolean;
 	/** CSS icon class (e.g., 'i-lucide-copy') */
@@ -16,5 +18,6 @@ export interface MenuBarItem {
 
 export interface MenuBarMenu {
 	label: string;
+	command?: string;
 	items: MenuBarItem[];
 }

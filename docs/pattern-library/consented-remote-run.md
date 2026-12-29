@@ -51,7 +51,7 @@ A person picks where a job on their documents runs. On the device it needs no ac
 - `src/lib/workspace/simulated-remote.ts` — A service played in memory ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/workspace/simulated-remote.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/workspace/simulated-remote.ts))
 - `src/lib/workspace/example-service.ts` — Every invented figure in one place ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/workspace/example-service.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/workspace/example-service.ts))
 - `src/lib/utils/canonical-json.ts` ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/utils/canonical-json.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/utils/canonical-json.ts))
-- `src/lib/components/workspace/WorkspaceControls.svelte` — The choice, the question and the use in one panel ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/workspace/WorkspaceControls.svelte) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/workspace/WorkspaceControls.svelte))
+- `src/lib/components/workspace/WordSearch.svelte` — The choice, the question and the answer, shown on /showcases/allowances ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/workspace/WordSearch.svelte) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/workspace/WordSearch.svelte))
 - `tests/workspace-consumer/field-notes.ts` — countWords and countWordsRemotely, in a program without the Desk ([GitHub](https://github.com/ApeDevil/v10r/blob/main/tests/workspace-consumer/field-notes.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/tests/workspace-consumer/field-notes.ts))
 
 ## Evidence
@@ -66,11 +66,11 @@ _What each check covers and its current result (generated ledger)._
 - unit-test `src/lib/workspace/resource-policy.test.ts` — partially verifies (passed, current) · covers unknown-admits-nothing (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/workspace/resource-policy.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/workspace/resource-policy.test.ts))
 - unit-test `src/lib/workspace/index-project.test.ts` (2 selected test groups) — supports claims only (passed, current; covers no invariant) · claims: The local job makes no request, stays within its limits, names what it left out and stops at once when cancelled. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/workspace/index-project.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/workspace/index-project.test.ts))
 - unit-test `src/lib/workspace/independent-consumer.test.ts` (1 selected test group) — partially verifies (passed, current) · covers consent-covers-one-disclosure (partly), sent-as-disclosed (partly), unknown-admits-nothing (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/workspace/independent-consumer.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/workspace/independent-consumer.test.ts))
-- browser-test `tests/browser/workspace-controls.spec.ts` — verifies (passed, current) · covers remote-off-by-default (partly), consent-covers-one-disclosure (partly), examples-marked (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/tests/browser/workspace-controls.spec.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/tests/browser/workspace-controls.spec.ts))
+- browser-test `tests/browser/allowances.spec.ts` — verifies (passed, current) · covers remote-off-by-default (partly), consent-covers-one-disclosure (partly), examples-marked (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/tests/browser/allowances.spec.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/tests/browser/allowances.spec.ts))
 
 ## Proof
 
-- [`/showcases/desk`](/showcases/desk) — This device, then Workspace and resources
+- [`/showcases/allowances`](/showcases/allowances) — Search a sample project here or on the example service, and see what a use takes from the allowance
 
 ## Invariants
 

@@ -24,6 +24,8 @@ export type NodeCapability =
 	| 'new-document'
 	| 'new-text-file'
 	| 'adopt'
+	| 'adopt-renamed'
+	| 'earlier-versions'
 	| 'forget';
 
 export type NodeSource =

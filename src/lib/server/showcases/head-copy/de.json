@@ -331,6 +331,10 @@
 		"use": "Etwas muss jede Nacht passieren, ohne dass jemand einen Knopf drückt.",
 		"first": "Sehen Sie sich die Liste der Aufgaben und die Zeiten der letzten Läufe an."
 	},
+	"/showcases/allowances": {
+		"use": "Sie bieten einen Dienst mit freien Kontingenten an, und man soll sehen, was übrig ist, bevor etwas verbraucht wird.",
+		"first": "Suchen Sie „Zelt“ auf diesem Gerät, erlauben Sie dann den Beispieldienst und suchen Sie noch einmal."
+	},
 	"/showcases/workers": {
 		"use": "Eine lange Berechnung lässt die Seite einfrieren, oder viele Aufgaben sollen später abgearbeitet werden.",
 		"first": "Legen Sie ein Bild ab und starten Sie beide Wege: Hält die Animation an oder läuft sie weiter?"

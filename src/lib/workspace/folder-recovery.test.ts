@@ -36,12 +36,12 @@ function sharedLocks() {
 async function withDocument({ tearsWrites = false } = {}) {
 	const disk = new PretendDisk();
 	disk.put('Mine');
-	const connection = await createWorkspaceIn(disk.folder('Mine'));
+	const connection = await createWorkspaceIn(disk.folder('Mine'), 'Mine');
 	if (connection.status !== 'connected') throw new Error(connection.status);
 	const { folder, workspace } = connection;
 	const shared = sharedLocks();
 	const tab = (locks: LockManager | undefined = shared.locks) =>
-		createFolderStorage(folder, workspace, { maxDocumentBytes: 100_000 }, locks);
+		createFolderStorage(folder, workspace, { maxDocumentBytes: 100_000, historyApartMs: 0 }, locks);
 	const storage = tab();
 	const ref = { project: newProjectId(), document: newDocumentId() };
 	accepted(await storage.createProject({ id: ref.project, name: 'Plans' }));
