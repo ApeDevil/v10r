@@ -1,16 +1,20 @@
 <script lang="ts">
 import { onMount, tick } from 'svelte';
+import { apiFetch } from '#lib/api.ts';
 import { claimAudio } from '#lib/audio-activity.ts';
 import { Button } from '#lib/components/primitives/button/index.ts';
 import { RadioGroup } from '#lib/components/primitives/radio-group/index.ts';
 import * as m from '#lib/paraglide/messages.js';
+import { accountShellOf } from '#lib/state/account-shell.svelte.ts';
 import { browserTranscriptionPaths } from '#lib/voice-input/browser-recognition.ts';
 import { DICTATION_LANGUAGES } from '#lib/voice-input/dictation-language.ts';
 import { type DictationSpot, dictationSpot, insertDictation } from '#lib/voice-input/dictation-text.ts';
 import type { PathOffer } from '#lib/voice-input/path-choice.ts';
+import { siteServicePath } from '#lib/voice-input/site-service.ts';
 import type { TranscriptionFailure, TranscriptionPathId } from '#lib/voice-input/transcription-path.ts';
 import { createVoiceInput, type VoiceInput, type VoiceInputState } from '#lib/voice-input/voice-input.ts';
 import { storedVoiceInputPreference, storeVoiceInputPreference } from '#lib/voice-input/voice-input-preference.ts';
+import { page } from '$app/state';
 
 interface Props {
 	value: string;
@@ -44,6 +48,12 @@ const PATH_COPY: Record<
 		useAgain: m.composites_voice_input_service_use,
 		listening: m.composites_voice_input_service_listening,
 	},
+	'site-service': {
+		notice: m.composites_voice_input_cloudflare_notice,
+		use: m.composites_voice_input_cloudflare_agree,
+		useAgain: m.composites_voice_input_cloudflare_use,
+		listening: m.composites_voice_input_cloudflare_listening,
+	},
 };
 
 const FAILURE_COPY: Record<TranscriptionFailure, () => string> = {
@@ -52,9 +62,17 @@ const FAILURE_COPY: Record<TranscriptionFailure, () => string> = {
 	'no-speech': m.composites_voice_input_no_speech,
 	connection: m.composites_voice_input_connection,
 	unavailable: m.composites_voice_input_stopped_unavailable,
+	'signed-out': m.composites_voice_input_signed_out,
+	'too-fast': m.composites_voice_input_too_fast,
+	'person-limit': m.composites_voice_input_person_limit,
+	'site-limit': m.composites_voice_input_site_limit,
+	'service-closed': m.composites_voice_input_service_closed,
 	unknown: m.composites_voice_input_failed,
 };
 
+const closable = $derived(
+	current.phase === 'finishing' ? current.path.finishWaitMs !== undefined : current.phase !== 'idle',
+);
 const usable = $derived(
 	current.phase === 'offering' ? current.offers.filter(({ availability }) => availability !== 'unavailable') : [],
 );
@@ -65,7 +83,14 @@ function isDictating() {
 
 onMount(() => {
 	const created = createVoiceInput({
-		paths: browserTranscriptionPaths(window),
+		paths: [
+			...browserTranscriptionPaths(window),
+			siteServicePath({
+				offered: () => accountShellOf(page.data).session?.transcriptionOffered === true,
+				send: apiFetch,
+				browser: window,
+			}),
+		],
 		pageLanguage: document.documentElement.lang,
 		preference: { read: storedVoiceInputPreference, write: storeVoiceInputPreference },
 		claimAudio,
@@ -181,7 +206,7 @@ export function press() {
 		{/each}
 	{/if}
 
-	{#if current.phase !== 'idle' && current.phase !== 'finishing'}
+	{#if closable}
 		<div class="actions">
 			{#if current.phase === 'listening'}
 				<Button variant="outline" size="sm" type="button" onclick={() => voice?.finish()}>
