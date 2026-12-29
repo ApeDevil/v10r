@@ -34,11 +34,12 @@ export function attachReadAloud(root: HTMLElement): () => void {
 		void loadNarration().then((loaded) => loaded.activate(control));
 	};
 	root.addEventListener('click', onClick);
-	window.addEventListener('pagehide', stopReadAloud);
+	const onPageHide = () => stopReadAloud();
+	window.addEventListener('pagehide', onPageHide);
 	return () => {
 		root.removeEventListener('click', onClick);
-		window.removeEventListener('pagehide', stopReadAloud);
-		stopReadAloud();
+		window.removeEventListener('pagehide', onPageHide);
+		stopReadAloud(root);
 		document.querySelector<HTMLDialogElement>('dialog[open][data-voice-assistance]')?.close();
 	};
 }
@@ -68,7 +69,10 @@ export function loadNarration(): Promise<Narration> {
 	return narration;
 }
 
-/** Stop any reading: on a change of view, route or page. Loads nothing when nothing was read. */
-export function stopReadAloud(): void {
-	void narration?.then((loaded) => loaded.stop());
+/**
+ * Stop any reading: on a change of view, route or page. Loads nothing when nothing was read. With
+ * `within`, a reading started from a control elsewhere on the page goes on.
+ */
+export function stopReadAloud(within?: HTMLElement): void {
+	void narration?.then((loaded) => loaded.stop(within));
 }
