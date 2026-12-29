@@ -97,6 +97,7 @@ src/lib/
     ├── composites/chatbot/
     │   ├── Chatbot.svelte               # Non-modal panel; binds to chatbotConversation.chat
     │   ├── ChatMessage.svelte           # Message bubble
+    │   ├── AnswerReading.svelte         # Read aloud under a finished answer
     │   ├── ChatInput.svelte             # Input, microphone and send button
     │   ├── VoiceInput.svelte            # Voice input, loaded by the first press of the microphone
     │   ├── PlanCard.svelte              # Plan/proposal card
