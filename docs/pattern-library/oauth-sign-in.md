@@ -10,7 +10,7 @@ category: "Identity & Access"
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Identity & Access · **Tier:** deep · **Maturity (derived):** implemented (health: 1 invalid-observation · 1 not-run · 1 unverified-showcase) · 0/5 invariants verified · **Risk:** medium — external managed service (OAuth identity providers)
+**Category:** Identity & Access · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · 4/5 invariants verified, 1 partial · **Risk:** medium — external managed service (OAuth identity providers)
 
 Sign-in via OAuth 2.0 providers, GitHub and Google, configured as Better Auth social providers, with provider tokens encrypted at rest.
 
@@ -42,8 +42,8 @@ Sign-in via OAuth 2.0 providers, GitHub and Google, configured as Better Auth so
 
 _What each check covers and its current result (generated ledger)._
 
-- db-test `src/lib/server/auth/oauth-sign-in.pglite.test.ts` — invalid observation · covers answer-belongs-to-browser, return-stays-on-site, link-only-from-inside (partly), tokens-encrypted (partly), identity-scopes-only · claims: The callback refuses a made-up or replayed state and a different browser; a return address on another site is refused; a provider sign-in never enters an existing account by its matching address; the provider token is stored encrypted. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/auth/oauth-sign-in.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/auth/oauth-sign-in.pglite.test.ts))
-- db-test `src/lib/server/auth/ways-in.pglite.test.ts` (5 selected test groups) — not executed · covers link-only-from-inside · claims: A provider is linked only from the signed-in account, a provider account of somebody else is refused, and the last way in besides email cannot be removed, also by two removals at once. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/auth/ways-in.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/auth/ways-in.pglite.test.ts))
+- db-test `src/lib/server/auth/oauth-sign-in.pglite.test.ts` — verifies (passed, current) · covers answer-belongs-to-browser, return-stays-on-site, link-only-from-inside (partly), tokens-encrypted (partly), identity-scopes-only · claims: The callback refuses a made-up or replayed state and a different browser; a return address on another site is refused; a provider sign-in never enters an existing account by its matching address; the provider token is stored encrypted. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/auth/oauth-sign-in.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/auth/oauth-sign-in.pglite.test.ts))
+- db-test `src/lib/server/auth/ways-in.pglite.test.ts` (5 selected test groups) — verifies (passed, current) · covers link-only-from-inside · claims: A provider is linked only from the signed-in account, a provider account of somebody else is refused, and the last way in besides email cannot be removed, also by two removals at once. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/auth/ways-in.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/auth/ways-in.pglite.test.ts))
 
 ## Proof
 
@@ -51,11 +51,11 @@ _What each check covers and its current result (generated ledger)._
 
 ## Invariants
 
-- `answer-belongs-to-browser` [not verified] The provider’s answer counts only in the browser that started, with the state it was given, and once.
-- `return-stays-on-site` [not verified] A return address on another site is refused.
-- `link-only-from-inside` [not verified] A provider account joins an existing one only from inside that account after a fresh sign-in; a matching email address is never enough.
-- `tokens-encrypted` [not verified] The provider’s tokens are stored encrypted.
-- `identity-scopes-only` [not verified] The request asks for identity scopes and nothing else.
+- `answer-belongs-to-browser` [verified] The provider’s answer counts only in the browser that started, with the state it was given, and once.
+- `return-stays-on-site` [verified] A return address on another site is refused.
+- `link-only-from-inside` [verified] A provider account joins an existing one only from inside that account after a fresh sign-in; a matching email address is never enough.
+- `tokens-encrypted` [partially verified] The provider’s tokens are stored encrypted.
+- `identity-scopes-only` [verified] The request asks for identity scopes and nothing else.
 
 ## Emulation notes
 

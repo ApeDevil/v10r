@@ -10,7 +10,7 @@ category: "Identity & Access"
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Identity & Access · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 stale · 1 unverified-showcase) · 5/6 invariants verified · **Risk:** high — hands out sessions; the threats are listed in the design page and v10r runs it on demo accounts only
+**Category:** Identity & Access · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · 5/6 invariants verified, 1 partial · **Risk:** high — hands out sessions; the threats are listed in the design page and v10r runs it on demo accounts only
 
 A signed-in desktop shows a QR code, the phone scans it and shows six digits, and the desktop types them to approve: the phone gets its own session that can be ended alone. The other way round, a passkey on the phone signs the desktop in.
 
@@ -46,7 +46,7 @@ A signed-in desktop shows a QR code, the phone scans it and shows six digits, an
 _What each check covers and its current result (generated ledger)._
 
 - db-test `src/lib/server/showcases/cross-device/session-transfer.pglite.test.ts` — verifies (passed, current) · covers scan-grants-nothing, used-once-and-short, guesses-are-bounded, only-digests-stored, phone-session-stands-alone ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/showcases/cross-device/session-transfer.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/showcases/cross-device/session-transfer.pglite.test.ts))
-- db-test `src/lib/server/showcases/cross-device/demo-passkeys.pglite.test.ts` — stale · covers passkey-verifies-the-person (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/showcases/cross-device/demo-passkeys.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/showcases/cross-device/demo-passkeys.pglite.test.ts))
+- db-test `src/lib/server/showcases/cross-device/demo-passkeys.pglite.test.ts` — partially verifies (passed, current) · covers passkey-verifies-the-person (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/showcases/cross-device/demo-passkeys.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/showcases/cross-device/demo-passkeys.pglite.test.ts))
 
 ## Proof
 
@@ -59,7 +59,7 @@ _What each check covers and its current result (generated ledger)._
 - `guesses-are-bounded` [verified] A few wrong codes close the transfer, also when they arrive together.
 - `only-digests-stored` [verified] Handles, codes and tokens are stored as digests, never as they are.
 - `phone-session-stands-alone` [verified] The phone’s session is its own: ending it leaves the desktop signed in, and ending the desktop’s before the last step stops the transfer.
-- `passkey-verifies-the-person` [not verified] The phone passkey signs in only when the authenticator verified the person, not just a touch.
+- `passkey-verifies-the-person` [partially verified] The phone passkey signs in only when the authenticator verified the person, not just a touch.
 
 ## Emulation notes
 
