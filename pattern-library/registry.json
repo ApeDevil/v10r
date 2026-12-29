@@ -15535,7 +15535,7 @@
 			"tier": "light",
 			"title": "Settings matrix",
 			"category": "notifications",
-			"summary": "The settings UI renders a channel-by-notification-type matrix backed by a form schema, letting a user toggle which channels receive which notification types. Free channels start on, email starts off, and security notices have no switch.",
+			"summary": "The settings UI renders a channel-by-notification-type matrix backed by a form schema, letting a user toggle which channels receive which notification types. Push starts on, chat and email start off, and security notices have no switch.",
 			"when_to_use": "Use when users need granular per-channel, per-type control over which notifications they receive.",
 			"avoid_when": [],
 			"alternatives": [
