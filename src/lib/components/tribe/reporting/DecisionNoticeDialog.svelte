@@ -117,7 +117,7 @@ async function afterClosing() {
 						/>
 					{/snippet}
 				</FormField>
-				<Button type="submit" icon="i-lucide-scale" disabled={!appeal.trim() || sending}>
+				<Button type="submit" icon="i-lucide-scale" disabled={!appeal.trim()}>
 					{m.tribe_reporting_send_appeal()}
 				</Button>
 			</form>

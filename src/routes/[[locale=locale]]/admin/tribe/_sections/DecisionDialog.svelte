@@ -96,6 +96,6 @@ async function save(event: SubmitEvent) {
 			{/snippet}
 		</FormField>
 		{#if problem}<p class="m-0 text-fluid-sm text-error" role="alert">{problem}</p>{/if}
-		<Button type="submit" icon="i-lucide-gavel" disabled={!isComplete || saving}>{m.admin_tribe_save()}</Button>
+		<Button type="submit" icon="i-lucide-gavel" disabled={!isComplete}>{m.admin_tribe_save()}</Button>
 	</form>
 </Dialog>

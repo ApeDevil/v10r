@@ -98,7 +98,7 @@ async function afterClosing() {
 						<Textarea id={fieldId} bind:value={note} maxlength={REPORT_NOTE_MAX_LENGTH} rows={3} />
 					{/snippet}
 				</FormField>
-				<Button type="submit" icon="i-lucide-flag" disabled={!reason || sending}>
+				<Button type="submit" icon="i-lucide-flag" disabled={!reason}>
 					{m.tribe_reporting_send_report()}
 				</Button>
 			</form>
