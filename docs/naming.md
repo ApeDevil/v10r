@@ -443,6 +443,8 @@ For *translation* vocabulary (en/de/ru term lock, voice per locale) see
 | What a member writes in the discussion | a **tribe post** (`tribe.post`); a blog **comment** stays a comment, a blog post stays `post` in `blog` | `message`, `reply`, `comment` |
 | The words that go with a member's stars | a **critique** (`tribe.rating.critique`) | `review` |
 | The youngest age something suits | an **age level** (`AGE_LEVELS`): the author's, the **community age level**, and the **effective** one, the higher of both; members cast an **age vote** | `age rating` in code, `badge`, `child-safe` |
+| What decides whether a reader may see something of an age level | the **age gate** (`#lib/server/age-gate/`); it **withholds** content (`AgeRestrictedError`, `age_restricted`) | `age check`, `age wall` |
+| What shows how old a person is | an **age proof** (`AgeProof`, `connected-age-proof.ts`); without one a person's age is **unproven** | `age verification` for what this repository does, `consent` |
 | What hides, restores or settles something reported, and why | a **tribe decision** (`tribe.decision`); its author may **appeal** | `verdict`, `strike`, `sanction` |
 | Everything open about one reported thing, as an administrator sees it | a **review case** (`ReviewCase`, `listReviewQueue`); the author sees a **decision notice** (`AuthorDecisionNotice`) instead | `ticket`, `incident` |
 | How much a member's report counts toward an automatic hide | **report weight** (`reportWeight`, `report-trust.ts`); never shown | `trust score`, `reputation`, `karma`, `level` |
