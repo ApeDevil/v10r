@@ -1,8 +1,7 @@
 import type { Locale } from '#lib/i18n/index.ts';
-import * as m from '#lib/paraglide/messages.js';
 import { provisionedVoiceFigures, readAloudLabels } from '#lib/read-aloud/labels.ts';
 import { readingControlsHtml } from '#lib/server/narration/index.ts';
-import { READ_ALOUD_COPY_KEYS, type ReadAloudCopy } from '#lib/showcases/read-aloud/showcase-copy.ts';
+import { READ_ALOUD_COPY, type ReadAloudCopy } from '#lib/showcases/read-aloud/showcase-copy.ts';
 
 type Message = (inputs: Record<string, string>, options: { locale: Locale }) => string;
 
@@ -11,9 +10,11 @@ export const VOICE_SAMPLE =
 
 export function readAloudShowcase(locale: Locale) {
 	const inputs = provisionedVoiceFigures(locale);
-	const messages = m as unknown as Record<string, Message>;
 	const copy = Object.fromEntries(
-		READ_ALOUD_COPY_KEYS.map((key) => [key, messages[`showcase_read_aloud_${key}`](inputs, { locale })]),
+		Object.entries(READ_ALOUD_COPY as unknown as Record<string, Message>).map(([key, message]) => [
+			key,
+			message(inputs, { locale }),
+		]),
 	) as ReadAloudCopy;
 	return {
 		copy,

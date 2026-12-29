@@ -68,7 +68,7 @@ const sideClasses = {
 						{title}
 					</DialogPrimitive.Title>
 					<DialogPrimitive.Close
-						class="rounded-sm opacity-70 hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+						class="inline-flex items-center justify-center h-8 w-8 rounded-sm opacity-70 hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
 					>
 						<span class="i-lucide-x h-4 w-4"></span>
 						<span class="sr-only">{m.primitives_drawer_close()}</span>

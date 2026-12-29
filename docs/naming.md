@@ -449,6 +449,7 @@ For *translation* vocabulary (en/de/ru term lock, voice per locale) see
 | Everything open about one reported thing, as an administrator sees it | a **review case** (`ReviewCase`, `listReviewQueue`); the author sees a **decision notice** (`AuthorDecisionNotice`) instead | `ticket`, `incident` |
 | How much a member's report counts toward an automatic hide | **report weight** (`reportWeight`, `report-trust.ts`); never shown | `trust score`, `reputation`, `karma`, `level` |
 | Getting a notice when a tribe has news | tribe **follow** (`tribe.follow`); not the turn inspector's `follow` | `subscribe`, `watch` |
+| What a page places on a seed to open its tribe | a **tribe entry** (`TribeEntry`), which opens the **tribe drawer** (`TribeDrawer`) | `widget`, `launcher`, `panel` (the Desk's) |
 | Everything one tribe shows when it is opened | a **tribe opening** (`TribeOpening`) | `snapshot`, `bootstrap` |
 
 Two of these deserve their reasoning spelled out, because the losing name looked fine:
