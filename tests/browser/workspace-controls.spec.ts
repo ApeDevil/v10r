@@ -26,7 +26,7 @@ const button = (page: Page, name: string) => controls(page).getByRole('button', 
 
 async function openControls(page: Page) {
 	await expect(async () => {
-		await page.getByRole('button', { name: 'Workspace and resources' }).click({ timeout: 1000 });
+		await page.getByRole('button', { name: 'Workspaces and storage' }).click({ timeout: 1000 });
 		await expect(controls(page)).toBeVisible({ timeout: 5000 });
 	}).toPass();
 }
@@ -38,18 +38,13 @@ function watchRequests(page: Page) {
 		requests.filter((request) => !request.startsWith('GET ') || /\/api\//.test(request) || SECRET.test(request));
 }
 
-test('shows example allowances and honest gaps to a visitor without a workspace', async ({ page }) => {
+test('says that no workspace is open, and what is not measured', async ({ page }) => {
 	await page.goto('/showcases/desk');
 	await openControls(page);
 	const panel = controls(page);
 	await expect(panel).toContainText('No workspace is open in this tab.');
-	await expect(panel).toContainText('All limits are invented examples');
-	await expect(panel.locator('[data-resource]')).toHaveCount(4);
-	for (const allowance of await panel.locator('[data-resource]').all())
-		await expect(allowance).toContainText('Example');
-	await expect(panel.locator('[data-resource="storage-bytes"]')).toContainText('0 byte of 50 MB used, 50 MB left');
 	await expect(panel).toContainText('How much space the Desk of an account takes is not measured yet.');
-	await expect(panel.getByRole('radio', { name: 'Only on this device' })).toBeChecked();
+	await expect(panel.locator('[data-resource]')).toHaveCount(0);
 	await expect(panel.getByRole('radio', { name: 'Demo' })).toBeChecked();
 });
 
@@ -61,7 +56,7 @@ test('says what is saved, backed up and large, and exports one project', async (
 	const offending = watchRequests(page);
 	await openControls(page);
 	const panel = controls(page);
-	await expect(panel).toContainText('Working in Velociraptor');
+	await expect(panel).toContainText('Velociraptor');
 	await expect(panel).toContainText('Everything you typed is saved in Velociraptor.');
 	await expect(panel).toContainText('No backup file is known here.');
 	await expect(panel).toContainText('Not measured yet.');
@@ -96,9 +91,7 @@ test('says what is saved, backed up and large, and exports one project', async (
 	await expect(controls(page)).toContainText('Last complete backup file:');
 });
 
-test('copies a project to the example service and to another folder, and switches only when asked', async ({
-	page,
-}) => {
+test('copies a project to another folder, and switches only when asked', async ({ page }) => {
 	await openLocalDesk(page);
 	await connect(page);
 	await newDocument(page, 'Secret plan', 'secret words');
@@ -107,90 +100,28 @@ test('copies a project to the example service and to another folder, and switche
 	const panel = controls(page);
 
 	await button(page, 'Copy a project to another place').click();
-	await panel.getByRole('radio', { name: 'To the example service' }).click();
-	await button(page, 'See what will be copied').click();
-	const disclosure = page.getByTestId('transfer-disclosure');
-	await expect(disclosure).toContainText('Documents: 1. Other files: 0. 12 byte');
-	await expect(panel).toContainText('Nothing leaves your device');
-	await button(page, 'Cancel').click();
-	await button(page, 'Back').click();
-	await expect(panel.locator('[data-resource="storage-bytes"]')).toContainText('0 byte of 50 MB used');
-
-	await button(page, 'Copy a project to another place').click();
-	await panel.getByRole('radio', { name: 'To the example service' }).click();
-	await button(page, 'See what will be copied').click();
-	await button(page, 'Copy now').click();
-	await expect(panel).toContainText('Copied and compared.');
-	await button(page, 'Done').click();
-	await expect(panel.locator('[data-resource="storage-bytes"]')).toContainText('12 byte of 50 MB used');
-
-	await button(page, 'Copy a project to another place').click();
+	await expect(panel.getByRole('radio', { name: 'To the example service' })).toHaveCount(0);
 	await chooseNext(page, 'Elsewhere');
 	await button(page, 'Choose folder').click();
 	const setup = page.getByRole('dialog', { name: 'Work in a folder on this device' });
 	await setup.getByRole('button', { name: 'Create a workspace' }).click();
 	await setup.getByText('In an empty folder made for this').click();
+	await setup.getByRole('textbox', { name: 'Name' }).fill('Elsewhere');
 	await setup.getByRole('button', { name: 'Choose folder' }).click();
+	await expect(page.getByTestId('transfer-disclosure')).toContainText('Documents: 1. Other files: 0. 12 bytes');
 	await button(page, 'Copy now').click();
 	await expect(panel).toContainText('Copied and compared.');
-	await expect(desk(page)).toContainText('Working in Velociraptor');
+	await expect(desk(page)).toContainText('Velociraptor');
 	await button(page, 'Work in Elsewhere now').click();
-	await expect(panel).toContainText('Working in Elsewhere');
-	await expect(desk(page)).toContainText('Working in Elsewhere');
-
-	await button(page, 'Copy a project to another place').click();
-	await panel.getByRole('radio', { name: 'From the example service' }).click();
-	await button(page, 'See what will be copied').click();
-	await expect(disclosure).toContainText('An equal copy is already there.');
+	await expect(panel).toContainText('Elsewhere');
+	await expect(desk(page)).toContainText('Elsewhere');
 	expect(offending()).toEqual([]);
 	expect(await keptByTheBrowser(page)).not.toMatch(SECRET);
-});
-
-test('runs nothing on a service until it is allowed, and then asks each time', async ({ page }) => {
-	await openLocalDesk(page);
-	await connect(page);
-	await newDocument(page, 'Secret plan', 'secret words');
-	const offending = watchRequests(page);
-	await openControls(page);
-	const panel = controls(page);
-	const result = page.getByTestId('search-result');
-	const sent = panel.locator('[data-resource="transfer-bytes"]');
-	const find = async () => {
-		await panel.getByRole('textbox', { name: 'Words' }).fill('SECRET words');
-		await panel.getByRole('textbox', { name: 'Words' }).press('Enter');
-	};
-
-	await expect(panel.getByRole('radio', { name: 'Example service' })).toHaveCount(0);
-	await find();
-	await expect(result).toContainText('Documents found: 1');
-	await expect(result).toContainText('Secret plan.md');
-	await expect(sent).toContainText('0 byte of');
-
-	await panel.getByRole('radio', { name: 'Ask me each time about a service' }).click();
-	await expect(panel.getByRole('radio', { name: 'This device' }).last()).toBeChecked();
-	await panel.getByRole('radio', { name: 'Example service' }).click();
-	await find();
-	const consent = page.getByTestId('remote-consent');
-	await expect(consent).toBeFocused();
-	await expect(consent).toContainText('To: Simulated service (example). Documents: 1');
-	await consent.getByRole('button', { name: 'Do not send' }).click();
-	await expect(result).toContainText('Nothing was sent');
-	await expect(sent).toContainText('0 byte of');
-
-	await find();
-	await consent.getByRole('button', { name: 'Send and search' }).click();
-	await expect(result).toContainText('Secret plan.md');
-	await expect(sent).not.toContainText('0 byte of');
-	expect(offending()).toEqual([]);
-	expect(await keptByTheBrowser(page)).not.toMatch(SECRET);
-
-	await panel.getByRole('radio', { name: 'Only on this device' }).click();
-	await expect(panel.getByRole('radio', { name: 'Example service' })).toHaveCount(0);
 });
 
 test('works with the keyboard alone, and asks before a tab workspace ends', async ({ page }) => {
 	await page.goto('/showcases/desk');
-	const open = page.getByRole('button', { name: 'Workspace and resources' });
+	const open = page.getByRole('button', { name: 'Workspaces and storage' });
 	await expect(async () => {
 		await open.focus();
 		await page.keyboard.press('Enter');
@@ -209,8 +140,8 @@ test('works with the keyboard alone, and asks before a tab workspace ends', asyn
 	await reach('Open it on the Desk');
 	await expect(controls(page)).toHaveCount(0);
 	await expect(mode(page, 'This device')).toHaveAttribute('aria-pressed', 'true');
-	await desk(page).getByRole('textbox', { name: 'Project name' }).fill('Secret diary');
-	await desk(page).getByRole('button', { name: 'Create', exact: true }).click();
+	await expect(page.getByRole('textbox', { name: 'Untitled.md' })).toBeFocused();
+	await page.keyboard.type('Secret words');
 
 	await open.focus();
 	await page.keyboard.press('Enter');
@@ -234,7 +165,7 @@ for (const locale of ['', '/de', '/ru'])
 			await expect(controls(page)).toBeVisible({ timeout: 5000 });
 		}).toPass();
 		await controls(page).getByRole('button').nth(1).click();
-		await expect(controls(page).locator('form')).toBeVisible();
+		await expect(controls(page).getByRole('alert')).toBeVisible();
 		const wide = await controls(page).evaluate((panel) => {
 			const { right } = panel.getBoundingClientRect();
 			return [...panel.querySelectorAll('*')]
@@ -306,9 +237,8 @@ test('is the same panel in the account settings, with the same open workspace', 
 	await openAccountSettings(page);
 	await openControls(page);
 	const panel = controls(page);
-	await expect(panel).toContainText('Working in Velociraptor');
+	await expect(panel).toContainText('Velociraptor');
 	await expect(panel.getByRole('radio', { name: 'My account' })).toBeVisible();
-	await expect(panel.locator('[data-resource]')).toHaveCount(4);
 	await button(page, 'Open it on the Desk').click();
-	await expect(desk(page)).toContainText('Working in Velociraptor');
+	await expect(desk(page)).toContainText('Velociraptor');
 });

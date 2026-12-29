@@ -2,9 +2,11 @@ import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 import { CONSENT_COOKIE } from '../../src/lib/analytics/consent-cookie.ts';
 import {
 	choose,
+	chooseInWorkspaceMenu,
 	connect,
 	desk,
 	files,
+	goOn,
 	mode,
 	newDocument,
 	pretendFolderPicker,
@@ -71,19 +73,18 @@ async function openLocal(context: BrowserContext) {
 	return opened;
 }
 
-const readiness = (page: Page, state: string) => desk(page).locator(`[data-offline="${state}"]`);
-const makeAvailable = (page: Page) => desk(page).getByRole('button', { name: 'Make available offline' });
+const readiness = (page: Page, state: string) => page.locator(`[data-testid="local-desk"][data-offline="${state}"]`);
 
-async function prepare(page: Page) {
-	await makeAvailable(page).click();
-	await expect(readiness(page, 'ready')).toHaveText('Opens without a connection in this browser');
+/** Before a workspace is open it is a button; after that it is in the Workspace menu. */
+async function makeAvailable(page: Page) {
+	const button = desk(page).getByRole('button', { name: 'Make available offline' });
+	if (await button.isVisible()) await button.click();
+	else await chooseInWorkspaceMenu(page, 'Make available offline');
 }
 
-async function reconnect(page: Page) {
-	await desk(page).getByRole('button', { name: 'Choose folder' }).click();
-	const dialog = page.getByRole('dialog');
-	await dialog.getByRole('button', { name: 'Reconnect' }).click();
-	await dialog.getByRole('button', { name: 'Done' }).click();
+async function prepare(page: Page) {
+	await makeAvailable(page);
+	await expect(readiness(page, 'ready')).toBeVisible();
 }
 
 const cached = (page: Page) =>
@@ -132,14 +133,14 @@ test('once prepared it opens without a connection, and text, sheets and CSV file
 	const { page, errors } = await openTab(context);
 	await expect(page.getByText('You are offline. The Desk on this device works')).toBeVisible();
 	await expect(readiness(page, 'ready')).toBeVisible();
-	await reconnect(page);
+	await goOn(page);
 
 	await row(page, 'Secret plan.md').click();
 	await edit(page, 'Secret plan.md', ' **second**');
 	await desk(page).getByRole('button', { name: 'Show preview' }).click();
 	await expect(desk(page).getByRole('region', { name: 'Notes preview' }).locator('strong')).toHaveText('second');
 
-	await choose(page, 'Secret prices.csv', 'Add to Project');
+	await choose(page, 'Secret prices.csv', 'Add to project');
 	await expect(row(page, 'Secret prices.csv')).not.toContainText('not in the project');
 	await row(page, 'Secret prices.csv').click();
 	await cell(page, 0, 1).click();
@@ -148,7 +149,7 @@ test('once prepared it opens without a connection, and text, sheets and CSV file
 	await desk(page).getByRole('button', { name: 'Save now' }).click();
 	await expect(status(page)).toHaveText('Saved in Velociraptor');
 
-	await choose(page, 'Secret diary', 'New Spreadsheet');
+	await choose(page, 'Secret diary', 'New spreadsheet');
 	await expect(cell(page, 0, 0)).toHaveText('');
 	await cell(page, 0, 0).click();
 	await page.keyboard.type('=SUM(1,2)');
@@ -157,7 +158,7 @@ test('once prepared it opens without a connection, and text, sheets and CSV file
 	await desk(page).getByRole('button', { name: 'Save now' }).click();
 	await expect(status(page)).toHaveText('Saved in Velociraptor');
 
-	await desk(page).getByRole('button', { name: 'Backup files' }).click();
+	await chooseInWorkspaceMenu(page, 'Backup files');
 	await expect(page.getByRole('dialog')).toBeVisible();
 	await page.keyboard.press('Escape');
 
@@ -171,7 +172,7 @@ test('once prepared it opens without a connection, and text, sheets and CSV file
 	await expect(page.getByText('This is the offline Desk.')).toBeVisible();
 	await page.getByRole('button', { name: 'Reload', exact: true }).click();
 	await expect(mode(page, 'This device')).toBeVisible();
-	await reconnect(page);
+	await goOn(page);
 	await row(page, 'Secret plan.md').click();
 	await expect(text(page, 'Secret plan.md')).toHaveValue('first **second**');
 
@@ -189,7 +190,7 @@ test('without preparation it says so and gets the offline page, and a prepared o
 	await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined));
 	await loseConnection(context);
 	await expect(desk(page).getByText('This Desk was not prepared for offline use.')).toBeVisible();
-	await expect(makeAvailable(page)).toHaveCount(0);
+	await expect(desk(page).getByRole('button', { name: 'Make available offline' })).toHaveCount(0);
 	const other = await openTab(context);
 	await expect(other.page.getByRole('heading', { name: "You're offline" })).toBeVisible();
 
@@ -198,7 +199,7 @@ test('without preparation it says so and gets the offline page, and a prepared o
 	await loseConnection(context);
 	const german = await openTab(context, `/de${DESK}`);
 	await expect(german.page.getByText('Sie sind offline. Der Desk auf diesem Gerät funktioniert')).toBeVisible();
-	await expect(desk(german.page).getByRole('button', { name: 'Ordner auswählen' })).toBeVisible();
+	await expect(desk(german.page).getByRole('button', { name: 'Arbeitsbereich anlegen' })).toBeVisible();
 	await german.page.goto(`${site.origin}/showcases`);
 	await expect(german.page.getByRole('heading', { level: 1 })).toHaveText("You're offline");
 	expect(german.errors).toEqual([]);
@@ -208,7 +209,7 @@ test('a connection lost while preparing leaves no half copy, and it can be asked
 	const { page } = await openLocal(context);
 	await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined));
 	gone = true;
-	await makeAvailable(page).click();
+	await makeAvailable(page);
 	await expect(readiness(page, 'failed')).toContainText('That did not finish');
 	expect(await copies(page)).toEqual([]);
 	gone = false;
@@ -306,18 +307,15 @@ test('after site data was cleared it loads online, reconnects to the same files 
 	await findConnection(context);
 	const again = await openLocal(context);
 	await expect(readiness(again.page, 'missing')).toBeVisible();
-	await desk(again.page).getByRole('button', { name: 'Choose folder' }).click();
-	const dialog = again.page.getByRole('dialog');
-	await expect(dialog.getByRole('button', { name: 'Reconnect' })).toHaveCount(0);
+	await expect(desk(again.page).getByRole('button', { name: 'Continue in' })).toHaveCount(0);
 	await again.page.evaluate(() =>
 		Object.assign(window, {
 			showDirectoryPicker: async () =>
 				(await (await navigator.storage.getDirectory()).getDirectoryHandle('Plans')).getDirectoryHandle('Velociraptor'),
 		}),
 	);
-	await dialog.getByRole('button', { name: 'Open a workspace' }).click();
-	await dialog.getByRole('button', { name: 'Choose folder' }).click();
-	await dialog.getByRole('button', { name: 'Done' }).click();
+	await desk(again.page).getByRole('button', { name: 'Open a folder' }).click();
+	await again.page.getByRole('dialog').getByRole('button', { name: 'Choose folder' }).click();
 	await row(again.page, 'Secret plan.md').click();
 	await expect(text(again.page, 'Secret plan.md')).toHaveValue('first');
 	await prepare(again.page);

@@ -385,7 +385,7 @@ const showcaseDetails: Record<ShowcaseHref, ShowcaseDetails> = {
 	'/showcases/allowances': {
 		icon: 'i-lucide-gauge',
 		description: m.showcase_allowances_description,
-		docs: [{ href: '/docs/blueprint/desk', label: 'Desk' }],
+		docs: [{ href: '/docs/blueprint/abuse/resource-entitlement', label: 'Resource Entitlement' }],
 	},
 	'/showcases/notifications': {
 		icon: 'i-lucide-bell',

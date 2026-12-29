@@ -4,7 +4,7 @@ import type { AssetEntry, DocumentEntry } from '#lib/workspace/manifest.ts';
 import type { ExplorerNode, NodeCapability, NodeSource } from '../panels/explorer/node.ts';
 import { type DocumentKind, shownName } from './document-kind.ts';
 import {
-	adoptionOf,
+	adoptabilityOf,
 	endingOf,
 	folderOf,
 	foldersOf,
@@ -94,7 +94,7 @@ const assetNode = ({ id, path }: AssetEntry, missing: boolean) =>
 		missing ? [] : ['delete'],
 	);
 
-const ADOPTING: Record<ReturnType<typeof adoptionOf>, readonly NodeCapability[]> = {
+const ADOPTING: Record<ReturnType<typeof adoptabilityOf>, readonly NodeCapability[]> = {
 	'as-it-is': ['adopt'],
 	renamed: ['adopt-renamed'],
 	impossible: [],
@@ -105,7 +105,7 @@ const unlistedNode = (path: string) =>
 		'local-unlisted',
 		path,
 		{ id: `unlisted:${path}`, icon: 'i-lucide-file', subtitle: m.workspace_local_unlisted() },
-		ADOPTING[adoptionOf(path)],
+		ADOPTING[adoptabilityOf(path)],
 	);
 
 export function localNodes(tree: ProjectTree, kinds: ReadonlyMap<DocumentId, DocumentKind>): ExplorerNode[] {

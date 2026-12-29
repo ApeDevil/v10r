@@ -19,6 +19,7 @@ Each claim below is marked:
 |---|---|---|---|---|
 | Chrome 159, Linux | yes | yes, see [Reconnecting](#reconnecting) | yes | **observed** (Chrome for Testing) |
 | Chrome, Edge, Opera on Windows and macOS | since 86, 86, 72 | Chrome since 122 | yes | **documented** [1][2]; other refused folders, see [Refused places](#refused-places) |
+| Brave on a computer | no picker; Brave switches the interface off, a flag (`brave://flags/#file-system-access-api`) brings it back | no | yes | **not tried here** |
 | Firefox 140 ESR, Linux | no picker | no | yes | **observed**; still no picker in current 162, **documented** [1] |
 | Safari 27.3, macOS | no picker | no | yes | **documented** [1]. WebKitGTK 2.52 on Linux behaved the same, **observed**, but it is not Safari |
 | Chrome 159, Android | since 132 | **untested**; no source read here states it | yes; folder upload since 132 | **documented** [1][3] |

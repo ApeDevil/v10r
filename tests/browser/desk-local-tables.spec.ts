@@ -8,6 +8,7 @@ import {
 	keptByTheBrowser,
 	openLocalDesk,
 	pretendFolderPicker,
+	refresh,
 	row,
 	status,
 	writeFile,
@@ -38,11 +39,9 @@ async function save(page: Page) {
 
 async function openFile(page: Page, name: string, content: string) {
 	await writeFile(page, name, content);
-	await desk(page).getByRole('button', { name: 'Panel commands' }).first().click();
-	await page.getByRole('menuitem', { name: 'File' }).press('ArrowRight');
-	await page.getByRole('menuitem', { name: 'Refresh' }).click();
+	await refresh(page);
 	await expect(row(page, name)).toBeVisible();
-	await choose(page, name, 'Add to Project');
+	await choose(page, name, 'Add to project');
 	await expect(row(page, name)).not.toContainText('not in the project');
 	await row(page, name).click();
 }
@@ -52,7 +51,7 @@ test('makes a sheet whose formulas, types and text come back from its file', asy
 	await openLocalDesk(page);
 	await connect(page);
 	page.on('request', (request) => requests.push(`${request.method()} ${request.url()} ${request.postData() ?? ''}`));
-	await choose(page, 'Secret diary', 'New Spreadsheet');
+	await choose(page, 'Secret diary', 'New spreadsheet');
 	await expect(desk(page).getByRole('grid')).toBeVisible();
 	await typeInCell(page, 0, 0, '007');
 	await typeInCell(page, 0, 1, '1.5');
@@ -115,7 +114,7 @@ test('changes one field of a CSV file and leaves every other byte', async ({ pag
 test('puts the stored table back on the screen when another program changed it', async ({ page }) => {
 	await openLocalDesk(page);
 	await connect(page);
-	await choose(page, 'Secret diary', 'New CSV Table');
+	await choose(page, 'Secret diary', 'New CSV table');
 	await typeInCell(page, 0, 0, 'mine');
 	await save(page);
 	await writeFile(page, 'Table.csv', 'theirs\n');
@@ -131,7 +130,7 @@ test('puts the stored table back on the screen when another program changed it',
 test('edits a record in the folder without a draft in the browser', async ({ page }) => {
 	await openLocalDesk(page);
 	await connect(page);
-	await choose(page, 'Secret diary', 'New Record');
+	await choose(page, 'Secret diary', 'New record');
 	await desk(page).getByRole('button', { name: 'Add', exact: true }).click();
 	await page.keyboard.type('Secret label');
 	await save(page);

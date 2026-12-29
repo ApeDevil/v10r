@@ -53,10 +53,21 @@ const QUESTION_MS = 1800;
 const home = mkdtempSync(join(tmpdir(), 'setup-dialog-'));
 const plans = join(home, 'Documents/plans');
 const made = join(plans, 'Velociraptor');
-for (const folder of ['Documents/plans', 'Documents/empty', '.config', 'profile'])
+const notes = join(home, 'Documents/notes');
+for (const folder of [
+	'Documents/plans',
+	'Documents/empty',
+	'Documents/notes/letters',
+	'Documents/notes/scans',
+	'.config',
+	'profile',
+])
 	mkdirSync(join(home, folder), { recursive: true });
 writeFileSync(join(home, '.config/user-dirs.dirs'), 'XDG_DOCUMENTS_DIR="$HOME/Documents"\n');
 writeFileSync(join(plans, 'taxes.txt'), 'private');
+writeFileSync(join(notes, 'today.md'), 'kept as it is');
+writeFileSync(join(notes, 'letters/to-ada.md'), 'dear Ada');
+writeFileSync(join(notes, 'scans/receipt.pdf'), 'no document');
 
 const shots = values.shots && resolve(values.shots);
 if (shots) mkdirSync(shots, { recursive: true });
@@ -102,6 +113,17 @@ async function openDialog() {
 const button = (name: string) => page.getByRole('dialog').getByRole('button', { name, exact: true });
 const click = (name: string) => button(name).click({ noWaitAfter: true });
 const says = (text: string) => page.getByRole('dialog').getByText(text).first().waitFor({ timeout: 8000 });
+const named = () => page.getByRole('dialog').getByRole('textbox', { name: 'Name' }).fill('Velociraptor');
+
+/** The dialog closes by itself and hands over what it connected. */
+async function connectedTo(name: string) {
+	await page.getByRole('dialog').waitFor({ state: 'hidden', timeout: 8000 });
+	assert.equal(await page.evaluate('connection.name'), name);
+}
+
+const remember = () =>
+	page.evaluate(`import('/src/lib/workspace/remembered-folders.ts').then(({ rememberFolder }) =>
+		rememberFolder(connection.folder, connection.workspace))`);
 const use = <T>(code: string) =>
 	page.evaluate(`(async () => { const { storage } = connection; ${code} })()`) as Promise<T>;
 
@@ -128,6 +150,7 @@ try {
 	await step('closing the folder window connects nothing', async () => {
 		await click('Create a workspace');
 		await says('We keep no copy');
+		await named();
 		shoot('create');
 		await click('Choose folder');
 		await until('the folder chooser', chooserIsOpen);
@@ -143,12 +166,11 @@ try {
 		assert.deepEqual(readdirSync(plans), ['taxes.txt']);
 	});
 	await step('allowing it creates one folder beside the files that were there', async () => {
-		await page.getByText('Remember this folder in this browser').click();
 		await click('Choose folder');
 		await answerChooser(plans);
 		await answerQuestion('edit-question-again', 'Tab', 'Return');
-		await says('Connected to Velociraptor');
-		shoot('connected');
+		await connectedTo('Velociraptor');
+		await remember();
 		assert.deepEqual(readdirSync(plans).sort(), ['Velociraptor', 'taxes.txt']);
 		assert.deepEqual(readdirSync(made), ['workspace.json']);
 		assert.equal(readFileSync(join(plans, 'taxes.txt'), 'utf8'), 'private');
@@ -187,11 +209,12 @@ try {
 		await openDialog();
 		await click('Reconnect');
 		await answerQuestion('after-revoking', 'Tab', 'Return');
-		await says('Connected to Velociraptor');
+		await connectedTo('Velociraptor');
 	});
 	await step('creating there again offers the workspace that exists', async () => {
 		await openDialog();
 		await click('Create a workspace');
+		await named();
 		await click('Choose folder');
 		await answerChooser(plans);
 		await pause(QUESTION_MS);
@@ -208,7 +231,7 @@ try {
 		await says('The browser has no permission');
 		await click('Reconnect');
 		await answerQuestion('asked-again', 'Tab', 'Return');
-		await says('Connected to Velociraptor');
+		await connectedTo('Velociraptor');
 		assert.equal((await use<{ value: unknown[] }>('return storage.projects();')).value.length, 1);
 	});
 	await step('a moved folder and another one in its place are told apart', async () => {
@@ -216,35 +239,52 @@ try {
 		const lost = await use('return storage.projects();');
 		assert.deepEqual(lost, { status: 'refused', reason: 'access-lost', stored: 'unchanged' });
 		await openDialog();
-		await click('Reconnect');
-		await says('no longer where it was');
+		await says('The folder is no longer there');
+		assert.equal(await button('Reconnect').count(), 0);
 		mkdirSync(made);
 		const other = '{"kind":"portable-workspace","format":1,"id":"another-one"}';
 		writeFileSync(join(made, 'workspace.json'), other);
-		await click('Reconnect');
-		await says('A different workspace is at that place now');
+		await openDialog();
+		await says('The folder is no longer there');
+		assert.equal(await button('Reconnect').count(), 0);
 		assert.deepEqual(readdirSync(made), ['workspace.json']);
 		assert.equal(readFileSync(join(made, 'workspace.json'), 'utf8'), other);
 	});
 	await step('the moved one opens at its new place', async () => {
 		// The folder window completes a typed path to an only child folder, so there have to be two.
 		mkdirSync(join(`${made}-moved`, 'scans'));
-		await click('Open a workspace');
+		await click('Open a folder');
 		await click('Choose folder');
 		await answerChooser(`${made}-moved`);
 		await pause(QUESTION_MS);
 		shoot('open-moved');
-		await says('Connected to Velociraptor-moved');
+		await connectedTo('Velociraptor');
 	});
 	await step('an empty folder made for it is used itself', async () => {
 		await openDialog();
 		await click('Create a workspace');
+		await named();
 		await page.getByRole('radio').nth(1).click();
 		await click('Choose folder');
 		await answerChooser(join(home, 'Documents/empty'));
 		await answerQuestion('dedicated-question', 'Tab', 'Return');
-		await says('Connected to empty');
+		await connectedTo('Velociraptor');
 		assert.ok(existsSync(join(home, 'Documents/empty/workspace.json')));
+	});
+	await step('a folder of notes is used where it is, after saying what would be added', async () => {
+		await openDialog();
+		await click('Open a folder');
+		await click('Choose folder');
+		await answerChooser(notes);
+		await answerQuestion('notes-question', 'Tab', 'Return');
+		await says('Files that become documents of the project: 2');
+		await says('Other files that stay as they are: 1');
+		shoot('use-notes');
+		assert.deepEqual(readdirSync(notes).sort(), ['letters', 'scans', 'today.md']);
+		await click('Use this folder');
+		await connectedTo('notes');
+		assert.deepEqual(readdirSync(notes).sort(), ['letters', 'project.json', 'scans', 'today.md', 'workspace.json']);
+		assert.equal(readFileSync(join(notes, 'letters/to-ada.md'), 'utf8'), 'dear Ada');
 	});
 } catch {
 	process.exitCode = 1;

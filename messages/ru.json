@@ -6490,7 +6490,6 @@
 	"workspace_setup_place_dedicated_text": "Создайте новую папку в следующем окне и выберите её. Тогда сайт получит доступ только к ней.",
 	"workspace_setup_place_hint": "Браузеры не разрешают выбирать сами папки «Документы», «Загрузки» и домашнюю папку. Папка внутри «Документов» подойдёт.",
 	"workspace_setup_open_hint": "Выберите папку рабочего пространства или папку со своими заметками. Прежде чем что-то изменится, вы увидите, что будет добавлено.",
-	"workspace_setup_remember_text": "Браузер сохранит ссылку на папку, а не ваши файлы. В следующий раз он может снова спросить разрешение. На общем компьютере не включайте.",
 	"workspace_setup_remembered_heading": "Папки, запомненные в этом браузере",
 	"workspace_setup_remembered_when": "Последнее подключение: {when}",
 	"workspace_setup_reconnect": "Подключить снова",
@@ -6804,7 +6803,6 @@
 	"workspace_local_import": "Импортировать файлы",
 	"workspace_local_import_drop": "Перетащите файлы сюда, чтобы добавить их копии",
 	"workspace_local_not_imported": "Не добавлено:",
-	"workspace_local_not_imported_ending": "Здесь открываются только .md, .txt, .csv, .json и .jsonl. Сохраните файл в одном из этих форматов в исходной программе и импортируйте снова.",
 	"workspace_local_not_openable_word": "«{name}» — документ Word, здесь он не открывается. Сохраните его в Word или Pages как обычный текст (.txt) и импортируйте этот файл.",
 	"workspace_local_not_openable_sheet": "«{name}» — файл таблицы, здесь он не открывается. Сохраните его в Excel или Numbers как «CSV UTF-8» и импортируйте этот файл.",
 	"workspace_local_not_openable_other": "«{name}» здесь не открывается и остаётся в папке без изменений. Документы имеют окончание .md, .txt, .csv, .json или .jsonl.",
@@ -6868,5 +6866,6 @@
 	"showcase_allowances_sample_project": "Поездка на выходные",
 	"showcase_allowances_sample_packing": "Палатка, лампа, два одеяла.",
 	"showcase_allowances_sample_route": "От станции вдоль реки до места для палатки.",
-	"showcase_allowances_sample_costs": "что,сумма\nпоезд,24\nеда,30\n"
+	"showcase_allowances_sample_costs": "что,сумма\nпоезд,24\nеда,30\n",
+	"workspace_local_remember_no": "Не запоминать"
 }

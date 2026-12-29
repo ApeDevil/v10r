@@ -36,7 +36,7 @@ import { LocalDocument } from './local-document.svelte.ts';
 import { LOCAL_ROOT } from './local-nodes.ts';
 import { NEW_DOCUMENTS } from './new-documents.ts';
 import {
-	adoptionOf,
+	adoptabilityOf,
 	endingOf,
 	folderOf,
 	foldersOf,
@@ -724,7 +724,7 @@ export class LocalWorkspaceSession implements WorkspaceSession {
 
 	/** The unlisted files that can join under the name they have. */
 	get adoptable(): string[] {
-		return this.contents ? visibleUnlisted(this.contents).filter((path) => adoptionOf(path) === 'as-it-is') : [];
+		return this.contents ? visibleUnlisted(this.contents).filter((path) => adoptabilityOf(path) === 'as-it-is') : [];
 	}
 
 	adoptAll = () => this.#adopt(this.adoptable);

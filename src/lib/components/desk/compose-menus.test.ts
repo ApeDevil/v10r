@@ -24,7 +24,7 @@ describe('buildViewMenu', () => {
 	it('carries the dock-level commands: toggles, splits, preferences', () => {
 		const menu = buildViewMenu(noopActions);
 		const labels = menu.items.map((i) => i.label).filter(Boolean);
-		expect(labels).toEqual(['Toggle Explorer', 'Toggle Preview', 'Split Right', 'Split Down', 'Desk Preferences…']);
+		expect(labels).toEqual(['Toggle Explorer', 'Toggle Preview', 'Split right', 'Split down', 'Desk preferences…']);
 	});
 
 	it('derives a toggle row from every bar item that declares a chord — the item is the one declaration', () => {
@@ -48,7 +48,7 @@ describe('buildViewMenu', () => {
 				viewMenu: bare,
 				actions: { focusPanel: vi.fn(), closePanel: vi.fn(), closePanels: vi.fn() },
 			})[0]?.items[0]?.label,
-		).toBe('Split Right');
+		).toBe('Split right');
 	});
 
 	it('does not close panels — that decision has one row, on the Panel floor', () => {
@@ -111,7 +111,7 @@ describe('composePanelMenus', () => {
 		});
 		const floor = menus.find((m) => m.label === 'Panel');
 		expect(floor).toBeDefined();
-		const close = floor?.items.find((i) => i.label === 'Close Panel');
+		const close = floor?.items.find((i) => i.label === 'Close panel');
 		expect(close?.shortcut).toBe('Ctrl+W');
 	});
 
@@ -228,7 +228,7 @@ describe('composePanelMenus', () => {
 			viewMenu,
 			actions: { focusPanel: vi.fn(), closePanel: vi.fn(), closePanels },
 		});
-		const row = menus.find((m) => m.label === 'Panel')?.items.find((i) => i.label === 'Close Other Instances');
+		const row = menus.find((m) => m.label === 'Panel')?.items.find((i) => i.label === 'Close other instances');
 		expect(row?.destructive).toBe(true);
 		row?.onSelect?.();
 		// One call with the batch: the dock's unsaved-close guard prompts once, not per sibling.
@@ -251,10 +251,10 @@ describe('shortcutTableMarkdown', () => {
 			'| Shortcut | Action |',
 			'|---|---|',
 			'| Ctrl+S | File › Save |',
-			'| Ctrl+W | Panel › Close Panel |',
+			'| Ctrl+W | Panel › Close panel |',
 			'| Ctrl+Shift+E | View › Toggle Explorer |',
 			'| Ctrl+Shift+P | View › Toggle Preview |',
-			'| Ctrl+Shift+, | View › Desk Preferences… |',
+			'| Ctrl+Shift+, | View › Desk preferences… |',
 		]);
 		expect(shortcutTableMarkdown([{ label: 'Log', items: [{ label: 'Clear', onSelect: () => {} }] }])).toBe('');
 	});

@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 import { expect } from './fixed-conditions.ts';
 
-export const PROJECT = 'Plans/Velociraptor/projects/Secret diary';
+export const PROJECT = 'Plans/Velociraptor/projects/Velociraptor';
 
 /** The folder is a real browser handle in the browser's private storage, so no native window opens. */
 export const pretendFolderPicker = (page: Page) =>
@@ -28,22 +28,34 @@ export async function openLocalDesk(page: Page) {
 }
 
 export async function connect(page: Page, { remember = false } = {}) {
-	await desk(page).getByRole('button', { name: 'Choose folder' }).click();
+	await desk(page).getByRole('button', { name: 'Create a workspace' }).click();
 	const dialog = page.getByRole('dialog');
-	await dialog.getByRole('button', { name: 'Create a workspace' }).click();
-	if (remember) await dialog.getByText('Remember this folder in this browser').click();
+	await dialog.getByRole('textbox', { name: 'Name' }).fill('Velociraptor');
 	await dialog.getByRole('button', { name: 'Choose folder' }).click();
-	await dialog.getByRole('button', { name: 'Done' }).click();
-	await desk(page).getByRole('textbox', { name: 'Project name' }).fill('Secret diary');
-	await desk(page).getByRole('button', { name: 'Create', exact: true }).click();
+	await expect(text(page, 'Untitled.md')).toBeFocused();
+	if (remember) await chooseInWorkspaceMenu(page, 'Remember this folder');
+	await rename(page, 'Velociraptor', 'Secret diary');
 	await expect(row(page, 'Secret diary')).toBeVisible();
 }
 
+export async function chooseInWorkspaceMenu(page: Page, command: string) {
+	await desk(page).getByRole('button', { name: 'Workspace', exact: true }).click();
+	await page.getByRole('menuitem', { name: command }).click();
+}
+
+/** After a reload one click opens the remembered folder again. */
+export const goOn = (page: Page) => desk(page).getByRole('button', { name: 'Continue in Velociraptor' }).click();
+
+export const refresh = (page: Page) => desk(page).getByRole('button', { name: 'Refresh' }).click();
+
 export async function newDocument(page: Page, name: string, content = '') {
-	await desk(page).getByRole('button', { name: 'New document' }).click();
+	const untouched = row(page, 'Untitled.md');
+	if (await untouched.count()) await untouched.click();
+	else await desk(page).getByRole('button', { name: 'New document' }).click();
 	await expect(text(page, 'Untitled.md')).toBeVisible();
 	await rename(page, 'Untitled.md', name);
 	await expect(text(page, `${name}.md`)).toBeVisible();
+	await expect(row(page, 'Untitled.md')).toHaveCount(0);
 	if (!content) return;
 	await text(page, `${name}.md`).fill(content);
 	await desk(page).getByRole('button', { name: 'Save now' }).click();

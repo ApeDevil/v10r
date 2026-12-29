@@ -6490,7 +6490,6 @@
 	"workspace_setup_place_dedicated_text": "Make a new folder in the next window and choose it. This site then gets access to that folder and nothing else.",
 	"workspace_setup_place_hint": "Browsers do not allow your home folder, Documents or Downloads themselves. A folder inside Documents works.",
 	"workspace_setup_open_hint": "Choose the folder of a workspace, or a folder with your own notes. You see what would be added before anything changes.",
-	"workspace_setup_remember_text": "The browser keeps a link to the folder, not your files. It may ask for permission again next time. Leave this off on a shared computer.",
 	"workspace_setup_remembered_heading": "Folders remembered in this browser",
 	"workspace_setup_remembered_when": "Last connected {when}",
 	"workspace_setup_reconnect": "Reconnect",
@@ -6804,7 +6803,6 @@
 	"workspace_local_import": "Import files",
 	"workspace_local_import_drop": "Drop files here to add copies of them",
 	"workspace_local_not_imported": "Not added:",
-	"workspace_local_not_imported_ending": "Only .md, .txt, .csv, .json and .jsonl can be opened here. Save it as one of these in the program it comes from, then import it again.",
 	"workspace_local_not_openable_word": "“{name}” is a Word document and cannot be opened here. In Word or Pages, save it as plain text (.txt), then import that file.",
 	"workspace_local_not_openable_sheet": "“{name}” is a spreadsheet file and cannot be opened here. In Excel or Numbers, save it as “CSV UTF-8”, then import that file.",
 	"workspace_local_not_openable_other": "“{name}” cannot be opened here. It stays in the folder as it is. Documents end in .md, .txt, .csv, .json or .jsonl.",
@@ -6868,5 +6866,6 @@
 	"showcase_allowances_sample_project": "Weekend trip",
 	"showcase_allowances_sample_packing": "Tent, lamp, two blankets.",
 	"showcase_allowances_sample_route": "From the station along the river to the tent site.",
-	"showcase_allowances_sample_costs": "what,amount\ntrain,24\nfood,30\n"
+	"showcase_allowances_sample_costs": "what,amount\ntrain,24\nfood,30\n",
+	"workspace_local_remember_no": "Do not remember it"
 }

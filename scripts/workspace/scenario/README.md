@@ -22,7 +22,7 @@ save) carries a random word. [`results.json`](results.json) holds the last run.
 | Clear the site data | Every byte in the folder unchanged; the browser no longer knows the folder |
 | Open the folder from a profile that never saw it | Everything there; opening changes no byte |
 | Back up, damage the copy, restore into an empty folder | The damaged file is refused; restored files are identical |
-| Copy to the example service and into a third folder | Compared equal both ways; the controls show the use as an example |
+| Copy to the example service and into a third folder | Compared equal both ways |
 | Search requests, Chrome's network log and both profiles for the words | None found, as UTF-8 or UTF-16 |
 | Let one word out on purpose | Found in all three, so the search works |
 
@@ -70,8 +70,8 @@ Median of 15 in Chrome 159, the folder real and on a local disk. The service is 
 | Save 1 MB | 154 ms | 0 | 76 ms | 1 | 1,025,181 |
 
 A folder save takes longer than a plain write because it stores the save record, the earlier version and the document,
-and reads the result back. The Desk saves at most every 30 s per document, so one hour of typing costs 0 calls in a
-folder and up to 120 in a service.
+and reads the result back. The Desk saves at most every 10 s per document while a person types without a pause, so one hour
+of that costs 0 calls in a folder and would cost up to 360 in a service.
 
 ## What loads when
 

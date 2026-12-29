@@ -79,7 +79,7 @@ const isBookkeeping = (path: string) =>
 export const visibleUnlisted = ({ unlisted }: ProjectContents) => unlisted.filter((path) => !isBookkeeping(path));
 
 /** How an unlisted file can join the project: under its own name, under a changed one, or not at all. */
-export function adoptionOf(path: string): 'as-it-is' | 'renamed' | 'impossible' {
+export function adoptabilityOf(path: string): 'as-it-is' | 'renamed' | 'impossible' {
 	const usable = usableDocumentPath(path);
 	if (usable === null) return 'impossible';
 	return usable === path.normalize('NFC') ? 'as-it-is' : 'renamed';

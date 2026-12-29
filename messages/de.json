@@ -6490,7 +6490,6 @@
 	"workspace_setup_place_dedicated_text": "Legen Sie im nächsten Fenster einen neuen Ordner an und wählen Sie ihn aus. Diese Website erhält dann nur auf diesen Ordner Zugriff.",
 	"workspace_setup_place_hint": "Browser lassen Ihren persönlichen Ordner, „Dokumente“ und „Downloads“ selbst nicht zu. Ein Ordner innerhalb von „Dokumente“ geht.",
 	"workspace_setup_open_hint": "Wählen Sie den Ordner eines Arbeitsbereichs oder einen Ordner mit eigenen Notizen. Sie sehen, was hinzukäme, bevor sich etwas ändert.",
-	"workspace_setup_remember_text": "Der Browser behält einen Verweis auf den Ordner, nicht Ihre Dateien. Er fragt beim nächsten Mal vielleicht erneut um Erlaubnis. Lassen Sie das auf einem gemeinsam genutzten Computer aus.",
 	"workspace_setup_remembered_heading": "In diesem Browser gemerkte Ordner",
 	"workspace_setup_remembered_when": "Zuletzt verbunden {when}",
 	"workspace_setup_reconnect": "Wieder verbinden",
@@ -6804,7 +6803,6 @@
 	"workspace_local_import": "Dateien importieren",
 	"workspace_local_import_drop": "Dateien hier ablegen, um Kopien davon hinzuzufügen",
 	"workspace_local_not_imported": "Nicht hinzugefügt:",
-	"workspace_local_not_imported_ending": "Hier lassen sich nur .md, .txt, .csv, .json und .jsonl öffnen. Speichern Sie die Datei im ursprünglichen Programm in einem dieser Formate und importieren Sie sie noch einmal.",
 	"workspace_local_not_openable_word": "„{name}“ ist ein Word-Dokument und lässt sich hier nicht öffnen. Speichern Sie es in Word oder Pages als reinen Text (.txt) und importieren Sie diese Datei.",
 	"workspace_local_not_openable_sheet": "„{name}“ ist eine Tabellendatei und lässt sich hier nicht öffnen. Speichern Sie sie in Excel oder Numbers als „CSV UTF-8“ und importieren Sie diese Datei.",
 	"workspace_local_not_openable_other": "„{name}“ lässt sich hier nicht öffnen und bleibt unverändert im Ordner. Dokumente enden auf .md, .txt, .csv, .json oder .jsonl.",
@@ -6868,5 +6866,6 @@
 	"showcase_allowances_sample_project": "Wochenendausflug",
 	"showcase_allowances_sample_packing": "Zelt, Lampe, zwei Decken.",
 	"showcase_allowances_sample_route": "Vom Bahnhof am Fluss entlang zum Zeltplatz.",
-	"showcase_allowances_sample_costs": "was,Betrag\nBahn,24\nEssen,30\n"
+	"showcase_allowances_sample_costs": "was,Betrag\nBahn,24\nEssen,30\n",
+	"workspace_local_remember_no": "Nicht merken"
 }

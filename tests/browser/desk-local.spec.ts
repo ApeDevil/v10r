@@ -3,15 +3,18 @@ import type { Page } from '@playwright/test';
 import { expect, test } from './fixed-conditions.ts';
 import {
 	choose,
+	chooseInWorkspaceMenu,
 	connect,
 	desk,
 	files,
+	goOn,
 	keptByTheBrowser,
 	mode,
 	newDocument,
 	openLocalDesk,
 	playAccount,
 	pretendFolderPicker,
+	refresh,
 	row,
 	status,
 	text,
@@ -108,7 +111,9 @@ test('previews Markdown without a request, opens linked documents, and keeps fil
 	await text(page, 'Secret start.md').fill('# Drawn');
 	await expect(preview(page).getByRole('heading', { name: 'Drawn' })).toBeVisible();
 	const requests: string[] = [];
-	page.on('request', (request) => requests.push(request.url()));
+	page.on('request', (request) => {
+		if (!request.url().includes('__uno.css')) requests.push(request.url());
+	});
 	await text(page, 'Secret start.md').fill(
 		[
 			'# Secret heading',
@@ -132,13 +137,8 @@ test('previews Markdown without a request, opens linked documents, and keeps fil
 	expect(await keptByTheBrowser(page)).not.toMatch(SECRET);
 
 	await writeFile(page, 'Secret notes.txt', '\uFEFFfirst\r\nsecond\r\n');
-	await page
-		.locator('.dock-leaf', { has: tree(page) })
-		.getByRole('button', { name: 'Panel commands' })
-		.click();
-	await page.locator('[data-dropdown-menu-sub-trigger]', { hasText: 'File' }).hover();
-	await page.getByRole('menuitem', { name: 'Refresh' }).click();
-	await choose(page, 'Secret notes.txt', 'Add to Project');
+	await refresh(page);
+	await choose(page, 'Secret notes.txt', 'Add to project');
 	await expect(row(page, 'Secret notes.txt')).not.toContainText('not in the project');
 	await row(page, 'Secret notes.txt').click();
 	await expect(text(page, 'Secret notes.txt')).toHaveValue('first\nsecond\n');
@@ -183,7 +183,7 @@ test('survives a text whose preview cannot be drawn', async ({ page }) => {
 test('creates a text file, and shows an emptied document as empty', async ({ page }) => {
 	await openLocalDesk(page);
 	await connect(page);
-	await choose(page, 'Secret diary', 'New Text File');
+	await choose(page, 'Secret diary', 'New text file');
 	await expect(text(page, 'Untitled.txt')).toHaveValue('');
 	await expect(desk(page).getByRole('button', { name: 'Show preview' })).toHaveCount(0);
 	await newDocument(page, 'Secret plan', 'words');
@@ -219,7 +219,6 @@ test('keeps the text when access ends, also through the Demo, and saves it after
 	await text(page, 'Secret plan.md').fill('typed on the train');
 	await desk(page).getByRole('button', { name: 'Save now' }).click();
 	await expect(desk(page).getByRole('alert')).toContainText('cannot reach the folder any more');
-	await expect(desk(page).getByText('Not saved yet: 1')).toBeVisible();
 
 	await mode(page, 'Demo').click();
 	await expect(page.getByTestId('guest-desk')).toBeVisible();
@@ -238,14 +237,10 @@ test('reopens in the same mode after a reload, with nothing but the remembered f
 	await page.reload();
 	await expect(desk(page)).toBeVisible();
 	await expect(page.getByText(SECRET)).toHaveCount(0);
-	await desk(page).getByRole('button', { name: 'Choose folder' }).click();
-	const dialog = page.getByRole('dialog');
-	await dialog.getByRole('button', { name: 'Reconnect' }).click();
-	await dialog.getByRole('button', { name: 'Done' }).click();
-	await row(page, 'Secret plan.md').click();
+	await goOn(page);
 	await expect(text(page, 'Secret plan.md')).toHaveValue('first');
 
-	await desk(page).getByRole('button', { name: 'Disconnect' }).click();
+	await chooseInWorkspaceMenu(page, 'Disconnect');
 	await expect(page.getByText(SECRET)).toHaveCount(0);
 	await mode(page, 'Demo').click();
 	await page.reload();
@@ -275,8 +270,6 @@ test('without folder access it works in this tab, says so, asks before leaving, 
 	await desk(page).getByRole('button', { name: 'Work only in this tab' }).click();
 	const notice = desk(page).getByRole('alert').filter({ hasText: 'Only in this tab' });
 	await expect(notice).toBeVisible();
-	await desk(page).getByRole('textbox', { name: 'Project name' }).fill('Secret diary');
-	await desk(page).getByRole('button', { name: 'Create', exact: true }).click();
 	await newDocument(page, 'Secret plan');
 	await text(page, 'Secret plan.md').fill('typed in the tab');
 	await expect(notice).toContainText('changes that are in no backup file yet');

@@ -59,14 +59,14 @@ test('no field of the local Desk lets the browser keep what is typed in it', asy
 	expect(await fieldsTheBrowserKeeps(page)).toEqual([]);
 	await page.keyboard.press('Escape');
 
-	await choose(page, 'Secret diary', 'New Spreadsheet');
+	await choose(page, 'Secret diary', 'New spreadsheet');
 	await desk(page).getByRole('grid').locator('tbody td').nth(1).click();
 	await page.keyboard.type('secret cell');
 	await expect(desk(page).getByRole('grid').locator('textarea')).toHaveValue('secret cell');
 	expect(await fieldsTheBrowserKeeps(page)).toEqual([]);
 	await page.keyboard.press('Enter');
 
-	await choose(page, 'Secret diary', 'New Record');
+	await choose(page, 'Secret diary', 'New record');
 	for (const kind of ['Text', 'Long text', 'Number', 'Date', 'Choice']) {
 		await desk(page).getByRole('button', { name: 'Type of the new attribute' }).click();
 		await page.getByRole('option', { name: kind, exact: true }).click();
@@ -85,7 +85,7 @@ test('the assistant of the account Desk is told nothing about open local documen
 	await openLocalDesk(page);
 	await connect(page);
 	await newDocument(page, 'Secret plan', 'secret words');
-	await choose(page, 'Secret diary', 'New Spreadsheet');
+	await choose(page, 'Secret diary', 'New spreadsheet');
 	await desk(page).getByRole('grid').locator('tbody td').nth(1).click();
 	await page.keyboard.type('secret cell');
 	await page.keyboard.press('Enter');

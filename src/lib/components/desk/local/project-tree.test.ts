@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { AssetId, DocumentId, ProjectId } from '#lib/workspace/identity.ts';
 import {
-	adoptionOf,
+	adoptabilityOf,
 	foldersOf,
 	freeDocumentPath,
 	freeFolderPath,
@@ -68,7 +68,7 @@ describe('names nobody has to think about', () => {
 	it('knows how a found file can join, and keeps what a file manager left out of sight', () => {
 		const found = ['a.md', 'O\u0308l.md', 'old.markdown', 'why?.md', 'a.docx', '.DS_Store', 'b/Thumbs.db'];
 		const { contents } = tree([], { unlisted: found });
-		expect(visibleUnlisted(contents).map((path) => [path, adoptionOf(path)])).toEqual([
+		expect(visibleUnlisted(contents).map((path) => [path, adoptabilityOf(path)])).toEqual([
 			['a.md', 'as-it-is'],
 			['O\u0308l.md', 'as-it-is'],
 			['old.markdown', 'renamed'],

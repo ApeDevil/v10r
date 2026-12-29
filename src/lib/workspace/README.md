@@ -5,7 +5,7 @@ Pieces #601 to #613 of Adaptive Workspace & Resources (#597). It rests on what w
 [the Desk](../../../docs/blueprint/desk/workspace-audit.md), [folder access](../../../scripts/workspace/folder-access/README.md)
 and [storage formats](../../../scripts/perf/workspace-storage/README.md).
 
-**State.** Contracts, format 1, a storage in memory, one in a folder the person chooses with the dialog that sets it up
+**State.** Contracts, their [files](#the-files), a storage in memory, one in a folder the person chooses with the dialog that sets it up
 ([`WorkspaceSetupDialog.svelte`](../components/workspace/WorkspaceSetupDialog.svelte)), a
 [managed storage](managed-storage.md) with a stand-in service, a first job, indexing documents for search, backup files
 with their dialog ([`WorkspaceBackupDialog.svelte`](../components/workspace/WorkspaceBackupDialog.svelte)), and copying a
@@ -35,10 +35,11 @@ A *portable workspace* is not the Desk's `Workspace`, which is a saved panel lay
 | `remote-run.ts` | The only way to a remote service: question, consent, one request |
 | `simulated-remote.ts` | A service played in memory, with example figures |
 | `workspace-files.ts` | `WorkspaceFiles`, the few file operations the format needs |
-| `file-storage.ts` | Format 1 on any `WorkspaceFiles`: every rule about projects, documents, history and recovery |
+| `file-storage.ts` | The format on any `WorkspaceFiles`: every rule about projects, documents, history and recovery |
 | `memory-storage.ts` | Files in memory, for tests and work that lasts as long as the tab |
 | `folder-files.ts`, `folder-storage.ts` | Files in a chosen folder, and what such a storage can promise |
-| `folder-connection.ts` | Choosing, creating, opening and reconnecting a folder, before a storage exists |
+| `folder-connection.ts` | Choosing, creating, using, naming, opening and reconnecting a folder, before a storage exists |
+| `last-opened.ts` | Which project and documents were open, noted in the folder itself |
 | `remembered-folders.ts` | The folders a person asked this browser to remember |
 | `stored-zip.ts` | Writing a ZIP without compression, and reading only such a ZIP |
 | `backup-manifest.ts` | `backup.json`, the list inside a backup file |
@@ -48,7 +49,7 @@ A *portable workspace* is not the Desk's `Workspace`, which is a saved panel lay
 | `loose-documents.ts` | Single files into a project, and one document as a file |
 | `start-download.ts` | Handing a file to the browser, under a name that says nothing about its content |
 | `project-transfer.ts` | Copying one project from any storage to any other: disclosure, consent, copy, comparison |
-| `document-links.ts` | The relative links of a Markdown document, and where they lead |
+| `document-links.ts` | The relative links of a Markdown document, where they lead, and the same text after a move |
 | `managed-storage.ts` | `WorkspaceStorage` on a service: the calls, repeating them safely, reading use |
 | `managed-reference.ts` | A stand-in for that service, in memory, for tests and examples |
 | `resource-account.ts` | Counting use against configured allowances, each request once |
@@ -69,15 +70,17 @@ The caller makes every identity (`newDocumentId()`), not the storage. A copy to 
 and a repeated request is refused as `identity-taken` instead of creating a second document.
 An identity is not a secret and says nothing about the content. Addresses, layouts and logs may hold it, never a path or a name.
 
-## Format 1
+## The files
 
 ```
-workspace.json                                   kind, format, id
+workspace.json                                   kind, format, id, name
+.workspace/last-opened.json                      the project and documents that were open
 projects/<folder>/project.json                   kind, format, id, name, documents, assets
 projects/<folder>/<path>                         the documents and assets, as ordinary files
 projects/<folder>/.workspace/history/<document id>/<revision>.txt
 projects/<folder>/.workspace/recovery/<document id>/<writer>.json
 projects/<folder>/.workspace/saves/<document id>/last.json      text of the last save that was begun
+projects/<folder>/.workspace/deleted/<time>-<document id>/<path>   a deleted document
 projects/<folder>/.workspace/project.json                       copy of the list of files
 projects/<folder>/.workspace/project.format-<n>.json            the list before an upgrade
 projects/<folder>/.workspace/project.damaged.json               the list that a restored one replaced
@@ -95,9 +98,10 @@ projects/<folder>/.workspace/project.damaged.json               the list that a 
 ```
 
 - **The files are the content; `project.json` holds only their identities.** Without it every document can still be read by any program. Its identities are then lost, not its text.
-- **`workspace.json` lists no projects.** They are found by looking in `projects/`, so a project folder can be copied in or taken out by hand. Two folders with one project identity are reported as `duplicate-project` and neither is written, because nobody can tell which is meant.
-- **The folder name is for people.** Renaming a project changes `name` only.
-- **`.workspace/` holds helpers.** Deleting it loses history and recovery copies, never a document. An adapter may add a listing or a search copy there; both must be rebuildable.
+- **`workspace.json` lists no projects.** They are found by looking in `projects/`, so a project folder can be copied in or taken out by hand. Two folders with one project identity are reported once, as `duplicate-project` with the names of both folders. Both can be read and neither is written, because nobody can tell which is meant, until `separateProject` gives one of them an identity of its own.
+- **A folder that held documents before** can become a workspace with one project: then `project.json` lies beside `workspace.json`, and no file moves.
+- **The folder name is for people.** Renaming a project or a workspace changes `name` only.
+- **`.workspace/` holds helpers.** Deleting it loses history, recovery copies and what was deleted, never a listed document. An adapter may add a listing or a search copy there; both must be rebuildable.
 - **Links between documents** are ordinary relative links in their text, so they work in other programs. The manifest does not repeat them.
 - **No settings travel.** Permission to run something remotely, consent and allowances are not in the format, so a project from somebody else cannot bring them along.
 
@@ -106,6 +110,7 @@ projects/<folder>/.workspace/project.damaged.json               the list that a 
 `pathProblem` accepts only paths that work on Windows, macOS, Linux and in Chromium's folder access: relative, no hidden or
 device names, no control or direction characters, Unicode in NFC, at most 200 bytes per part and 480 in all.
 Two paths that differ only in case or Unicode form collide, also on a system that could tell them apart.
+macOS hands out names in decomposed Unicode. A file from there is found, listed in NFC and never reported as unusable.
 A document ends in `.md`, `.txt`, `.csv`, `.json` or `.jsonl`: Chromium saves these without asking a server. Assets may end
 in anything else that is safe, and for some of those Chromium does ask.
 
@@ -123,7 +128,8 @@ Nothing is repaired or skipped silently, and an unknown field is refused, becaus
 2. A `newer-format` is shown and never written.
 3. Reading upgrades nothing on the disk. The first change of the list keeps the old file as `.workspace/project.format-<n>.json`, then writes the new one. If either write fails, the old file stays in place and the next change tries again.
 
-Format 1 is the first, so there is no migration yet. All three points are tested with made-up older shapes.
+`project.json` is at format 1. `workspace.json` is at format 2, which added `name`; a workspace of format 1 goes by the name of
+its folder until the person gives it one. The three points are tested with made-up older shapes too.
 
 ## What a storage promises
 
@@ -156,7 +162,7 @@ A folder cannot change two files together. The order makes every stopping point 
 | Create, add an asset | file, copy of the manifest, manifest | an unlisted file |
 | Save | earlier text into history, new text into the save record, the document, then old revisions go | the old document, with the new text in the record |
 | Move | new file, manifest, then remove the old file | an unlisted copy |
-| Delete | manifest, then file and helpers | an unlisted file |
+| Delete | copy among the deleted, manifest, then file | an unlisted file |
 
 A move that changes only case must be a rename of the file. Writing the new name and removing the old one would delete
 the document on a disk that ignores case.
@@ -177,15 +183,21 @@ the document on a disk that ignores case.
 - **Keeping the stored text** after `save-unfinished` or `differs` means saving that text once more. That settles the record.
 - **What is replaced is kept**, a damaged file too: it becomes an earlier revision that reads as `damaged`.
 - **A damaged or lost `project.json`** is reported by `projects()` with the project it was, if the copy can be read. `restoreProject` puts the list back. A file in a newer format is never replaced.
-- **`workspace.json`** has no copy. It is written once and never changed.
+- **`workspace.json`** has no copy. It changes only when the workspace gets another name.
 
 ### Limits of history
 
 A document keeps at most ten earlier revisions and 20 MB in a folder, and always the text that the last save replaced, even
 if that is larger or carries an old date. Clearing old revisions comes after the save, and a failure there does not turn a
 finished save into a refused one. Every storage names its two limits in `capabilities`. The save record adds one more copy of the text. Recovery copies are never cleared by the
-storage, because they may be the only copy; the editor drops its own. An editor that saves every few seconds uses up ten
-revisions in a minute, so it should save less often than it keeps recovery copies.
+storage, because they may be the only copy; the editor drops its own.
+
+Saves close together share one earlier revision (`historyApartMs`, five minutes in a folder), so an editor can save seconds
+after the last key without using up the ten. A save that names `keepReplaced`, as restoring an earlier version does, always
+keeps what it replaces.
+
+A deleted document stays 30 days, at most 100 of them per project, with its identity and its earlier revisions.
+`undeleteDocument` brings it back under its own path or another one.
 
 ## A folder on the person's disk
 
@@ -195,16 +207,17 @@ permission reaches.
 
 | Way in | What it does | What it leaves alone |
 |---|---|---|
-| Create inside a chosen folder | Adds `Velociraptor`, or `Velociraptor 2` when that name holds something else | Everything beside it. It looks for `workspace.json` and for its own folder name, and lists nothing else |
+| Create inside a chosen folder | Adds a folder named after the workspace, or the same with a number when that name holds something else | Everything beside it. It looks for `workspace.json` and for its own folder name, and lists nothing else |
 | Create in a folder made for it | Uses the chosen folder itself | A folder that holds anything is refused, by names only |
-| Open | Finds `workspace.json` in the folder or in its `Velociraptor`; opens a writer and drops it to see that saving is possible | Writes nothing |
+| Use a folder with documents | Says how many files would be listed and how many stay outside, then adds `workspace.json` and one `project.json` | Every file, its name and its place |
+| Open | Finds `workspace.json` in the folder or in the only workspace directly inside it; opens a writer and drops it to see that saving is possible | Writes nothing |
 | Reconnect | Asks for access again, then compares the identity in the folder with the remembered one | A moved, emptied or replaced folder is refused before anything is written |
 
 - **Creating writes `workspace.json` and reads it back.** If that fails, the file and the folder it made are removed again.
 - **The chosen parent folder is not kept.** The connection and the remembered entry hold the workspace folder only. The
   browser's permission is wider: Chrome keeps it for the parent, and lists the parent again when it asks on a later visit.
   Only a folder made for the workspace avoids that, so the dialog offers it.
-- **Remembering is off until the person ticks it.** One IndexedDB entry holds the handle, the workspace's identity and a
+- **Remembering is a question after the first save**, once, and off until the person agrees. One IndexedDB entry holds the handle, the workspace's identity and a
   date. Clearing site data, which signing out also does, removes the entry and leaves the folder as it is.
 - **Every operation checks the identity first.** A handle is a path, and access can still read `granted` for another
   folder at the same place. If the identity is gone or different, the answer is `access-lost`.
@@ -418,11 +431,10 @@ the session when it is pressed. The Desk's bar, the offline Desk and the account
 - **Workspaces on this device** come from this browser's memory of folders. There is no list of them on a server.
 - **Backed up** means that a complete backup file was started here. Browsers do not say whether a download arrived, and other backups are unknown, so the panel says that. The date stays only with a remembered folder.
 - **Large files.** `measureProject` reads names and sizes, never contents, and only inside the workspace's own projects. Nothing can be deleted from the list. A size the storage cannot read is `null` and shown as unknown.
-- **Allowances are examples.** `EXAMPLE_PLANS` holds every figure, `basis: 'example'` puts the label beside it, and what the example service counts is what this tab did with it.
 - **Copying a project** shows the disclosure first and offers to work in the other place only after `verified`. The original stays.
-- **Computing.** The word search runs in a worker. A service appears only after `ask` was chosen, and every run still asks. A refusal or failure on one side never starts the other.
+- **Example allowances** are a [showcase of their own](../../routes/[[locale=locale]]/(public)/showcases/allowances/+page.svelte), away from a person's real workspace. `EXAMPLE_PLANS` holds every figure, `basis: 'example'` puts the label beside it, and what the example service counts is what that tab did with it. A service appears only after `ask` was chosen, and every run still asks. A refusal or failure on one side never starts the other.
 
-Checked by `tests/browser/workspace-controls.spec.ts` in Chromium, with a folder in the browser's private storage. Not tried:
+Checked by `tests/browser/workspace-controls.spec.ts` and `allowances.spec.ts` in Chromium, with a folder in the browser's private storage. Not tried:
 a real service, Firefox, Safari and a real phone.
 
 ## For the pieces that follow

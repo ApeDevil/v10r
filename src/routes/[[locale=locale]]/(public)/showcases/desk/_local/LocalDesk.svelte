@@ -22,7 +22,7 @@ import {
 	localWorkspaceSession,
 	shownName,
 } from '#lib/components/desk/local/index.ts';
-import { Button } from '#lib/components/primitives/index.ts';
+import { Button, IconButton } from '#lib/components/primitives/index.ts';
 import { WorkspaceLeaveQuestion, WorkspaceSetupDialog, WorkspaceTabNotice } from '#lib/components/workspace/index.ts';
 import { getLocale } from '#lib/i18n/index.ts';
 import * as m from '#lib/paraglide/messages.js';
@@ -171,21 +171,11 @@ async function remember() {
 	});
 }
 
-/** Asked once there is something to come back to, and not again for this folder in this tab. */
-let askedToRemember: string | undefined;
-$effect(() => {
-	const { connection, savedHere } = session;
-	if (!connection || !savedHere || remembered || askedToRemember === connection.workspace) return;
-	askedToRemember = connection.workspace;
-	untrack(() =>
-		toast?.show({
-			type: 'info',
-			message: m.workspace_local_remember_question(),
-			duration: 20_000,
-			action: { label: m.workspace_local_remember(), onclick: remember },
-		}),
-	);
-});
+/** Asked once there is something to come back to, and not again for this folder after a no. */
+let declined = $state<string>();
+const asksToRemember = $derived(
+	session.connection !== null && session.savedHere && !remembered && declined !== session.connection.workspace,
+);
 
 const isOnTop = (id: DocumentId) =>
 	dock !== null && collectLeaves(dock.root).some((leaf) => documentOf(dock?.panels[leaf.activeTab ?? '']) === id);
@@ -242,6 +232,8 @@ const workspaceMenu = $derived<DropdownItem[]>([
 				<strong>{session.connection?.name ?? m.workspace_local_only_in_tab()}</strong>
 				{#if hiddenInNeed}
 					<span role="status">{m.workspace_local_attention({ name: titleOf(hiddenInNeed.ref.document, hiddenInNeed.path) })}</span>
+				{:else if asksToRemember}
+					<span class="note" title={m.workspace_local_remember_question()}>{m.workspace_local_remember_question()}</span>
 				{:else if session.connection}
 					<span class="note">{offline.state === 'preparing' ? offline.text : m.workspace_local_only_copy()}</span>
 				{:else if session.onlyInThisTab}
@@ -251,6 +243,9 @@ const workspaceMenu = $derived<DropdownItem[]>([
 			{#if hiddenInNeed}
 				{@const { document } = hiddenInNeed.ref}
 				<Button size="sm" variant="outline" onclick={() => showDocument(document)}>{m.workspace_local_show()}</Button>
+			{:else if asksToRemember}
+				<Button size="sm" onclick={remember}>{m.workspace_local_remember()}</Button>
+				<IconButton size="sm" icon="i-lucide-x" label={m.workspace_local_remember_no()} title={m.workspace_local_remember_no()} onclick={() => (declined = session.connection?.workspace)} />
 			{:else if session.tab && session.tabNoticeRead}
 				<Button size="sm" variant="ghost" onclick={openBackups}>{m.workspace_backup_save()}</Button>
 			{/if}

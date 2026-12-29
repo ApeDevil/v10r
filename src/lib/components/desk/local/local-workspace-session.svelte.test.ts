@@ -298,6 +298,44 @@ describe('coming back another day', () => {
 	});
 });
 
+describe('entering a workspace', () => {
+	it('leads from a new workspace to an empty document, and from a known one to what was open', async () => {
+		const disk = new PretendDisk();
+		disk.put('Plans');
+		const connection = await createWorkspaceInside(disk.folder('Plans'), 'Household');
+		if (connection.status !== 'connected') throw new Error('The pretend disk refused the workspace.');
+		const first = new LocalWorkspaceSession();
+		await first.enter(connection, { created: true });
+		expect(paths(first)).toEqual(['Untitled.md']);
+		expect(first.toShow).toEqual([first.typeInto]);
+		expect(first.savedHere).toBe(false);
+		const document = await opened(first, first.toShow[0]);
+		document.edit('milk');
+		await document.save();
+		expect(first.savedHere).toBe(true);
+		await vi.waitFor(() =>
+			expect(disk.contents()['Plans/Household/.workspace/last-opened.json']).toContain(document.ref.document),
+		);
+
+		const later = new LocalWorkspaceSession();
+		await later.enter(connection);
+		expect(later.toShow).toEqual([document.ref.document]);
+		expect(later.typeInto).toBeNull();
+		expect(paths(later)).toEqual(['Untitled.md']);
+	});
+
+	it('starts to write in a tab without a folder', async () => {
+		const session = new LocalWorkspaceSession();
+		await session.startInTab('Household');
+		expect(paths(session)).toEqual(['Untitled.md']);
+		expect(session.toShow).toEqual([session.typeInto]);
+		const document = await opened(session, session.toShow[0]);
+		document.edit('milk');
+		await document.save();
+		expect(session.savedHere).toBe(false);
+	});
+});
+
 describe('losing the folder', () => {
 	it('keeps the text, says so, and saves it after a new permission', async () => {
 		const { disk, session, document } = await writing();
