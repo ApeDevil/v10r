@@ -6912,5 +6912,16 @@
 	"showcase_allowances_sample_packing": "Tent, lamp, two blankets.",
 	"showcase_allowances_sample_route": "From the station along the river to the tent site.",
 	"showcase_allowances_sample_costs": "what,amount\ntrain,24\nfood,30\n",
-	"workspace_local_remember_no": "Do not remember it"
+	"workspace_local_remember_no": "Do not remember it",
+	"tribe_age_title": "Age level",
+	"tribe_age_level": "From {age} years",
+	"tribe_age_community": "The community recommends this from {age} years.",
+	"tribe_age_community_none": "The community has not suggested an age level.",
+	"tribe_age_suggest": "Suggest an age level",
+	"tribe_age_own": "Your suggestion: from {age} years",
+	"tribe_age_question": "From what age is this suitable?",
+	"tribe_age_rule": "The level rises only when enough members agree. Votes of new accounts count less, and no vote lowers the author’s own level.",
+	"tribe_age_send": "Send suggestion",
+	"tribe_age_withdraw": "Withdraw suggestion",
+	"tribe_age_failed": "That did not work. Please try again."
 }

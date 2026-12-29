@@ -6912,5 +6912,16 @@
 	"showcase_allowances_sample_packing": "Zelt, Lampe, zwei Decken.",
 	"showcase_allowances_sample_route": "Vom Bahnhof am Fluss entlang zum Zeltplatz.",
 	"showcase_allowances_sample_costs": "was,Betrag\nBahn,24\nEssen,30\n",
-	"workspace_local_remember_no": "Nicht merken"
+	"workspace_local_remember_no": "Nicht merken",
+	"tribe_age_title": "Altersstufe",
+	"tribe_age_level": "Ab {age} Jahren",
+	"tribe_age_community": "Die Community empfiehlt dies ab {age} Jahren.",
+	"tribe_age_community_none": "Die Community hat keine Altersstufe vorgeschlagen.",
+	"tribe_age_suggest": "Altersstufe vorschlagen",
+	"tribe_age_own": "Ihr Vorschlag: ab {age} Jahren",
+	"tribe_age_question": "Ab welchem Alter ist das geeignet?",
+	"tribe_age_rule": "Die Stufe steigt nur, wenn genug Mitglieder zustimmen. Stimmen neuer Konten zählen weniger, und keine Stimme senkt die Stufe, die der Autor gesetzt hat.",
+	"tribe_age_send": "Vorschlag senden",
+	"tribe_age_withdraw": "Vorschlag zurückziehen",
+	"tribe_age_failed": "Das hat nicht geklappt. Bitte versuchen Sie es erneut."
 }
