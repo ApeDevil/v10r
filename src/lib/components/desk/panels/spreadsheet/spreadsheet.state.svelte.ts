@@ -6,16 +6,32 @@
  */
 
 import { SvelteMap } from 'svelte/reactivity';
+import type { CellNotation } from '#lib/desk/cell-notation.ts';
+import { widthsAfterLines, withWidth } from '#lib/desk/column-widths.ts';
+import { readFields } from '#lib/desk/csv-grid.ts';
 import {
 	type CellValue,
 	cellLabel,
 	colLabel,
-	createGridResolver,
+	createGridEvaluator,
+	type FormulaProblem,
+	type FormulaResult,
 	isFormulaError,
+	MAX_SHEET_ROWS,
 	parseCellRef,
+	parseLiteral,
 } from '#lib/desk/formula.ts';
-import type { CellReading } from '#lib/desk/grid-document.ts';
+import { copiedFormula, formulaAfterLines, movedLine } from '#lib/desk/formula-references.ts';
+import {
+	type CellEdit,
+	type CellReading,
+	type ColumnWidths,
+	type GridChange,
+	type LineChange,
+	MAX_SHEET_COLUMNS,
+} from '#lib/desk/grid-document.ts';
 import { persistedCell, rawText, type SpreadsheetCells } from '#lib/desk/spreadsheet-cells.ts';
+import { personalNotation } from './personal-notation.ts';
 
 export interface SpreadsheetCell {
 	/** What the user typed (may be a formula like "=SUM(A1:A3)") */
@@ -23,6 +39,9 @@ export interface SpreadsheetCell {
 	value: CellValue;
 	/** Error string if formula evaluation failed */
 	error: string | null;
+	problem?: FormulaProblem;
+	/** Cells with text that this formula left out of its result. */
+	uncounted: number;
 }
 
 export interface SelectionRange {
@@ -36,7 +55,52 @@ export interface SelectionStats {
 	sum: number;
 	count: number;
 	average: number;
+	/** Cells with text, which are in none of the results. */
+	text: number;
 }
+
+/** What a person should know about a formula: why it has no result, or what its result leaves out. */
+export interface FormulaRemark {
+	cell: string;
+	problem?: FormulaProblem;
+	uncounted: number;
+}
+
+/** One change that can be taken back. */
+export interface GridStep {
+	readonly change: GridChange;
+}
+
+/** `before` when a step was taken back, `after` when it was made or repeated. */
+export type GridStepSide = 'before' | 'after';
+
+interface RememberedStep extends GridStep {
+	cells: Record<GridStepSide, readonly CellEdit[]>;
+	widths: Record<GridStepSide, ColumnWidths>;
+	selection: SelectionRange | null;
+}
+
+/** Why the last command did nothing. */
+export type SheetRefusal = 'no-room' | 'clipboard';
+
+const MOST_STEPS = 100;
+
+/** What was last copied from a sheet of this tab. The clipboard itself holds results, not formulas. */
+let copied: { text: string; rows: string[][]; from: { col: number; row: number }; cut: boolean } | null = null;
+
+const withPlainBreaks = (text: string) => text.replace(/\r\n?/g, '\n').replace(/\n$/, '');
+
+/** Spreadsheet programs copy a table as lines of fields parted by tabs. */
+function pastedRows(text: string): string[][] {
+	const rows = readFields(text, '\t');
+	return typeof rows === 'string'
+		? withPlainBreaks(text)
+				.split('\n')
+				.map((line) => line.split('\t'))
+		: rows;
+}
+
+const copiedField = (text: string) => (/^"|[\t\r\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text);
 
 // Security: credential pattern scanner
 
@@ -59,7 +123,12 @@ function redactSensitive(value: string): string {
 	return result;
 }
 
-export function createSpreadsheetState(rowCount = 50, colCount = 26, reading: CellReading = 'values') {
+export function createSpreadsheetState(
+	rowCount = 50,
+	colCount = 26,
+	reading: CellReading = 'values',
+	notation: CellNotation = personalNotation(),
+) {
 	// Sparse storage: key = "col,row" (0-indexed). A plain Map is not proxied by `$state`,
 	// so a recalculation that rewrites a dependent cell would leave its `<td>` showing the
 	// old value; SvelteMap makes every `get` a subscription to that key.
@@ -70,7 +139,15 @@ export function createSpreadsheetState(rowCount = 50, colCount = 26, reading: Ce
 	let editValue = $state('');
 	let dirty = $state(0);
 	let readonly = $state(false);
-	let changed: ((cells: SpreadsheetCells) => void) | undefined;
+	let columnWidths = $state.raw<ColumnWidths>({});
+	let grownRows = $state(0);
+	let grownCols = $state(0);
+	let past = $state.raw<readonly RememberedStep[]>([]);
+	let future = $state.raw<readonly RememberedStep[]>([]);
+	let lastEdited = $state<string | null>(null);
+	let refusal = $state<SheetRefusal | null>(null);
+	let focusGrid: (() => void) | undefined;
+	let changed: ((cells: SpreadsheetCells, step: GridStep, side: GridStepSide) => void) | undefined;
 	let staged: ((cells: SpreadsheetCells | null) => void) | undefined;
 
 	function key(col: number, row: number): string {
@@ -87,44 +164,293 @@ export function createSpreadsheetState(rowCount = 50, colCount = 26, reading: Ce
 
 	/** The grid's height: `rowCount`, or down to the last filled cell a writer without a grid stored. */
 	function rows(): number {
-		let count = rowCount;
+		let count = rowCount + grownRows;
 		for (const k of cells.keys()) count = Math.max(count, Number(k.split(',')[1]) + 1);
-		return count;
+		return Math.min(count, MAX_SHEET_ROWS);
+	}
+
+	const cols = () => Math.min(colCount + grownCols, MAX_SHEET_COLUMNS);
+
+	const stored = (raw: string) => (reading === 'text' ? raw : raw.trim().replace(/\s*[\r\n]\s*/g, ' '));
+	const typed = (text: string) => (reading === 'text' ? text : notation.read(stored(text)));
+	const written = (raw: string) => (reading === 'text' ? raw : notation.write(raw));
+
+	function put(edits: readonly CellEdit[]): void {
+		for (const { col, row, raw } of edits) {
+			if (raw === '') cells.delete(key(col, row));
+			// Stored without a value: the pass below is the only writer of evaluated values.
+			else cells.set(key(col, row), { raw, value: null, error: null, uncounted: 0 });
+		}
+		if (edits.length > 0) recalculateAll();
+		dirty++;
+	}
+
+	function editsOfLines(lines: LineChange): CellEdit[] {
+		const next = new Map<string, CellEdit>();
+		for (const [k, { raw }] of cells) {
+			const [col, row] = k.split(',').map(Number);
+			const line = movedLine(lines.axis === 'row' ? row : col, lines);
+			if (line === null) continue;
+			const at = lines.axis === 'row' ? { col, row: line } : { col: line, row };
+			const isFormula = reading === 'values' && raw.startsWith('=');
+			next.set(key(at.col, at.row), { ...at, raw: isFormula ? formulaAfterLines(raw, lines) : raw });
+		}
+		for (const k of cells.keys()) {
+			const [col, row] = k.split(',').map(Number);
+			if (!next.has(k)) next.set(k, { col, row, raw: '' });
+		}
+		return [...next.values()];
+	}
+
+	function change(next: GridChange): boolean {
+		if (readonly) return false;
+		const edits = next.kind === 'cells' ? next.edits : next.kind === 'lines' ? editsOfLines(next.lines) : [];
+		const after = edits.filter(({ col, row, raw }) => raw !== (rawAt(col, row) ?? ''));
+		if (next.kind === 'cells' && after.length === 0) return false;
+		const step: RememberedStep = {
+			change: next.kind === 'cells' ? { kind: 'cells', edits: after } : next,
+			cells: { before: after.map(({ col, row }) => ({ col, row, raw: rawAt(col, row) ?? '' })), after },
+			widths: {
+				before: columnWidths,
+				after:
+					next.kind === 'width'
+						? withWidth(columnWidths, next.col, next.width)
+						: next.kind === 'lines'
+							? widthsAfterLines(columnWidths, next.lines)
+							: columnWidths,
+			},
+			selection: area && { startCol: area.left, startRow: area.top, endCol: area.right, endRow: area.bottom },
+		};
+		past = [...past, step].slice(-MOST_STEPS);
+		future = [];
+		show(step, 'after');
+		return true;
+	}
+
+	function show(step: RememberedStep, side: GridStepSide): void {
+		refusal = null;
+		columnWidths = step.widths[side];
+		if (step.change.kind === 'lines') lastEdited = null;
+		put(step.cells[side]);
+		changed?.(toJSON(), step, side);
+	}
+
+	function travel(side: GridStepSide): void {
+		if (readonly) return;
+		commitEdit();
+		const step = side === 'before' ? past.at(-1) : future.at(-1);
+		if (!step) return;
+		if (side === 'before') {
+			past = past.slice(0, -1);
+			future = [...future, step];
+		} else {
+			future = future.slice(0, -1);
+			past = [...past, step];
+		}
+		show(step, side);
+		const { selection } = step;
+		if (selection) selectArea(selection);
 	}
 
 	function setCellRaw(col: number, row: number, raw: string): void {
 		if (readonly) return;
-		const trimmed = reading === 'text' ? raw : raw.trim().replace(/\s*[\r\n]\s*/g, ' ');
-		const before = rawAt(col, row) ?? '';
-		if (raw === before || trimmed === before) {
-			staged?.(null);
-			return;
-		}
-		if (trimmed === '') {
-			cells.delete(key(col, row));
-		} else {
-			// Stored without a value: the pass below is the only writer of evaluated values.
-			cells.set(key(col, row), { raw: trimmed, value: null, error: null });
-		}
-		recalculateAll();
-		dirty++;
-		changed?.(toJSON());
+		const next = stored(raw);
+		if (raw === rawAt(col, row) || !change({ kind: 'cells', edits: [{ col, row, raw: next }] })) staged?.(null);
+		else lastEdited = key(col, row);
 	}
 
 	/** Re-evaluate the whole grid in dependency order. */
 	function recalculateAll(): void {
-		const resolve = reading === 'text' ? rawAt : createGridResolver(rawAt);
+		const resultAt =
+			reading === 'text'
+				? (col: number, row: number): FormulaResult => ({ value: rawAt(col, row) ?? null, uncounted: 0 })
+				: createGridEvaluator(rawAt);
 		for (const [k, cell] of cells) {
 			const [colStr, rowStr] = k.split(',');
-			const value = resolve(parseInt(colStr, 10), parseInt(rowStr, 10)) ?? null;
+			const { value, problem, uncounted } = resultAt(parseInt(colStr, 10), parseInt(rowStr, 10));
+			const same =
+				value === cell.value &&
+				uncounted === cell.uncounted &&
+				problem?.reason === cell.problem?.reason &&
+				problem?.about === cell.problem?.about &&
+				problem?.origin === cell.problem?.origin;
 			// Rewriting an unchanged cell would invalidate its grid subscribers for nothing.
-			if (value === cell.value) continue;
-			cells.set(k, { ...cell, value, error: reading === 'values' && isFormulaError(value) ? value : null });
+			if (same) continue;
+			const error = reading === 'values' && isFormulaError(value) ? value : null;
+			cells.set(k, { raw: cell.raw, value, error, problem, uncounted });
 		}
+	}
+
+	const area = $derived.by(() => {
+		const range =
+			selectionRange ??
+			(activeCell && {
+				startCol: activeCell.col,
+				startRow: activeCell.row,
+				endCol: activeCell.col,
+				endRow: activeCell.row,
+			});
+		return (
+			range && {
+				left: Math.min(range.startCol, range.endCol),
+				right: Math.max(range.startCol, range.endCol),
+				top: Math.min(range.startRow, range.endRow),
+				bottom: Math.max(range.startRow, range.endRow),
+			}
+		);
+	});
+
+	function selectArea(range: SelectionRange): void {
+		activeCell = { col: range.startCol, row: range.startRow };
+		const isOne = range.startCol === range.endCol && range.startRow === range.endRow;
+		selectionRange = isOne ? null : range;
+	}
+
+	function cellsOfArea<T>(read: (col: number, row: number) => T): T[][] {
+		if (!area) return [];
+		const { left, right, top, bottom } = area;
+		return Array.from({ length: bottom - top + 1 }, (_, r) =>
+			Array.from({ length: right - left + 1 }, (_, c) => read(left + c, top + r)),
+		);
+	}
+
+	function lastFilled(): { col: number; row: number } {
+		const filled = [...cells.keys()].map((k) => k.split(',').map(Number));
+		return {
+			col: filled.reduce((last, [col]) => Math.max(last, col), 0),
+			row: filled.reduce((last, [, row]) => Math.max(last, row), 0),
+		};
+	}
+
+	/** A selected whole row or column goes on for ever; what is in it ends with the last filled cell. */
+	function selectContent(): void {
+		if (!selectionRange || !area) return;
+		const last = lastFilled();
+		const endCol = area.left === 0 && area.right === cols() - 1 ? last.col : area.right;
+		const endRow = area.top === 0 && area.bottom === rows() - 1 ? last.row : area.bottom;
+		selectArea({ startCol: area.left, startRow: area.top, endCol, endRow });
+	}
+
+	function clearSelection(): void {
+		change({ kind: 'cells', edits: cellsOfArea((col, row) => ({ col, row, raw: '' })).flat() });
+	}
+
+	/** The selected cells as text for the clipboard. */
+	function copySelection(cut = false): string | null {
+		selectContent();
+		if (!area) return null;
+		const text = cellsOfArea((col, row) => {
+			const cell = getCell(col, row);
+			if (!cell) return '';
+			return copiedField(reading === 'text' ? cell.raw : (cell.error ?? notation.copy(cell.raw, cell.value)));
+		})
+			.map((fields) => fields.join('\t'))
+			.join('\n');
+		copied =
+			reading === 'text'
+				? null
+				: {
+						text,
+						rows: cellsOfArea((col, row) => rawAt(col, row) ?? ''),
+						from: { col: area.left, row: area.top },
+						cut,
+					};
+		if (cut) clearSelection();
+		return text;
+	}
+
+	function paste(text: string): void {
+		if (readonly || !area || text === '') return;
+		const { left, top } = area;
+		const own = reading === 'values' && copied?.text === withPlainBreaks(text) ? copied : null;
+		const table = own?.rows ?? pastedRows(text);
+		const width = Math.max(...table.map((fields) => fields.length));
+		const isOne = table.length === 1 && width === 1;
+		const right = isOne ? area.right : left + width - 1;
+		const bottom = isOne ? area.bottom : top + table.length - 1;
+		if (right >= MAX_SHEET_COLUMNS || bottom >= MAX_SHEET_ROWS) {
+			refusal = 'no-room';
+			return;
+		}
+		const edits: CellEdit[] = [];
+		for (let row = top; row <= bottom; row++) {
+			for (let col = left; col <= right; col++) {
+				const [r, c] = isOne ? [0, 0] : [row - top, col - left];
+				const field = table[r][c] ?? '';
+				if (!own) edits.push({ col, row, raw: typed(field) });
+				else if (own.cut || !field.startsWith('=')) edits.push({ col, row, raw: field });
+				else edits.push({ col, row, raw: copiedFormula(field, col - own.from.col - c, row - own.from.row - r) });
+			}
+		}
+		change({ kind: 'cells', edits });
+		grownCols = Math.max(grownCols, right + 1 - colCount);
+		selectArea({ startCol: left, startRow: top, endCol: right, endRow: bottom });
+	}
+
+	/** As many rows or columns as are selected, before or after them. */
+	function insertLines(axis: LineChange['axis'], place: 'before' | 'after'): void {
+		commitEdit();
+		if (!area) return;
+		const [first, last] = axis === 'row' ? [area.top, area.bottom] : [area.left, area.right];
+		const count = last - first + 1;
+		const at = place === 'before' ? first : last + 1;
+		const limit = axis === 'row' ? MAX_SHEET_ROWS : MAX_SHEET_COLUMNS;
+		const pushedOut = [...cells.keys()].some((k) => {
+			const line = Number(k.split(',')[axis === 'row' ? 1 : 0]);
+			return line >= at && line + count >= limit;
+		});
+		if (pushedOut || at >= limit) {
+			refusal = 'no-room';
+			return;
+		}
+		if (!change({ kind: 'lines', lines: { kind: 'insert', axis, at, count } })) return;
+		if (axis === 'row') grownRows += count;
+		else grownCols += count;
+		selectLines(axis, at, at + count - 1);
+	}
+
+	function deleteLines(axis: LineChange['axis']): void {
+		commitEdit();
+		if (!area) return;
+		const [at, last] = axis === 'row' ? [area.top, area.bottom] : [area.left, area.right];
+		if (change({ kind: 'lines', lines: { kind: 'delete', axis, at, count: last - at + 1 } }))
+			select(area.left, area.top);
+	}
+
+	function selectLines(axis: LineChange['axis'], from: number, to: number): void {
+		selectArea(
+			axis === 'row'
+				? { startCol: 0, startRow: from, endCol: cols() - 1, endRow: to }
+				: { startCol: from, startRow: 0, endCol: to, endRow: rows() - 1 },
+		);
+	}
+
+	/** One whole row or column, or with `extend` all from the active cell on. */
+	function selectLine(axis: LineChange['axis'], line: number, extend = false): void {
+		commitEdit();
+		const from = extend && activeCell ? (axis === 'row' ? activeCell.row : activeCell.col) : line;
+		selectLines(axis, from, line);
+	}
+
+	function selectFilled(): void {
+		commitEdit();
+		const { col, row } = lastFilled();
+		selectArea({ startCol: 0, startRow: 0, endCol: col, endRow: row });
+	}
+
+	function extendSelection(dCol: number, dRow: number): void {
+		if (!activeCell) return;
+		const end = selectionRange ?? { endCol: activeCell.col, endRow: activeCell.row };
+		select(
+			Math.max(0, Math.min(cols() - 1, end.endCol + dCol)),
+			Math.max(0, Math.min(rows() - 1, end.endRow + dRow)),
+			true,
+		);
 	}
 
 	function select(col: number, row: number, extend = false): void {
 		commitEdit();
+		refusal = null;
 		if (extend && activeCell) {
 			selectionRange = {
 				startCol: activeCell.col,
@@ -142,14 +468,16 @@ export function createSpreadsheetState(rowCount = 50, colCount = 26, reading: Ce
 	function startEditing(): void {
 		if (!activeCell || readonly) return;
 		const cell = getCell(activeCell.col, activeCell.row);
-		editValue = cell?.raw ?? '';
+		editValue = written(cell?.raw ?? '');
 		editing = true;
 	}
 
 	function commitEdit(): void {
 		if (!activeCell || !editing) return;
 		editing = false;
-		setCellRaw(activeCell.col, activeCell.row, editValue);
+		const { col, row } = activeCell;
+		if (editValue === written(rawAt(col, row) ?? '')) staged?.(null);
+		else setCellRaw(col, row, typed(editValue));
 	}
 
 	function cancelEdit(): void {
@@ -164,7 +492,7 @@ export function createSpreadsheetState(rowCount = 50, colCount = 26, reading: Ce
 			activeCell = { col: 0, row: 0 };
 			return;
 		}
-		const newCol = Math.max(0, Math.min(colCount - 1, activeCell.col + dCol));
+		const newCol = Math.max(0, Math.min(cols() - 1, activeCell.col + dCol));
 		const newRow = Math.max(0, Math.min(rows() - 1, activeCell.row + dRow));
 		activeCell = { col: newCol, row: newRow };
 		selectionRange = null;
@@ -172,12 +500,8 @@ export function createSpreadsheetState(rowCount = 50, colCount = 26, reading: Ce
 	}
 
 	function isInSelection(col: number, row: number): boolean {
-		if (!selectionRange) return false;
-		const minCol = Math.min(selectionRange.startCol, selectionRange.endCol);
-		const maxCol = Math.max(selectionRange.startCol, selectionRange.endCol);
-		const minRow = Math.min(selectionRange.startRow, selectionRange.endRow);
-		const maxRow = Math.max(selectionRange.startRow, selectionRange.endRow);
-		return col >= minCol && col <= maxCol && row >= minRow && row <= maxRow;
+		if (!selectionRange || !area) return false;
+		return col >= area.left && col <= area.right && row >= area.top && row <= area.bottom;
 	}
 
 	function isActiveCell(col: number, row: number): boolean {
@@ -185,41 +509,27 @@ export function createSpreadsheetState(rowCount = 50, colCount = 26, reading: Ce
 	}
 
 	const selectionStats = $derived.by((): SelectionStats => {
-		const range = selectionRange;
-		const active = activeCell;
-		if (!range && !active) return { sum: 0, count: 0, average: 0 };
-
-		const nums: number[] = [];
-		let count = 0;
-
-		if (range) {
-			const minCol = Math.min(range.startCol, range.endCol);
-			const maxCol = Math.max(range.startCol, range.endCol);
-			const minRow = Math.min(range.startRow, range.endRow);
-			const maxRow = Math.max(range.startRow, range.endRow);
-
-			for (let r = minRow; r <= maxRow; r++) {
-				for (let c = minCol; c <= maxCol; c++) {
-					const cell = cells.get(key(c, r));
-					if (!cell) continue;
-					count++;
-					if (typeof cell.value === 'number') nums.push(cell.value);
-				}
-			}
-		} else if (active) {
-			const cell = cells.get(key(active.col, active.row));
-			if (cell) {
-				count = 1;
-				if (typeof cell.value === 'number') nums.push(cell.value);
-			}
-		}
-
+		const values = cellsOfArea((col, row) => cells.get(key(col, row))?.value ?? null)
+			.flat()
+			.filter((value) => value !== null);
+		const nums = values.filter((value) => typeof value === 'number');
 		const sum = nums.reduce((a, b) => a + b, 0);
 		return {
 			sum,
-			count,
+			count: values.length,
 			average: nums.length > 0 ? sum / nums.length : 0,
+			text: values.length - nums.length,
 		};
+	});
+
+	const remark = $derived.by((): FormulaRemark | null => {
+		for (const k of [activeCell && key(activeCell.col, activeCell.row), lastEdited]) {
+			const cell = k ? cells.get(k) : undefined;
+			if (!k || !cell || (!cell.problem && cell.uncounted === 0)) continue;
+			const [col, row] = k.split(',').map(Number);
+			return { cell: cellLabel(col, row), problem: cell.problem, uncounted: cell.uncounted };
+		}
+		return null;
 	});
 
 	const activeCellLabel = $derived(activeCell ? cellLabel(activeCell.col, activeCell.row) : '');
@@ -227,7 +537,7 @@ export function createSpreadsheetState(rowCount = 50, colCount = 26, reading: Ce
 	const activeCellRaw = $derived.by(() => {
 		if (!activeCell) return '';
 		const cell = cells.get(key(activeCell.col, activeCell.row));
-		return cell?.raw ?? '';
+		return written(cell?.raw ?? '');
 	});
 
 	/** Serialize to JSONB-compatible sparse map for persistence */
@@ -241,8 +551,9 @@ export function createSpreadsheetState(rowCount = 50, colCount = 26, reading: Ce
 	}
 
 	/** Load from JSONB sparse map */
-	function fromJSON(data: SpreadsheetCells): void {
+	function fromJSON(data: SpreadsheetCells, widths: ColumnWidths = columnWidths): void {
 		editing = false;
+		lastEdited = null;
 		// A fresh map, so cells the old sheet had and the new one lacks vanish in one step.
 		const next = new SvelteMap<string, SpreadsheetCell>();
 		for (const [label, persisted] of Object.entries(data)) {
@@ -250,9 +561,12 @@ export function createSpreadsheetState(rowCount = 50, colCount = 26, reading: Ce
 			if (!ref) continue;
 			// Only the raw text is restored. A stored value is another writer's answer to a
 			// question whose inputs may have changed since — the grid re-derives its own.
-			next.set(key(ref.col, ref.row), { raw: rawText(persisted), value: null, error: null });
+			next.set(key(ref.col, ref.row), { raw: rawText(persisted), value: null, error: null, uncounted: 0 });
 		}
 		// Assign first so the resolver reads from the populated Map
+		const isOther = next.size !== cells.size || [...next].some(([k, { raw }]) => cells.get(k)?.raw !== raw);
+		if (isOther) past = future = [];
+		columnWidths = widths;
 		cells = next;
 		recalculateAll();
 		dirty++;
@@ -275,15 +589,15 @@ export function createSpreadsheetState(rowCount = 50, colCount = 26, reading: Ce
 
 		if (range) {
 			minCol = Math.min(range.startCol, range.endCol);
-			maxCol = Math.max(range.startCol, range.endCol);
+			maxCol = Math.max(minCol, Math.min(lastFilled().col, Math.max(range.startCol, range.endCol)));
 			minRow = Math.min(range.startRow, range.endRow);
-			maxRow = Math.max(range.startRow, range.endRow);
+			maxRow = Math.max(minRow, Math.min(lastFilled().row, Math.max(range.startRow, range.endRow)));
 		} else {
 			// Single cell: include 2-cell neighborhood
 			const ac = active?.col ?? 0;
 			const ar = active?.row ?? 0;
 			minCol = Math.max(0, ac - 2);
-			maxCol = Math.min(colCount - 1, ac + 2);
+			maxCol = Math.min(cols() - 1, ac + 2);
 			minRow = Math.max(0, ar - 2);
 			maxRow = Math.min(rows() - 1, ar + 2);
 		}
@@ -339,9 +653,10 @@ export function createSpreadsheetState(rowCount = 50, colCount = 26, reading: Ce
 			return rows();
 		},
 		get cols() {
-			return colCount;
+			return cols();
 		},
 		reading,
+		notation,
 		get readonly() {
 			return readonly;
 		},
@@ -368,11 +683,40 @@ export function createSpreadsheetState(rowCount = 50, colCount = 26, reading: Ce
 			if (editing && activeCell && staged) {
 				const draft = toJSON();
 				const label = cellLabel(activeCell.col, activeCell.row);
-				if (!v.trim()) delete draft[label];
-				else draft[label] = persistedCell(v, v.startsWith('=') ? null : v);
+				const raw = typed(v);
+				if (!raw.trim()) delete draft[label];
+				else draft[label] = persistedCell(raw, raw.startsWith('=') ? null : parseLiteral(raw));
 				staged(draft);
 			}
 		},
+		/** What is being typed, in the form a cell stores. */
+		get editRaw() {
+			return typed(editValue);
+		},
+		get area() {
+			return area;
+		},
+		get remark() {
+			return remark;
+		},
+		get refusal() {
+			return refusal;
+		},
+		refuse(reason: SheetRefusal) {
+			refusal = reason;
+		},
+		/** The grid takes the keyboard back after a command from elsewhere. */
+		takeFocus: () => focusGrid?.(),
+		onTakeFocus(focus: typeof focusGrid) {
+			focusGrid = focus;
+		},
+		get canUndo() {
+			return past.length > 0;
+		},
+		get canRedo() {
+			return future.length > 0;
+		},
+		widthOf: (col: number): number | undefined => columnWidths[col],
 		get selectionStats() {
 			return selectionStats;
 		},
@@ -391,10 +735,27 @@ export function createSpreadsheetState(rowCount = 50, colCount = 26, reading: Ce
 			staged = onStage;
 		},
 		clear() {
-			fromJSON({});
-			changed?.(toJSON());
+			commitEdit();
+			const edits = [...cells.keys()].map((k) => {
+				const [col, row] = k.split(',').map(Number);
+				return { col, row, raw: '' };
+			});
+			change({ kind: 'cells', edits });
 		},
 		setCellRaw,
+		undo: () => travel('before'),
+		redo: () => travel('after'),
+		setColumnWidth(col: number, width: number | undefined) {
+			if (width !== columnWidths[col]) change({ kind: 'width', col, width });
+		},
+		clearSelection,
+		copySelection,
+		paste,
+		insertLines,
+		deleteLines,
+		selectLine,
+		selectFilled,
+		extendSelection,
 		select,
 		startEditing,
 		commitEdit,

@@ -1,5 +1,13 @@
+import { widthsAfterLines, withWidth } from './column-widths.ts';
 import { cellLabel, MAX_SHEET_ROWS } from './formula.ts';
-import { type GridDocument, type GridProblem, MAX_SHEET_COLUMNS } from './grid-document.ts';
+import {
+	type CellEdit,
+	type ColumnWidths,
+	type GridDocument,
+	type GridProblem,
+	type LineChange,
+	MAX_SHEET_COLUMNS,
+} from './grid-document.ts';
 import type { SpreadsheetCells } from './spreadsheet-cells.ts';
 
 interface CsvField {
@@ -63,7 +71,59 @@ function writtenField(value: string, before: CsvField, separator: string): CsvFi
 	return { raw: needsQuotes ? `"${kept.replaceAll('"', '""')}"` : kept, value: kept };
 }
 
-function csvGrid(rows: readonly CsvRow[], layout: CsvLayout): GridDocument {
+/** The rows of a text whose fields are parted by `separator`, as a spreadsheet program copies them. */
+export function readFields(text: string, separator: string): string[][] | GridProblem {
+	const rows = readRows(text, separator);
+	return typeof rows === 'string' ? rows : rows.map(({ fields }) => fields.map(({ value }) => value));
+}
+
+function withEdits(rows: readonly CsvRow[], layout: CsvLayout, edits: readonly CellEdit[]): readonly CsvRow[] {
+	const next = [...rows];
+	const copied = new Map<number, CsvField[]>();
+	for (const { col, row, raw } of edits) {
+		const before = next[row]?.fields[col] ?? EMPTY_FIELD;
+		const opened = layout.opened[row]?.fields[col];
+		const field = opened?.value === raw ? opened : writtenField(raw, opened ?? before, layout.separator);
+		if (field.raw === before.raw) continue;
+		while (next.length <= row) {
+			const last = next.at(-1);
+			if (last && !last.end) next[next.length - 1] = { ...last, end: layout.lineBreak };
+			next.push({ fields: [EMPTY_FIELD], end: layout.endsWithBreak ? layout.lineBreak : '' });
+		}
+		const fields = copied.get(row) ?? [...next[row].fields];
+		while (fields.length <= col) fields.push(EMPTY_FIELD);
+		fields[col] = field;
+		copied.set(row, fields);
+		next[row] = { ...next[row], fields };
+	}
+	return copied.size > 0 ? next : rows;
+}
+
+function withLineChange<T>(lines: readonly T[], { kind, at, count }: LineChange, most: number, empty: () => T): T[] {
+	const next = [...lines];
+	if (kind === 'delete') next.splice(at, count);
+	else if (at < next.length) next.splice(at, 0, ...Array.from({ length: count }, empty));
+	return next.slice(0, most);
+}
+
+function withLines(rows: readonly CsvRow[], layout: CsvLayout, change: LineChange): readonly CsvRow[] {
+	if (change.axis === 'column') {
+		return rows.map((row) => {
+			const fields = withLineChange(row.fields, change, MAX_SHEET_COLUMNS, () => EMPTY_FIELD);
+			return { ...row, fields: fields.length > 0 ? fields : [EMPTY_FIELD] };
+		});
+	}
+	const width = rows[Math.min(change.at, rows.length - 1)]?.fields.length ?? 1;
+	const next = withLineChange(rows, change, MAX_SHEET_ROWS, () => ({
+		fields: Array.from({ length: width }, () => EMPTY_FIELD),
+		end: layout.lineBreak,
+	}));
+	const last = next.at(-1);
+	if (last?.end && !layout.endsWithBreak) next[next.length - 1] = { ...last, end: '' };
+	return next;
+}
+
+function csvGrid(rows: readonly CsvRow[], layout: CsvLayout, columnWidths: ColumnWidths = {}): GridDocument {
 	return {
 		reading: 'text',
 		get cells() {
@@ -75,22 +135,22 @@ function csvGrid(rows: readonly CsvRow[], layout: CsvLayout): GridDocument {
 			});
 			return cells;
 		},
-		withCell(col, row, raw) {
-			const before = rows[row]?.fields[col] ?? EMPTY_FIELD;
-			const opened = layout.opened[row]?.fields[col];
-			const field = opened?.value === raw ? opened : writtenField(raw, opened ?? before, layout.separator);
-			if (field.raw === before.raw) return this;
-			const next = [...rows];
-			while (next.length <= row) {
-				const last = next.at(-1);
-				if (last && !last.end) next[next.length - 1] = { ...last, end: layout.lineBreak };
-				next.push({ fields: [EMPTY_FIELD], end: layout.endsWithBreak ? layout.lineBreak : '' });
+		columnWidths,
+		with(change) {
+			switch (change.kind) {
+				case 'cells': {
+					const next = withEdits(rows, layout, change.edits);
+					return next === rows ? this : csvGrid(next, layout, columnWidths);
+				}
+				case 'lines':
+					return csvGrid(
+						withLines(rows, layout, change.lines),
+						{ ...layout, opened: withLines(layout.opened, layout, change.lines) },
+						widthsAfterLines(columnWidths, change.lines),
+					);
+				case 'width':
+					return csvGrid(rows, layout, withWidth(columnWidths, change.col, change.width));
 			}
-			const fields = [...next[row].fields];
-			while (fields.length <= col) fields.push(EMPTY_FIELD);
-			fields[col] = field;
-			next[row] = { ...next[row], fields };
-			return csvGrid(next, layout);
 		},
 		toText: () =>
 			layout.mark + rows.map(({ fields, end }) => fields.map(({ raw }) => raw).join(layout.separator) + end).join(''),

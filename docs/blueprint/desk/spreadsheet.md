@@ -40,7 +40,7 @@ Indexes on `desk.file`: `(user_id, type)` for filtered listing, `(user_id, updat
 
 ### Why STI, not a polymorphic join
 
-Each file type has different detail columns (spreadsheets have `cells` JSONB; future diagrams might have `svg` TEXT). A single `desk.file` table with a `type` enum keeps Explorer queries simple (`SELECT * FROM desk.file WHERE user_id = ? ORDER BY updated_at DESC`) while detail tables hold type-specific data. Adding a new file type = new enum value + new detail table + new API branch.
+Each file type has different detail columns (spreadsheets have `cells` JSONB; future diagrams might have `svg` TEXT). A single `desk.file` table with a `type` enum keeps Explorer queries simple (`SELECT * FROM desk.file WHERE user_id = ? ORDER BY updated_at DESC`) while detail tables hold type-specific data.
 
 **Markdown is the concrete second STI instance.** `type = 'markdown'` files store their body in the `desk.markdown` detail table (`createMarkdownFile` / `updateMarkdownByFileId` / `getMarkdownByFileId`). The desk-files adapter renders them with `i-lucide-file-text` and a reduced capability set (no duplicate).
 
@@ -86,10 +86,6 @@ Update file name and/or type-specific data. Content writes require the version r
   without changing content, metadata, or revision history. AI writes use the same check.
 - Move and AI-context changes must be separate requests from content writes; missing
   versions and mixed requests are rejected before any mutations.
-
-The `version` column is part of the push-only schema. Apply the normal containerized
-schema-sync workflow before running this code against an existing database; no
-compatibility fallback or migration shim is provided.
 
 ### `DELETE /api/desk/files/:id`
 
@@ -149,7 +145,7 @@ are unchanged. The grid therefore never reuses one. `createGridResolver`
 reference — typed, loaded from storage, or reached through a range — is resolved depth-first
 through it.
 
-Two consequences follow, and both were live defects before the resolver existed:
+Two consequences follow:
 
 - **Storage order carries no dependency information.** A cell's inputs may be stored after
   it, so a single sweep that reads the previous pass's values loses one generation per link
@@ -160,8 +156,13 @@ Two consequences follow, and both were live defects before the resolver existed:
   conditions rather than being filtered out — summing around a broken input would answer a
   sheet that has no answer, and the reader would have no reason to distrust the number.
 
-Addresses run from `A1` to `Z1000` (`MAX_SHEET_ROWS`): a range past them, or text the grammar does
-not cover (an unclosed call, a second call after `IF`), is `#ERROR`, never a partial answer.
+Addresses run from `A1` to `Z1000` (`MAX_SHEET_ROWS`): a range past them is `#REF!`, and text the
+grammar does not cover is `#ERROR`, never a partial answer. An error carries its reason and the cell
+it comes from (`FormulaProblem`), which the status bar puts into words.
+
+Text in a range is not a number, so an aggregate leaves it out. That is only acceptable when it is
+said: a result carries how many filled cells it did not count (`uncounted`), the grid marks the cell
+and the status bar names the number.
 Results are memoized per pass. Error sentinels are matched by membership (`isFormulaError`), not by a leading
 `#`, so a cell holding `#1 pick` stays data.
 
@@ -170,18 +171,38 @@ value may have been written by a writer whose inputs have since changed.
 
 The cell store is a `SvelteMap`, not a `Map` under `$state`: `$state` proxies only plain
 objects and arrays, so a recalculation that rewrote a dependent cell in place was invisible
-to that cell's `<td>` — the model held `1`, the screen kept showing the old value until the
-sheet was reloaded, which is how the chain above looked "fixed" in unit tests and broken in
-the browser. With `SvelteMap` every `get` in the grid subscribes to its key.
+to that cell's `<td>`: right in unit tests, stale on the screen. With `SvelteMap` every `get` in the grid subscribes to its key.
+
+### One stored form, many ways to write it
+
+People write `1,50`, `29.12.2026` and `=SUM(A1;A2)`; the assistant, the server and a sheet file know
+one form: `1.50`, `2026-12-29`, `=SUM(A1,A2)`. `cellNotation(locale)` (`#lib/desk/cell-notation.ts`)
+reads and writes the person's form at the edge of the grid, so the evaluator never depends on who
+looks. The language is the site's, or the browser's while the site is in its base locale.
+
+A number that means one thing in every language (`1,50`) is taken as one. `1,500` differs by
+language, so the person's decides. Whatever could lose a character, such as `007`, a phone number or
+twenty digits, stays text.
+
+### Undo, tables and lines
+
+Each change is one step (`GridStep`) with what it replaced, up to 100 per open sheet; a paste, a
+cleared sheet or an inserted row is one step. Another writer's version ends the history, because its
+steps describe a sheet that no longer exists.
+
+Copying writes tab-separated text, the form Excel, Numbers and Google Sheets exchange. Formulas stay
+formulas only within the tab. A table that does not fit is refused whole: half a table looks complete.
+Inserted and deleted lines rewrite the references that read past them (`formula-references.ts`).
+
+Column widths belong to a sheet file (`columnMeta`). The account's Desk does not save them yet and
+keeps them while the sheet is open.
 
 ### The write door re-derives too
 
 The grid is not the sheet's only writer. `desk_update_cells` and `desk_create_spreadsheet`
-hand the database a merged map with no grid in the loop, and before 2026-09-11 that map was
-stored as given: writing an input of an existing formula left the formula's stored `v` at its
-old value, and a formula the AI wrote was stored as text with no `f`. `desk_read_file` and the
-retrieval copy (`spreadsheetToText`) both read stored `v`, so the assistant's next turn
-reported the stale total as fact.
+hand the database a merged map with no grid in the loop. Stored as given, a formula would keep its
+old `v` after its input changed, and `desk_read_file` and the retrieval copy (`spreadsheetToText`)
+would report that stale total as fact.
 
 The rule therefore sits where every writer passes: `createSpreadsheetFile` and
 `updateSpreadsheetByFileId` run `recalculateCells` (`#lib/desk/spreadsheet-cells.ts`) before
@@ -200,10 +221,8 @@ write happens in `POST /api/ai/proposals/[id]/approve` through `executeDeskToolC
 replay is the only moment the mutation exists, so it is also the only place the desk can be
 told about it: each executed step returns `DeskEffect[]` (`desk:refresh_file` and a
 `modified` tab indicator for a cell write), the endpoint returns them beside the execution
-result, and `ChatPanel` dispatches them before resuming the conversation. Before 2026-09-11
-nothing sent `ai:refresh_file`, so an approved AI write left the panel on the pre-AI sheet
-at a stale version, and the user's next keystroke was refused as a conflict with a change
-made on their behalf.
+result, and `ChatPanel` dispatches them before resuming the conversation. Without them the panel
+stays at a stale version and refuses the person's next keystroke as a conflict.
 
 ### AI Context
 
@@ -248,6 +267,10 @@ src/routes/api/desk/folders/
 
 #lib/desk/
   formula.ts                         # Expression evaluator + grid resolver (dependency order, cycles)
+  formula-syntax.ts                  # Formula text as tokens and as a tree
+  formula-references.ts              # References after a copy or after inserted and deleted lines
+  cell-literal.ts                    # What counts as a number, a percentage or a day
+  cell-notation.ts                   # The person's way of writing ↔ the stored form
   spreadsheet-cells.ts               # PersistedCell contract + recalculateCells (the write door's pass)
 
 #lib/state/
@@ -259,7 +282,7 @@ src/routes/api/desk/folders/
   spreadsheet-session.svelte.ts      # Per-user/file shared browser document
   spreadsheet-drafts.ts              # Sheet draft slots over #lib/state/document-drafts.ts
   spreadsheet-unsaved-work.ts        # Sign-out registry over #lib/state/document-sessions.ts
-  spreadsheet.state.svelte.ts        # Sparse SvelteMap of cells, selection, recalculation pass
+  spreadsheet.state.svelte.ts        # Sparse SvelteMap of cells, selection, undo steps, recalculation pass
 
 #lib/server/ai/tools/
   cell-updates.ts                    # {cell, value}[] → map; canonical addresses, refused ones named

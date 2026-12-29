@@ -30,5 +30,5 @@ $effect(() => () => {
 <div class="flex flex-col h-full min-h-0" data-testid="guest-sheet">
 	<SpreadsheetFormulaBar {sheet} />
 	<SpreadsheetGrid {sheet} />
-	<SpreadsheetStatusBar stats={sheet.selectionStats} />
+	<SpreadsheetStatusBar {sheet} />
 </div>

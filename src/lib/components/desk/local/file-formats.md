@@ -11,7 +11,7 @@ Adaptive Workspace & Resources (#597).
 | `.json` in the format of a [Dynamic Attributes](../../../dynamic-attributes/README.md) record | The record form | The record's canonical form with line breaks |
 | Any other `.json`, `.jsonl` | Text | As typed |
 
-The content decides, not the name. "Edit as text" is there for each of them, also to add or remove rows.
+The content decides, not the name. "Edit as text" is there for each of them.
 
 **A file that an editor cannot write back whole opens as text, with the reason.** Nothing is repaired, dropped or
 rounded. That covers unknown entries, a newer format, a repeated key, numbers with more digits than JavaScript holds,
@@ -29,6 +29,7 @@ a request, or a context for the assistant.
   calculated. When cells start with `=`, `+`, `-` or `@`, a note says that a spreadsheet program may run them. They are not
   changed: a protective character would alter the data.
 - **UTF-8 only.** Excel's plain "CSV" on Windows is often Windows-1252 and is refused as unreadable. Save it as "CSV UTF-8".
+- **Undo gives the old bytes back**, also after a pasted table or an added row. A new row has as many fields as the first one.
 - CSV has no formulas, formats, types or second sheet. Saving as CSV never claims otherwise, and nothing here converts between CSV, sheets and XLSX.
 
 ## Sheet, format 1
@@ -40,20 +41,23 @@ a request, or a context for the assistant.
 	"cells": {
 		"A1": {"v":"007"},
 		"A2": {"v":1.5},
-		"A3": {"v":8.5,"f":"=SUM(A1:A2)"}
+		"A3": {"v":1.5,"f":"=SUM(A1:A2)"}
 	}
 }
 ```
 
 `cells` and the optional `columnMeta` are what `desk.spreadsheet` stores, so a sheet can move between the two.
 
-- `v` is a number only if it reads back as the characters typed. Otherwise it stays text, and the grid still calculates with it.
+- `v` is a number only if it reads back as the characters typed. Otherwise it stays text. The grid still calculates with
+  `1.50` and `50%`, not with `007`: a leading zero says that it is a code.
+- Numbers, days and formulas are stored in one form (`1.50`, `2026-12-29`, `=SUM(A1,A2)`), whatever language they are typed and shown in.
+- `columnMeta` holds a chosen width as `{"A":{"width":120}}`, in pixels.
 - `f` is the formula, `v` its last result, calculated by the evaluator the account's Desk uses. On opening every result is calculated again.
 - A cell that was not edited keeps its stored form, also a format (`t`) this editor does not show.
 - Any added entry is a new format. An unknown one is not opened as a sheet, because saving would lose it.
 
-Formulas are those of the [evaluator](../../../desk/formula.ts): `SUM`, `AVERAGE`, `COUNT`, `MIN`, `MAX`, `IF`, one reference
-or one number. No arithmetic such as `=A1+1`.
+Formulas are those of the [evaluator](../../../desk/formula.ts): `+ - * / % &`, comparisons, brackets, and the functions
+the `fx` button lists. Their names are the English ones.
 
 ## XLSX: possible as a copy, not as a document
 
@@ -82,5 +86,5 @@ which an import has to bound first.
 
 ## Checked by
 
-`csv-grid.test.ts`, `sheet-file.test.ts`, `structured-reading.test.ts`, `local-workspace-session.svelte.test.ts` and, in Chromium,
+`csv-grid.test.ts`, `sheet-file.test.ts`, `cell-notation.test.ts`, `structured-reading.test.ts`, `local-workspace-session.svelte.test.ts` and, in Chromium,
 `tests/browser/desk-local-tables.spec.ts`. Not tried: a real folder window, phones, Firefox and Safari.
