@@ -2,6 +2,7 @@ import * as v from 'valibot';
 import { formatDate, localizeHref } from '#lib/i18n/index.ts';
 import * as m from '#lib/paraglide/messages.js';
 import { listJoinedTribesQuerySchema } from '#lib/schemas/tribe/follow.ts';
+import { highestAdmittedAgeLevel } from '#lib/server/age-gate/index.ts';
 import { requireAuth } from '#lib/server/http/guards.ts';
 import { listJoinedTribes } from '#lib/server/tribe/follow/index.ts';
 import { registeredSeedTypes } from '#lib/server/tribe/index.ts';
@@ -14,7 +15,8 @@ export const load: PageServerLoad = async ({ locals, url, setHeaders }) => {
 
 	const query = v.safeParse(listJoinedTribesQuerySchema, { cursor: url.searchParams.get('cursor') ?? undefined });
 	const cursor = query.success ? query.output.cursor : undefined;
-	const page = await listJoinedTribes({ userId: user.id, locale, passedAgeLevel: 0 }, cursor);
+	const highestAdmitted = await highestAdmittedAgeLevel(user.id);
+	const page = await listJoinedTribes({ userId: user.id, locale, highestAdmitted }, cursor);
 	const address = localizeHref('/account/tribes', { locale });
 
 	return {

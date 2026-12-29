@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { AgeRestrictedError } from '#lib/server/age-gate/index.ts';
 import { SeedRefusedError } from '#lib/server/tribe/seed-types.ts';
 
 const setTribeFollow = vi.hoisted(() => vi.fn());
 vi.mock('#lib/server/tribe/follow/index.ts', () => ({ setTribeFollow }));
-vi.mock('#lib/server/tribe/index.ts', () => ({ SeedRefusedError }));
 vi.mock('#lib/server/http/rate-limit.ts', async (importOriginal) => {
 	const original = await importOriginal<typeof import('#lib/server/http/rate-limit.ts')>();
 	return { ...original, createLimiter: vi.fn((_name, max, window) => original.createLocalLimiter(max, window)) };
@@ -46,6 +46,11 @@ describe('PUT /api/tribe/follow', () => {
 		const response = await put(wish);
 		expect(response.status).toBe(status);
 		expect(await response.json()).toMatchObject({ error: { code: refusal } });
+	});
+
+	it('answers an age restriction as 403', async () => {
+		setTribeFollow.mockRejectedValue(new AgeRestrictedError());
+		expect((await put(wish)).status).toBe(403);
 	});
 
 	it('is limited per person', async () => {

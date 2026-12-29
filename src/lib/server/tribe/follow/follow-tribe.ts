@@ -3,6 +3,7 @@ import type { FollowTribeInput } from '#lib/schemas/tribe/follow.ts';
 import { db } from '#lib/server/db/index.ts';
 import { tribe, tribeFollow } from '#lib/server/db/schema/tribe/index.ts';
 import type { TribeSeed } from '#lib/tribe/seed.ts';
+import { admitTribeReader } from '../age/index.ts';
 import { openTribe } from '../open-tribe.ts';
 import { registeredSeedTypes } from '../registered-seed-types.ts';
 import type { SeedTypes } from '../seed-types.ts';
@@ -26,7 +27,8 @@ export async function setTribeFollow(
 			.where(and(eq(tribeFollow.userId, userId), inArray(tribeFollow.tribeId, tribesOfSeed(seed))));
 		return { isFollowing };
 	}
-	await seedTypes.admit(seed, 'follow', locale);
+	const { authorAgeLevel } = await seedTypes.admit(seed, 'follow', locale);
+	await admitTribeReader({ seed, authorAgeLevel, viewerId: userId });
 	await db.transaction(async (tx) => {
 		const tribeId = await openTribe(tx, seed);
 		await tx.insert(tribeFollow).values({ tribeId, userId }).onConflictDoNothing();

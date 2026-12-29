@@ -1,5 +1,6 @@
 import { and, eq, inArray, isNull, ne, sql } from 'drizzle-orm';
 import { baseLocale, isLocale, type Locale, localizeHref } from '#lib/i18n/index.ts';
+import { admitsAgeLevel, UNPROVEN_AGE_LEVEL } from '#lib/server/age-gate/index.ts';
 import { db } from '#lib/server/db/index.ts';
 import { userPreferences } from '#lib/server/db/schema/personalization/user-preferences.ts';
 import { tribe, tribeFollow } from '#lib/server/db/schema/tribe/index.ts';
@@ -45,8 +46,8 @@ async function localesOf(userIds: string[]): Promise<Map<string, Locale>> {
 	return new Map(chosen.map(({ userId, locale }) => [userId, isLocale(locale) ? locale : baseLocale]));
 }
 
-function noticeOf(description: SeedDescription, isAgeRestricted: boolean, locale: Locale) {
-	if (isAgeRestricted) {
+function noticeOf(description: SeedDescription, isForEveryReader: boolean, locale: Locale) {
+	if (!isForEveryReader) {
 		return { messageKey: 'tribe_follow_notice_unnamed', actionUrl: localizeHref('/account/tribes', { locale }) };
 	}
 	return {
@@ -90,9 +91,10 @@ export async function announceTribePost(
 					const locale = localeOf(userId);
 					const description = descriptions.get(locale);
 					if (!description) return;
-					const isAgeRestricted = effectiveAgeLevel(description.authorAgeLevel, opened.communityAgeLevel) > 0;
+					const ageLevel = effectiveAgeLevel(description.authorAgeLevel, opened.communityAgeLevel);
+					const isForEveryReader = admitsAgeLevel(ageLevel, UNPROVEN_AGE_LEVEL);
 					try {
-						await sendNotification({ userId, type: 'follow', ...noticeOf(description, isAgeRestricted, locale) });
+						await sendNotification({ userId, type: 'follow', ...noticeOf(description, isForEveryReader, locale) });
 						unsent.delete(userId);
 					} catch (err) {
 						console.error('[tribe] notice not stored:', describeFailure(err));

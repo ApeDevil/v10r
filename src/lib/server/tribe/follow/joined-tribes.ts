@@ -1,4 +1,5 @@
 import { and, desc, eq, type SQL, sql } from 'drizzle-orm';
+import { admitsAgeLevel } from '#lib/server/age-gate/index.ts';
 import { db } from '#lib/server/db/index.ts';
 import { tribe, tribeFollow, tribeMember } from '#lib/server/db/schema/tribe/index.ts';
 import { type AgeLevel, effectiveAgeLevel } from '#lib/tribe/age.ts';
@@ -58,11 +59,11 @@ async function describeSeeds(
 }
 
 export async function listJoinedTribes(
-	reader: { userId: string; locale: string; passedAgeLevel: AgeLevel },
+	reader: { userId: string; locale: string; highestAdmitted: AgeLevel },
 	cursor?: string,
 	seedTypes: SeedTypes = registeredSeedTypes,
 ): Promise<JoinedTribePage> {
-	const { userId, locale, passedAgeLevel } = reader;
+	const { userId, locale, highestAdmitted } = reader;
 	const position = cursor ? readPosition(cursor) : null;
 	const rows = await db
 		.select({
@@ -94,7 +95,7 @@ export async function listJoinedTribes(
 			const description = descriptionOf(row.seed);
 			const isOpenToReader =
 				description !== undefined &&
-				effectiveAgeLevel(description.authorAgeLevel, row.communityAgeLevel) <= passedAgeLevel;
+				admitsAgeLevel(effectiveAgeLevel(description.authorAgeLevel, row.communityAgeLevel), highestAdmitted);
 			return {
 				seed: row.seed,
 				link: isOpenToReader ? { title: description.title, href: description.href } : null,

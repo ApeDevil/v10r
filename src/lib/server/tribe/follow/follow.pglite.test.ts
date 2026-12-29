@@ -1,6 +1,7 @@
 import type { PGlite } from '@electric-sql/pglite';
 import { and, eq, sql } from 'drizzle-orm';
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { UNPROVEN_AGE_LEVEL } from '#lib/server/age-gate/index.ts';
 import { user } from '#lib/server/db/schema/auth/_better-auth.ts';
 import { userPreferences } from '#lib/server/db/schema/personalization/user-preferences.ts';
 import { tribe, tribeFollow, tribeMember } from '#lib/server/db/schema/tribe/index.ts';
@@ -30,7 +31,7 @@ const { announceTribePost, listJoinedTribes, NOTICES_PER_POST, recordTribeVisit,
 const READER = 'reader-one';
 const AUTHOR = 'author-two';
 const SEED = { type: 'pattern', id: 'comments' };
-const reader = { userId: READER, locale: 'en', passedAgeLevel: 0 as AgeLevel };
+const reader = { userId: READER, locale: 'en', highestAdmitted: UNPROVEN_AGE_LEVEL as AgeLevel };
 
 const onlyFollow: TribeAction[] = ['follow'];
 
@@ -91,6 +92,16 @@ describe('following a tribe', () => {
 		expect(await db.select().from(tribe)).toEqual([]);
 	});
 
+	it('is refused where the age level withholds the seed, while unfollowing still works', async () => {
+		await setTribeFollow({ seed: SEED, isFollowing: true }, reader, patterns());
+		await db.update(tribe).set({ communityAgeLevel: 18 });
+		await expect(setTribeFollow({ seed: SEED, isFollowing: true }, reader, patterns())).rejects.toMatchObject({
+			kind: 'age_restricted',
+		});
+		await setTribeFollow({ seed: SEED, isFollowing: false }, reader, patterns());
+		expect(await db.select().from(tribeFollow)).toEqual([]);
+	});
+
 	it('ends for a seed that is gone, and touches nobody else', async () => {
 		await setTribeFollow({ seed: SEED, isFollowing: true }, reader, patterns());
 		await setTribeFollow({ seed: SEED, isFollowing: true }, { ...reader, userId: AUTHOR }, patterns());
@@ -129,9 +140,9 @@ describe('the notice a follower gets', () => {
 	});
 
 	it.each([
-		['its author', 12, 0],
-		['the community', 0, 16],
-	] as const)('names nothing about a seed that %s gave an age level', async (_who, authorAgeLevel, communityAgeLevel) => {
+		['its author', 18, 0],
+		['the community', 0, 18],
+	] as const)('names nothing about a seed that %s keeps from some readers', async (_who, authorAgeLevel, communityAgeLevel) => {
 		await db.update(tribe).set({ communityAgeLevel });
 		await announceTribePost(SEED, AUTHOR, patterns({ authorAgeLevel }));
 		expect(sendNotification).toHaveBeenCalledTimes(1);
@@ -199,8 +210,8 @@ describe('my tribes', () => {
 	it.each([
 		['is gone', patterns({ gone: ['comments'] }), 0],
 		['has a type the app no longer registers', createSeedTypes([]), 0],
-		['has an age level from its author', patterns({ authorAgeLevel: 6 }), 0],
-		['has an age level from the community', patterns(), 16],
+		['is withheld by its author’s age level', patterns({ authorAgeLevel: 18 }), 0],
+		['is withheld by the community’s age level', patterns(), 18],
 	] as const)('keeps a tribe whose seed %s, without its title or address', async (_case, seedTypes, communityAgeLevel) => {
 		await joinWithNews('comments');
 		await db.update(tribe).set({ communityAgeLevel });
@@ -208,10 +219,10 @@ describe('my tribes', () => {
 		expect(tribes).toMatchObject([{ seed: SEED, link: null, hasNews: false }]);
 	});
 
-	it('shows an age-restricted seed to a reader who has passed its level', async () => {
+	it('shows a seed to a reader whom its age level admits', async () => {
 		await joinWithNews('comments');
-		const passed = { ...reader, passedAgeLevel: 12 as AgeLevel };
-		const { tribes } = await listJoinedTribes(passed, undefined, patterns({ authorAgeLevel: 12 }));
+		const adult = { ...reader, highestAdmitted: 18 as AgeLevel };
+		const { tribes } = await listJoinedTribes(adult, undefined, patterns({ authorAgeLevel: 18 }));
 		expect(tribes[0].link?.title).toBe('comments en');
 	});
 

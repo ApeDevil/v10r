@@ -1,10 +1,10 @@
 import * as v from 'valibot';
 import { followTribeSchema } from '#lib/schemas/tribe/follow.ts';
+import { ServerError } from '#lib/server/errors/index.ts';
 import { guardApiUser } from '#lib/server/http/guards.ts';
 import { createLimiter, rateLimitResponse } from '#lib/server/http/rate-limit.ts';
 import { apiError, apiOk, apiValidationError } from '#lib/server/http/response.ts';
 import { setTribeFollow } from '#lib/server/tribe/follow/index.ts';
-import { SeedRefusedError } from '#lib/server/tribe/index.ts';
 import type { RequestHandler } from './$types';
 
 const userLimit = createLimiter('ratelimit:tribe:follow:user', 20, '1 m');
@@ -22,7 +22,7 @@ export const PUT: RequestHandler = async ({ request, locals }) => {
 	try {
 		return apiOk(await setTribeFollow(parsed.output, { userId: guard.user.id, locale: locals.locale }));
 	} catch (err) {
-		if (err instanceof SeedRefusedError) return apiError(err.toStatus(), err.refusal, err.message);
+		if (err instanceof ServerError) return apiError(err.toStatus(), err.kind, err.message);
 		throw err;
 	}
 };
