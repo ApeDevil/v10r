@@ -444,6 +444,8 @@ For *translation* vocabulary (en/de/ru term lock, voice per locale) see
 | The words that go with a member's stars | a **critique** (`tribe.rating.critique`) | `review` |
 | The youngest age something suits | an **age level** (`AGE_LEVELS`): the author's, the **community age level**, and the **effective** one, the higher of both; members cast an **age vote** | `age rating` in code, `badge`, `child-safe` |
 | What hides, restores or settles something reported, and why | a **tribe decision** (`tribe.decision`); its author may **appeal** | `verdict`, `strike`, `sanction` |
+| Everything open about one reported thing, as an administrator sees it | a **review case** (`ReviewCase`, `listReviewQueue`); the author sees a **decision notice** (`AuthorDecisionNotice`) instead | `ticket`, `incident` |
+| How much a member's report counts toward an automatic hide | **report weight** (`reportWeight`, `report-trust.ts`); never shown | `trust score`, `reputation`, `karma`, `level` |
 | Getting a notice when a tribe has news | tribe **follow** (`tribe.follow`); not the turn inspector's `follow` | `subscribe`, `watch` |
 | Everything one tribe shows when it is opened | a **tribe opening** (`TribeOpening`) | `snapshot`, `bootstrap` |
 
