@@ -1,18 +1,16 @@
 """Velo's classic black sunglasses, fitted to the finished face. Drawn millimetres (see velo.py).
 
 Drawn at the size of a human pair; SCALE and SEAT bring the finished pair to where it rests on the snout.
-
-The front plate is a solid cut from drawn outlines; temples, lenses and metal parts are lofted directly as quads.
+Every part is laid out directly as quads, so that reflections run clean along the acetate.
 """
 from dataclasses import dataclass
 import numpy as np
 from scipy.interpolate import PchipInterpolator, RegularGridInterpolator, splev, splprep
 from scipy.ndimage import gaussian_filter1d, maximum_filter1d
-from solid import Half, ball, cut, join, meet, region
 
 FRONT_X, FRONT_Z = 103.5, 57.0
 SCALE = 0.84
-SEAT = np.array([76.0 - SCALE * FRONT_X, 0.0, 45.0 - SCALE * FRONT_Z])
+SEAT = np.array([76.0 - SCALE * FRONT_X, 0.0, 47.0 - SCALE * FRONT_Z])
 
 REST, TIP = (158.0, 47.0), (177.0, 32.0)
 
@@ -24,45 +22,35 @@ def seated(v):
 
 def front(y, z):
     """The surface on which lenses and rims lie: wrapped around the face, gently domed, lower edge tucked in."""
-    return FRONT_X + 0.0030 * y ** 2 + 0.0022 * (z - FRONT_Z) ** 2 - 0.11 * (z - FRONT_Z)
+    return FRONT_X + 0.0026 * y ** 2 + 0.0022 * (z - FRONT_Z) ** 2 - 0.11 * (z - FRONT_Z)
 
 
-def rounded(corners, count=720):
-    """Closed outline through straight sides and circular corners given as (y, z, radius)."""
-    p = np.array([c[:2] for c in corners], float)
-    out = []
-    n = len(p)
-    for i, (y, z, r) in enumerate(corners):
-        a, b = p[i - 1] - p[i], p[(i + 1) % n] - p[i]
-        a, b = a / np.hypot(*a), b / np.hypot(*b)
-        half = np.arccos(np.clip(a @ b, -1, 1)) / 2
-        reach = r / np.tan(half)
-        mid = (a + b) / np.hypot(*(a + b))
-        centre = p[i] + mid * r / np.sin(half)
-        s, e = p[i] + a * reach - centre, p[i] + b * reach - centre
-        t0, t1 = np.arctan2(s[1], s[0]), np.arctan2(e[1], e[0])
-        d = (t1 - t0 + np.pi) % (2 * np.pi) - np.pi
-        t = t0 + d * np.linspace(0, 1, 40)
-        out.append(centre + r * np.stack([np.cos(t), np.sin(t)], 1))
-    q = np.concatenate(out)
-    q = np.concatenate([q, q[:1]])
-    s = np.r_[0, np.cumsum(np.hypot(*np.diff(q, axis=0).T))]
-    keep = np.r_[True, np.diff(s) > 1e-6]
-    t = np.linspace(0, s[-1], count, endpoint=False)
-    q = np.stack([np.interp(t, s[keep], q[keep, i]) for i in (0, 1)], 1)
-    w = np.hanning(15)
-    w /= w.sum()
-    return np.stack([np.convolve(np.r_[q[-7:, i], q[:, i], q[:7, i]], w, "valid") for i in (0, 1)], 1)
+def evenly(p, count):
+    s = np.r_[0, np.cumsum(np.hypot(*np.diff(p, axis=0).T))]
+    return np.stack([np.interp(np.linspace(0, s[-1], count), s, p[:, i]) for i in (0, 1)], 1)
 
 
-def both(points):
-    return points + [(-y, *rest) for y, *rest in points[::-1] if abs(y) > 1e-6]
-
-
-def soft(points, count=1500):
+def soft(points, count=720):
+    """Closed smooth outline through (y, z) points."""
     p = np.array(points + points[:1], float).T
-    tck, _ = splprep(p, s=0, per=True)
-    return np.array(splev(np.linspace(0, 1, count), tck)).T
+    tck, _ = splprep(p, s=0.6, per=True)
+    return evenly(np.array(splev(np.linspace(0, 1, 3000), tck)).T, count + 1)[:-1]
+
+
+def drawn_half(runs, blunt=0.55, step=0.05):
+    """One half of a mirrored outline from the top of the bridge to its underside: smooth runs that meet in small round corners."""
+    line = []
+    for run in runs:
+        p = np.array(run, float)
+        s = np.r_[0, np.cumsum(np.hypot(*np.diff(p, axis=0).T))]
+        tck, _ = splprep(p.T, u=s, s=0.04 * len(p), k=min(3, len(p) - 1))
+        line.append(np.array(splev(np.linspace(0, s[-1], 400), tck)).T)
+    p = np.concatenate(line)
+    p = p[np.r_[True, np.hypot(*np.diff(p, axis=0).T) > 1e-6]]
+    p = evenly(p, int(np.hypot(*np.diff(p, axis=0).T).sum() / step))
+    whole = np.concatenate([p, p[-2:0:-1] * (-1, 1)])
+    whole = gaussian_filter1d(whole, blunt / step, axis=0, mode="wrap")
+    return whole[: len(p)] * np.where(np.arange(len(p)) % (len(p) - 1) == 0, 0, 1)[:, None] ** (1, 0)
 
 
 @dataclass
@@ -70,29 +58,36 @@ class Design:
     lens: np.ndarray
     rim: np.ndarray
     depth: float
-    edge: float
     hinge: tuple
+    joint: float
     temple: list
     lens_thick: float = 2.0
+    lens_ahead: float = 0.8
+
+
+DESIGNS = {
+    "Wayfarer": Design(
+        soft([(17.8, 66.5), (21, 71.6), (29, 73.8), (40, 74.6), (50, 73.9), (58.6, 71.4), (62.6, 65.4), (62.6, 53.6), (58.8, 41.4), (51, 34.6),
+              (40, 32.6), (30, 35.4), (22.6, 45.4), (18.4, 57.6)]),
+        drawn_half([
+            [(0, 73.4), (9, 73.8), (17, 76.2), (27, 78.8), (38, 80.2), (48, 80), (58.6, 78.4), (67.2, 76.2), (75.2, 73.8)],
+            [(75.2, 73.8), (75.6, 69), (75.2, 63.4)],
+            [(75.2, 63.4), (72.4, 61.2), (70.6, 57), (69.2, 50.6), (67.2, 43.6), (63.6, 36.2), (58, 30.6), (49.4, 27.4), (40.2, 26.8), (31.4, 29),
+             (25, 34), (19.8, 41.4), (15.2, 50), (11, 57), (6.6, 61.2), (0, 62.6)]]),
+        5.4, (73.2, 68.5), 8.4, [(0, 5.3, 2.2), (0.3, 5.2, 2.0), (0.6, 4.5, 1.8), (0.8, 4.4, 1.8), (0.94, 4.7, 1.9), (1, 3.6, 1.7)]),
+}
+
+
+def outward(outline):
+    d = np.roll(outline, -3, 0) - np.roll(outline, 3, 0)
+    n = np.stack([d[:, 1], -d[:, 0]], 1) / np.hypot(*d.T)[:, None]
+    q = np.roll(outline, -1, 0)
+    return n * np.sign(np.sum(outline[:, 0] * q[:, 1] - outline[:, 1] * q[:, 0]))
 
 
 def grown(outline, by):
     """An outline moved outwards by a distance."""
-    d = np.roll(outline, -3, 0) - np.roll(outline, 3, 0)
-    n = np.stack([d[:, 1], -d[:, 0]], 1) / np.hypot(*d.T)[:, None]
-    turn = np.sign(np.sum(outline[:, 0] * np.roll(outline[:, 1], -1) - outline[:, 1] * np.roll(outline[:, 0], -1)))
-    return outline + n * by * turn
-
-
-WAYFARER = rounded([(21.4, 75.2, 14), (69.6, 75.2, 16), (66, 32.6, 23), (32, 32.2, 21)])
-
-DESIGNS = {
-    "Wayfarer": Design(
-        WAYFARER,
-        soft(both([(0, 77.4), (10, 78.2), (21, 79.6), (36, 80.4), (54, 80.4), (66, 79.8), (73.6, 77.8), (76.2, 72.6), (75.4, 65), (73.4, 54),
-                   (70.4, 42), (63.4, 31.6), (49, 27.6), (36, 29.4), (26, 38), (19.6, 50), (15.2, 60), (10, 66.4), (0, 68)])),
-        5.6, 1.5, (70.8, 72.6), [(0, 5.8, 2.1), (0.2, 5.2, 1.9), (0.6, 3.9, 1.7), (0.82, 3.9, 1.8), (0.95, 4.2, 1.9), (1, 3.2, 1.6)]),
-}
+    return outline + outward(outline) * by
 
 
 def loft(path, heights, widths, up, power=3.0, around=24, cap=5):
@@ -136,9 +131,9 @@ def rod(points, radius, count=40, up=(0, 0, 1), squash=1.0):
     return loft(path, np.full(n, radius), np.full(n, radius * squash), up, 2.0, 16)
 
 
-def pane(outline, thick, inset=0.0, cells=44):
+def pane(outline, thick, ahead, cells=44):
     """A lens as an even square grid pulled onto its outline, front, back and edge in one closed mesh."""
-    o = grown(outline, -inset) if inset else outline
+    o = grown(outline, 0.7)
     c = (o.min(0) + o.max(0)) / 2
     angle = np.unwrap(np.arctan2(o[:, 1] - c[1], o[:, 0] - c[0]))
     if angle[-1] < angle[0]:
@@ -151,7 +146,7 @@ def pane(outline, thick, inset=0.0, cells=44):
     base = angle[0]
     reach = np.interp((t - base) % (2 * np.pi) + base, np.r_[angle, angle[0] + 2 * np.pi], np.r_[size, size[0]])
     y, z = c[0] + np.cos(t) * reach * ring, c[1] + np.sin(t) * reach * ring
-    out = front(y, z)
+    out = front(y, z) - ahead
     faces, n = [], cells + 1
     head = np.stack([out - thick / 2, y, z], -1).reshape(-1, 3)
     back = np.stack([out + thick / 2, y, z], -1).reshape(-1, 3)
@@ -177,36 +172,87 @@ class Head:
         p[..., 1] = np.abs(p[..., 1])
         return self.look(p) / SCALE
 
-    def on(self, g):
-        pts = np.stack(np.meshgrid(*g.ax, indexing="ij"), -1)
-        return np.concatenate([self.gap(p) for p in np.array_split(pts, 40)]).astype(np.float32)
+
+def ledge(v, low, high):
+    t = np.clip((v - low) / (high - low), 0, 1)
+    return t * t * (3 - 2 * t)
 
 
-def plate(design, head, step):
-    """The acetate front with its end pieces and moulded nose pads."""
-    g = Half((90, 134), (0, 84), (22, 92), step)
-    X, Y, Z = g.X, g.Y, g.Z
-    rim = region(design.rim)(g.ax[1], g.ax[2])[None]
-    lens = region(design.lens)(g.ax[1], g.ax[2])[None]
-    tilt = np.sqrt(1 + (0.006 * Y) ** 2 + (0.11 - 0.0044 * (Z - FRONT_Z)) ** 2)
-    w = (X - front(Y, Z)) / tilt
-    deep = design.depth / 2 + 0.7 * np.clip((Z - 66) / 14, 0, 1)
-    body = meet(cut(rim, lens, 0.9), np.abs(w + 0.2) - deep, design.edge)
-    hy, hz = design.hinge
-    end = float(front(hy, hz))
-    lug = meet(meet(np.abs(Y - hy - 0.4) - 2.5, np.abs(Z - hz) - design.temple[0][1] - 0.2, 1.6), np.abs(X - end - 4.2) - 4.6, 0.6)
-    body = join(body, lug, 1.8)
-    body = cut(body, np.maximum(lens, -w - 9), 0.6)
-    skull = head.on(g)
-    pad = np.maximum(ball(g, (108.5, 17.2, 49.5), (5.4, 5.0, 9.5)), 0.8 - lens)
-    body = join(body, pad, 3.0)
-    return g, cut(body, skull - 0.7, 0.4).astype(np.float32)
+def behind(y, z):
+    """How far the back of the front reaches towards the head: end pieces that carry the hinges, and moulded nose pads."""
+    block = 5.0 * ledge(y, 65.6, 68.6) * ledge(z, 59.5, 62.5)
+    pad = 3.4 * np.exp(-(((y - 17.5 - 0.42 * (50 - z)) / 3.4) ** 2) - ((z - 48) / 7.5) ** 2)
+    return block + pad
+
+
+def opening(design):
+    """The space for the nose between the rims, in drawn millimetres and left open below the rims."""
+    p = evenly(design.rim, 1400)
+    p = p[int(np.argmin(p[:, 1])):]
+    p = np.concatenate([[(120, -60), (120, p[0, 1] - 1.6), (p[0, 0] + 4, p[0, 1] - 1.6)], p])
+    return np.concatenate([p, p[::-1] * (-1, 1)]) * SCALE + SEAT[1:]
+
+
+def plate(design, around=300, bridge=16, bevel=1.25, layers=6, rows=7):
+    """The acetate front: bands of quads follow every edge around its bevel, an even web fills the face between them."""
+    half = evenly(design.rim, around)
+    out = outward(np.concatenate([half, half[-2:0:-1] * (-1, 1)]))[:around]
+    out[[0, -1], 0] = 0
+    out /= np.hypot(*out.T)[:, None]
+    deep = bevel * (1 - np.cos(np.linspace(0, np.pi / 2, layers)))
+    edge = np.stack([half - out * d for d in deep], 1)
+    core = edge[:, -1]
+    middle = np.stack([np.zeros(bridge), np.linspace(core[-1, 1], core[0, 1], bridge + 2)[1:-1]], 1)
+    ring = np.concatenate([core, middle])
+    c = (design.lens.min(0) + design.lens.max(0)) / 2
+    turn = lambda p: np.unwrap(np.arctan2(p[:, 1] - c[1], p[:, 0] - c[0]))
+    want = turn(ring)
+    lap = np.sign(want[-1] - want[0]) * 2 * np.pi
+    drift = want - np.linspace(want[0], want[0] + lap, len(want), endpoint=False)
+    want = want - drift + gaussian_filter1d(drift, 14, mode="wrap")
+    lens = design.lens if np.sign(np.diff(turn(design.lens)).sum()) == np.sign(lap) else design.lens[::-1]
+    spots, normal = turn(lens), outward(lens)
+    pick = lambda v: np.stack([np.interp((np.sign(lap) * (want - spots[0])) % (2 * np.pi), np.r_[np.sign(lap) * (spots - spots[0]), 2 * np.pi],
+                                         np.r_[v[:, i], v[0, i]]) for i in (0, 1)], 1)
+    hole, away = pick(lens), pick(normal)
+    away /= np.hypot(*away.T)[:, None]
+    inner = np.stack([hole + away * d for d in deep], 1)
+    t = np.linspace(0, 1, rows)[None, :, None]
+    web = ring[:, None] * (1 - t) + inner[:, -1][:, None] * t
+    lift = np.sqrt(np.maximum(bevel ** 2 - (bevel - deep) ** 2, 0)) - bevel
+    full = np.zeros(rows)
+    patches = []
+
+    def sheet(p, sink, closed, back):
+        y, z = p[..., 0], p[..., 1]
+        x = front(y, z) + (design.depth / 2 + sink + behind(y, z) if back else -design.depth / 2 - sink)
+        patches.append((np.stack([x, y, z], -1), closed))
+        return patches[-1][0]
+
+    for p, sink, closed in ((edge, lift, False), (web, full, True), (inner, lift, True)):
+        for back in (False, True):
+            sheet(p, sink[None], closed, back)
+    for k, closed in ((0, False), (4, True)):
+        a, b = patches[k][0][:, 0], patches[k + 1][0][:, 0]
+        patches.append((a[:, None] + (b - a)[:, None] * np.linspace(0, 1, 7)[None, :, None], closed))
+    v, f, n = [], [], 0
+    for p, closed in patches:
+        i, j = p.shape[:2]
+        for way in (1, -1):
+            v.append(p.reshape(-1, 3) * (1, way, 1))
+            f += [(n + a * j + b, n + (a + 1) % i * j + b, n + (a + 1) % i * j + b + 1, n + a * j + b + 1)
+                  for a in range(i if closed else i - 1) for b in range(j - 1)]
+            n += i * j
+    v = np.concatenate(v)
+    _, first, index = np.unique(np.round(v, 4) + 0.0, axis=0, return_index=True, return_inverse=True)
+    index = index.ravel()
+    return v[first], [tuple(index[k] for k in q) for q in f]
 
 
 def temple_path(design, head):
     """Straight arm from the hinge that settles on the side of the skull and drops behind it."""
     hy, hz = design.hinge
-    start = float(front(hy, hz)) + 9.0
+    start = float(front(hy, hz)) + design.joint
     low = PchipInterpolator(*zip(*[(k, h) for k, h, _ in design.temple]))
     thin = PchipInterpolator(*zip(*[(k, t) for k, _, t in design.temple]))
     s = np.linspace(0, 1, 90)
@@ -222,7 +268,7 @@ def temple_path(design, head):
         clear = np.min([head.gap(np.stack([np.full_like(reach, px), reach, np.full_like(reach, pz + h)], -1)) for h in height], 0)
         blocked = np.nonzero(clear < 0.35)[0]
         y[i] = (reach[blocked[-1]] if len(blocked) else 0) + float(thin(s[i])) + 0.3
-    path = np.stack([x, taut(s, np.r_[hy + 0.4, y[1:]]), z], 1)
+    path = np.stack([x, taut(s, np.r_[hy, y[1:]]), z], 1)
     return path, low(s), thin(s)
 
 
@@ -267,8 +313,8 @@ def resting(path, build, head, room=0.1):
 def hinge(design):
     """Barrel hinge on the inner side of the joint, with its screw."""
     hy, hz = design.hinge
-    x = float(front(hy, hz)) + 8.9
-    y, r = hy - 2.6, 1.45
+    x = float(front(hy, hz)) + design.joint
+    y, r = hy - 2.9, 1.45
     tall = design.temple[0][1] * 0.72
     out = []
     edges = np.linspace(-tall, tall, 6)
@@ -280,11 +326,39 @@ def hinge(design):
     return out
 
 
-def rivets(design):
-    """One slim oval stud beside the hinge."""
-    y, z = design.hinge[0] - 1.6, design.hinge[1] + 0.4
-    x = float(front(y, z)) - design.depth / 2 - 0.62
-    return [rod([(x + 0.55, y, z), (x - 0.16, y, z)], 0.85, 18, (0, 0, 1), 2.6)]
+def stud(at, out, along, size):
+    """A slim oval metal inlay with a softly domed face."""
+    at, out, along = (np.array(k, float) for k in (at, out, along))
+    out /= np.linalg.norm(out)
+    along -= out * (along @ out)
+    along /= np.linalg.norm(along)
+    across = np.cross(out, along)
+    a = np.linspace(0, 2 * np.pi, 32, endpoint=False)
+    rings = [(1, -0.6), (1, 0.10), (0.97, 0.20), (0.86, 0.32), (0.62, 0.44), (0.32, 0.51), (0.1, 0.53)]
+    v = np.concatenate([at + out * h + k * (np.outer(np.cos(a) * size[0], along) + np.outer(np.sin(a) * size[1], across)) for k, h in rings])
+    f = [(i * 32 + j, i * 32 + (j + 1) % 32, (i + 1) * 32 + (j + 1) % 32, (i + 1) * 32 + j) for i in range(len(rings) - 1) for j in range(32)]
+    return v, f + [tuple(range(31, -1, -1)), tuple(range((len(rings) - 1) * 32, len(rings) * 32))]
+
+
+def studs(design, path, thin):
+    """One inlay on the end piece, a smaller one behind the joint."""
+    y, z = 69.2, 70.2
+    slope = np.array([-1, front(y + 0.5, z) - front(y - 0.5, z), front(y, z + 0.5) - front(y, z - 0.5)])
+    ahead = stud((front(y, z) - design.depth / 2, y, z), slope, (0, 1, 0), (2.5, 1.25))
+    k = int(np.argmin(np.abs(path[:, 0] - path[0, 0] - 7.5)))
+    way = path[k + 1] - path[k - 1]
+    side = np.cross((0, 0, 1), way)
+    return [ahead, stud(path[k] + side / np.linalg.norm(side) * thin[k] + (0, 0, 0.8), side, way, (1.9, 0.95))]
+
+
+def lettering(path, thin, start=15.0):
+    """Where the wordmark lies on the outer face of an arm: places, directions along, up and out, one per path point."""
+    s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(path, axis=0), axis=1))]
+    way = np.gradient(path, axis=0)
+    way /= np.linalg.norm(way, axis=1)[:, None]
+    out = np.cross((0, 0, 1), way)
+    out /= np.linalg.norm(out, axis=1)[:, None]
+    return dict(s=(s - start) * SCALE, at=seated(path + out * thin[:, None]), along=way, up=np.cross(way, out), out=out)
 
 
 def fused(meshes):
@@ -300,20 +374,20 @@ def flipped(v, f):
     return v * (1, -1, 1), [q[::-1] for q in f]
 
 
-def fitted(name, head, step=0.3):
-    """Everything one pair needs: the front to turn into quads, and finished quad parts with their material names."""
+def fitted(name, head):
+    """Everything one pair needs: finished quad parts with their material names, lens coordinates and the place of the wordmark."""
     d = DESIGNS[name]
     path, tall, thin = temple_path(d, head)
-    arm_of = lambda p: loft(p, tall, thin, (0, 0, 1), 3.4, 28)
+    arm_of = lambda p: loft(p, tall, thin, (0, 0, 1), 6.0, 48)
     path = settled(resting(settled(path, arm_of, head), arm_of, head), arm_of, head, 0.1)
-    arm, joint, studs = arm_of(path), fused(hinge(d)), fused(rivets(d))
-    v, f, uv = pane(d.lens, d.lens_thick, -0.7)
-    parts, uvs = {}, {}
+    arm, joint, metal = arm_of(path), fused(hinge(d)), fused(studs(d, path, thin))
+    v, f, uv = pane(d.lens, d.lens_thick, d.lens_ahead)
+    parts, uvs = {"Front": (*plate(d), "Acetate")}, {}
     for side, turn in (("R", lambda *m: m), ("L", flipped)):
-        parts[f"Rivets.{side}"] = (*turn(*studs), "Metal")
+        parts[f"Rivets.{side}"] = (*turn(*metal), "Metal")
         parts[f"Temple.{side}"] = (*turn(*arm), "Acetate")
         parts[f"Hinge.{side}"] = (*turn(*joint), "Metal")
         parts[f"Lens.{side}"] = (*turn(v, f), "Lens")
         uvs[f"Lens.{side}"] = uv
     parts = {k: (seated(v), f, m) for k, (v, f, m) in parts.items()}
-    return {"Front": plate(d, head, step)}, parts, uvs
+    return dict(parts=parts, uvs=uvs, wordmark=lettering(path, thin))

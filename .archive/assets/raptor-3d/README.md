@@ -17,7 +17,7 @@ bl/bin/python render.py /tmp/raptor/raptor.blend /tmp/raptor hero,front-shades-c
 | `anatomy.py` | Skull and lower jaw: profiles, openings, palate, braincase, sockets, jaw joint, left and right differences |
 | `velo.py` | The stretch from the measured animal to Velo's proportions, and the arches the teeth stand on |
 | `dentition.py` | Every tooth: position, size, curve, serrated rear edge, wear, teeth still growing in |
-| `eyewear.py` | The classic black sunglasses, seated on the skull's own surface |
+| `eyewear.py` | The classic black sunglasses: outline, bevels, hinges, inlays, arms bent to the skull, place of the wordmark |
 | `solid.py` | The modelling kit: distance fields, blends, struts, noise |
 | `shape.py`, `quads.py`, `build.py` | Raw surfaces, quad meshes, Blender file |
 | `surface.py` | Procedural bone, enamel, acetate and lens materials |
@@ -29,6 +29,8 @@ In the Blender file:
 - `Head` has two properties. `gape` (0 to 48 degrees) turns `JawHinge`. `sparkle` (0 to 1) runs a glint across the lenses. The empties `Wayfarer.Sparkle.R` and `.L` mark where a star can be attached.
 - `Sunglasses` holds the pair as its own collection, so it can be hidden or taken off.
 - `Cranium` and `Mandible` are all-quad meshes with sculptable Multiresolution levels. Every tooth is its own object.
+
+The wordmark on the arms is `WORDMARK` in `build.py`. It is set in Inter Display Bold Italic (SIL Open Font License) from `FONT`, which must exist on the machine that builds, and stored as plain mesh.
 
 ## Evidence
 
@@ -67,6 +69,7 @@ Velo is the one character for v10r. The target is the private V4 concept pack (h
 - Lower jaw deeper, with a rounded chin and a U shape from above instead of a narrow V.
 - Fewer, broader teeth: 11 per row instead of 15 above and 14 below.
 - The large openings in front of the eye, at the eye and behind it are smaller, so the cheek is broader and the back of the skull calmer.
+- The bridge of the nose is narrowed to the shape of the sunglasses, which rest there without cutting the bone. The two openings in front of the eye moved forward, so that the cheek under the lenses is closed.
 - A thin bony cup closes the eye socket. The fossil has none; it keeps the head from looking empty behind the glasses.
 - The jaw opens to 48 degrees. No source gives a gape for the animal.
 

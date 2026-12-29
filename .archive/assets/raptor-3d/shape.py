@@ -41,17 +41,6 @@ def half(kind, step, side):
     return getattr(anatomy, kind)(step, side)
 
 
-def fit(name, ax, skull, step):
-    """One pair of sunglasses on the finished skull, its front plate as a raw surface."""
-    head = eyewear.Head(ax, skull)
-    solids, parts, uvs = eyewear.fitted(name, head, step)
-    fronts = {}
-    for key, (g, f) in solids.items():
-        v, t = biggest(*surface(anatomy.whole(f, f, g.step), (g.ax[0][0], -g.ax[1][-1], g.ax[2][0]), g.step))
-        fronts[key] = (eyewear.seated(v), t, g.ax, f)
-    return dict(solids=fronts, parts=parts, uvs=uvs)
-
-
 if __name__ == "__main__":
     folder, step = sys.argv[1], float(sys.argv[2]) if len(sys.argv) > 2 else 0.5
     with ProcessPoolExecutor(4) as pool:
@@ -64,7 +53,7 @@ if __name__ == "__main__":
             out[name] = velo.drawn(v), f
             if k == "cranium":
                 ax, skull = solid_drawn(g, np.minimum(left[1], right[1]))
-        pairs = {n: pool.submit(fit, n, ax, skull, 0.3) for n in eyewear.DESIGNS}
+        pairs = {n: pool.submit(eyewear.fitted, n, eyewear.Head(ax, skull)) for n in eyewear.DESIGNS}
         out["eyewear"] = {n: j.result() for n, j in pairs.items()}
     out["teeth"] = {
         "upper": [t for s in "LR" for t in dentition.planted(dentition.row("Upper", s, anatomy.UPPER_ARCH, anatomy.MARGIN), -1, 5.5)],

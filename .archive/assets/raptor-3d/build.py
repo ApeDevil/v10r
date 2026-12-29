@@ -7,6 +7,7 @@ import pickle
 import sys
 import time
 import bpy
+import bmesh
 import numpy as np
 from anatomy import HINGE
 from velo import drawn
@@ -17,6 +18,8 @@ folder, target = sys.argv[1:3]
 FINE = {"Cranium": 2, "Mandible": 2}
 CHOSEN = "Wayfarer"
 MAX_GAPE = 48
+WORDMARK, LETTERS = "v10r", 6.8
+FONT = "/usr/share/fonts/opentype/inter/InterDisplay-BoldItalic.otf"
 
 
 def log(*a):
@@ -146,22 +149,67 @@ for row, parent in (("upper", head), ("lower", hinge)):
         o = mesh(name, v, f, TEETH)
         seat(o, parent)
         unwrap(o, uv)
+
+
+def facing_out(o):
+    m = bmesh.new()
+    m.from_mesh(o.data)
+    bmesh.ops.recalc_face_normals(m, faces=m.faces)
+    m.to_mesh(o.data)
+    m.free()
+
+
+def wordmark(name, spot, turned, home):
+    """The lettering as slim raised metal that follows the arm. It reads the right way round on both sides."""
+    text = bpy.data.curves.new(name, "FONT")
+    text.body, text.font = WORDMARK, bpy.data.fonts.load(FONT, check_existing=True)
+    text.size, text.extrude, text.bevel_depth, text.bevel_resolution, text.resolution_u = LETTERS, 0.12, 0.05, 1, 6
+    text.align_y = "CENTER"
+    flat = bpy.data.objects.new(name, text)
+    scene.collection.objects.link(flat)
+    bpy.context.view_layer.update()
+    me = bpy.data.meshes.new_from_object(flat.evaluated_get(bpy.context.evaluated_depsgraph_get()))
+    bpy.data.objects.remove(flat)
+    v = np.zeros(len(me.vertices) * 3, "f")
+    me.vertices.foreach_get("co", v)
+    v = v.reshape(-1, 3)
+    u = v[:, 0] - v[:, 0].min()
+    if turned:
+        u = u.max() - u
+    lay = lambda k: np.stack([np.interp(u, spot["s"], spot[k][:, i]) for i in range(3)], 1)
+    up = v[:, 1] - (v[:, 1].min() + v[:, 1].max()) / 2
+    p = lay("at") + lay("up") * up[:, None] + lay("out") * (v[:, 2:] + 0.06)
+    if not turned:
+        p[:, 1] *= -1
+    me.vertices.foreach_set("co", (p * SCALE).astype("f").ravel())
+    o = bpy.data.objects.new(name, me)
+    home.objects.link(o)
+    facing_out(o)
+    seat(o, shades)
+    o.data.set_sharp_from_angle(angle=math.radians(42))
+    return o
+
+
 kinds = {}
 for design, pair in raw["eyewear"].items():
     home = collection(design, SHADES)
     parts = {k: (*m, pair["uvs"].get(k)) for k, m in pair["parts"].items()}
-    if pair["solids"]:
-        parts["Front"] = (*quads[f"Front.{design}"], "Acetate", None)
     for key, (v, f, kind, uv) in parts.items():
         o = mesh(f"{design}.{key}", v, f, home)
         seat(o, shades)
         if uv is not None:
             unwrap(o, uv)
-        if kind != "Lens" and key != "Front":
+        if key == "Front":
+            facing_out(o)
+        elif kind != "Lens":
             o.data.set_sharp_from_angle(angle=math.radians(42))
-        if key == "Front" and kind == "Acetate" or key.startswith("Temple"):
+        if kind == "Acetate":
             o.modifiers.new("Smooth", "SUBSURF").render_levels = 1
         kinds[o.name] = kind
+        o.hide_render = o.hide_viewport = design != CHOSEN
+    for side in "RL":
+        o = wordmark(f"{design}.Wordmark.{side}", pair["wordmark"], side == "R", home)
+        kinds[o.name] = "Metal"
         o.hide_render = o.hide_viewport = design != CHOSEN
     for side, way in (("R", 1), ("L", -1)):
         lens = raw["eyewear"][design]["parts"][f"Lens.{side}"][0]

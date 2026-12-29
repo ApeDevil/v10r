@@ -5,10 +5,11 @@ Openings, bones and joints follow the reconstruction of Barsbold & Osmolska 1999
 the muzzle, tooth line, brow and cheeks are reshaped for Velo.
 Each side is modelled on its own: `side` is "L" or "R" and changes every detail a little.
 """
+import eyewear
 import numpy as np
 from scipy.ndimage import zoom
 from dentition import row
-from scipy.interpolate import PchipInterpolator
+from scipy.interpolate import PchipInterpolator, RegularGridInterpolator
 from velo import WIDE, Arch, ahead, rise
 from solid import (Half, STEP, along, ball, bar, closed, cut, even, grain, join, meet, oval,
                    region, ridge, stroke)
@@ -33,11 +34,10 @@ ROOF = along({-0.5: 0, 0.1: 1.6, 0.5: 2.8, 1.2: 3.4, 4: 4.6, 9: 5.4, 20: 6, 50: 
               139: 24.5, 150: 21.5, 164: 22, 171: 25, 178: 31.5, 190: 35.5, 204: 36, 212: 34})
 
 NARIS = oval(26, 18.6, 11.0, 5.0, 9, 0.12)
-FOSSA = closed([(62, 12), (64, 18), (75, 22.5), (92, 27), (106, 31), (119, 31.4), (127, 26), (126, 16), (116, 11), (102, 10),
-                (91, 10), (75, 9), (65, 9.5)])
-TEARDROP = oval(81, 17.4, 7.0, 4.6, 12, -0.25)
-PROMAXILLARY = [(66.0, 13.0, 2.7), (71.5, 9.8, 1.2)]
-ANTORBITAL = closed([(99.4, 18.6), (102, 23), (108, 26.4), (114.6, 26.6), (118.8, 23), (119, 18), (115, 15), (107.6, 14.4), (102, 15.6)])
+FOSSA = closed([(58, 11), (60, 17), (70, 21.5), (84, 25), (96, 26), (103, 21), (102, 14), (94, 10), (80, 9), (68, 8.6), (61, 8.8)])
+TEARDROP = oval(74, 16.4, 6.0, 4.2, 12, -0.25)
+PROMAXILLARY = [(62.4, 12.6, 2.3), (66.6, 9.4, 1.1)]
+ANTORBITAL = oval(91, 17.6, 7.6, 5.6, 10, 0.12)
 ORBIT = closed([(132.6, 25), (136.4, 34.6), (146.5, 41), (160, 42.4), (170.5, 38.6), (175, 31), (173.6, 22.4), (167, 15.4), (156, 11.6),
                 (144, 11.8), (135.4, 16)])
 EYE = (154, 27, 26.5), (25, 17, 19)
@@ -107,6 +107,20 @@ def pitted(g, holes):
     return out
 
 
+def saddle(g, room=1.4, long=12.0):
+    """Where bone may stand so that the sunglasses rest on the bridge of the nose; ahead of and behind them it fades out."""
+    pair = eyewear.DESIGNS["Wayfarer"]
+    x, y, z = ahead(g.X), g.Y * WIDE, rise(g.X, g.Z)
+    away = eyewear.SEAT[0] + eyewear.SCALE * eyewear.front(y / eyewear.SCALE, (z - eyewear.SEAT[2]) / eyewear.SCALE)
+    outside = region(eyewear.opening(pair))
+    grid = np.arange(0, 70, 0.4), np.arange(-40, 95, 0.4)
+    look = RegularGridInterpolator(grid, outside(*grid), bounds_error=False, fill_value=0.0)
+    y, z = np.broadcast_arrays(y, z)
+    gap = look(np.stack([y, z], -1)).astype(np.float32)
+    fade = np.maximum(0, np.abs(x - away - 0.8) - 3.6) / long
+    return (gap + room - 22 * fade ** 1.7) / 1.4
+
+
 def cranium(step=STEP, side="R"):
     rng = np.random.default_rng(700 + (side == "R"))
     odd = 100 * (side == "R")
@@ -119,7 +133,7 @@ def cranium(step=STEP, side="R"):
     arch = np.interp(X, [0, 100, 125, 150, 170, 180, 195, 212], [0.42, 0.34, 0.34, 0.40, 0.42, 0.42, 0.50, 0.60]).astype(np.float32)
     walls = meet(Y - wide, Z - (top - arch * Y ** 2 / np.maximum(ROOF(X), 1)),
                  np.interp(X, [0, 60, 105, 130, 150, 212], [8, 8, 5.5, 4.5, 5, 5.5]).astype(np.float32))
-    walls = even(walls.astype(np.float32), step)
+    walls = even(meet(walls, saddle(g), 3.0).astype(np.float32), step)
 
     holes = {n: g.side(region(varied(o, rng, k))) for n, (o, k) in dict(
         naris=(NARIS, 1), drop=(TEARDROP, 0.8), ant=(ANTORBITAL, 1), orbit=(ORBIT, 0.9), temporal=(TEMPORAL, 0.9), cheek=(CHEEKHOLE, 0.6)).items()}
