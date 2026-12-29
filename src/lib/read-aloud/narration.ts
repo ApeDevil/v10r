@@ -38,8 +38,8 @@ export interface SpeechPlatform {
 export interface Narration {
 	/** Start reading the control's target, or stop it when that control is the one reading. */
 	activate(control: HTMLElement): Promise<void>;
-	/** Stop whatever is being read; the control returns to idle. */
-	stop(): void;
+	/** Stop whatever is being read, `within` a part of the page if given; the control returns to idle. */
+	stop(within?: HTMLElement): void;
 	/** Open Voice Assistance for the control, on `view`; a playing reading pauses first. */
 	assist(control: HTMLElement, view?: VoiceView): void;
 }
@@ -228,14 +228,16 @@ export function createNarration(platform: SpeechPlatform): Narration {
 	}
 
 	/**
-	 * The page's reading controls, fresh from its template, beside the control reading; none without
-	 * one. Pause first, then the speed: its words, then one span per speed of `READING_RATES`; then
+	 * The reading controls, fresh from the template beside the control or else the page's, beside the
+	 * control reading; none without one. Pause first, then the speed: its words, then one span per speed of `READING_RATES`; then
 	 * the voice settings, which pause the reading before opening Voice Assistance.
 	 */
 	function showPlayer(control: HTMLElement) {
-		const shown = document
-			.querySelector<HTMLTemplateElement>('template[data-read-aloud-player]')
-			?.content.firstElementChild?.cloneNode(true) as HTMLElement | undefined;
+		const template = 'template[data-read-aloud-player]';
+		const shown = (
+			control.parentElement?.querySelector<HTMLTemplateElement>(template) ??
+			document.querySelector<HTMLTemplateElement>(template)
+		)?.content.firstElementChild?.cloneNode(true) as HTMLElement | undefined;
 		player = shown;
 		if (!shown) return;
 		const [pause, speed, settings] = shown.children as HTMLCollectionOf<HTMLElement>;
@@ -264,7 +266,14 @@ export function createNarration(platform: SpeechPlatform): Narration {
 		control.after(shown);
 	}
 
-	return { activate, stop, assist };
+	return {
+		activate,
+		stop(within) {
+			const elsewhere = within && reading?.isConnected && !within.contains(reading);
+			if (!elsewhere) stop();
+		},
+		assist,
+	};
 }
 
 /** The narration of this document, over the browser's own speech synthesis. */
