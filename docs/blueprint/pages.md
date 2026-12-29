@@ -825,6 +825,7 @@ GDPR compliance routes.
 |-------|---------|
 | `/account` | Account overview |
 | `/account/data` | View stored data; data export served by `/api/account/data/export` |
+| `/account/tribes` | Tribes the person joined, with news and following |
 | `/account/security` | Sessions, passkeys, account deletion |
 
 ---

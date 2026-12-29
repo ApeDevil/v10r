@@ -16,6 +16,7 @@ vi.mock('#lib/server/db/index.ts', async () => {
 vi.mock('#lib/server/cache/index.ts', () => ({ redis: null }));
 vi.mock('$app/env', () => ({ dev: false, building: false, browser: false }));
 const mail = vi.hoisted(() => ({ codes: [] as string[] }));
+vi.mock('#lib/server/notifications/index.ts', () => ({ sendNotification: vi.fn(async () => {}) }));
 vi.mock('./send-auth-email', () => ({
 	sendAuthEmail: vi.fn(async () => {}),
 	otpTemplate: (code: string) => mail.codes.push(code),

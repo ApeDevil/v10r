@@ -15,6 +15,7 @@ import { deferAfterResponse } from '#lib/server/platform/index.ts';
 import type { NotificationType } from '#lib/types/db-enums.ts';
 import { getChannel } from './channels';
 import { deliverNotification } from './deliver';
+import type { NotificationMessageKey } from './notification-messages';
 import { createDeliveries } from './outbox';
 import { isQuietNow } from './quiet-hours';
 import { renderNotification } from './render-message';
@@ -26,7 +27,7 @@ interface SendInput {
 	actorId?: string;
 	type: NotificationType;
 	/** Paraglide message key — rendered at viewer/delivery time using the recipient's locale. */
-	messageKey: string;
+	messageKey: NotificationMessageKey;
 	messageParams?: NotificationParams;
 	actionUrl?: string;
 	/** A channel this very event has just added: the notice goes to those that were there before. */

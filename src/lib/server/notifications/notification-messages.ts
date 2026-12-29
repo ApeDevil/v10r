@@ -22,6 +22,8 @@ import {
 	notif_security_subject,
 	notif_success,
 	notif_system,
+	tribe_follow_notice,
+	tribe_follow_notice_unnamed,
 } from '#lib/paraglide/messages.js';
 
 /** Named one by one: indexing the whole message module puts every sentence of the site into each function that can send a notice. */
@@ -49,4 +51,8 @@ export const NOTIFICATION_MESSAGES = {
 	notif_push_system,
 	notif_push_security,
 	notif_push_follow,
+	tribe_follow_notice,
+	tribe_follow_notice_unnamed,
 };
+
+export type NotificationMessageKey = keyof typeof NOTIFICATION_MESSAGES;

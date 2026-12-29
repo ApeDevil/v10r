@@ -13,7 +13,7 @@ describe('renderNotification', () => {
 
 	it('knows every notification message', () => {
 		const written = Object.keys(messages).filter((key) => key.startsWith('notif_'));
-		expect(Object.keys(NOTIFICATION_MESSAGES).sort()).toEqual(written.sort());
+		expect(Object.keys(NOTIFICATION_MESSAGES)).toEqual(expect.arrayContaining(written));
 	});
 
 	it('surfaces an unknown key rather than rendering empty', () => {

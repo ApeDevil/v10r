@@ -16,6 +16,7 @@ import { recordAuditEvent } from '#lib/server/admin/audit.ts';
 import { db } from '#lib/server/db/index.ts';
 import { session } from '#lib/server/db/schema/index.ts';
 import { describeFailure } from '#lib/server/errors/index.ts';
+import type { NotificationMessageKey } from '#lib/server/notifications/index.ts';
 import { stampRevocation } from './revocation';
 
 export type FactorChangeAction =
@@ -26,7 +27,7 @@ export type FactorChangeAction =
 	| '2fa.disabled'
 	| '2fa.backup_codes_regenerated';
 
-const NOTICE_KEYS: Partial<Record<FactorChangeAction, string>> = {
+const NOTICE_KEYS: Partial<Record<FactorChangeAction, NotificationMessageKey>> = {
 	'passkey.added': 'notif_security_passkey_added',
 	'passkey.removed': 'notif_security_passkey_removed',
 	'2fa.enabled': 'notif_security_2fa_enabled',

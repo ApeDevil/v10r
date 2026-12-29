@@ -82,7 +82,7 @@ describe('sendNotification', () => {
 	const input = {
 		userId: 'user-1',
 		type: 'mention' as const,
-		messageKey: 'notif_mention',
+		messageKey: 'notif_mention' as const,
 		messageParams: {},
 	};
 
@@ -90,7 +90,7 @@ describe('sendNotification', () => {
 		id: 'notif-1',
 		userId: 'user-1',
 		type: 'mention',
-		messageKey: 'notif_mention',
+		messageKey: 'notif_mention' as const,
 		messageParams: {},
 		actionUrl: null,
 		createdAt: new Date(),
@@ -114,7 +114,7 @@ describe('sendNotification', () => {
 			notification: expect.objectContaining({
 				id: 'notif-1',
 				type: 'mention',
-				messageKey: 'notif_mention',
+				messageKey: 'notif_mention' as const,
 			}),
 		});
 	});
