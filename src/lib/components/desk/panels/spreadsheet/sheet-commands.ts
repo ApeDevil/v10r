@@ -10,8 +10,10 @@ export const allowedWidth = (width: number) => Math.round(Math.min(WIDEST_COLUMN
 
 /** What can be done with the rows and columns of the selection. */
 export function lineCommands(sheet: SpreadsheetState): ContextMenuItem[] {
-	const { activeCell } = sheet;
+	const { activeCell, area } = sheet;
 	const disabled = sheet.readonly || !activeCell;
+	const spansAllRows = area?.top === 0 && area.bottom === sheet.rows - 1;
+	const spansAllColumns = area?.left === 0 && area.right === sheet.cols - 1;
 	const act = (run: () => void) => () => {
 		run();
 		sheet.takeFocus();
@@ -26,38 +28,38 @@ export function lineCommands(sheet: SpreadsheetState): ContextMenuItem[] {
 		{
 			label: m.workspace_sheet_row_above(),
 			icon: 'i-lucide-arrow-up',
-			disabled,
+			disabled: disabled || spansAllRows,
 			onclick: act(() => sheet.insertLines('row', 'before')),
 		},
 		{
 			label: m.workspace_sheet_row_below(),
 			icon: 'i-lucide-arrow-down',
-			disabled,
+			disabled: disabled || spansAllRows,
 			onclick: act(() => sheet.insertLines('row', 'after')),
 		},
 		{
 			label: m.workspace_sheet_delete_rows(),
 			icon: 'i-lucide-trash-2',
-			disabled,
+			disabled: disabled || spansAllRows,
 			onclick: act(() => sheet.deleteLines('row')),
 		},
 		{ separator: true },
 		{
 			label: m.workspace_sheet_column_before(),
 			icon: 'i-lucide-arrow-left',
-			disabled,
+			disabled: disabled || spansAllColumns,
 			onclick: act(() => sheet.insertLines('column', 'before')),
 		},
 		{
 			label: m.workspace_sheet_column_after(),
 			icon: 'i-lucide-arrow-right',
-			disabled,
+			disabled: disabled || spansAllColumns,
 			onclick: act(() => sheet.insertLines('column', 'after')),
 		},
 		{
 			label: m.workspace_sheet_delete_columns(),
 			icon: 'i-lucide-trash-2',
-			disabled,
+			disabled: disabled || spansAllColumns,
 			onclick: act(() => sheet.deleteLines('column')),
 		},
 		{ separator: true },
@@ -79,7 +81,13 @@ export function cellCommands(sheet: SpreadsheetState): ContextMenuItem[] {
 	const copy = (cut: boolean) => async () => {
 		const text = sheet.copySelection(cut);
 		sheet.takeFocus();
-		if (text !== null) await navigator.clipboard.writeText(text);
+		if (text === null) return;
+		try {
+			await navigator.clipboard.writeText(text);
+		} catch {
+			if (cut) sheet.undo();
+			sheet.refuse('clipboard');
+		}
 	};
 	const paste = async () => {
 		sheet.takeFocus();

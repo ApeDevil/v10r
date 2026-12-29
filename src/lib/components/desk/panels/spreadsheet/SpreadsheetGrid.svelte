@@ -1,6 +1,8 @@
 <script lang="ts">
 import { MediaQuery } from 'svelte/reactivity';
 import ContextMenu from '#lib/components/composites/context-menu/ContextMenu.svelte';
+import { isDay } from '#lib/desk/cell-literal.ts';
+import type { CellValue } from '#lib/desk/formula.ts';
 import { allowedWidth, cellCommands, USUAL_COLUMN_WIDTH } from './sheet-commands.ts';
 import { remarkText } from './sheet-remarks.ts';
 import type { SpreadsheetState } from './spreadsheet.state.svelte';
@@ -37,6 +39,8 @@ const widthOf = (col: number) => {
 	const width = dragged?.col === col ? dragged.width : sheet.widthOf(col);
 	return width === undefined ? undefined : `${width}px`;
 };
+
+const isAmount = (value: CellValue) => typeof value === 'number' || (typeof value === 'string' && isDay(value));
 
 function startResizing(col: number, event: PointerEvent & { currentTarget: HTMLElement }) {
 	if (sheet.readonly) return;
@@ -203,6 +207,7 @@ function handleGridKeydown(event: KeyboardEvent) {
 							<th class="sheet-row-header"></th>
 							{#each { length: sheet.cols } as _, c}
 								<th
+									scope="col"
 									class:sheet-col-selected={sheet.activeCell?.col === c}
 									style:width={widthOf(c)}
 									style:min-width={widthOf(c)}
@@ -235,7 +240,8 @@ function handleGridKeydown(event: KeyboardEvent) {
 									<td
 										class:sheet-selected={isActive}
 										class:sheet-in-range={inRange && !isActive}
-										class:sheet-num={typeof cell?.value === 'number'}
+										class:sheet-num={cell && isAmount(cell.value)}
+										class:sheet-unbroken={cell && isAmount(cell.value) && !widthOf(c)}
 										class:sheet-error={!!cell?.error}
 										class:sheet-incomplete={!!cell?.uncounted}
 										style:width={widthOf(c)}
@@ -349,7 +355,7 @@ function handleGridKeydown(event: KeyboardEvent) {
 	}
 
 	.sheet-grid td {
-		padding: 4px 12px;
+		padding: 4px 8px;
 		border-bottom: 1px solid color-mix(in srgb, var(--color-border) 50%, transparent);
 		border-right: 1px solid color-mix(in srgb, var(--color-border) 50%, transparent);
 		color: var(--color-fg);
@@ -358,10 +364,19 @@ function handleGridKeydown(event: KeyboardEvent) {
 		overflow-wrap: anywhere;
 	}
 
+	.sheet-grid td.sheet-row-header {
+		padding: 4px;
+		cursor: default;
+	}
+
 	.sheet-num {
 		text-align: right;
 		font-family: monospace;
 		font-variant-numeric: tabular-nums;
+	}
+
+	.sheet-unbroken {
+		white-space: nowrap;
 	}
 
 	.sheet-selected {
@@ -384,7 +399,7 @@ function handleGridKeydown(event: KeyboardEvent) {
 		inset: 0;
 		width: 100%;
 		height: 100%;
-		padding: 4px 12px;
+		padding: 4px 8px;
 		border: none;
 		outline: none;
 		background: var(--color-bg);

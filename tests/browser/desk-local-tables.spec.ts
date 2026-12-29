@@ -181,10 +181,12 @@ test('takes a table of 3 by 10 cells from Excel, and one undo removes it', async
 	await pressed(page, 'z');
 	await expect(cell(page, 1, 1)).toHaveText('before');
 	await expect(cell(page, 2, 10)).toHaveText('');
-	await save(page);
-	expect(JSON.parse((await files(page))['Sheet.json']).cells).toEqual({ B2: { v: 'before' } });
 	await pressed(page, 'Shift+z');
 	await expect(cell(page, 2, 10)).toHaveText('10');
+	await pressed(page, 'z');
+	await expect(cell(page, 2, 10)).toHaveText('');
+	await save(page);
+	expect(JSON.parse((await files(page))['Sheet.json']).cells).toEqual({ B2: { v: 'before' } });
 });
 
 test('gives a CSV file every byte back when the edits are undone', async ({ page }) => {
@@ -201,7 +203,8 @@ test('gives a CSV file every byte back when the edits are undone', async ({ page
 	await page.getByRole('menuitem', { name: 'Insert row above' }).click();
 	await expect(cell(page, 0, 2)).toHaveText('8');
 	await save(page);
-	expect((await files(page))['Preise.csv']).toBe('\uFEFF"Artikel";Preis\r\n;\r\n8;1,50\r\nneu;3,75\r\nmehr;4');
+	expect((await files(page))['Preise.csv']).toBe('\uFEFF"Artikel";Preis\r\n;\r\n"8";1,50\r\nneu;3,75\r\nmehr;"4"');
+	await cell(page, 0, 0).click();
 	for (let step = 0; step < 3; step++) await pressed(page, 'z');
 	await expect(cell(page, 0, 3)).toHaveText('zwei');
 	await save(page);
@@ -273,7 +276,7 @@ test.describe('for a person who writes numbers the German way', () => {
 		await expect(desk(page).getByText('A2')).toBeVisible();
 		await cell(page, 2, 1).click();
 		await desk(page).getByRole('button', { name: 'Functions' }).click();
-		await page.getByRole('menuitem', { name: /^SUM\b/ }).click();
+		await page.getByRole('menuitem', { name: /^=SUM\(/ }).click();
 		await page.keyboard.type('B1:B3');
 		await page.keyboard.press('Enter');
 		await expect(cell(page, 2, 1)).toHaveText('3.750,5');

@@ -50,6 +50,13 @@ export function formulaTokens(body: string, decimalComma = false): FormulaToken[
 	return tokens;
 }
 
+/** A formula with the closing brackets that its writer left out at the end. */
+export function closedFormula(formula: string, decimalComma = false): string {
+	const marks = formulaTokens(formula.slice(1), decimalComma)?.filter(({ kind }) => kind === 'mark') ?? [];
+	const open = marks.filter(({ text }) => text === '(').length - marks.filter(({ text }) => text === ')').length;
+	return open > 0 ? formula + ')'.repeat(open) : formula;
+}
+
 /** Weakest first. */
 const OPERATIONS = [['=', '<>', '<', '>', '<=', '>='], ['&'], ['+', '-'], ['*', '/']];
 const CONSTANTS: Record<string, boolean> = { TRUE: true, FALSE: false };

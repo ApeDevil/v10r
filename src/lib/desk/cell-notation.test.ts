@@ -80,6 +80,9 @@ describe('formulas as people type them', () => {
 	it.each([
 		['=SUM(A1;A2)', '=SUM(A1,A2)', '=SUM(A1,A2)'],
 		['=ROUND(1.234,1)', '=ROUND(1.234,1)', '=ROUND(1.234,1)'],
+		['=ROUND((A1+2)*3;1', '=ROUND((A1+2)*3,1)', '=ROUND((A1+2)*3,1)'],
+		['=SUM(A1&"("', '=SUM(A1&"(")', '=SUM(A1&"(")'],
+		['=A1)', '=A1)', '=A1)'],
 		['=ROUND(1,234;1)', '=ROUND(1,234,1)', '=ROUND(1.234,1)'],
 		['=IF(A1>1,5;"a;b";0)', '=IF(A1>1,5,"a;b",0)', '=IF(A1>1.5,"a;b",0)'],
 	])('%s', (typed, inEnglish, inGerman) => {

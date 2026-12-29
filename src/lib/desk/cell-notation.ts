@@ -1,6 +1,6 @@
 import { isDay, plainDay, plainNumber, type WrittenForm } from './cell-literal.ts';
 import type { CellValue } from './formula.ts';
-import { rewrittenFormula } from './formula-syntax.ts';
+import { closedFormula, rewrittenFormula } from './formula-syntax.ts';
 
 /** How a sheet talks with one person: their numbers, days and formulas, to and from the stored form. */
 export interface CellNotation {
@@ -83,10 +83,11 @@ export function cellNotation(locale: string): CellNotation {
 		number,
 		read(typed) {
 			if (!typed.startsWith('=')) return plainNumber(typed, form) ?? plainDay(typed, form) ?? typed;
+			const decimalComma = form.decimal === ',';
 			return rewrittenFormula(
-				typed,
+				closedFormula(typed, decimalComma),
 				({ kind, text }) => (kind === 'number' ? text.replace(',', '.') : kind === 'mark' && text === ';' ? ',' : text),
-				form.decimal === ',',
+				decimalComma,
 			);
 		},
 		write(raw) {

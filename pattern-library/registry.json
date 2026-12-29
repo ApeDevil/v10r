@@ -19653,12 +19653,12 @@
 			"summary": "A spreadsheet file type managed through the desk's unified file registry, editable in a dual-mode (grid/panel) UI, with one formula evaluator shared by the grid and the AI write path so a stored sheet never disagrees with itself.",
 			"when_to_use": "Use when a desk-based workspace needs to support tabular/spreadsheet data alongside markdown documents.",
 			"avoid_when": [
-				"Formulas beyond SUM, AVERAGE, COUNT, MIN, MAX and IF, or sheets past 26 columns and 1000 rows: use a spreadsheet engine"
+				"Formulas beyond arithmetic, comparisons and SUM, AVERAGE, MIN, MAX, COUNT, COUNTIF, SUMIF, IF, ROUND, ABS and TODAY, or sheets past 26 columns and 1000 rows: use a spreadsheet engine"
 			],
 			"alternatives": [
 				{
 					"approach": "A spreadsheet engine such as HyperFormula",
-					"prefer_when": "users need arithmetic, many functions or large sheets"
+					"prefer_when": "users need many functions, several sheets or large ones"
 				}
 			],
 			"needs": [],
@@ -19686,6 +19686,10 @@
 				{
 					"path": "src/lib/desk/formula.ts",
 					"note": "Expression evaluator + grid resolver (dependency order, per-pass memoization, cycle detection) — below the component layer because the sheet has two writers"
+				},
+				{
+					"path": "src/lib/desk/cell-notation.ts",
+					"note": "The person's way of writing numbers, days and formulas, read into the one stored form at the edge of the grid"
 				},
 				{
 					"path": "src/lib/desk/spreadsheet-cells.ts",
@@ -19751,7 +19755,7 @@
 					"claims": [
 						{
 							"scope": "capability",
-							"claim": "The evaluator resolves in dependency order, reports cycles, and answers #ERROR, not a partial result, for an unclosed call, a second call after IF or a range past Z1000."
+							"claim": "The evaluator resolves in dependency order, reports cycles, and answers with an error, not a partial result, for an unclosed call, a range past Z1000 or text in arithmetic; a sum says how many filled cells it left out."
 						}
 					],
 					"environments": ["node"]
@@ -19764,7 +19768,7 @@
 					"claims": [
 						{
 							"scope": "capability",
-							"claim": "An unchanged cell writes nothing; every stored row is shown; edits propagate through reverse-ordered chains and cycles."
+							"claim": "An unchanged cell writes nothing; every stored row is shown; edits propagate through reverse-ordered chains and cycles; one undo removes a pasted table; inserted and deleted lines keep formulas on their cells."
 						}
 					],
 					"environments": ["node"]
