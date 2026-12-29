@@ -55,6 +55,7 @@ export const adminNavGroups: AdminNavGroup[] = [
 			{ label: m.admin_nav_tags, href: '/admin/content/tags', icon: 'i-lucide-tag' },
 			{ label: m.admin_nav_comments, href: '/admin/content/comments', icon: 'i-lucide-messages-square' },
 			{ label: m.admin_nav_feedback, href: '/admin/feedback', icon: 'i-lucide-message-square' },
+			{ label: m.admin_nav_tribe, href: '/admin/tribe', icon: 'i-lucide-flag' },
 		],
 	},
 	{

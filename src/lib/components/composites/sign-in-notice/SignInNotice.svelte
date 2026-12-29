@@ -4,6 +4,13 @@ import { localizeHref } from '#lib/i18n/index.ts';
 import * as m from '#lib/paraglide/messages.js';
 import { page } from '$app/state';
 
+interface Props {
+	body?: string;
+	action?: string;
+}
+
+let { body = m.composites_sign_in_notice_body(), action = m.composites_sign_in_notice_action() }: Props = $props();
+
 function returnHere(event: MouseEvent) {
 	if (event.currentTarget instanceof HTMLAnchorElement)
 		event.currentTarget.search = `?returnTo=${encodeURIComponent(page.url.pathname)}`;
@@ -11,9 +18,9 @@ function returnHere(event: MouseEvent) {
 </script>
 
 <div class="sign-in-notice">
-	<p>{m.composites_sign_in_notice_body()}</p>
+	<p>{body}</p>
 	<Button href={localizeHref('/auth/login')} onclick={returnHere} size="sm" icon="i-lucide-log-in">
-		{m.composites_sign_in_notice_action()}
+		{action}
 	</Button>
 </div>
 
