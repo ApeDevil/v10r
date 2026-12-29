@@ -27,6 +27,7 @@ export default defineConfig({
 		'dbops',
 		'desk',
 		'feedback',
+		'tribe',
 	],
 	dbCredentials: {
 		url: process.env.NEON_DATABASE_URL_PROD ?? '',

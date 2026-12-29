@@ -99,6 +99,12 @@ Implementation designs and feature specifications. How to build features using t
 |------|-------------|
 | **[testing/](./testing/)** | • [ai-testing-infrastructure.md](./testing/ai-testing-infrastructure.md): Two-tool strategy (Vitest + Claude Chrome extension), SvelteKit virtual module resolution, PGlite database isolation, Neo4j mocking, test data factories, Claude Code PostToolUse and Stop hooks, machine-readable output, implementation phases, AGENTS.md template |
 
+## Community
+
+| File | Main Topics |
+|------|-------------|
+| **[tribe/](./tribe/)** | • [README.md](./tribe/README.md): Tribe, a small community around one seed — the contract of tables, shapes, endpoints and registration points that the action pieces build on |
+
 ## Data
 
 | File | Main Topics |

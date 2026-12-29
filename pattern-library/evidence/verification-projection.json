@@ -6,19 +6,19 @@
 		"maturity": {
 			"planned": 5,
 			"implemented": 24,
-			"demonstrated": 166,
-			"proven": 5
+			"demonstrated": 167,
+			"proven": 4
 		},
 		"health": {
 			"not-run": 8,
-			"stale": 83,
+			"stale": 84,
 			"unscoped": 9,
 			"unverified-showcase": 184
 		},
 		"invariants": {
-			"verified": 130,
-			"partial": 295,
-			"unverified": 116,
+			"verified": 127,
+			"partial": 297,
+			"unverified": 117,
 			"failing": 0
 		}
 	},
@@ -8612,8 +8612,8 @@
 			]
 		},
 		"domain-lexicon": {
-			"maturity": "proven",
-			"reason": "every invariant (8, 0 inherited) is verified by applicable evidence",
+			"maturity": "demonstrated",
+			"reason": "shown working; 3 of 8 invariants not verified",
 			"invariants": [
 				{
 					"invariant": "domain-lexicon#registry-owns-concepts",
@@ -8635,10 +8635,13 @@
 				{
 					"invariant": "domain-lexicon#explicit-outcomes",
 					"inherited": false,
-					"status": "verified",
+					"status": "partial",
 					"by": [
-						"domain-lexicon/resolver-outcomes"
-					]
+						"domain-lexicon/mcp-lexical-evidence",
+						"domain-lexicon/portability",
+						"domain-lexicon/lexicon-showcase-browser"
+					],
+					"gap": "as rendered by the shared MCP tools: the bridging label as authored with its kind and language, ambiguity, contextual and negated terms, the full reading on request; bounded; on a synthetic world/universe/place vocabulary in en, de and ru: every status but refused-by-characters and each span outcome with its evidence; the shared resolver run in the browser on typed requests shows the outcome and its evidence; the resolver loads only once asked; without script every example reading is in the document"
 				},
 				{
 					"invariant": "domain-lexicon#ambiguity-stays-open",
@@ -8659,19 +8662,17 @@
 				{
 					"invariant": "domain-lexicon#strict-identifiers",
 					"inherited": false,
-					"status": "verified",
+					"status": "partial",
 					"by": [
-						"domain-lexicon/lexicon-integrity",
-						"domain-lexicon/resolver-outcomes"
-					]
+						"domain-lexicon/lexicon-integrity"
+					],
+					"gap": "the label half: a label that restates another record's id, or an identifier label that is not its own record's id, fails; matching is the resolver's"
 				},
 				{
 					"invariant": "domain-lexicon#bounded-deterministic",
 					"inherited": false,
-					"status": "verified",
-					"by": [
-						"domain-lexicon/resolver-outcomes"
-					]
+					"status": "unverified",
+					"by": []
 				},
 				{
 					"invariant": "domain-lexicon#portable-adapter",
@@ -8682,7 +8683,13 @@
 					]
 				}
 			],
-			"health": [],
+			"health": [
+				{
+					"evidence": "domain-lexicon/resolver-outcomes",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				}
+			],
 			"evidence": [
 				{
 					"evidence": "domain-lexicon/lexicon-integrity",
@@ -8692,10 +8699,11 @@
 					"result": "passed",
 					"verifies": [
 						"domain-lexicon#registry-owns-concepts",
-						"domain-lexicon#typed-labels",
+						"domain-lexicon#typed-labels"
+					],
+					"partial": [
 						"domain-lexicon#strict-identifiers"
 					],
-					"partial": [],
 					"observed": [
 						"node"
 					],
@@ -8704,20 +8712,12 @@
 				{
 					"evidence": "domain-lexicon/resolver-outcomes",
 					"kind": "unit-test",
-					"decision": "verifies",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
-					"verifies": [
-						"domain-lexicon#explicit-outcomes",
-						"domain-lexicon#strict-identifiers",
-						"domain-lexicon#bounded-deterministic"
-					],
-					"partial": [
-						"domain-lexicon#ambiguity-stays-open"
-					],
-					"observed": [
-						"node"
-					],
+					"verifies": [],
+					"partial": [],
+					"observed": [],
 					"unobserved": []
 				},
 				{
