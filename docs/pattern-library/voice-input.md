@@ -1,6 +1,6 @@
 ---
 title: "Voice input"
-description: "A microphone button turns speech into editable text in a field. The browser recognizes speech on the device where it can. Its own online service, and an…"
+description: "Turns speech into text that people check before sending, on the device where the browser can."
 category: "UI Components & Design System"
 ---
 

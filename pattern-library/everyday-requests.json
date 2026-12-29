@@ -579,7 +579,7 @@
 		},
 		{
 			"record": "voice-input",
-			"phrases": ["speech to text", "voice input", "microphone button", "dictate text"]
+			"phrases": ["voice input", "microphone button", "dictate text", "dictation"]
 		},
 		{
 			"record": "image-metadata-reader",

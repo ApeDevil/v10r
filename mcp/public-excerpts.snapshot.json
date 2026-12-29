@@ -12,7 +12,7 @@
       "served": true
     },
     "mcp": {
-      "total": 42,
+      "total": 33,
       "files": [
         "mcp/README.md",
         "mcp/chatgpt-plugin/assets/icon-dark.png",
@@ -27,15 +27,6 @@
         "mcp/chatgpt-plugin/velociraptor/skills/get-started/SKILL.md",
         "mcp/local/README.md",
         "mcp/local/RELEASING.md",
-        "mcp/local/dist/release/SHA256SUMS",
-        "mcp/local/dist/release/integrity.json",
-        "mcp/local/dist/release/v10r-patterns-local-0.1.0.tgz",
-        "mcp/local/dist/v10r-patterns-local-0.1.0.tgz",
-        "mcp/local/dist/v10r-patterns-local-0.1.0/README.md",
-        "mcp/local/dist/v10r-patterns-local-0.1.0/integrity.json",
-        "mcp/local/dist/v10r-patterns-local-0.1.0/launcher.mjs",
-        "mcp/local/dist/v10r-patterns-local-0.1.0/package.json",
-        "mcp/local/dist/v10r-patterns-local-0.1.0/server.mjs",
         "mcp/local/integrity.ts",
         "mcp/local/launcher.test.ts",
         "mcp/local/launcher.ts",
@@ -301,7 +292,7 @@
       "served": false
     },
     "src": {
-      "total": 10899,
+      "total": 10932,
       "files": [
         "src/app.css",
         "src/app.d.ts",
