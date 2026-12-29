@@ -3,10 +3,13 @@ import pickle
 import sys
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np
+from scipy.interpolate import RegularGridInterpolator
+from scipy.ndimage import distance_transform_edt
 from skimage.measure import marching_cubes
 import anatomy
 import dentition
 import eyewear
+import velo
 
 
 def surface(field, origin, step):
@@ -23,6 +26,15 @@ def biggest(v, f):
     keep = label == np.bincount(label).argmax()
     index = np.cumsum(keep) - 1
     return v[keep], index[f[keep[f[:, 0]]]]
+
+
+def solid_drawn(g, field, step=0.5):
+    """The finished skull as distances in drawn millimetres, for everything that is fitted onto it."""
+    ax = [np.arange(a, b, step, dtype=np.float32) for a, b in ((-4, 186), (0, 66), (-22, 88))]
+    look = RegularGridInterpolator(g.ax, field, bounds_error=False, fill_value=12.0)
+    out = np.concatenate([look(velo.measured(np.stack(np.meshgrid(a, *ax[1:], indexing="ij"), -1))) for a in np.array_split(ax[0], 24)])
+    solid = out < 0
+    return ax, ((distance_transform_edt(~solid) - distance_transform_edt(solid) + np.where(solid, 0.5, -0.5)) * step).astype(np.float32)
 
 
 def half(kind, step, side):
@@ -48,15 +60,15 @@ if __name__ == "__main__":
         out = {}
         for k, name, seed in (("cranium", "Cranium", 1), ("mandible", "Mandible", 2)):
             (g, *left), (_, *right) = done[k, "L"], done[k, "R"]
-            out[name] = biggest(*surface(*anatomy.weathered(g, (left[0], right[0]), (left[-1], right[-1]), seed), step))
+            v, f = biggest(*surface(*anatomy.weathered(g, (left[0], right[0]), (left[-1], right[-1]), seed), step))
+            out[name] = velo.drawn(v), f
             if k == "cranium":
-                skull = np.minimum(left[1], right[1])
-                ax = g.ax
+                ax, skull = solid_drawn(g, np.minimum(left[1], right[1]))
         pairs = {n: pool.submit(fit, n, ax, skull, 0.3) for n in eyewear.DESIGNS}
         out["eyewear"] = {n: j.result() for n, j in pairs.items()}
     out["teeth"] = {
-        "upper": [t for s in "LR" for t in dentition.planted(dentition.row("Upper", s), anatomy.upper_row, anatomy.MARGIN, -1, 5.0)],
-        "lower": [t for s in "LR" for t in dentition.planted(dentition.row("Lower", s), anatomy.lower_row, anatomy.jaw_rim, 1, 5.0)]}
+        "upper": [t for s in "LR" for t in dentition.planted(dentition.row("Upper", s, anatomy.UPPER_ARCH, anatomy.MARGIN), -1, 5.5)],
+        "lower": [t for s in "LR" for t in dentition.planted(dentition.row("Lower", s, anatomy.LOWER_ARCH, anatomy.jaw_rim), 1, 5.5)]}
     pickle.dump(dict(ax=ax, skull=skull), open(f"{folder}/skull.pkl", "wb"))
     pickle.dump(out, open(f"{folder}/raw.pkl", "wb"))
     print({k: len(out[k][1]) for k in ("Cranium", "Mandible")})

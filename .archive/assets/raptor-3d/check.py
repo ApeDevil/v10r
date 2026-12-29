@@ -68,7 +68,7 @@ for gape in range(0, 49, 3):
             if n:
                 worst.setdefault((a, b), []).append((gape, n))
                 f, i = shape[b][1], moving[a].overlap(still[b])[0][1]
-                worst[(a, b)][-1] += (np.round(shape[b][0][f[i][0]] * 100 + (205, 0, 40), 1).tolist(),)
+                worst[(a, b)][-1] += (np.round(shape[b][0][f[i][0]] * 100 + (165, 0, 40), 1).tolist(),)
 for pair, hits in worst.items():
     print("     touching:", *pair, hits)
 verdict("jaw 0 to 48 degrees: nothing on the jaw meets the skull, upper teeth or glasses", not worst)
@@ -100,8 +100,7 @@ for design, parts in pairs.items():
     part = {o.name.split(".", 1)[1]: o for o in parts}
     cuts = [k for k, o in part.items() if bone.overlap(still[o.name])]
     verdict(f"{design}: nothing cuts the bone {cuts or ''}", not cuts)
-    nose = ["Pad.L", "Pad.R"] if "Pad.L" in part else ["Front"]
-    for k in (*nose, *(f"{'Tip' if 'Tip.L' in part else 'Temple'}.{s}" for s in "LR")):
+    for k in ("Front", "Temple.L", "Temple.R"):
         gap = nearest(part[k], bone)
         verdict(f"{design}: {k} rests {gap:.2f} mm from the bone", gap < 0.8)
     for s in "LR":

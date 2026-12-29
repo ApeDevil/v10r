@@ -8,41 +8,38 @@ import bpy
 from mathutils import Matrix, Vector
 
 TURN_FRAMES, JAW_FRAMES = 96, 84
-LOGO = dict(around=62, up=2.5, gape=28, look=(1.00, -0.02, -0.27), far=5.8, lens=85)
-FAR = 9.4
-PAIRS = ("Wayfarer", "Rectangle", "Navigator")
+MID = 0.88
+LOGO = dict(around=62, up=2.5, gape=28, look=(0.80, -0.02, -0.02), far=6.2, lens=85)
 STILLS = {}
-for pair in (None, *PAIRS):
-    tag = pair.lower() if pair else "bare"
+for pair in (None, "Wayfarer"):
+    tag = "shades" if pair else "bare"
     for gape, jaw in ((0, "closed"), (32, "open")):
-        drop = 0 if gape == 0 else -0.36
+        drop = 0 if gape == 0 else -0.27
         STILLS |= {
-            f"side-{tag}-{jaw}": dict(around=0, up=2, gape=gape, pair=pair, look=(1.12, 0, 0.09 + drop), far=7.9),
-            f"front-{tag}-{jaw}": dict(around=90, up=3, gape=gape, pair=pair, look=(1.1, 0, 0.09 + drop), far=5.2 if gape == 0 else 7.6),
-            f"quarter-{tag}-{jaw}": dict(around=48, up=13, gape=gape, pair=pair, look=(1.12, 0, 0.09 + drop), far=7.6 if gape == 0 else 8.6),
-            f"logo-{tag}-{jaw}": LOGO | dict(pair=pair) | ({} if gape else dict(gape=0, look=(1.00, -0.02, 0.09))),
-        }
-    if pair:
-        STILLS |= {
-            f"hero-{tag}": dict(around=54, up=-6, gape=27, pair=pair, look=(0.98, -0.02, -0.24), far=3.45, lens=45),
-            f"close-{tag}": dict(around=55, up=12, gape=0, pair=pair, look=(1.27, -0.12, 0.33), far=3.5),
-            f"hinge-{tag}": dict(around=8, up=16, gape=0, pair=pair, look=(1.55, -0.45, 0.36), far=3.6),
-            f"back-{tag}": dict(around=-135, up=16, gape=0, pair=pair, look=(1.35, 0, 0.15), far=6.8),
-            f"top-{tag}": dict(around=0, up=88, gape=0, pair=pair, look=(1.12, 0, 0.1), far=8.6),
+            f"side-{tag}-{jaw}": dict(around=0, up=2, gape=gape, pair=pair, look=(MID, 0, 0.19 + drop), far=7.0),
+            f"front-{tag}-{jaw}": dict(around=90, up=2, gape=gape, pair=pair, look=(MID, 0, 0.19 + drop), far=7.0),
+            f"quarter-{tag}-{jaw}": dict(around=48, up=10, gape=gape, pair=pair, look=(MID, 0, 0.19 + drop), far=7.0),
+            f"logo-{tag}-{jaw}": LOGO | dict(pair=pair) | ({} if gape else dict(gape=0, look=(0.80, -0.02, 0.19))),
         }
 STILLS |= {
-    "sparkle-wayfarer": dict(around=54, up=-6, gape=27, pair="Wayfarer", look=(0.98, -0.02, -0.24), far=3.45, lens=45, sparkle=0.45),
-    "wire-quarter": dict(around=48, up=13, gape=32, look=(1.12, 0, -0.27), far=8.6, style="wire"),
+    "hero": dict(around=58, up=-4, gape=0, pair="Wayfarer", look=(0.72, -0.03, 0.17), far=4.0, lens=60),
+    "hero-open": dict(around=58, up=-4, gape=26, pair="Wayfarer", look=(0.72, -0.03, 0.0), far=4.5, lens=60),
+    "sparkle": dict(around=58, up=-4, gape=0, pair="Wayfarer", look=(0.72, -0.03, 0.17), far=4.0, lens=60, sparkle=0.45),
+    "close-shades": dict(around=55, up=10, gape=0, pair="Wayfarer", look=(0.92, -0.10, 0.42), far=3.4),
+    "hinge-shades": dict(around=8, up=14, gape=0, pair="Wayfarer", look=(1.2, -0.45, 0.45), far=3.6),
+    "back-shades": dict(around=-90, up=6, gape=0, pair="Wayfarer", look=(MID, 0, 0.19), far=7.0),
+    "top-shades": dict(around=0, up=88, gape=0, pair="Wayfarer", look=(MID, 0, 0.1), far=7.0),
+    "wire-quarter": dict(around=48, up=10, gape=32, look=(MID, 0, -0.08), far=7.0, style="wire"),
     "wire-logo": LOGO | dict(pair="Wayfarer", style="wire"),
-    "clay-quarter": dict(around=48, up=13, gape=32, look=(1.12, 0, -0.27), far=8.6, style="clay"),
-    "clay-logo": LOGO | dict(pair="Wayfarer", style="clay"),
-    "detail-teeth": dict(around=22, up=3, gape=24, look=(0.62, -0.14, -0.12), far=3.0),
-    "detail-snout": dict(around=52, up=6, gape=14, look=(0.18, -0.05, 0.06), far=2.6),
-    "detail-face": dict(around=18, up=8, gape=10, look=(0.92, -0.18, 0.14), far=3.4),
-    "detail-orbit": dict(around=28, up=10, gape=0, look=(1.72, -0.2, 0.18), far=4.0),
-    "detail-joint": dict(around=-22, up=2, gape=32, look=(1.98, -0.3, 0.0), far=3.4),
-    "detail-palate": dict(around=35, up=-40, gape=32, look=(0.95, 0, -0.05), far=5.0),
-    "detail-occiput": dict(around=-90, up=6, gape=0, look=(2.1, 0, 0.12), far=4.4),
+    "wire-front": dict(around=90, up=2, gape=0, pair="Wayfarer", look=(MID, 0, 0.19), far=5.4, style="wire"),
+    "clay-quarter": dict(around=48, up=10, gape=0, pair="Wayfarer", look=(MID, 0, 0.19), far=7.0, style="clay"),
+    "detail-teeth": dict(around=30, up=2, gape=0, look=(0.42, -0.25, -0.02), far=2.6),
+    "detail-snout": dict(around=66, up=8, gape=0, look=(0.12, -0.05, 0.14), far=2.8),
+    "detail-face": dict(around=22, up=8, gape=12, look=(0.75, -0.3, 0.16), far=3.2),
+    "detail-orbit": dict(around=28, up=10, gape=0, look=(1.35, -0.3, 0.30), far=4.0),
+    "detail-joint": dict(around=-22, up=2, gape=32, look=(1.6, -0.4, 0.05), far=3.4),
+    "detail-palate": dict(around=50, up=-38, gape=32, look=(0.75, 0, 0.0), far=5.0),
+    "detail-occiput": dict(around=-90, up=6, gape=0, look=(1.7, 0, 0.22), far=4.8),
 }
 
 
@@ -120,8 +117,8 @@ class Studio:
         link(at.outputs["Window"], away.inputs[0])
         link(away.outputs["Value"], shade.inputs[0])
         e = shade.color_ramp.elements
-        e[0].position, e[0].color = 0.05, (0.150, 0.165, 0.185, 1)
-        e[1].position, e[1].color = 0.75, (0.030, 0.034, 0.042, 1)
+        e[0].position, e[0].color = 0.05, (0.075, 0.105, 0.165, 1)
+        e[1].position, e[1].color = 0.75, (0.018, 0.026, 0.045, 1)
         link(shade.outputs[0], wall.inputs[0])
         path, pick = n.new("ShaderNodeLightPath"), n.new("ShaderNodeMixShader")
         link(path.outputs["Is Camera Ray"], pick.inputs[0])
@@ -129,7 +126,7 @@ class Studio:
         link(wall.outputs[0], pick.inputs[2])
         link(pick.outputs[0], out.inputs[0])
 
-    def pose(self, around=0, up=0, gape=0, pair=None, look=(1.1, 0, 0.1), far=FAR, style="solid", lens=95, sparkle=0.0):
+    def pose(self, around=0, up=0, gape=0, pair=None, look=(MID, 0, 0.1), far=7.0, style="solid", lens=95, sparkle=0.0):
         self.head["gape"] = float(gape)
         self.head["sparkle"] = float(sparkle)
         self.head.update_tag()
@@ -141,7 +138,7 @@ class Studio:
         a, e, look = math.radians(around), math.radians(up), Vector(look)
         self.camera.location = look + far * Vector((-math.sin(a) * math.cos(e), -math.cos(a) * math.cos(e), math.sin(e)))
         self.camera.rotation_euler = (look - self.camera.location).to_track_quat("-Z", "Y").to_euler()
-        pivot = Vector((1.1, 0, 0))
+        pivot = Vector((MID, 0, 0.05))
         turn = -(a - math.radians(40))
         self.stage.rotation_euler = (0, 0, turn)
         spun = pivot.copy()
@@ -155,8 +152,8 @@ class Studio:
         """Puts the narrow lights where the near lens mirrors them into the camera."""
         for name, off in (("Strip", 0.0), ("Sliver", -10.5)):
             t = math.radians(around - 34.4 + off)
-            at = Vector((1.1 - 6.3 * math.cos(t), -6.3 * math.sin(t), 1.5))
-            aim = (Vector((1.1, 0, 0.6)) - at).to_track_quat("-Z", "Y")
+            at = Vector((0.8 - 6.3 * math.cos(t), -6.3 * math.sin(t), 1.5))
+            aim = (Vector((0.8, 0, 0.45)) - at).to_track_quat("-Z", "Y")
             light = bpy.data.objects[name]
             light.matrix_world = Matrix.LocRotScale(at, aim, None)
         bpy.context.view_layer.update()
@@ -212,7 +209,6 @@ if __name__ == "__main__":
     ask.add_argument("out")
     ask.add_argument("jobs")
     ask.add_argument("--size", type=int, nargs=2, default=(1600, 1300))
-    ask.add_argument("--pair", default="Wayfarer", choices=PAIRS)
     ask.add_argument("--samples", type=int, default=96)
     a = ask.parse_args()
     bpy.ops.wm.open_mainfile(filepath=a.blend)
@@ -225,7 +221,7 @@ if __name__ == "__main__":
             continue
         for f in range(int(span[0]), int(span[1])):
             if kind == "turn":
-                studio.pose(around=30 + 360 * f / TURN_FRAMES, up=7, gape=14, pair=a.pair, look=(1.12, 0, 0.0), far=8.4)
+                studio.pose(around=30 + 360 * f / TURN_FRAMES, up=7, gape=14, pair="Wayfarer", look=(MID, 0, 0.1), far=6.8)
             else:
-                studio.pose(around=24, up=3, gape=gape_at(f), pair=a.pair, look=(1.12, 0, -0.32), far=9.2)
+                studio.pose(around=24, up=3, gape=gape_at(f), pair="Wayfarer", look=(MID, 0, -0.16), far=7.4)
             studio.shoot(f"{a.out}/{kind}-{f:04d}.png")

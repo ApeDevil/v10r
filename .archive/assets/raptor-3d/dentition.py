@@ -1,21 +1,24 @@
 """Every tooth as an individual: where it stands, how far it has grown, how it leans and how it is worn."""
 from dataclasses import dataclass
 import numpy as np
+from velo import measured_x, rise
 
-UPPER_AT = [4.5, 10.8, 17.6, 23.4, 31.2, 39.0, 47.4, 56.8, 66.4, 75.4, 84.2, 91.4, 98.0, 104.2, 109.4]
-UPPER_SIZE = [12, 14, 12, 9.5, 14.5, 17.5, 14, 17, 15.5, 13.5, 13, 10.5, 11, 8, 6.5]
-LOWER_AT = [10.2, 15.6, 21.8, 29.0, 36.4, 44.2, 52.0, 60.2, 68.0, 75.6, 83.0, 90.0, 96.8, 103.0]
-LOWER_SIZE = [7.5, 9.5, 11, 11.5, 11, 11.5, 10.5, 11, 10, 9.5, 9, 8, 7, 6]
-ERUPTING = {("Upper", "L"): {5: 0.66, 10: 0.58}, ("Upper", "R"): {2: 0.82, 7: 0.50, 12: 0.70},
-            ("Lower", "L"): {4: 0.55, 9: 0.72}, ("Lower", "R"): {2: 0.70, 6: 0.48, 11: 0.66}}
+UPPER_SIZE = [15.5, 17.5, 17, 14.5, 18.5, 20, 17.5, 18, 15.5, 13, 10]
+LOWER_SIZE = [12.5, 14.5, 15.5, 15, 15, 14, 13.5, 12, 11, 9, 7]
+ERUPTING = {("Upper", "L"): {4: 0.78, 8: 0.7}, ("Upper", "R"): {6: 0.72, 10: 0.75},
+            ("Lower", "L"): {4: 0.66, 9: 0.75}, ("Lower", "R"): {6: 0.60, 10: 0.7}}
 BLUNT = {("Upper", "L"): {8}, ("Upper", "R"): {4}, ("Lower", "L"): {7}, ("Lower", "R"): {3}}
 SERRATION = 0.62
+SPACE = {"Upper": 1.5, "Lower": 1.5}
 
 
 @dataclass
 class Tooth:
     name: str
     x: float
+    y: float
+    z: float
+    heading: float
     size: float
     height: float
     curve: float
@@ -28,20 +31,25 @@ class Tooth:
     @property
     def base(self):
         """Half length and half width where the crown leaves the bone."""
-        a = 0.135 * self.size + 0.7
-        return a, 0.50 * a
+        a = 0.155 * self.size + 1.0
+        return a, 0.54 * a
 
 
-def row(jaw, side):
-    """One side of one jaw; left and right share the plan, not the details."""
+def row(jaw, side, arch, rim):
+    """One side of one jaw, spread along its arch; left and right share the plan, not the details."""
     rng = np.random.default_rng({"Upper": 40, "Lower": 60}[jaw] + (side == "R"))
-    at, size = (UPPER_AT, UPPER_SIZE) if jaw == "Upper" else (LOWER_AT, LOWER_SIZE)
+    size = np.array(UPPER_SIZE if jaw == "Upper" else LOWER_SIZE) * rng.uniform(0.93, 1.07, len(UPPER_SIZE if jaw == "Upper" else LOWER_SIZE))
+    half = 0.155 * size + 1.0
+    space = SPACE[jaw] * rng.uniform(0.6, 1.45, len(size))
+    space[0] = 0.55
     out = []
-    for k, (x, full) in enumerate(zip(at, np.array(size) * rng.uniform(0.92, 1.07, len(size)))):
+    for k, (s, full) in enumerate(zip(np.cumsum(space) + 2 * np.cumsum(half) - half, size)):
         grown = ERUPTING[jaw, side].get(k, 1.0)
+        x, y, heading = arch.at(s)
+        behind = float(measured_x(x))
         out.append(Tooth(
-            f"{jaw}Tooth.{side}.{k + 1:02d}", float(x + np.clip(rng.normal(0, 0.45), -0.8, 0.8)), float(full), float(full * grown),
-            float(rng.uniform(1.0, 1.6) * (0.135 + 0.7 / full)), float(np.radians(rng.normal(3, 3.5))), float(np.radians(rng.normal(0, 5))),
+            f"{jaw}Tooth.{side}.{k + 1:02d}", float(x), float(y), float(rise(behind, rim(np.array(behind)))), heading, float(full), float(full * grown),
+            float(rng.uniform(1.0, 1.6) * (0.12 + 0.6 / full)), float(np.radians(rng.normal(2, 3))), float(np.radians(rng.normal(0, 5))),
             float(np.radians(rng.normal(0, 1.5))),
             0.13 if k in BLUNT[jaw, side] else float(rng.uniform(0.0, 0.04)) if grown == 1 else 0.0, int(rng.integers(1 << 30))))
     return out
@@ -92,20 +100,18 @@ def turned(v, i, j, angle):
     return v
 
 
-def planted(teeth, line, rim, way, root):
+def planted(teeth, way, root):
     """Stands a row in its sockets: name, vertices, faces, uv."""
     out = []
     for t in teeth:
         side = 1 if ".R." in t.name else -1
-        y, z = float(line(t.x)), float(rim(np.array(t.x)))
-        along_row = np.arctan2(float(line(t.x + 0.6) - line(max(t.x - 0.6, 0.2))), 1.2)
-        lean = np.radians(3.5 if way > 0 else 2.0 + 5 * np.exp(-((t.x - 10) / 9) ** 2)) + t.splay
-        v, f, uv = crown(t, root)
+        lean = np.radians(3.0 if way > 0 else 4.0) + t.splay
+        v, f, uv = crown(t, min(root, 0.42 * t.size))
         v = turned(v, 0, 1, t.twist)
         v = turned(v, 2, 0, t.rake)
         v = turned(v, 2, 1, lean)
         v[:, 2] *= way
-        v = turned(v, 0, 1, along_row) + (t.x, y, z)
+        v = turned(v, 0, 1, t.heading) + (t.x, t.y, t.z)
         v[:, 1] *= side
         out.append((t.name, v, [q[::-1] for q in f] if side * way < 0 else f, uv))
     return out

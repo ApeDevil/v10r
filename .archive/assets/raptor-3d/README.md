@@ -1,32 +1,33 @@
-# Raptor skull in 3D (program #624, goal #633)
+# Velo's head in 3D (program #624, goal #633)
 
 Branch-only character study. Nothing here is used by the site, and `logo-hero.svg` is unchanged.
 
-The model is sculpted in code as solid shapes, converted to an even quad mesh and assembled in Blender. Its outlines are measured from published drawings of the fossil. No existing 3D model, scan, photograph or picture is part of it.
+The model is sculpted in code as solid shapes, converted to an even quad mesh and assembled in Blender. The bones are drawn from published drawings of the fossil and then stretched into Velo's face. No existing 3D model, scan, photograph or picture is part of it.
 
 ## Build
 
 ```bash
 python3 -m venv bl && bl/bin/pip install bpy==5.3.1 numpy scipy scikit-image matplotlib   # Python 3.13
 ./run.sh "$PWD/bl/bin/python" /tmp/raptor          # about 5 minutes on 4 CPUs, writes raptor.blend and checks it
-bl/bin/python render.py /tmp/raptor/raptor.blend /tmp/raptor logo-wayfarer-open,front-navigator-closed
+bl/bin/python render.py /tmp/raptor/raptor.blend /tmp/raptor hero,front-shades-closed,logo-shades-open
 ```
 
 | File | What it holds |
 |---|---|
 | `anatomy.py` | Skull and lower jaw: profiles, openings, palate, braincase, sockets, jaw joint, left and right differences |
+| `velo.py` | The stretch from the measured animal to Velo's proportions, and the arches the teeth stand on |
 | `dentition.py` | Every tooth: position, size, curve, serrated rear edge, wear, teeth still growing in |
-| `eyewear.py` | Three pairs of sunglasses, each seated on the skull's own surface |
+| `eyewear.py` | The classic black sunglasses, seated on the skull's own surface |
 | `solid.py` | The modelling kit: distance fields, blends, struts, noise |
 | `shape.py`, `quads.py`, `build.py` | Raw surfaces, quad meshes, Blender file |
-| `surface.py` | Procedural bone, enamel, acetate, titanium and lens materials |
-| `check.py` | Clipping through the jaw's range, loose parts, fit of all three pairs |
+| `surface.py` | Procedural bone, enamel, acetate and lens materials |
+| `check.py` | Clipping through the jaw's range, loose parts, fit of the sunglasses |
 | `render.py` | Studio light, stills, turntable, jaw test |
 
 In the Blender file:
 
-- `Head` has two properties. `gape` (0 to 48 degrees) turns `JawHinge`. `sparkle` (0 to 1) runs a glint across the lenses. Each pair also has empties, `<pair>.Sparkle.R` and `.L`, where a star can be attached.
-- `Sunglasses` holds the collections `Wayfarer`, `Rectangle` and `Navigator`. Show one, or none.
+- `Head` has two properties. `gape` (0 to 48 degrees) turns `JawHinge`. `sparkle` (0 to 1) runs a glint across the lenses. The empties `Wayfarer.Sparkle.R` and `.L` mark where a star can be attached.
+- `Sunglasses` holds the pair as its own collection, so it can be hidden or taken off.
 - `Cranium` and `Mandible` are all-quad meshes with sculptable Multiresolution levels. Every tooth is its own object.
 
 ## Evidence
@@ -39,19 +40,33 @@ In the Blender file:
 
 **Reusable models:** no openly licensed *Velociraptor* skull mesh was found. The [unfeathered *Velociraptor*](https://www.sketchfab.com/3d-models/velociraptor-mongoliensis-unfeathered-0a221f0209fb4132bbde028a6236c177) and [this animated one](https://sketchfab.com/3d-models/velociraptor-2081ed3aa8ea425baf6d5b2e4a541153) on Sketchfab are whole bodies marked NoAI, without an open licence.
 
-## Follows the fossil
+## Velo
 
-- Outline from the side and from above, and the position of every opening: drawn over Fig. 4 at the same scale, they coincide closely.
-- Skull 224 mm long and 78 mm wide across the cheek bars (Table 1: 230 and 77), 69 mm deep with a slightly higher roof (66).
-- Thin bar between the large snout opening and the eye socket, curved palate bone visible through it, openings behind the eye.
-- Tooth positions and sizes along the row, 4 + 11 upper and 14 lower per side, with gaps where teeth are growing in.
-- Back of the skull after Fig. 5: opening for the spinal cord, joint knob, side wings, quadrates that carry the jaw.
+Velo is the one character for v10r. The target is the private V4 concept pack (head, poses, turnaround, details), used as art direction and not stored here. The anatomical study that this head grew from, with three pairs of sunglasses, is the same folder at `564809d8d48de8a1083b7d95477161ef5c68ab1f`.
 
-## Exaggerated for the mascot
+| Drawn millimetres | Anatomical study | Velo |
+|---|---|---|
+| Skull length | 224 | 184 |
+| Skull width | 78 | 125 |
+| Skull depth | 69 | 93 |
+| Muzzle width near the front (a tenth of the length) | 25 | 55 |
+| Lower jaw width there | 16 | 44 |
+| Teeth, upper and lower | 30 + 28 | 22 + 22 |
 
-- Teeth about a quarter longer than drawn in Fig. 4.
-- Snout wider than the fossil, which is pressed together from the sides.
-- Oversized sunglasses.
+### Kept from the fossil
+
+- Every opening of the skull and its order: nostril, the small openings in front of the large snout opening, eye socket, the openings behind the eye.
+- Palate, braincase, back of the skull with spinal opening and joint knob, and the quadrates that carry the jaw.
+- The jaw turns on the same round joint. Around it the stretch is equal in length and height.
+- Bone sutures, nerve openings along the jaws, teeth in sockets, teeth still growing in.
+
+### Changed for the character
+
+- Muzzle about 30 % shorter in proportion, more than twice as wide, blunt in front. Roof of the skull raised into a dome.
+- Upper and lower tooth lines rise towards the corners of the mouth. That is the grin, and it is in the bone, so it stays from every side.
+- Lower jaw deeper, with a rounded chin and a U shape from above instead of a narrow V.
+- Fewer, broader teeth: 11 per row instead of 15 above and 14 below.
+- Large snout opening smaller, cheek bones wider, rims of the openings stronger.
 - The jaw opens to 48 degrees. No source gives a gape for the animal.
 
 ## Inferred

@@ -9,8 +9,10 @@ import time
 import bpy
 import numpy as np
 from anatomy import HINGE
+from velo import drawn
 
 SCALE = 0.01
+CENTRE = (1.65, 0, 0.4)
 folder, target = sys.argv[1:3]
 FINE = {"Cranium": 2, "Mandible": 2}
 CHOSEN = "Wayfarer"
@@ -101,10 +103,10 @@ def engrave(o, source):
 
 
 root = empty("Raptor", (0, 0, 0), size=0.3)
-head = empty("Head", (2.05, 0, 0.4), root, 0.2)
-hinge_at = np.array([HINGE[0], 0, HINGE[1]])
+head = empty("Head", CENTRE, root, 0.2)
+hinge_at = drawn([HINGE[0], 0, HINGE[1]])
 hinge = empty("JawHinge", (hinge_at * SCALE - np.array(head.location)).tolist(), head)
-shades = empty("SunglassesMount", (np.array([118, 0, 38]) * SCALE - np.array(head.location)).tolist(), head)
+shades = empty("SunglassesMount", (np.array([80, 0, 45]) * SCALE - np.array(head.location)).tolist(), head)
 head["gape"] = 0.0
 head.id_properties_ui("gape").update(min=0.0, max=float(MAX_GAPE), description="Jaw opening in degrees")
 head["sparkle"] = 0.0
@@ -155,7 +157,7 @@ for design, pair in raw["eyewear"].items():
         seat(o, shades)
         if uv is not None:
             unwrap(o, uv)
-        if kind != "Lens" and key != "Front" or kind == "Titanium":
+        if kind != "Lens" and key != "Front":
             o.data.set_sharp_from_angle(angle=math.radians(42))
         if key == "Front" and kind == "Acetate" or key.startswith("Temple"):
             o.modifiers.new("Smooth", "SUBSURF").render_levels = 1

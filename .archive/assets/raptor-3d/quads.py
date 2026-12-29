@@ -9,7 +9,7 @@ from scipy.sparse.csgraph import connected_components
 from scipy.spatial import cKDTree
 import eyewear
 
-FACES = {"Cranium": (72000, 0.65), "Mandible": (24000, 0.7), "Front": (9000, 0.45)}
+FACES = {"Cranium": (72000, 0.65), "Mandible": (24000, 0.7), "Front": (None, 0.6)}  # an even voxel grid keeps the slim frame whole
 SEEDED = ("Cranium", "Mandible")  # QuadriFlow sometimes drops a thin flange that another seed keeps
 
 
@@ -22,12 +22,17 @@ def biggest(p, quads):
     return p[keep], [tuple(index[i] for i in q) for q in quads if keep[q[0]]]
 
 
-def settled(p, grid, field):
+def settled(p, quads, grid, field):
     """Moves every corner of a front plate onto the exact surface it was cut from, so that reflections run clean."""
     half = RegularGridInterpolator(grid, field, bounds_error=False, fill_value=9.0)
     look = lambda q: half(np.stack([q[:, 0], np.abs(q[:, 1]), q[:, 2]], 1))
     p = (p - eyewear.SEAT) / eyewear.SCALE
-    for _ in range(6):
+    e = np.array([(q[i], q[i - 1]) for q in quads for i in range(len(q))])
+    links = coo_matrix((np.ones(2 * len(e)), np.concatenate([e, e[:, ::-1]]).T), shape=(len(p),) * 2).tocsr()
+    links = links.multiply(1 / links.sum(1)).tocsr()
+    for step in range(14):
+        if step < 8:
+            p = 0.5 * p + 0.5 * (links @ p)
         d = look(p)
         slope = np.stack([look(p + e) - look(p - e) for e in np.eye(3) * 0.35], 1) / 0.7
         p = p - np.clip(d / np.maximum((slope ** 2).sum(1), 0.25), -0.4, 0.4)[:, None] * slope
@@ -47,8 +52,7 @@ def requad(name, v, f, seed):
     faces, voxel = FACES[name.split(".")[0]]
     me.remesh_voxel_size = voxel
     bpy.ops.object.voxel_remesh()
-    done = bpy.ops.object.quadriflow_remesh(mode="FACES", target_faces=faces, use_preserve_sharp=False, seed=seed)
-    if done != {"FINISHED"}:
+    if faces and bpy.ops.object.quadriflow_remesh(mode="FACES", target_faces=faces, use_preserve_sharp=False, seed=seed) != {"FINISHED"}:
         return np.inf, None, None
     p = np.zeros(len(o.data.vertices) * 3, "f")
     o.data.vertices.foreach_get("co", p)
@@ -69,6 +73,6 @@ if __name__ == "__main__":
             out[n] = p, q
     for n in out:
         if n.startswith("Front"):
-            out[n] = settled(out[n][0], *raw["eyewear"][n[6:]]["solids"]["Front"][2:]), out[n][1]
+            out[n] = settled(*out[n], *raw["eyewear"][n[6:]]["solids"]["Front"][2:]), out[n][1]
     pickle.dump(out, open(f"{sys.argv[1]}/quads.pkl", "wb"))
     print({n: len(q) for n, (_, q) in out.items()})

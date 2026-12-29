@@ -1,4 +1,4 @@
-"""Materials: ivory bone, enamel, acetate, titanium, steel, rubber and dark lenses. All procedural, no image files."""
+"""Materials: ivory bone, enamel, acetate, steel and dark lenses. All procedural, no image files."""
 import bpy
 
 
@@ -109,14 +109,6 @@ def plain(name, colour, rough, metal=0.0, coat=0.0):
     return m, t, b
 
 
-def titanium():
-    """Dark brushed metal: fine lines along the part, soft highlights."""
-    m, t, b = plain("Titanium", (0.115, 0.118, 0.128), 0.30, 1.0)
-    at = node(t, "ShaderNodeTexCoord").outputs["Object"]
-    t.links.new(ramp(t, noise(t, at, 60, 3, 0.6, (0.05, 1, 1)), [(0.3, (0.24,) * 3), (0.7, (0.38,) * 3)]), b.inputs["Roughness"])
-    return m
-
-
 def dark_lens(head):
     """Nearly black glass, a shade lighter at the bottom. `sparkle` on the Head runs a glint across it."""
     m, t, b = material("DarkLens")
@@ -160,9 +152,7 @@ def dress(bones, teeth, kinds, head):
         o.data.materials.append(white)
     worn = {
         "Acetate": plain("BlackAcetate", (0.0065, 0.006, 0.006), 0.17, coat=0.7)[0],
-        "Titanium": titanium(),
         "Metal": plain("Steel", (0.62, 0.62, 0.64), 0.18, 1.0)[0],
-        "Rubber": plain("Rubber", (0.011, 0.011, 0.012), 0.55)[0],
         "Lens": dark_lens(head),
     }
     for name, kind in kinds.items():
