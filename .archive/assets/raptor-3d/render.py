@@ -22,9 +22,9 @@ for pair in (None, "Wayfarer"):
             f"logo-{tag}-{jaw}": LOGO | dict(pair=pair) | ({} if gape else dict(gape=0, look=(0.80, -0.02, 0.19))),
         }
 STILLS |= {
-    "hero": dict(around=58, up=-4, gape=0, pair="Wayfarer", look=(0.72, -0.03, 0.17), far=4.0, lens=60),
-    "hero-open": dict(around=58, up=-4, gape=26, pair="Wayfarer", look=(0.72, -0.03, 0.0), far=4.5, lens=60),
-    "sparkle": dict(around=58, up=-4, gape=0, pair="Wayfarer", look=(0.72, -0.03, 0.17), far=4.0, lens=60, sparkle=0.45),
+    "hero": dict(around=56, up=5, gape=0, pair="Wayfarer", look=(0.80, -0.03, 0.19), far=4.0, lens=70),
+    "hero-open": dict(around=58, up=3, gape=26, pair="Wayfarer", look=(0.80, -0.03, -0.08), far=5.1, lens=70),
+    "sparkle": dict(around=56, up=5, gape=0, pair="Wayfarer", look=(0.80, -0.03, 0.19), far=4.0, lens=70, sparkle=0.45),
     "close-shades": dict(around=55, up=10, gape=0, pair="Wayfarer", look=(0.92, -0.10, 0.42), far=3.4),
     "hinge-shades": dict(around=8, up=14, gape=0, pair="Wayfarer", look=(1.2, -0.45, 0.45), far=3.6),
     "back-shades": dict(around=-90, up=6, gape=0, pair="Wayfarer", look=(MID, 0, 0.19), far=7.0),
@@ -126,7 +126,7 @@ class Studio:
         link(wall.outputs[0], pick.inputs[2])
         link(pick.outputs[0], out.inputs[0])
 
-    def pose(self, around=0, up=0, gape=0, pair=None, look=(MID, 0, 0.1), far=7.0, style="solid", lens=95, sparkle=0.0):
+    def pose(self, around=0, up=0, gape=0, pair=None, look=(MID, 0, 0.1), far=7.0, style="solid", lens=95, sparkle=0.0, gleam=True):
         self.head["gape"] = float(gape)
         self.head["sparkle"] = float(sparkle)
         self.head.update_tag()
@@ -145,14 +145,14 @@ class Studio:
         spun.rotate(self.stage.rotation_euler)
         self.stage.location = pivot - spun
         bpy.context.view_layer.update()
-        if worn and 15 < around < 80:
-            self.gleam(around)
+        if gleam and worn and 15 < around < 95:
+            self.gleam(around, up)
 
-    def gleam(self, around):
+    def gleam(self, around, up):
         """Puts the narrow lights where the near lens mirrors them into the camera."""
         for name, off in (("Strip", 0.0), ("Sliver", -10.5)):
             t = math.radians(around - 34.4 + off)
-            at = Vector((0.8 - 6.3 * math.cos(t), -6.3 * math.sin(t), 1.5))
+            at = Vector((0.8 - 6.3 * math.cos(t), -6.3 * math.sin(t), 1.1 - 0.11 * up))
             aim = (Vector((0.8, 0, 0.45)) - at).to_track_quat("-Z", "Y")
             light = bpy.data.objects[name]
             light.matrix_world = Matrix.LocRotScale(at, aim, None)
@@ -221,7 +221,7 @@ if __name__ == "__main__":
             continue
         for f in range(int(span[0]), int(span[1])):
             if kind == "turn":
-                studio.pose(around=30 + 360 * f / TURN_FRAMES, up=7, gape=14, pair="Wayfarer", look=(MID, 0, 0.1), far=6.8)
+                studio.pose(around=30 + 360 * f / TURN_FRAMES, up=7, gape=14, pair="Wayfarer", look=(MID, 0, 0.1), far=6.8, gleam=False)
             else:
                 studio.pose(around=24, up=3, gape=gape_at(f), pair="Wayfarer", look=(MID, 0, -0.16), far=7.4)
             studio.shoot(f"{a.out}/{kind}-{f:04d}.png")

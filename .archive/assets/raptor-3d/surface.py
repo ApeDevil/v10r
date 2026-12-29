@@ -49,7 +49,7 @@ def noise(tree, coords, scale, detail=5.0, rough=0.55, stretch=(1, 1, 1)):
 def bone():
     m, t, b = material("IvoryBone")
     at = node(t, "ShaderNodeTexCoord").outputs["Object"]
-    tone = ramp(t, noise(t, at, 2.2, 6), [(0.3, (0.60, 0.47, 0.31)), (0.5, (0.74, 0.63, 0.46)), (0.72, (0.82, 0.74, 0.59))])
+    tone = ramp(t, noise(t, at, 2.2, 6), [(0.3, (0.62, 0.45, 0.27)), (0.5, (0.77, 0.62, 0.42)), (0.72, (0.85, 0.74, 0.55))])
     stain = ramp(t, noise(t, at, 7.0, 8, 0.65), [(0.36, (0.66, 0.52, 0.36)), (0.55, (1, 1, 1))])
     colour = mix(t, "MULTIPLY", 0.55, tone, stain)
     fibres = ramp(t, noise(t, at, 16.0, 4, 0.6, (0.12, 1, 1)), [(0.34, (0.80, 0.70, 0.56)), (0.52, (1, 1, 1))])
@@ -117,7 +117,7 @@ def dark_lens(head):
     t.links.new(ramp(t, uv.outputs[1], [(0.0, (0.016, 0.015, 0.014)), (0.7, (0.003, 0.0035, 0.005))]), b.inputs["Base Color"])
     b.inputs["Roughness"].default_value = 0.02
     b.inputs["IOR"].default_value = 1.6
-    t.links.new(ramp(t, uv.outputs[1], [(0.0, (0.90,) * 3), (0.6, (0.965,) * 3)]), b.inputs["Alpha"])
+    t.links.new(ramp(t, uv.outputs[1], [(0.0, (0.955,) * 3), (0.6, (0.985,) * 3)]), b.inputs["Alpha"])
     b.inputs["Coat Weight"].default_value = 0.35
     b.inputs["Coat Tint"].default_value = (0.70, 0.82, 1.0, 1)
     b.inputs["Coat Roughness"].default_value = 0.02

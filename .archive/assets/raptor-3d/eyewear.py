@@ -11,8 +11,8 @@ from scipy.ndimage import gaussian_filter1d, maximum_filter1d
 from solid import Half, ball, cut, join, meet, region
 
 FRONT_X, FRONT_Z = 103.5, 57.0
-SCALE = 0.81
-SEAT = np.array([79.0 - SCALE * FRONT_X, 0.0, 44.0 - SCALE * FRONT_Z])
+SCALE = 0.84
+SEAT = np.array([76.0 - SCALE * FRONT_X, 0.0, 45.0 - SCALE * FRONT_Z])
 
 REST, TIP = (158.0, 47.0), (177.0, 32.0)
 
@@ -84,14 +84,14 @@ def grown(outline, by):
     return outline + n * by * turn
 
 
-WAYFARER = rounded([(22.8, 74.6, 11), (68.0, 75, 12), (64.6, 36.4, 18), (30, 36, 18)])
+WAYFARER = rounded([(21.4, 75.2, 14), (69.6, 75.2, 16), (66, 32.6, 23), (32, 32.2, 21)])
 
 DESIGNS = {
     "Wayfarer": Design(
         WAYFARER,
-        soft(both([(0, 77.4), (10, 78.2), (21, 80.0), (36, 81.0), (54, 81.2), (65.6, 81.0), (73.2, 79.2), (75.6, 73.8), (75.0, 67), (73.4, 56),
-                   (70.8, 43), (62, 32.2), (46, 30.4), (30.8, 31), (22.8, 39), (18.8, 50), (15.6, 60), (10.4, 66.4), (0, 68)])),
-        5.6, 1.5, (70.8, 73.4), [(0, 5.8, 2.1), (0.2, 5.2, 1.9), (0.6, 3.9, 1.7), (0.82, 3.9, 1.8), (0.95, 4.2, 1.9), (1, 3.2, 1.6)]),
+        soft(both([(0, 77.4), (10, 78.2), (21, 79.6), (36, 80.4), (54, 80.4), (66, 79.8), (73.6, 77.8), (76.2, 72.6), (75.4, 65), (73.4, 54),
+                   (70.4, 42), (63.4, 31.6), (49, 27.6), (36, 29.4), (26, 38), (19.6, 50), (15.2, 60), (10, 66.4), (0, 68)])),
+        5.6, 1.5, (70.8, 72.6), [(0, 5.8, 2.1), (0.2, 5.2, 1.9), (0.6, 3.9, 1.7), (0.82, 3.9, 1.8), (0.95, 4.2, 1.9), (1, 3.2, 1.6)]),
 }
 
 
@@ -184,7 +184,7 @@ class Head:
 
 def plate(design, head, step):
     """The acetate front with its end pieces and moulded nose pads."""
-    g = Half((90, 134), (0, 82), (28, 92), step)
+    g = Half((90, 134), (0, 84), (22, 92), step)
     X, Y, Z = g.X, g.Y, g.Z
     rim = region(design.rim)(g.ax[1], g.ax[2])[None]
     lens = region(design.lens)(g.ax[1], g.ax[2])[None]
@@ -222,21 +222,23 @@ def temple_path(design, head):
         clear = np.min([head.gap(np.stack([np.full_like(reach, px), reach, np.full_like(reach, pz + h)], -1)) for h in height], 0)
         blocked = np.nonzero(clear < 0.35)[0]
         y[i] = (reach[blocked[-1]] if len(blocked) else 0) + float(thin(s[i])) + 0.3
-    touch = 0.70
-    held = np.max(y[(s > 0.62) & (s < 0.9)])
-    line = np.where(s < touch, hy + 0.4 + (held - hy - 0.4) * (3 * (s / touch) ** 2 - 2 * (s / touch) ** 3) * 0.55
-                    + (held - hy - 0.4) * (s / touch) * 0.45, held)
-    line = np.maximum(line, y)
-    for _ in range(12):
-        line = np.maximum(np.r_[line[0], (line[:-2] + 2 * line[1:-1] + line[2:]) / 4, line[-1]], y)
-    line = line - 1.2 * np.clip((s - 0.9) / 0.1, 0, 1) ** 2 * (y < line - 1.5)
-    path = np.stack([x, line, z], 1)
+    path = np.stack([x, taut(s, np.r_[hy + 0.4, y[1:]]), z], 1)
     return path, low(s), thin(s)
+
+
+def taut(s, y):
+    """A springy arm bent around the head: straight to where it first touches, then along the widest points."""
+    held = [0]
+    for i in range(1, len(s)):
+        while len(held) > 1 and (y[held[-1]] - y[held[-2]]) * (s[i] - s[held[-2]]) <= (y[i] - y[held[-2]]) * (s[held[-1]] - s[held[-2]]):
+            held.pop()
+        held.append(i)
+    return gaussian_filter1d(np.interp(s, s[held], y[held]), 4, mode="nearest")
 
 
 def settled(path, build, head, room=0.3):
     """Moves a path outwards until the part built on it clears the bone everywhere."""
-    path = path.copy()
+    path, s = path.copy(), np.linspace(0, 1, len(path))
     for _ in range(12):
         v = np.asarray(build(path)[0])
         short = room - head.gap(v)
@@ -247,7 +249,7 @@ def settled(path, build, head, room=0.3):
         np.maximum.at(push, near, np.clip(short, 0, None))
         width = max(3, len(path) // 9)
         push = gaussian_filter1d(maximum_filter1d(push, width), width / 4, mode="nearest")
-        path[:, 1] += push * 1.1 + 0.02 * (push > 0)
+        path[1:, 1] = taut(s, path[:, 1] + push * 1.1 + 0.02 * (push > 0))[1:]
     return path
 
 

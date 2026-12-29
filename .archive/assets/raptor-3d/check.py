@@ -92,6 +92,17 @@ def points(o):
     return shape[o.name][0] @ m[:3, :3].T + m[:3, 3]
 
 
+def openings(name):
+    """Holes through a closed surface; -1 if it is not closed."""
+    v, f = shape[name]
+    edges = {}
+    for q in f:
+        for i in range(len(q)):
+            k = (min(q[i], q[i - 1]), max(q[i], q[i - 1]))
+            edges[k] = edges.get(k, 0) + 1
+    return 1 - (len(v) - len(edges) + len(f)) // 2 if set(edges.values()) == {2} else -1
+
+
 def nearest(o, host):
     return min(host.find_nearest(q)[3] for q in points(o)[::2]) * 100
 
@@ -100,6 +111,8 @@ for design, parts in pairs.items():
     part = {o.name.split(".", 1)[1]: o for o in parts}
     cuts = [k for k, o in part.items() if bone.overlap(still[o.name])]
     verdict(f"{design}: nothing cuts the bone {cuts or ''}", not cuts)
+    n = openings(part["Front"].name)
+    verdict(f"{design}: Front is one solid plate with two lens openings ({n})", n == 2 and pieces(part["Front"].name) == 1)
     for k in ("Front", "Temple.L", "Temple.R"):
         gap = nearest(part[k], bone)
         verdict(f"{design}: {k} rests {gap:.2f} mm from the bone", gap < 0.8)

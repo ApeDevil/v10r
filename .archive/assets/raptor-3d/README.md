@@ -47,15 +47,15 @@ Velo is the one character for v10r. The target is the private V4 concept pack (h
 | Drawn millimetres | Anatomical study | Velo |
 |---|---|---|
 | Skull length | 224 | 184 |
-| Skull width | 78 | 125 |
-| Skull depth | 69 | 93 |
+| Skull width | 78 | 122 |
+| Skull depth | 69 | 91 |
 | Muzzle width near the front (a tenth of the length) | 25 | 55 |
-| Lower jaw width there | 16 | 44 |
+| Lower jaw width there | 16 | 43 |
 | Teeth, upper and lower | 30 + 28 | 22 + 22 |
 
 ### Kept from the fossil
 
-- Every opening of the skull and its order: nostril, the small openings in front of the large snout opening, eye socket, the openings behind the eye.
+- Every opening of the skull, in its order: nostril, the small openings in front of the large snout opening, eye socket, the openings behind the eye.
 - Palate, braincase, back of the skull with spinal opening and joint knob, and the quadrates that carry the jaw.
 - The jaw turns on the same round joint. Around it the stretch is equal in length and height.
 - Bone sutures, nerve openings along the jaws, teeth in sockets, teeth still growing in.
@@ -66,7 +66,8 @@ Velo is the one character for v10r. The target is the private V4 concept pack (h
 - Upper and lower tooth lines rise towards the corners of the mouth. That is the grin, and it is in the bone, so it stays from every side.
 - Lower jaw deeper, with a rounded chin and a U shape from above instead of a narrow V.
 - Fewer, broader teeth: 11 per row instead of 15 above and 14 below.
-- Large snout opening smaller, cheek bones wider, rims of the openings stronger.
+- The large openings in front of the eye, at the eye and behind it are smaller, so the cheek is broader and the back of the skull calmer.
+- A thin bony cup closes the eye socket. The fossil has none; it keeps the head from looking empty behind the glasses.
 - The jaw opens to 48 degrees. No source gives a gape for the animal.
 
 ## Inferred
