@@ -5,84 +5,66 @@
 	"summary": {
 		"maturity": {
 			"planned": 5,
-			"implemented": 12,
-			"demonstrated": 177,
+			"implemented": 6,
+			"demonstrated": 183,
 			"proven": 6
 		},
 		"health": {
-			"not-run": 30,
-			"stale": 19,
+			"not-run": 5,
+			"stale": 8,
 			"unscoped": 9,
-			"unverified-showcase": 175
+			"unverified-showcase": 173
 		},
 		"invariants": {
-			"verified": 132,
-			"partial": 316,
-			"unverified": 93,
+			"verified": 150,
+			"partial": 327,
+			"unverified": 64,
 			"failing": 0
 		}
 	},
 	"records": {
 		"multi-client-core": {
-			"maturity": "implemented",
-			"reason": "code exists; no applicable evidence with a stated scope",
+			"maturity": "demonstrated",
+			"reason": "shown working; 3 of 4 invariants not verified",
 			"invariants": [
 				{
 					"invariant": "multi-client-core#domains-framework-free",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"multi-client-core/architecture-gate-framework-free"
+					],
+					"gap": "Static import scan (static and dynamic specifiers) of src/lib/server: no @sveltejs/kit (any entry point) or $app/ import outside the adapter shapes (server/http/**, *.hook.ts, *.adapter.ts), with an empty ratchet and planted violations. $app/env variable reads are ratcheted separately (26 recorded) and the dev/building flags are allowed, so the literal 'nothing from $app/' is not asserted; a re-export through a non-domain module is not followed."
 				},
 				{
 					"invariant": "multi-client-core#tools-return-errors",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"multi-client-core/multi-client-tool-adapter"
+					],
+					"gap": "Every manifest tool that calls a domain is run with that domain rejecting: all return { error } without the driver text. Tools that reach no domain are not run."
 				},
 				{
 					"invariant": "multi-client-core#manifest-fail-closed",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"multi-client-core/profile-manifest-equivalence"
+					],
+					"gap": "Each profile, fully granted, mounts exactly the TOOL_MANIFEST tools of its surface (infrastructure tools set aside), so a tool absent from the manifest is not mounted; that AI tools get a narrower permission set than the human UI is not asserted."
 				},
 				{
 					"invariant": "multi-client-core#userid-by-closure",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "verified",
+					"by": [
+						"multi-client-core/multi-client-tool-adapter",
+						"multi-client-core/signed-out-turn"
+					]
 				}
 			],
 			"health": [
-				{
-					"evidence": "multi-client-core/handle-chain-order",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "multi-client-core/csrf-transport-gate",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "multi-client-core/architecture-gate-framework-free",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "multi-client-core/profile-manifest-equivalence",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "multi-client-core/multi-client-tool-adapter",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "multi-client-core/signed-out-turn",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
 				{
 					"evidence": "multi-client-core/showcase-showcases-cycle-form",
 					"state": "unverified-showcase",
@@ -103,45 +85,57 @@
 				{
 					"evidence": "multi-client-core/handle-chain-order",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "multi-client-core/csrf-transport-gate",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "multi-client-core/architecture-gate-framework-free",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"multi-client-core#domains-framework-free"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "multi-client-core/profile-manifest-equivalence",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"multi-client-core#manifest-fail-closed"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
@@ -180,23 +174,34 @@
 				{
 					"evidence": "multi-client-core/multi-client-tool-adapter",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "verifies",
+					"counts": true,
 					"result": "passed",
-					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"verifies": [
+						"multi-client-core#userid-by-closure"
+					],
+					"partial": [
+						"multi-client-core#tools-return-errors"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "multi-client-core/signed-out-turn",
 					"kind": "db-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "verifies",
+					"counts": true,
 					"result": "passed",
-					"verifies": [],
+					"verifies": [
+						"multi-client-core#userid-by-closure"
+					],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node",
+						"pglite"
+					],
 					"unobserved": []
 				}
 			]
@@ -14520,14 +14525,17 @@
 			]
 		},
 		"heavy-dependency-quarantine": {
-			"maturity": "implemented",
-			"reason": "code exists; no applicable evidence with a stated scope",
+			"maturity": "demonstrated",
+			"reason": "shown working; 3 of 3 invariants not verified",
 			"invariants": [
 				{
 					"invariant": "heavy-dependency-quarantine#heavy-off-shared-baseline",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"heavy-dependency-quarantine/baseline-ratchet-gate"
+					],
+					"gap": "baseline_js_kb in the committed snapshot must stay under its ceiling; growth inside the headroom passes, the snapshot is not rebuilt by the test, and \"justification\" is review-only"
 				},
 				{
 					"invariant": "heavy-dependency-quarantine#browser-only-off-ssr",
@@ -14538,16 +14546,14 @@
 				{
 					"invariant": "heavy-dependency-quarantine#review-other-routes-weight",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"heavy-dependency-quarantine/baseline-ratchet-gate"
+					],
+					"gap": "baseline_js_kb is one of the ratcheted metrics; route_js_kb is ratcheted too, and no assertion frames the review question"
 				}
 			],
 			"health": [
-				{
-					"evidence": "heavy-dependency-quarantine/baseline-ratchet-gate",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
 				{
 					"evidence": "heavy-dependency-quarantine/showcase-showcases-observability-budgets",
 					"state": "unverified-showcase",
@@ -14558,12 +14564,17 @@
 				{
 					"evidence": "heavy-dependency-quarantine/baseline-ratchet-gate",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"heavy-dependency-quarantine#heavy-off-shared-baseline",
+						"heavy-dependency-quarantine#review-other-routes-weight"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
@@ -16252,14 +16263,16 @@
 			]
 		},
 		"performance-budget-ratchet": {
-			"maturity": "implemented",
-			"reason": "code exists; no applicable evidence with a stated scope",
+			"maturity": "demonstrated",
+			"reason": "shown working; 5 of 7 invariants not verified",
 			"invariants": [
 				{
 					"invariant": "performance-budget-ratchet#targets-distinct-from-gates",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "verified",
+					"by": [
+						"performance-budget-ratchet/snapshot-ratchet-gate"
+					]
 				},
 				{
 					"invariant": "performance-budget-ratchet#ratchets-move-down",
@@ -16270,8 +16283,12 @@
 				{
 					"invariant": "performance-budget-ratchet#dev-lab-field-separate",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"performance-budget-ratchet/snapshot-ratchet-gate",
+						"performance-budget-ratchet/budgets-unit"
+					],
+					"gap": "asserts the committed snapshot is production and a development one is not scoreable; mixing with field data is covered by budget kinds in budgets.test.ts; asserts each budget has kind lab or field and lab/field TTFB budgets are distinct; dev-mode measurements are not addressed here"
 				},
 				{
 					"invariant": "performance-budget-ratchet#only-deterministic-ratcheted",
@@ -16282,8 +16299,11 @@
 				{
 					"invariant": "performance-budget-ratchet#non-production-refused",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"performance-budget-ratchet/snapshot-ratchet-gate"
+					],
+					"gap": "isScoreable refuses a development snapshot and the gate requires it for the committed one; scoreSnapshot itself scores what it is given"
 				},
 				{
 					"invariant": "performance-budget-ratchet#route-scores-full-chain",
@@ -16294,26 +16314,13 @@
 				{
 					"invariant": "performance-budget-ratchet#one-measuring-tool",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "verified",
+					"by": [
+						"performance-budget-ratchet/snapshot-ratchet-gate"
+					]
 				}
 			],
 			"health": [
-				{
-					"evidence": "performance-budget-ratchet/snapshot-ratchet-gate",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "performance-budget-ratchet/budgets-unit",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "performance-budget-ratchet/held-results",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
 				{
 					"evidence": "performance-budget-ratchet/showcase-showcases-observability-budgets",
 					"state": "unverified-showcase",
@@ -16329,34 +16336,49 @@
 				{
 					"evidence": "performance-budget-ratchet/snapshot-ratchet-gate",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "verifies",
+					"counts": true,
 					"result": "passed",
-					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"verifies": [
+						"performance-budget-ratchet#targets-distinct-from-gates",
+						"performance-budget-ratchet#one-measuring-tool"
+					],
+					"partial": [
+						"performance-budget-ratchet#dev-lab-field-separate",
+						"performance-budget-ratchet#non-production-refused"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "performance-budget-ratchet/budgets-unit",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"performance-budget-ratchet#dev-lab-field-separate",
+						"performance-budget-ratchet#one-measuring-tool"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "performance-budget-ratchet/held-results",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
@@ -21240,39 +21262,44 @@
 			]
 		},
 		"resource-consumption-contract": {
-			"maturity": "implemented",
-			"reason": "code exists; no applicable evidence with a stated scope",
+			"maturity": "demonstrated",
+			"reason": "shown working; 1 of 2 invariants not verified",
 			"invariants": [
 				{
 					"invariant": "resource-consumption-contract#unknown-not-zero",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"resource-consumption-contract/workload-cost-unit"
+					],
+					"gap": "asserts an unpriced unit costs null and a total sums only priced lines (null when none); measurement coverage of a resource area is not modelled here"
 				},
 				{
 					"invariant": "resource-consumption-contract#units-kept-apart",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "verified",
+					"by": [
+						"resource-consumption-contract/workload-cost-unit"
+					]
 				}
 			],
-			"health": [
-				{
-					"evidence": "resource-consumption-contract/workload-cost-unit",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				}
-			],
+			"health": [],
 			"evidence": [
 				{
 					"evidence": "resource-consumption-contract/workload-cost-unit",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "verifies",
+					"counts": true,
 					"result": "passed",
-					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"verifies": [
+						"resource-consumption-contract#units-kept-apart"
+					],
+					"partial": [
+						"resource-consumption-contract#unknown-not-zero"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				}
 			]
@@ -21299,343 +21326,374 @@
 			]
 		},
 		"portable-workspace": {
-			"maturity": "implemented",
-			"reason": "code exists; no applicable evidence with a stated scope",
+			"maturity": "demonstrated",
+			"reason": "shown working; 2 of 10 invariants not verified",
 			"invariants": [
 				{
 					"invariant": "portable-workspace#saved-means-confirmed",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "verified",
+					"by": [
+						"portable-workspace/document-status"
+					]
 				},
 				{
 					"invariant": "portable-workspace#no-silent-overwrite",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "verified",
+					"by": [
+						"portable-workspace/contract-in-memory",
+						"portable-workspace/document-status",
+						"portable-workspace/desk-local-browser"
+					]
 				},
 				{
 					"invariant": "portable-workspace#interrupted-save-recoverable",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"portable-workspace/folder-interruptions"
+					],
+					"gap": "A pretend disk that stops after every change; a killed Chrome was tried by hand on Linux, and no power loss."
 				},
 				{
 					"invariant": "portable-workspace#ordinary-files",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "verified",
+					"by": [
+						"portable-workspace/contract-outside-the-desk",
+						"portable-workspace/backup-round-trip"
+					]
 				},
 				{
 					"invariant": "portable-workspace#untrusted-files",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "verified",
+					"by": [
+						"portable-workspace/manifest-reading",
+						"portable-workspace/path-rules",
+						"portable-workspace/backup-round-trip"
+					]
 				},
 				{
 					"invariant": "portable-workspace#foreign-files-untouched",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "verified",
+					"by": [
+						"portable-workspace/contract-in-memory",
+						"portable-workspace/contract-in-folder",
+						"portable-workspace/folder-connecting",
+						"portable-workspace/contract-outside-the-desk"
+					]
 				},
 				{
 					"invariant": "portable-workspace#identity-before-writing",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "verified",
+					"by": [
+						"portable-workspace/contract-in-folder",
+						"portable-workspace/folder-connecting",
+						"portable-workspace/contract-outside-the-desk"
+					]
 				},
 				{
 					"invariant": "portable-workspace#copy-compared-before-switch",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"portable-workspace/project-copy",
+						"portable-workspace/transfer-browser"
+					],
+					"gap": "The service is a stand-in in memory; no real one was tried.; A round trip and a page closed while it copies, in Chromium."
 				},
 				{
 					"invariant": "portable-workspace#codes-not-content",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "verified",
+					"by": [
+						"portable-workspace/contract-in-memory",
+						"portable-workspace/desk-local-browser"
+					]
 				},
 				{
 					"invariant": "portable-workspace#one-contract-every-place",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "verified",
+					"by": [
+						"portable-workspace/contract-in-memory",
+						"portable-workspace/contract-in-folder",
+						"portable-workspace/contract-outside-the-desk"
+					]
 				}
 			],
-			"health": [
-				{
-					"evidence": "portable-workspace/contract-in-memory",
-					"state": "not-run",
-					"detail": "no recorded execution"
-				},
-				{
-					"evidence": "portable-workspace/contract-in-folder",
-					"state": "not-run",
-					"detail": "no recorded execution"
-				},
-				{
-					"evidence": "portable-workspace/contract-on-service",
-					"state": "not-run",
-					"detail": "no recorded execution"
-				},
-				{
-					"evidence": "portable-workspace/contract-outside-the-desk",
-					"state": "not-run",
-					"detail": "no recorded execution"
-				},
-				{
-					"evidence": "portable-workspace/folder-interruptions",
-					"state": "not-run",
-					"detail": "no recorded execution"
-				},
-				{
-					"evidence": "portable-workspace/folder-connecting",
-					"state": "not-run",
-					"detail": "no recorded execution"
-				},
-				{
-					"evidence": "portable-workspace/document-status",
-					"state": "not-run",
-					"detail": "no recorded execution"
-				},
-				{
-					"evidence": "portable-workspace/manifest-reading",
-					"state": "not-run",
-					"detail": "no recorded execution"
-				},
-				{
-					"evidence": "portable-workspace/path-rules",
-					"state": "not-run",
-					"detail": "no recorded execution"
-				},
-				{
-					"evidence": "portable-workspace/backup-round-trip",
-					"state": "not-run",
-					"detail": "no recorded execution"
-				},
-				{
-					"evidence": "portable-workspace/tab-only",
-					"state": "not-run",
-					"detail": "no recorded execution"
-				},
-				{
-					"evidence": "portable-workspace/project-copy",
-					"state": "not-run",
-					"detail": "no recorded execution"
-				},
-				{
-					"evidence": "portable-workspace/desk-local-browser",
-					"state": "not-run",
-					"detail": "no recorded execution"
-				},
-				{
-					"evidence": "portable-workspace/setup-dialog-browser",
-					"state": "not-run",
-					"detail": "no recorded execution"
-				},
-				{
-					"evidence": "portable-workspace/backup-dialog-browser",
-					"state": "not-run",
-					"detail": "no recorded execution"
-				},
-				{
-					"evidence": "portable-workspace/transfer-browser",
-					"state": "not-run",
-					"detail": "no recorded execution"
-				},
-				{
-					"evidence": "portable-workspace/showcase-showcases-desk",
-					"state": "unverified-showcase",
-					"detail": "its check portable-workspace/desk-local-browser has no applicable passing result"
-				}
-			],
+			"health": [],
 			"evidence": [
 				{
 					"evidence": "portable-workspace/contract-in-memory",
 					"kind": "unit-test",
-					"decision": "not-run",
-					"counts": false,
-					"result": "none",
-					"verifies": [],
+					"decision": "verifies",
+					"counts": true,
+					"result": "passed",
+					"verifies": [
+						"portable-workspace#no-silent-overwrite",
+						"portable-workspace#foreign-files-untouched",
+						"portable-workspace#codes-not-content",
+						"portable-workspace#one-contract-every-place"
+					],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "portable-workspace/contract-in-folder",
 					"kind": "unit-test",
-					"decision": "not-run",
-					"counts": false,
-					"result": "none",
-					"verifies": [],
+					"decision": "verifies",
+					"counts": true,
+					"result": "passed",
+					"verifies": [
+						"portable-workspace#foreign-files-untouched",
+						"portable-workspace#identity-before-writing",
+						"portable-workspace#one-contract-every-place"
+					],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "portable-workspace/contract-on-service",
 					"kind": "unit-test",
-					"decision": "not-run",
-					"counts": false,
-					"result": "none",
+					"decision": "partially-verifies",
+					"counts": true,
+					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"portable-workspace#one-contract-every-place"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "portable-workspace/contract-outside-the-desk",
 					"kind": "unit-test",
-					"decision": "not-run",
-					"counts": false,
-					"result": "none",
-					"verifies": [],
+					"decision": "verifies",
+					"counts": true,
+					"result": "passed",
+					"verifies": [
+						"portable-workspace#ordinary-files",
+						"portable-workspace#foreign-files-untouched",
+						"portable-workspace#identity-before-writing",
+						"portable-workspace#one-contract-every-place"
+					],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "portable-workspace/folder-interruptions",
 					"kind": "unit-test",
-					"decision": "not-run",
-					"counts": false,
-					"result": "none",
+					"decision": "partially-verifies",
+					"counts": true,
+					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"portable-workspace#no-silent-overwrite",
+						"portable-workspace#interrupted-save-recoverable"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "portable-workspace/folder-connecting",
 					"kind": "unit-test",
-					"decision": "not-run",
-					"counts": false,
-					"result": "none",
-					"verifies": [],
+					"decision": "verifies",
+					"counts": true,
+					"result": "passed",
+					"verifies": [
+						"portable-workspace#foreign-files-untouched",
+						"portable-workspace#identity-before-writing"
+					],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "portable-workspace/document-status",
 					"kind": "unit-test",
-					"decision": "not-run",
-					"counts": false,
-					"result": "none",
-					"verifies": [],
+					"decision": "verifies",
+					"counts": true,
+					"result": "passed",
+					"verifies": [
+						"portable-workspace#saved-means-confirmed",
+						"portable-workspace#no-silent-overwrite"
+					],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "portable-workspace/manifest-reading",
 					"kind": "unit-test",
-					"decision": "not-run",
-					"counts": false,
-					"result": "none",
-					"verifies": [],
+					"decision": "verifies",
+					"counts": true,
+					"result": "passed",
+					"verifies": [
+						"portable-workspace#untrusted-files"
+					],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "portable-workspace/path-rules",
 					"kind": "unit-test",
-					"decision": "not-run",
-					"counts": false,
-					"result": "none",
-					"verifies": [],
+					"decision": "verifies",
+					"counts": true,
+					"result": "passed",
+					"verifies": [
+						"portable-workspace#untrusted-files"
+					],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "portable-workspace/backup-round-trip",
 					"kind": "unit-test",
-					"decision": "not-run",
-					"counts": false,
-					"result": "none",
-					"verifies": [],
+					"decision": "verifies",
+					"counts": true,
+					"result": "passed",
+					"verifies": [
+						"portable-workspace#ordinary-files",
+						"portable-workspace#untrusted-files"
+					],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "portable-workspace/tab-only",
 					"kind": "unit-test",
-					"decision": "not-run",
-					"counts": false,
-					"result": "none",
+					"decision": "partially-verifies",
+					"counts": true,
+					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"portable-workspace#saved-means-confirmed"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "portable-workspace/project-copy",
 					"kind": "unit-test",
-					"decision": "not-run",
-					"counts": false,
-					"result": "none",
+					"decision": "partially-verifies",
+					"counts": true,
+					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"portable-workspace#copy-compared-before-switch"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "portable-workspace/desk-local-browser",
 					"kind": "browser-test",
-					"decision": "not-run",
-					"counts": false,
-					"result": "none",
-					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"decision": "verifies",
+					"counts": true,
+					"result": "passed",
+					"verifies": [
+						"portable-workspace#no-silent-overwrite",
+						"portable-workspace#codes-not-content"
+					],
+					"partial": [
+						"portable-workspace#saved-means-confirmed"
+					],
+					"observed": [
+						"browser",
+						"chromium"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "portable-workspace/setup-dialog-browser",
 					"kind": "browser-test",
-					"decision": "not-run",
-					"counts": false,
-					"result": "none",
+					"decision": "partially-verifies",
+					"counts": true,
+					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"portable-workspace#identity-before-writing"
+					],
+					"observed": [
+						"browser",
+						"chromium"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "portable-workspace/backup-dialog-browser",
 					"kind": "browser-test",
-					"decision": "not-run",
-					"counts": false,
-					"result": "none",
+					"decision": "supports-claims",
+					"counts": true,
+					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"browser",
+						"chromium"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "portable-workspace/transfer-browser",
 					"kind": "browser-test",
-					"decision": "not-run",
-					"counts": false,
-					"result": "none",
+					"decision": "partially-verifies",
+					"counts": true,
+					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"portable-workspace#copy-compared-before-switch"
+					],
+					"observed": [
+						"browser",
+						"chromium"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "portable-workspace/showcase-showcases-desk",
 					"kind": "showcase",
-					"decision": "unverified-showcase",
-					"counts": false,
+					"decision": "demonstrates",
+					"counts": true,
 					"result": "none",
 					"via": {
 						"evidence": "portable-workspace/desk-local-browser",
-						"decision": "not-run"
+						"decision": "verifies"
 					},
 					"verifies": [],
 					"partial": [],
@@ -21645,213 +21703,227 @@
 			]
 		},
 		"consented-remote-run": {
-			"maturity": "implemented",
-			"reason": "code exists; no applicable evidence with a stated scope",
+			"maturity": "demonstrated",
+			"reason": "shown working; 1 of 7 invariants not verified",
 			"invariants": [
 				{
 					"invariant": "consented-remote-run#no-fallback-between-places",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"consented-remote-run/place-decision"
+					],
+					"gap": "The decision; what the panel starts is in choice-browser."
 				},
 				{
 					"invariant": "consented-remote-run#remote-off-by-default",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "verified",
+					"by": [
+						"consented-remote-run/stored-choice"
+					]
 				},
 				{
 					"invariant": "consented-remote-run#consent-covers-one-disclosure",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "verified",
+					"by": [
+						"consented-remote-run/place-decision"
+					]
 				},
 				{
 					"invariant": "consented-remote-run#sent-as-disclosed",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "verified",
+					"by": [
+						"consented-remote-run/remote-sending"
+					]
 				},
 				{
 					"invariant": "consented-remote-run#unknown-admits-nothing",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "verified",
+					"by": [
+						"consented-remote-run/remote-sending"
+					]
 				},
 				{
 					"invariant": "consented-remote-run#counted-once",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "verified",
+					"by": [
+						"consented-remote-run/use-counting"
+					]
 				},
 				{
 					"invariant": "consented-remote-run#examples-marked",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "verified",
+					"by": [
+						"consented-remote-run/use-counting",
+						"consented-remote-run/example-figures",
+						"consented-remote-run/choice-browser"
+					]
 				}
 			],
-			"health": [
-				{
-					"evidence": "consented-remote-run/place-decision",
-					"state": "not-run",
-					"detail": "no recorded execution"
-				},
-				{
-					"evidence": "consented-remote-run/stored-choice",
-					"state": "not-run",
-					"detail": "no recorded execution"
-				},
-				{
-					"evidence": "consented-remote-run/remote-sending",
-					"state": "not-run",
-					"detail": "no recorded execution"
-				},
-				{
-					"evidence": "consented-remote-run/use-counting",
-					"state": "not-run",
-					"detail": "no recorded execution"
-				},
-				{
-					"evidence": "consented-remote-run/example-figures",
-					"state": "not-run",
-					"detail": "no recorded execution"
-				},
-				{
-					"evidence": "consented-remote-run/fits-or-not",
-					"state": "not-run",
-					"detail": "no recorded execution"
-				},
-				{
-					"evidence": "consented-remote-run/local-job",
-					"state": "not-run",
-					"detail": "no recorded execution"
-				},
-				{
-					"evidence": "consented-remote-run/choice-outside-the-desk",
-					"state": "not-run",
-					"detail": "no recorded execution"
-				},
-				{
-					"evidence": "consented-remote-run/choice-browser",
-					"state": "not-run",
-					"detail": "no recorded execution"
-				},
-				{
-					"evidence": "consented-remote-run/showcase-showcases-desk",
-					"state": "unverified-showcase",
-					"detail": "its check consented-remote-run/choice-browser has no applicable passing result"
-				}
-			],
+			"health": [],
 			"evidence": [
 				{
 					"evidence": "consented-remote-run/place-decision",
 					"kind": "unit-test",
-					"decision": "not-run",
-					"counts": false,
-					"result": "none",
-					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"decision": "verifies",
+					"counts": true,
+					"result": "passed",
+					"verifies": [
+						"consented-remote-run#consent-covers-one-disclosure"
+					],
+					"partial": [
+						"consented-remote-run#no-fallback-between-places"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "consented-remote-run/stored-choice",
 					"kind": "unit-test",
-					"decision": "not-run",
-					"counts": false,
-					"result": "none",
-					"verifies": [],
+					"decision": "verifies",
+					"counts": true,
+					"result": "passed",
+					"verifies": [
+						"consented-remote-run#remote-off-by-default"
+					],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "consented-remote-run/remote-sending",
 					"kind": "unit-test",
-					"decision": "not-run",
-					"counts": false,
-					"result": "none",
-					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"decision": "verifies",
+					"counts": true,
+					"result": "passed",
+					"verifies": [
+						"consented-remote-run#sent-as-disclosed",
+						"consented-remote-run#unknown-admits-nothing"
+					],
+					"partial": [
+						"consented-remote-run#consent-covers-one-disclosure"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "consented-remote-run/use-counting",
 					"kind": "unit-test",
-					"decision": "not-run",
-					"counts": false,
-					"result": "none",
-					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"decision": "verifies",
+					"counts": true,
+					"result": "passed",
+					"verifies": [
+						"consented-remote-run#counted-once",
+						"consented-remote-run#examples-marked"
+					],
+					"partial": [
+						"consented-remote-run#unknown-admits-nothing"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "consented-remote-run/example-figures",
 					"kind": "unit-test",
-					"decision": "not-run",
-					"counts": false,
-					"result": "none",
-					"verifies": [],
+					"decision": "verifies",
+					"counts": true,
+					"result": "passed",
+					"verifies": [
+						"consented-remote-run#examples-marked"
+					],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "consented-remote-run/fits-or-not",
 					"kind": "unit-test",
-					"decision": "not-run",
-					"counts": false,
-					"result": "none",
+					"decision": "partially-verifies",
+					"counts": true,
+					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"consented-remote-run#unknown-admits-nothing"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "consented-remote-run/local-job",
 					"kind": "unit-test",
-					"decision": "not-run",
-					"counts": false,
-					"result": "none",
+					"decision": "supports-claims",
+					"counts": true,
+					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "consented-remote-run/choice-outside-the-desk",
 					"kind": "unit-test",
-					"decision": "not-run",
-					"counts": false,
-					"result": "none",
+					"decision": "partially-verifies",
+					"counts": true,
+					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"consented-remote-run#consent-covers-one-disclosure",
+						"consented-remote-run#sent-as-disclosed",
+						"consented-remote-run#unknown-admits-nothing"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "consented-remote-run/choice-browser",
 					"kind": "browser-test",
-					"decision": "not-run",
-					"counts": false,
-					"result": "none",
-					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"decision": "verifies",
+					"counts": true,
+					"result": "passed",
+					"verifies": [
+						"consented-remote-run#examples-marked"
+					],
+					"partial": [
+						"consented-remote-run#remote-off-by-default",
+						"consented-remote-run#consent-covers-one-disclosure"
+					],
+					"observed": [
+						"browser",
+						"chromium"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "consented-remote-run/showcase-showcases-desk",
 					"kind": "showcase",
-					"decision": "unverified-showcase",
-					"counts": false,
+					"decision": "demonstrates",
+					"counts": true,
 					"result": "none",
 					"via": {
 						"evidence": "consented-remote-run/choice-browser",
-						"decision": "not-run"
+						"decision": "verifies"
 					},
 					"verifies": [],
 					"partial": [],

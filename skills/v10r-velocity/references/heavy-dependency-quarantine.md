@@ -4,7 +4,7 @@
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Runtime Velocity · **Tier:** deep · **Maturity (derived):** implemented (health: 1 stale · 1 unverified-showcase) · 0/3 invariants verified · **Risk:** medium — the gate fails a build, which is the point
+**Category:** Runtime Velocity · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · 0/3 invariants verified, 2 partial · **Risk:** medium — the gate fails a build, which is the point
 
 Optional heavyweight capabilities load behind dynamic-import boundaries, and the gated metric is not the route's own size but the shared baseline every other route pays — `baseline_js_kb`, ratcheted just above its measured value.
 
@@ -39,7 +39,7 @@ Optional heavyweight capabilities load behind dynamic-import boundaries, and the
 
 _What each check covers and its current result (generated ledger)._
 
-- unit-test `src/lib/server/perf/snapshot.gate.test.ts` (1 selected test group) — stale · covers heavy-off-shared-baseline (partly), review-other-routes-weight (partly) · claims: The committed snapshot's baseline_js_kb, route_js_kb, median, total and doc HTML metrics are at or below their ceilings. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/perf/snapshot.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/perf/snapshot.gate.test.ts))
+- unit-test `src/lib/server/perf/snapshot.gate.test.ts` (1 selected test group) — partially verifies (passed, current) · covers heavy-off-shared-baseline (partly), review-other-routes-weight (partly) · claims: The committed snapshot's baseline_js_kb, route_js_kb, median, total and doc HTML metrics are at or below their ceilings. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/perf/snapshot.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/perf/snapshot.gate.test.ts))
 
 ## Proof
 
@@ -47,9 +47,9 @@ _What each check covers and its current result (generated ledger)._
 
 ## Invariants
 
-- `heavy-off-shared-baseline` [not verified] An optional heavy capability does not enter the shared baseline without explicit justification.
+- `heavy-off-shared-baseline` [partially verified] An optional heavy capability does not enter the shared baseline without explicit justification.
 - `browser-only-off-ssr` [not verified] Browser-only capabilities stay off SSR paths unless needed.
-- `review-other-routes-weight` [not verified] The question a bundle review answers is 'did this capability make every OTHER route heavier', not 'is this route big'.
+- `review-other-routes-weight` [partially verified] The question a bundle review answers is 'did this capability make every OTHER route heavier', not 'is this route big'.
 
 ## Emulation notes
 
