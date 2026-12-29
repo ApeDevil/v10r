@@ -9,6 +9,7 @@ describe('rawText / persistedCell', () => {
 		expect(persistedCell('=B1', 8)).toEqual({ v: 8, f: '=B1' });
 		expect(persistedCell('8', 8)).toEqual({ v: 8 });
 		expect(persistedCell('8', 8, 'text')).toEqual({ v: 8, t: 'text' });
+		expect(persistedCell('50%', 0.5)).toEqual({ v: '50%' });
 	});
 });
 

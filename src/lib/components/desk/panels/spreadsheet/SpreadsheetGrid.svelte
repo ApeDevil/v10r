@@ -1,5 +1,8 @@
 <script lang="ts">
 import { MediaQuery } from 'svelte/reactivity';
+import ContextMenu from '#lib/components/composites/context-menu/ContextMenu.svelte';
+import { allowedWidth, cellCommands, USUAL_COLUMN_WIDTH } from './sheet-commands.ts';
+import { remarkText } from './sheet-remarks.ts';
 import type { SpreadsheetState } from './spreadsheet.state.svelte';
 
 interface Props {
@@ -20,18 +23,111 @@ $effect(() => {
 	if (sheet.editing && gridEl.contains(document.activeElement)) editInput?.focus();
 });
 
-function handleCellClick(col: number, row: number, event: MouseEvent) {
-	if (coarsePointer.current && !event.shiftKey && !sheet.editing && sheet.isActiveCell(col, row)) {
-		sheet.startEditing();
-		return;
+$effect(() => {
+	const grid = gridEl;
+	// A menu gives the focus back to its button while it closes, so the grid takes it afterwards.
+	sheet.onTakeFocus(() => setTimeout(() => grid.focus()));
+	return () => sheet.onTakeFocus(undefined);
+});
+
+/** The column being dragged wider or narrower. The sheet learns the width when the drag ends. */
+let dragged = $state<{ col: number; width: number } | null>(null);
+
+const widthOf = (col: number) => {
+	const width = dragged?.col === col ? dragged.width : sheet.widthOf(col);
+	return width === undefined ? undefined : `${width}px`;
+};
+
+function startResizing(col: number, event: PointerEvent & { currentTarget: HTMLElement }) {
+	if (sheet.readonly) return;
+	event.preventDefault();
+	const handle = event.currentTarget;
+	const { pageX } = event;
+	const before = handle.parentElement?.offsetWidth ?? USUAL_COLUMN_WIDTH;
+	handle.setPointerCapture(event.pointerId);
+	handle.onpointermove = (move) => {
+		dragged = { col, width: allowedWidth(before + move.pageX - pageX) };
+	};
+	handle.onlostpointercapture = () => {
+		handle.onpointermove = handle.onlostpointercapture = null;
+		if (dragged) sheet.setColumnWidth(col, dragged.width);
+		dragged = null;
+	};
+}
+
+/** The cell under a pointer event: its row and column headers come first in the table. */
+function cellAt(target: EventTarget | null) {
+	const cell = target instanceof Element ? target.closest('td') : null;
+	const row = cell?.closest('tr')?.rowIndex;
+	return cell && row && cell.cellIndex > 0 ? { col: cell.cellIndex - 1, row: row - 1 } : null;
+}
+
+const isTypingIn = (target: EventTarget | null) => target instanceof HTMLTextAreaElement;
+
+function handlePress(event: MouseEvent) {
+	const cell = cellAt(event.target);
+	if (cell && event.button === 0 && !coarsePointer.current && !isTypingIn(event.target)) {
+		sheet.select(cell.col, cell.row, event.shiftKey);
 	}
-	sheet.select(col, row, event.shiftKey);
+}
+
+function handleDrag(event: PointerEvent) {
+	if (event.buttons !== 1 || event.pointerType !== 'mouse' || sheet.editing || dragged) return;
+	const cell = cellAt(event.target);
+	const { activeCell, selectionRange } = sheet;
+	if (!cell || !activeCell) return;
+	const end = selectionRange ? { col: selectionRange.endCol, row: selectionRange.endRow } : activeCell;
+	if (cell.col !== end.col || cell.row !== end.row) sheet.select(cell.col, cell.row, true);
+}
+
+/** A right click outside the selection is about the cell under it. */
+function handleMenu(event: MouseEvent) {
+	const cell = cellAt(event.target);
+	if (cell && !sheet.isInSelection(cell.col, cell.row)) sheet.select(cell.col, cell.row);
+}
+
+function handleCellClick(col: number, row: number, event: MouseEvent) {
+	if (!coarsePointer.current || isTypingIn(event.target)) return;
+	if (!event.shiftKey && !sheet.editing && sheet.isActiveCell(col, row)) sheet.startEditing();
+	else sheet.select(col, row, event.shiftKey);
+}
+
+function handleCopy(event: ClipboardEvent, cut = false) {
+	if (sheet.editing || !event.clipboardData || (cut && sheet.readonly)) return;
+	const text = sheet.copySelection(cut);
+	if (text === null) return;
+	event.preventDefault();
+	event.clipboardData.setData('text/plain', text);
+}
+
+function handlePaste(event: ClipboardEvent) {
+	if (sheet.editing || !event.clipboardData) return;
+	event.preventDefault();
+	sheet.paste(event.clipboardData.getData('text/plain'));
+}
+
+/** Undo, redo and select all. True when the key was one of them. */
+function handleCommandKey(event: KeyboardEvent): boolean {
+	const key = event.key.toLowerCase();
+	if (key === 'z') (event.shiftKey ? sheet.redo : sheet.undo)();
+	else if (key === 'y') sheet.redo();
+	else if (key === 'a') sheet.selectFilled();
+	else return false;
+	event.preventDefault();
+	return true;
 }
 
 function handleCellDblClick(col: number, row: number) {
 	sheet.select(col, row);
 	sheet.startEditing();
 }
+
+const ARROWS: Record<string, [number, number]> = {
+	ArrowUp: [0, -1],
+	ArrowDown: [0, 1],
+	ArrowLeft: [-1, 0],
+	ArrowRight: [1, 0],
+};
 
 function handleGridKeydown(event: KeyboardEvent) {
 	if (sheet.editing) {
@@ -43,23 +139,15 @@ function handleGridKeydown(event: KeyboardEvent) {
 		if (event.key !== 'Tab') return;
 	}
 
+	if ((event.ctrlKey || event.metaKey) && !event.altKey && handleCommandKey(event)) return;
+	const arrow = ARROWS[event.key];
+	if (arrow) {
+		event.preventDefault();
+		(event.shiftKey ? sheet.extendSelection : sheet.moveSelection)(...arrow);
+		return;
+	}
+
 	switch (event.key) {
-		case 'ArrowUp':
-			event.preventDefault();
-			sheet.moveSelection(0, -1);
-			break;
-		case 'ArrowDown':
-			event.preventDefault();
-			sheet.moveSelection(0, 1);
-			break;
-		case 'ArrowLeft':
-			event.preventDefault();
-			sheet.moveSelection(-1, 0);
-			break;
-		case 'ArrowRight':
-			event.preventDefault();
-			sheet.moveSelection(1, 0);
-			break;
 		case 'Enter':
 		case 'F2':
 			event.preventDefault();
@@ -67,9 +155,8 @@ function handleGridKeydown(event: KeyboardEvent) {
 			break;
 		case 'Delete':
 		case 'Backspace':
-			if (sheet.activeCell) {
-				sheet.setCellRaw(sheet.activeCell.col, sheet.activeCell.row, '');
-			}
+			event.preventDefault();
+			sheet.clearSelection();
 			break;
 		case 'Tab': {
 			const step = event.shiftKey ? -1 : 1;
@@ -91,66 +178,105 @@ function handleGridKeydown(event: KeyboardEvent) {
 			}
 	}
 }
-
-function formatDisplay(value: import('#lib/desk/formula.ts').CellValue): string {
-	if (value === null) return '';
-	if (typeof value === 'number') {
-		return value.toLocaleString();
-	}
-	return String(value);
-}
 </script>
 
-<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-<div class="sheet-grid-wrap" role="grid" tabindex="0" bind:this={gridEl} onkeydown={handleGridKeydown}>
-	<table class="sheet-grid">
-		<thead>
-			<tr>
-				<th class="sheet-row-header"></th>
-				{#each { length: sheet.cols } as _, c}
-					<th class:sheet-col-selected={sheet.activeCell?.col === c}>{sheet.colLabel(c)}</th>
-				{/each}
-			</tr>
-		</thead>
-		<tbody>
-			{#each { length: sheet.rows } as _, r}
-				<tr>
-					<td class="sheet-row-header" class:sheet-row-selected={sheet.activeCell?.row === r}>{r + 1}</td>
-					{#each { length: sheet.cols } as _, c}
-						{@const isActive = sheet.isActiveCell(c, r)}
-						{@const inRange = sheet.isInSelection(c, r)}
-						<td
-							class:sheet-selected={isActive}
-							class:sheet-in-range={inRange && !isActive}
-							class:sheet-num={typeof sheet.cells.get(`${c},${r}`)?.value === 'number'}
-							class:sheet-error={!!sheet.cells.get(`${c},${r}`)?.error}
-							onclick={(e) => handleCellClick(c, r, e)}
-							ondblclick={() => handleCellDblClick(c, r)}
-						>
-							{#if isActive && sheet.editing}
-								<textarea
-									bind:this={editInput}
-									class="sheet-edit-input"
-									autocomplete="off"
-									rows="1"
-									bind:value={sheet.editValue}
-									aria-label={sheet.activeCellLabel}
-									onblur={() => sheet.commitEdit()}
-								></textarea>
-							{:else}
-								{sheet.cells.get(`${c},${r}`)?.error ?? formatDisplay(sheet.cells.get(`${c},${r}`)?.value ?? null)}
-							{/if}
-						</td>
-					{/each}
-				</tr>
-			{/each}
-		</tbody>
-	</table>
-</div>
+<ContextMenu items={cellCommands(sheet)}>
+	{#snippet trigger({ props })}
+		<div {...props} class="sheet-grid-area">
+			<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+			<div
+				class="sheet-grid-wrap"
+				role="grid"
+				tabindex="0"
+				bind:this={gridEl}
+				onkeydown={handleGridKeydown}
+				onmousedown={handlePress}
+				onpointermove={handleDrag}
+				oncontextmenu={handleMenu}
+				oncopy={(event) => handleCopy(event)}
+				oncut={(event) => handleCopy(event, true)}
+				onpaste={handlePaste}
+			>
+				<table class="sheet-grid">
+					<thead>
+						<tr>
+							<th class="sheet-row-header"></th>
+							{#each { length: sheet.cols } as _, c}
+								<th
+									class:sheet-col-selected={sheet.activeCell?.col === c}
+									style:width={widthOf(c)}
+									style:min-width={widthOf(c)}
+									style:max-width={widthOf(c)}
+									onclick={(event) => sheet.selectLine('column', c, event.shiftKey)}
+								>
+									{sheet.colLabel(c)}
+									<span
+										class="sheet-resize"
+										aria-hidden="true"
+										onpointerdown={(event) => startResizing(c, event)}
+										onclick={(event) => event.stopPropagation()}
+									></span>
+								</th>
+							{/each}
+						</tr>
+					</thead>
+					<tbody>
+						{#each { length: sheet.rows } as _, r}
+							<tr>
+								<td
+									class="sheet-row-header"
+									class:sheet-row-selected={sheet.activeCell?.row === r}
+									onclick={(event) => sheet.selectLine('row', r, event.shiftKey)}
+								>{r + 1}</td>
+								{#each { length: sheet.cols } as _, c}
+									{@const isActive = sheet.isActiveCell(c, r)}
+									{@const inRange = sheet.isInSelection(c, r)}
+									{@const cell = sheet.cells.get(`${c},${r}`)}
+									<td
+										class:sheet-selected={isActive}
+										class:sheet-in-range={inRange && !isActive}
+										class:sheet-num={typeof cell?.value === 'number'}
+										class:sheet-error={!!cell?.error}
+										class:sheet-incomplete={!!cell?.uncounted}
+										style:width={widthOf(c)}
+										style:min-width={widthOf(c)}
+										style:max-width={widthOf(c)}
+										title={cell && remarkText(cell)}
+										onclick={(e) => handleCellClick(c, r, e)}
+										ondblclick={() => handleCellDblClick(c, r)}
+									>
+										{#if isActive && sheet.editing}
+											<textarea
+												bind:this={editInput}
+												class="sheet-edit-input"
+												autocomplete="off"
+												rows="1"
+												bind:value={sheet.editValue}
+												aria-label={sheet.activeCellLabel}
+												onblur={() => sheet.commitEdit()}
+											></textarea>
+										{:else if cell}
+											{cell.error ?? (sheet.reading === 'text' ? cell.raw : sheet.notation.show(cell.raw, cell.value))}
+										{/if}
+									</td>
+								{/each}
+							</tr>
+						{/each}
+					</tbody>
+				</table>
+			</div>
+		</div>
+	{/snippet}
+</ContextMenu>
 
 <style>
-	.sheet-grid-wrap {
+	.sheet-grid-area {
 		flex: 1;
+		min-height: 0;
+	}
+
+	.sheet-grid-wrap {
+		height: 100%;
 		overflow: auto;
 		outline: none;
 	}
@@ -159,6 +285,28 @@ function formatDisplay(value: import('#lib/desk/formula.ts').CellValue): string 
 		border-collapse: collapse;
 		font-size: 12px;
 		table-layout: fixed;
+		user-select: none;
+	}
+
+	.sheet-resize {
+		position: absolute;
+		inset: 0 0 0 auto;
+		width: 8px;
+		cursor: col-resize;
+		touch-action: none;
+	}
+
+	.sheet-resize:hover {
+		background: var(--color-primary);
+	}
+
+	.sheet-incomplete::after {
+		content: '';
+		position: absolute;
+		inset: 0 0 auto auto;
+		border: 4px solid var(--color-warning);
+		border-bottom-color: transparent;
+		border-left-color: transparent;
 	}
 
 	.sheet-grid th:not(.sheet-row-header),
@@ -207,6 +355,7 @@ function formatDisplay(value: import('#lib/desk/formula.ts').CellValue): string 
 		color: var(--color-fg);
 		cursor: cell;
 		position: relative;
+		overflow-wrap: anywhere;
 	}
 
 	.sheet-num {
@@ -246,6 +395,7 @@ function formatDisplay(value: import('#lib/desk/formula.ts').CellValue): string 
 		resize: none;
 		white-space: pre;
 		overflow: hidden;
+		user-select: text;
 	}
 
 	/* Touch: 44px rows / 96px columns for real tap targets (headers stay

@@ -54,12 +54,12 @@ describe('spreadsheet drafts and editing integration', () => {
 		sheet.editValue = 'unfinished';
 		expect(stage).toHaveBeenLastCalledWith(cells('unfinished'));
 		sheet.select(1, 0);
-		expect(change).toHaveBeenLastCalledWith(cells('unfinished'));
+		expect(change.mock.lastCall?.[0]).toEqual(cells('unfinished'));
 		sheet.startEditing();
 		sheet.editValue = '=A1';
 		sheet.commitEdit();
 		expect(change.mock.lastCall?.[0].B1.f).toBe('=A1');
 		sheet.clear();
-		expect(change).toHaveBeenLastCalledWith({});
+		expect(change.mock.lastCall?.[0]).toEqual({});
 	});
 });

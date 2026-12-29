@@ -2,12 +2,12 @@
 import { untrack } from 'svelte';
 import { looksLikeFormula } from '#lib/desk/csv-grid.ts';
 import { MAX_SHEET_ROWS, parseCellRef } from '#lib/desk/formula.ts';
-import { MAX_SHEET_COLUMNS } from '#lib/desk/grid-document.ts';
+import { type GridDocument, MAX_SHEET_COLUMNS } from '#lib/desk/grid-document.ts';
 import * as m from '#lib/paraglide/messages.js';
 import SpreadsheetFormulaBar from '../panels/spreadsheet/SpreadsheetFormulaBar.svelte';
 import SpreadsheetGrid from '../panels/spreadsheet/SpreadsheetGrid.svelte';
 import SpreadsheetStatusBar from '../panels/spreadsheet/SpreadsheetStatusBar.svelte';
-import { createSpreadsheetState } from '../panels/spreadsheet/spreadsheet.state.svelte.ts';
+import { createSpreadsheetState, type GridStep } from '../panels/spreadsheet/spreadsheet.state.svelte.ts';
 import type { GridReading } from './structured-reading.ts';
 
 interface Props {
@@ -34,23 +34,28 @@ const sheet = createSpreadsheetState(
 	MAX_SHEET_COLUMNS,
 	reading,
 );
-sheet.fromJSON(grid.cells);
+sheet.fromJSON(grid.cells, grid.columnWidths);
 $effect.pre(() => {
 	sheet.readonly = readonly;
 });
 
-const withActiveCell = (raw: string) => {
+/** The document on both sides of each step, so that taking one back gives the file its old characters. */
+const documents = new WeakMap<GridStep, { before: GridDocument; after: GridDocument }>();
+
+const withDraft = () => {
 	const { activeCell } = sheet;
-	return activeCell ? committed.withCell(activeCell.col, activeCell.row, raw) : committed;
+	return activeCell ? committed.with({ kind: 'cells', edits: [{ ...activeCell, raw: sheet.editRaw }] }) : committed;
 };
 
 /** What is being typed belongs to the document at once: nothing in a cell is lost with the panel. */
 sheet.onChange(
-	() => {
-		committed = withActiveCell(sheet.activeCellRaw);
+	(_cells, step, side) => {
+		const known = documents.get(step) ?? { before: committed, after: committed.with(step.change) };
+		documents.set(step, known);
+		committed = known[side];
 		onedit(committed.toText(), from);
 	},
-	(draft) => onedit((draft ? withActiveCell(sheet.editValue) : committed).toText(), from),
+	(draft) => onedit((draft ? withDraft() : committed).toText(), from),
 );
 
 const warnsOfFormulas = $derived(
@@ -62,7 +67,7 @@ const warnsOfFormulas = $derived(
 	{#if warnsOfFormulas}<p>{m.workspace_local_formula_text()}</p>{/if}
 	<SpreadsheetFormulaBar {sheet} />
 	<SpreadsheetGrid {sheet} />
-	{#if reading === 'values'}<SpreadsheetStatusBar stats={sheet.selectionStats} />{/if}
+	<SpreadsheetStatusBar {sheet} />
 </div>
 
 <style>

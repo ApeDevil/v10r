@@ -24,10 +24,14 @@ export function rawText(cell: PersistedCell): string {
 	return cell.f ?? String(cell.v ?? '');
 }
 
-/** The stored form of a cell: a formula keeps its text in `f`; every cell keeps its derived value in `v`. */
+/**
+ * The stored form of a cell: a formula keeps its text in `f` and its result in `v`. A number is stored
+ * as one only when it reads back as the same characters: `1.50` and `50%` stay as they were written.
+ */
 export function persistedCell(raw: string, value: CellValue, t?: string): PersistedCell {
-	const cell: PersistedCell = { v: value };
-	if (raw.startsWith('=')) cell.f = raw;
+	const cell: PersistedCell = raw.startsWith('=')
+		? { v: value, f: raw }
+		: { v: typeof value === 'number' && String(value) !== raw ? raw : value };
 	if (t !== undefined) cell.t = t;
 	return cell;
 }

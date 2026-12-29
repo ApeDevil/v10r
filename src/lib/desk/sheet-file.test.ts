@@ -1,9 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import type { GridDocument } from './grid-document.ts';
+import type { GridChange, GridDocument } from './grid-document.ts';
 import { readSheetGrid } from './sheet-file.ts';
 import { recalculateCells, type SpreadsheetCells } from './spreadsheet-cells.ts';
 
 const file = (cells: unknown, more = {}) => ({ kind: 'desk-sheet', format: 1, cells, ...more });
+
+const cellChange = (col: number, row: number, raw: string): GridChange => ({
+	kind: 'cells',
+	edits: [{ col, row, raw }],
+});
 
 function sheet(cells: SpreadsheetCells, more = {}): GridDocument {
 	const read = readSheetGrid(file(cells, more));
@@ -28,7 +33,7 @@ describe('a sheet file', () => {
 		const columnMeta = { A: { width: 120 } };
 		const opened = sheet(CELLS, { columnMeta });
 		expect(written(opened)).toEqual(file({ ...CELLS, A10: { v: 1.5, f: '=SUM(B1:B1)' } }, { columnMeta }));
-		expect(written(opened.withCell(3, 0, 'x'))).toEqual(
+		expect(written(opened.with(cellChange(3, 0, 'x')))).toEqual(
 			file({ ...CELLS, A10: { v: 1.5, f: '=SUM(B1:B1)' }, D1: { v: 'x' } }, { columnMeta }),
 		);
 	});
@@ -52,23 +57,53 @@ describe('a sheet file', () => {
 		['1e999', '1e999'],
 		['TRUE', 'TRUE'],
 	])('stores typed %s without losing a character', (raw, v) => {
-		expect(written(sheet({}).withCell(0, 0, raw)).cells).toEqual({ A1: { v } });
+		expect(written(sheet({}).with(cellChange(0, 0, raw))).cells).toEqual({ A1: { v } });
 	});
 
 	it('stores the formula with the value the account Desk would store', () => {
-		const changed = sheet({ A1: { v: 2 }, B1: { v: 3, f: '=SUM(A1:A2)' } }).withCell(0, 1, '40');
+		const changed = sheet({ A1: { v: 2 }, B1: { v: 3, f: '=SUM(A1:A2)' } }).with(cellChange(0, 1, '40'));
 		expect(written(changed).cells).toEqual(
 			recalculateCells({ A1: { v: 2 }, B1: { v: 0, f: '=SUM(A1:A2)' }, A2: { v: 40 } }),
 		);
-		const circle = changed.withCell(0, 0, '=B1');
+		const circle = changed.with(cellChange(0, 0, '=B1'));
 		expect(written(circle).cells.B1).toEqual({ v: '#CIRC!', f: '=SUM(A1:A2)' });
-		expect(written(circle.withCell(0, 0, '2'))).toEqual(written(changed));
+		expect(written(circle.with(cellChange(0, 0, '2')))).toEqual(written(changed));
 	});
 
 	it('gives a cell its stored form back when the old text returns, and drops a cleared one', () => {
 		const opened = sheet({ A1: { v: '8', t: 'text' } });
-		expect(opened.withCell(0, 0, '9').withCell(0, 0, '8').toText()).toBe(opened.toText());
-		expect(written(opened.withCell(0, 0, '')).cells).toEqual({});
+		expect(
+			opened
+				.with(cellChange(0, 0, '9'))
+				.with(cellChange(0, 0, '8'))
+				.toText(),
+		).toBe(opened.toText());
+		expect(written(opened.with(cellChange(0, 0, ''))).cells).toEqual({});
+	});
+
+	it('moves cells, formulas and column settings with their rows and columns', () => {
+		const opened = sheet(
+			{ A1: { v: 1 }, A2: { v: '2.50' }, B3: { v: 0, f: '=SUM(A1:A2)*$A$2' } },
+			{ columnMeta: { B: { width: 120 } } },
+		);
+		const grown = opened.with({ kind: 'lines', lines: { kind: 'insert', axis: 'row', at: 1, count: 1 } });
+		expect(written(grown).cells).toEqual({ A1: { v: 1 }, A3: { v: '2.50' }, B4: { v: 8.75, f: '=SUM(A1:A3)*$A$3' } });
+		expect(grown.with({ kind: 'lines', lines: { kind: 'delete', axis: 'row', at: 1, count: 1 } }).toText()).toBe(
+			opened.toText(),
+		);
+		const wider = opened.with({ kind: 'lines', lines: { kind: 'insert', axis: 'column', at: 0, count: 2 } });
+		expect(wider.columnWidths).toEqual({ 3: 120 });
+		expect(written(wider)).toMatchObject({
+			columnMeta: { D: { width: 120 } },
+			cells: { D3: { f: '=SUM(C1:C2)*$C$2' } },
+		});
+	});
+
+	it('keeps a chosen column width beside other settings', () => {
+		const opened = sheet({}, { columnMeta: { A: { note: 'x' } } });
+		const wide = opened.with({ kind: 'width', col: 0, width: 200 });
+		expect(written(wide).columnMeta).toEqual({ A: { note: 'x', width: 200 } });
+		expect(wide.with({ kind: 'width', col: 0, width: undefined }).toText()).toBe(opened.toText());
 	});
 
 	it.each([

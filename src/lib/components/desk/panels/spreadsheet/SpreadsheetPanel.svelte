@@ -160,8 +160,8 @@ $effect(() => {
 	contextTimer = setTimeout(pushContext, 800);
 });
 
-// Clear All wipes every cell with no undo and autosaves the empty grid: the one
-// desk row where a confirm is cheaper than the mistake.
+// Clear All wipes every cell and autosaves the empty grid, and Undo ends with this page:
+// the one desk row where a confirm is cheaper than the mistake.
 let confirmClear = $state(false);
 
 const spreadsheetMenus = $derived<MenuBarMenu[]>([
@@ -190,7 +190,7 @@ $effect(() => {
 <ConfirmDialog
 	bind:open={confirmClear}
 	title="Clear every cell?"
-	description="{sheetName} keeps no history — the emptied sheet is saved as-is."
+	description="The emptied {sheetName} is saved. Undo brings the cells back only until you leave this page."
 	destructive
 	confirmLabel="Clear All"
 	onconfirm={() => {
@@ -252,7 +252,7 @@ $effect(() => {
 		{/if}
 		<SpreadsheetFormulaBar {sheet} />
 		<SpreadsheetGrid {sheet} />
-		<SpreadsheetStatusBar stats={sheet.selectionStats} />
+		<SpreadsheetStatusBar {sheet} />
 	{/if}
 </div>
 
