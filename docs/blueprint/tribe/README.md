@@ -5,8 +5,8 @@ draft: true
 # Tribe
 
 A small community around one thing in an app: a pattern, an article, a recipe. This document is
-the contract that the pieces of program #648 build on. The tables, types and input schemas exist;
-the endpoints, the interface and the behaviour of the actions do not yet.
+the contract that the pieces of program #648 build on. The tables, types, input schemas and the
+discussion exist; the interface and the other actions do not yet.
 
 | Owner of the fact | Where |
 |---|---|
@@ -14,14 +14,16 @@ the endpoints, the interface and the behaviour of the actions do not yet.
 | Shapes both sides read | `src/lib/tribe/`, one file per action |
 | Input of every endpoint | `src/lib/schemas/tribe/`, one file per action |
 | Opening, joining, erasing, seed types | `src/lib/server/tribe/` |
+| Reading, posting, membership | `src/lib/server/tribe/discussion/` |
 | Words | [naming.md](../../naming.md) |
 
 ## Seeds
 
 A tribe seed is a type and an id, nothing else. Tribe never reads the app's own tables. The app
 registers each type in `registered-seed-types.ts`: which actions are on, and how to `describe`
-seeds (title, address, author, the author's age level). Every write calls
-`registeredSeedTypes.admit(seed, action, locale)` first. It refuses an unknown type (400), an
+seeds (title, address, author, the author's age level). Every write that adds something calls
+`registeredSeedTypes.admit(seed, action, locale)` first; deleting one's own post and leaving do not,
+so a person can withdraw from a seed that is gone. It refuses an unknown type (400), an
 action that is off (403) and a seed that does not exist (404), so nobody can open a tribe about
 nothing. One seed has one tribe in all languages.
 
@@ -50,7 +52,37 @@ nothing. One seed has one tribe in all languages.
 | `PublicTribePost.body` | hidden or removed, and the reader is not its author |
 | `JoinedTribe.link` | the seed is gone, or its age level withholds it |
 
+## Discussion
+
+- The first post opens the tribe, adds its author as first member and counts itself, in one
+  transaction. Joining adds nothing to a seed without a tribe: it is refused (`tribe_not_open`).
+- A repeated `clientNonce` answers the first post again (200 instead of 201). It does not rejoin an
+  author who left, and it does not bring back a post that was deleted.
+- Posts come newest first. The cursor carries the creation time in microseconds and the id; a
+  JavaScript date would lose the microseconds and skip posts.
+- A hidden or removed post stays in the list with its status and without its words, except for its
+  author.
+- An author can edit for `TRIBE_POST_EDIT_WINDOW_MS`, while the post is visible: afterwards people
+  have answered it, or moderation has to judge what was reported.
+- Leaving keeps the person's posts, rating and vote.
+
+What one request costs at most, whatever the size of the tribe:
+
+| Request | Database | Limit |
+|---|---|---|
+| Opening | 2 statements, 21 posts | 120 a minute per client, 1,200 per instance, shared by all reads |
+| Page of posts | 1 statement, 21 posts | same |
+| Counts | 1 statement, 50 tribes; one CDN copy for everyone, 60 s | same, only past the CDN |
+| New post | 1 transaction | 5 a minute, 30 an hour per person |
+| Edit, delete, join, leave | 1 transaction or 3 statements | 20 a minute per person, together |
+
+`describe` comes on top and is the app's own cost. The read limits count in process memory, so
+reading spends nothing of the Redis allowance.
+
 ## Endpoints
+
+A seed in a query is `type` and `id`; counts repeat `id`. A refusal answers
+`{ error: { code } }` with the kind of the error as its code.
 
 Planned addresses. Each piece builds its own and declares its cost and rate limit.
 
