@@ -1,6 +1,11 @@
 import { base32 } from '@better-auth/utils/base32';
 import { createOTP } from '@better-auth/utils/otp';
 import { expect } from 'vitest';
+import {
+	assertionResponse,
+	registrationResponse,
+	type SoftwareAuthenticator,
+} from '#lib/server/test/software-authenticator.ts';
 
 export const TOTP_STEP_MS = 30_000;
 
@@ -19,18 +24,51 @@ export class AuthBrowser {
 		private readonly mailedCodes: readonly string[],
 	) {}
 
-	async post(path: string, body: unknown = {}): Promise<Response> {
+	post(path: string, body: unknown = {}): Promise<Response> {
+		return this.send(path, { method: 'POST', body: JSON.stringify(body) });
+	}
+
+	get(path: string): Promise<Response> {
+		return this.send(path, { method: 'GET' });
+	}
+
+	headers(): Headers {
 		const headers = new Headers({ 'content-type': 'application/json', origin: this.origin });
 		if (this.jar.size > 0) headers.set('cookie', [...this.jar].map(([name, value]) => `${name}=${value}`).join('; '));
-		const response = await this.handler(
-			new Request(`${this.origin}/api/auth${path}`, { method: 'POST', headers, body: JSON.stringify(body) }),
-		);
-		for (const cookie of response.headers.getSetCookie()) {
+		return headers;
+	}
+
+	keepCookies(headers: Headers): void {
+		for (const cookie of headers.getSetCookie()) {
 			const [pair] = cookie.split(';');
 			const separator = pair.indexOf('=');
 			this.jar.set(pair.slice(0, separator), pair.slice(separator + 1));
 		}
+	}
+
+	private async send(path: string, init: RequestInit): Promise<Response> {
+		const response = await this.handler(
+			new Request(`${this.origin}/api/auth${path}`, { ...init, headers: this.headers() }),
+		);
+		this.keepCookies(response.headers);
 		return response;
+	}
+
+	async addPasskey(authenticator: SoftwareAuthenticator): Promise<Response> {
+		const asked = await this.get('/passkey/generate-register-options');
+		if (!asked.ok) return asked;
+		const options = (await asked.json()) as { challenge: string; user: { id: string }; rp: { id: string } };
+		const response = registrationResponse(authenticator, options, options.rp.id, this.origin);
+		return this.post('/passkey/verify-registration', { response });
+	}
+
+	async signInWithPasskey(authenticator: SoftwareAuthenticator): Promise<Response> {
+		const options = (await (await this.get('/passkey/generate-authenticate-options')).json()) as {
+			challenge: string;
+			rpId: string;
+		};
+		const response = assertionResponse(authenticator, options.challenge, options.rpId, this.origin);
+		return this.post('/passkey/verify-authentication', { response });
 	}
 
 	async signIn(email: string): Promise<string> {

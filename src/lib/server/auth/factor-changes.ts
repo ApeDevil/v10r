@@ -25,13 +25,22 @@ export type FactorChangeAction =
 	| 'passkey.renamed'
 	| '2fa.enabled'
 	| '2fa.disabled'
-	| '2fa.backup_codes_regenerated';
+	| '2fa.backup_codes_regenerated'
+	| 'recovery_codes.created'
+	| 'recovery_code.used'
+	| 'provider.linked'
+	| 'provider.unlinked';
 
 const NOTIFY_LABELS: Partial<Record<FactorChangeAction, string>> = {
 	'passkey.added': 'A new passkey was added to your account.',
 	'passkey.removed': 'A passkey was removed from your account.',
 	'2fa.enabled': 'Two-step verification (TOTP) was enabled on your account.',
 	'2fa.disabled': 'Two-step verification (TOTP) was disabled on your account.',
+	'recovery_codes.created': 'New recovery codes were created for your account. Earlier codes no longer work.',
+	'recovery_code.used':
+		'A recovery code was used to sign in to your account. All other sessions were signed out, and the code no longer works.',
+	'provider.linked': 'A Google or GitHub account was linked to your account and can now sign in to it.',
+	'provider.unlinked': 'A Google or GitHub account was unlinked from your account.',
 };
 
 interface FactorChangeParams {

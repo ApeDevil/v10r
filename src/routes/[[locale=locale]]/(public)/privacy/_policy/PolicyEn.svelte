@@ -208,7 +208,8 @@ const recipients = [
 	<p>
 		If you create an account, your email address, a password hash (never the password itself), your sessions
 		(with IP address and browser identifier) and a log of security-relevant events (sign-in, sign-out, password change) are stored. If you sign in with
-		GitHub or Google, we receive your account identifier, name and email address from that provider. If you
+		GitHub or Google, or link such an account, we receive your account identifier, name and email address from
+		that provider. If you create recovery codes, we store only a keyed fingerprint of each unused code. If you
 		link a Discord or Telegram account for notifications, we store its identifier. Sign-in links and
 		notifications are sent through Resend. Content you create in your account stays stored until you delete it
 		or the account. Only with analytics consent (section 5) are the account and desk pages you open and the

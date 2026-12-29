@@ -153,6 +153,7 @@ No documentation drift. No stale examples. The template validates itself.
 │
 ├── /auth                            # Authentication
 │   ├── /login                       # Email entry + OAuth
+│   ├── /recovery                    # Recovery code entry
 │   └── /verify                      # OTP code entry
 │
 └── /docs                            # Static documentation
@@ -190,6 +191,7 @@ src/routes/
 ├── auth/
 │   ├── +error.svelte          # Auth-specific errors
 │   ├── login/+page.svelte
+│   ├── recovery/+page.svelte
 │   └── verify/+page.svelte
 │
 ├── (public)/
@@ -853,6 +855,10 @@ GDPR compliance routes.
 | Resend throttling | Rate limiting | Better Auth built-in |
 | Email verification | Token verification | Better Auth plugin |
 
+### /auth/recovery
+
+Signs in with a recovery code, then offers a new passkey: [account recovery](./security/account-recovery.md).
+
 ---
 
 ## PWA Routes
@@ -1030,6 +1036,7 @@ src/routes/
 │
 ├── auth/
 │   ├── login/+page.svelte
+│   ├── recovery/+page.svelte
 │   └── verify/+page.svelte
 │
 └── docs/

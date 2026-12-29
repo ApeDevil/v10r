@@ -220,8 +220,9 @@ const recipients = [
 	<p>
 		Wenn Sie ein Konto anlegen, werden Ihre E-Mail-Adresse, ein Passwort-Hash (nie das Passwort
 		selbst), Ihre Sitzungen (mit IP-Adresse und Browserkennung) und ein Protokoll sicherheitsrelevanter Ereignisse (Anmeldung,
-		Abmeldung, Passwortänderung) gespeichert. Bei Anmeldung über GitHub oder Google erhalten wir von
-		dem Anbieter Ihre Kontokennung, Ihren Namen und Ihre E-Mail-Adresse. Verknüpfen Sie für
+		Abmeldung, Passwortänderung) gespeichert. Bei Anmeldung über GitHub oder Google oder beim Verknüpfen eines
+		solchen Kontos erhalten wir von dem Anbieter Ihre Kontokennung, Ihren Namen und Ihre E-Mail-Adresse. Erstellen
+		Sie Wiederherstellungscodes, speichern wir von jedem unbenutzten Code nur einen Schlüssel-Hash. Verknüpfen Sie für
 		Benachrichtigungen ein Discord- oder Telegram-Konto, speichern wir dessen Kennung. Anmeldelinks und Benachrichtigungen
 		werden über Resend versendet. Inhalte, die Sie im Konto anlegen, bleiben gespeichert, bis Sie
 		sie oder das Konto löschen. Nur mit Einwilligung in die Analyse (Abschnitt 5) werden die

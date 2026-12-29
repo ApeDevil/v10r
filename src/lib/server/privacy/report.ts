@@ -28,13 +28,14 @@
  *   the anonymous lane onto a different legal footing entirely.
  */
 import { isIP } from 'node:net';
-import { and, count, eq, isNotNull, isNull, sql } from 'drizzle-orm';
+import { and, count, eq, isNotNull, isNull, max, sql } from 'drizzle-orm';
 import { db } from '#lib/server/db/index.ts';
 import { getPreferences } from '#lib/server/db/preferences/index.ts';
 import { conversation } from '#lib/server/db/schema/ai/conversation.ts';
 import { turn } from '#lib/server/db/schema/ai/turn.ts';
 import { userEvents } from '#lib/server/db/schema/analytics/index.ts';
 import { user } from '#lib/server/db/schema/auth/_better-auth.ts';
+import { accountRecoveryCode } from '#lib/server/db/schema/auth/account-recovery-code.ts';
 import { oauthClient, oauthConsent } from '#lib/server/db/schema/auth/oauth-provider.ts';
 import { comment } from '#lib/server/db/schema/blog/comment.ts';
 import { file as deskFile } from '#lib/server/db/schema/desk/file.ts';
@@ -47,7 +48,7 @@ import { imageAsset, imageMetadata } from '#lib/server/db/schema/showcase/image-
 import { getUserOAuthSummary, getUserProfile, getUserSessions, listPasskeyDtos } from '#lib/server/db/user/index.ts';
 import { describeFailure } from '#lib/server/errors/index.ts';
 
-export const REPORT_SCHEMA_VERSION = '2026-11-26';
+export const REPORT_SCHEMA_VERSION = '2026-12-29';
 
 /** Legal basis per domain — Art 20 portability applies only to consent/contract data. */
 export type LegalBasis = 'contract' | 'consent';
@@ -187,6 +188,7 @@ export interface PersonalDataReport {
 	}>;
 	security: Section<{
 		twoFactorEnabled: boolean;
+		recoveryCodes: { left: number; createdAt: string | null };
 		passkeys: {
 			name: string | null;
 			authenticatorLabel: string | null;
@@ -514,12 +516,20 @@ export async function collectUserData(
 		// "taken elsewhere"); TOTP secret/backupCodes never appear, even
 		// encrypted — only enrollment state and passkey display metadata.
 		settle('contract', false, async () => {
-			const [profileRow, passkeys] = await Promise.all([
+			const [profileRow, passkeys, recoveryCodes] = await Promise.all([
 				db.select({ twoFactorEnabled: user.twoFactorEnabled }).from(user).where(eq(user.id, userId)),
 				listPasskeyDtos(userId),
+				db
+					.select({ left: count(), createdAt: max(accountRecoveryCode.createdAt) })
+					.from(accountRecoveryCode)
+					.where(eq(accountRecoveryCode.userId, userId)),
 			]);
 			return {
 				twoFactorEnabled: !!profileRow[0]?.twoFactorEnabled,
+				recoveryCodes: {
+					left: recoveryCodes[0]?.left ?? 0,
+					createdAt: recoveryCodes[0]?.createdAt?.toISOString() ?? null,
+				},
 				passkeys: passkeys.map((p) => ({
 					name: p.name,
 					authenticatorLabel: p.authenticatorLabel,

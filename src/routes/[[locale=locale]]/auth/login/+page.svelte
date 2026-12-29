@@ -508,6 +508,9 @@ onMount(() => {
 		{/if}
 
 		<div class="login-footer">
+			<Button href={localizeHref('/auth/recovery')} variant="ghost" size="sm" icon="i-lucide-life-buoy">
+				{m.auth_login_lost_access()}
+			</Button>
 			<Button href={localizeHref('/')} variant="ghost" size="sm">
 				<span class="i-lucide-arrow-left text-base mr-2" aria-hidden="true"></span>
 				{m.auth_login_back_home()}
@@ -659,6 +662,8 @@ onMount(() => {
 
 	.login-footer {
 		display: flex;
+		flex-wrap: wrap;
+		gap: var(--spacing-2);
 		justify-content: center;
 		margin-top: var(--spacing-6);
 	}

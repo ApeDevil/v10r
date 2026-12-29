@@ -9704,8 +9704,8 @@
 					"text": "A return address on another site is refused."
 				},
 				{
-					"key": "link-needs-both-verified",
-					"text": "A provider account joins an existing one only when both sides verified the email address."
+					"key": "link-only-from-inside",
+					"text": "A provider account joins an existing one only from inside that account after a fresh sign-in; a matching email address is never enough."
 				},
 				{
 					"key": "tokens-encrypted",
@@ -9736,7 +9736,8 @@
 							"invariant": "return-stays-on-site"
 						},
 						{
-							"invariant": "link-needs-both-verified"
+							"invariant": "link-only-from-inside",
+							"partial": "the sign-in side: a matching address does not join"
 						},
 						{
 							"invariant": "tokens-encrypted",
@@ -9749,12 +9750,38 @@
 					"claims": [
 						{
 							"scope": "security",
-							"claim": "The callback refuses a made-up or replayed state and a different browser; a return address on another site is refused; an existing account is linked only when both sides verified the address; the provider token is stored encrypted."
+							"claim": "The callback refuses a made-up or replayed state and a different browser; a return address on another site is refused; a provider sign-in never enters an existing account by its matching address; the provider token is stored encrypted."
 						}
 					],
 					"environments": ["node", "pglite"],
 					"packages": ["better-auth"],
 					"note": "Real Better Auth instance and Postgres; provider HTTP answers are faked, so no live provider is exercised."
+				},
+				{
+					"id": "linking-from-inside",
+					"kind": "db-test",
+					"path": "src/lib/server/auth/ways-in.pglite.test.ts",
+					"tests": [
+						"linking a provider > links from the signed-in account, also with another address, records it and tells the person",
+						"linking a provider > never happens by signing in with the same address",
+						"linking a provider > refuses a provider account that belongs to somebody else",
+						"the last way in > cannot be removed, whether it is a passkey or a provider",
+						"the last way in > survives two removals at the same moment"
+					],
+					"covers": [
+						{
+							"invariant": "link-only-from-inside"
+						}
+					],
+					"claims": [
+						{
+							"scope": "security",
+							"claim": "A provider is linked only from the signed-in account, a provider account of somebody else is refused, and the last way in besides email cannot be removed, also by two removals at once."
+						}
+					],
+					"environments": ["node", "pglite"],
+					"packages": ["better-auth"],
+					"note": "Real Better Auth instance; provider HTTP answers are faked. PGlite is one connection, so the two removals never overlap inside the database."
 				}
 			],
 			"emulation_notes": [
@@ -10097,18 +10124,24 @@
 				{
 					"id": "registration-gate",
 					"kind": "db-test",
-					"path": "src/lib/server/auth/step-up-gate.pglite.test.ts",
-					"tests": ["passkey registration"],
+					"path": "src/lib/server/auth/ways-in.pglite.test.ts",
+					"tests": [
+						"adding a second passkey to an account without an authenticator app > works after a fresh passkey sign-in and is refused once that sign-in is old",
+						"adding a second passkey to an account without an authenticator app > works after a fresh provider sign-in",
+						"adding a second passkey to an account without an authenticator app > is refused after an email sign-in, so a stolen inbox gains no lasting way in",
+						"an account that has only email > may add its first way in right after signing in, and not on an old session",
+						"an account with an authenticator app > keeps the stricter rule: a fresh passkey sign-in is not enough, the second factor is"
+					],
 					"covers": [],
 					"claims": [
 						{
 							"scope": "security",
-							"claim": "Registering a further passkey without a fresh second-factor proof is refused; the first registration is not gated."
+							"claim": "Registering a passkey needs a sign-in within the last ten minutes on that session: not by email once the account has a passkey or provider, and a second factor once it has an authenticator app."
 						}
 					],
 					"environments": ["node", "pglite"],
 					"packages": ["better-auth"],
-					"note": "Reaches the registration endpoint; no authenticator ceremony is performed."
+					"note": "Real WebAuthn responses from a software authenticator; no browser is involved."
 				},
 				{
 					"id": "factor-change-notice",
@@ -10136,7 +10169,7 @@
 			"summary": "TOTP or a backup code re-verifies the signed-in user right before a sensitive action; success stamps a short-lived proof for that session only, in a shared key-value store (Redis) and in process memory, and gated actions refuse without it. Better Auth checks the factor; this is the freshness gate. The copy in memory counts too, and stands alone while the store is unavailable, so another instance asks again.",
 			"when_to_use": "Use when sensitive actions (disabling a factor, changing credentials) must require a recent second-factor verification, not just a valid session.",
 			"avoid_when": [
-				"Every user must be challenged: accounts without TOTP enrolled pass the gate, so require enrolment first",
+				"Every user must be challenged: an account without TOTP is at most asked for a fresh sign-in, so require enrolment first",
 				"A stolen copy of the session itself is the threat: the proof belongs to the session, so the copy passes too while it is fresh. Bind the proof to the one action (current password or code sent with it) instead"
 			],
 			"alternatives": [],
@@ -10190,6 +10223,10 @@
 				{
 					"path": "src/lib/server/auth/index.ts",
 					"note": "STEP_UP_REQUIRED_PATHS: the library endpoints the gate covers, the one returning the TOTP secret included"
+				},
+				{
+					"path": "src/lib/server/auth/ways-in.ts",
+					"note": "wayInChangeStanding: which proof an account must show before its ways in change"
 				},
 				{
 					"path": "src/lib/server/auth/single-use-totp.ts",
@@ -10249,7 +10286,7 @@
 					"claims": [
 						{
 							"scope": "security",
-							"claim": "For an enrolled account, reading the TOTP secret, disabling TOTP, new backup codes and passkey registration answer 403 STEP_UP_REQUIRED to a session without its own proof; a wrong code gives none, and enrolling again cannot replace the secret."
+							"claim": "For an enrolled account, reading the TOTP secret, enrolling, disabling TOTP, new backup codes, passkey registration and linking a provider answer 403 STEP_UP_REQUIRED to a session without its own proof; a wrong code gives none, and enrolling again cannot replace the secret."
 						}
 					],
 					"environments": ["node", "pglite"],

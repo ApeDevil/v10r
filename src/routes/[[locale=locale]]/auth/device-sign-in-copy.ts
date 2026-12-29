@@ -1,9 +1,6 @@
 import type { Locale } from '#lib/i18n/index.ts';
+import { type CopyMessage, resolvedCopy } from '#lib/i18n/resolved-copy.ts';
 import * as m from '#lib/paraglide/messages.js';
-
-type Message = (inputs: never, options: { locale: Locale }) => string;
-
-const PLACEHOLDERS = new Proxy({}, { get: (_, name) => `{${String(name)}}` }) as never;
 
 const REQUEST = {
 	heading: m.auth_device_request_heading,
@@ -32,7 +29,7 @@ const REQUEST = {
 	check: m.auth_device_request_check,
 	errorRate: m.auth_device_error_rate,
 	errorGeneric: m.auth_device_error_generic,
-} satisfies Record<string, Message>;
+} satisfies Record<string, CopyMessage>;
 
 const APPROVAL = {
 	title: m.auth_device_approve_title,
@@ -64,16 +61,10 @@ const APPROVAL = {
 	another: m.auth_device_approve_another,
 	errorRate: m.auth_device_error_rate,
 	errorGeneric: m.auth_device_error_generic,
-} satisfies Record<string, Message>;
+} satisfies Record<string, CopyMessage>;
 
 export type DeviceSignInRequestCopy = Record<keyof typeof REQUEST, string>;
 export type DeviceSignInApprovalCopy = Record<keyof typeof APPROVAL, string>;
 
-function resolved<K extends string>(words: Record<K, Message>, locale: Locale): Record<K, string> {
-	return Object.fromEntries(
-		Object.entries<Message>(words).map(([key, message]) => [key, message(PLACEHOLDERS, { locale })]),
-	) as Record<K, string>;
-}
-
-export const deviceSignInRequestCopy = (locale: Locale): DeviceSignInRequestCopy => resolved(REQUEST, locale);
-export const deviceSignInApprovalCopy = (locale: Locale): DeviceSignInApprovalCopy => resolved(APPROVAL, locale);
+export const deviceSignInRequestCopy = (locale: Locale): DeviceSignInRequestCopy => resolvedCopy(REQUEST, locale);
+export const deviceSignInApprovalCopy = (locale: Locale): DeviceSignInApprovalCopy => resolvedCopy(APPROVAL, locale);

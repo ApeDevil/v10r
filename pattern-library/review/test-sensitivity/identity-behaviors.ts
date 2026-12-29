@@ -5,6 +5,7 @@ const REVOCATION = 'src/lib/server/auth/revocation.ts';
 const HOOKS = 'src/hooks.server.ts';
 const TOTP = 'src/lib/server/auth/single-use-totp.ts';
 const STEP_UP = 'src/lib/server/auth/step-up.ts';
+const WAYS_IN = 'src/lib/server/auth/ways-in.ts';
 const FACTOR_CHANGES = 'src/lib/server/auth/factor-changes.ts';
 const GRANT_REQUESTS = 'src/lib/server/auth/grant-requests.ts';
 const GRANTS = 'src/lib/server/auth/grants.ts';
@@ -20,6 +21,7 @@ const AES_GCM = 'src/lib/server/security/aes-gcm.ts';
 const IP_BUCKET = 'src/lib/server/abuse/ip-bucket.ts';
 const RATE_LIMIT = 'src/lib/server/http/rate-limit.ts';
 
+const WAYS_IN_TESTS = ['src/lib/server/auth/ways-in.pglite.test.ts'];
 const FACTOR_TESTS = ['src/lib/server/auth/factor-changes.test.ts'];
 const DEVICE_TESTS = ['src/lib/server/auth/device-sign-in.pglite.test.ts'];
 const DEVICE_SESSION_TESTS = ['src/lib/server/auth/device-sign-in-session.test.ts'];
@@ -188,16 +190,17 @@ export const IDENTITY_BEHAVIORS: readonly IncorrectBehavior[] = [
 		guarantee: 'step-up-verification',
 		behavior: 'A stolen session adds a passkey and keeps access for good.',
 		file: AUTH,
-		from: "	'/passkey/verify-registration',\n]);",
-		to: ']);',
+		from: "	'/passkey/verify-registration',\n",
+		to: '',
 	},
 	{
 		id: 'stepup-passkey-owner-not-asked',
 		guarantee: 'step-up-verification',
 		behavior: 'Someone whose only factor is a passkey is never asked to prove it.',
-		file: AUTH,
-		from: 'user.twoFactorEnabled === true || (await countPasskeys(user.id)) > 0;',
-		to: 'user.twoFactorEnabled === true;',
+		file: WAYS_IN,
+		from: 'countWaysIn(await readWaysIn(userId, db)) > 0',
+		to: 'countWaysIn(await readWaysIn(userId, db)) < 0',
+		uncitedTests: WAYS_IN_TESTS,
 	},
 	{
 		id: 'factor-change-keeps-cached-sessions',

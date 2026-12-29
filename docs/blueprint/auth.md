@@ -720,14 +720,13 @@ twoFactor({
 
 `authClient` calls hit Better Auth's plugin endpoints directly, so form actions can't carry the audit/notify/revoke duties. Two global `createAuthMiddleware` hooks in `auth/index.ts` are the single un-skippable seam:
 
-**`hooks.before`** — gates step-up-sensitive operations server-side. `/two-factor/disable`, `/two-factor/generate-backup-codes`, `/two-factor/get-totp-uri` (it returns the TOTP secret) and, once a factor exists, `/passkey/verify-registration` require a fresh step-up (substitutes for the upstream password gate, which we don't have — open bug [#9248](https://github.com/better-auth/better-auth/issues/9248)).
+**`hooks.before`** — gates step-up-sensitive operations server-side. `/two-factor/disable`, `/two-factor/generate-backup-codes`, `/two-factor/get-totp-uri` (it returns the TOTP secret) passkey registration, `/two-factor/enable` and `/link-social` need a fresh proof (substitutes for the upstream password gate, which we don't have — open bug [#9248](https://github.com/better-auth/better-auth/issues/9248)).
 
 **`hooks.after`** — branches on `ctx.path` to fire factor-change side effects:
 
 | Endpoint | Side effect |
 |----------|-------------|
 | `/passkey/verify-registration` | `onFactorChanged('passkey.added')` |
-| `/passkey/delete-passkey` | `'passkey.removed'` + revoke sibling sessions |
 | `/passkey/update-passkey` | `'passkey.renamed'` (audit only) |
 | `/passkey/verify-authentication` | fire-and-forget `lastUsedAt` stamp |
 | `/two-factor/enable` | `'2fa.enabled'` |
@@ -747,6 +746,7 @@ twoFactor({
 | `stampStepUp(sessionId)` | Set Redis `stepup:session:<sessionId>` for `STEPUP_TTL` (600s). |
 | `recordAuthentication(path, sessionId, created)` | Stamp what an auth endpoint proved about that session: `stepup:` after a second factor, `signin:session:<sessionId>` when an interactive sign-in created it. |
 | `isStepUpFresh(sessionId)` | True if that session's step-up key exists. |
+| `isSessionProvenWithoutEmail(sessionId)` | True if that session was signed in by passkey, provider or recovery code, or verified a second factor, within the window. |
 | `isSessionFreshlyAuthenticated(sessionId)` | True if that session verified a second factor or was signed in interactively within the window; never passes without a proof, not even in dev. Gates admin approval of a device sign-in ([security/device-sign-in.md](./security/device-sign-in.md)). |
 | `requireStepUp(user, sessionId)` | Passes for users without TOTP; else requires a fresh stamp on this session. |
 
@@ -764,7 +764,7 @@ Remove the plugin once the installed Better Auth passes `single-use-totp.pglite.
 
 `auth/factor-changes.ts` — `onFactorChanged()` composes three legs:
 
-1. **Audit** — `recordAuditEvent` with dot-namespaced actions (`passkey.added/removed/renamed`, `2fa.enabled/disabled/backup_codes_regenerated`; `targetType: 'auth.user'`). **Must land.**
+1. **Audit** — `recordAuditEvent` with dot-namespaced actions (`passkey.added/removed/renamed`, `2fa.enabled/disabled/backup_codes_regenerated`, `recovery_codes.created`, `recovery_code.used`, `provider.linked/unlinked`; `targetType: 'auth.user'`). **Must land.**
 2. **Sibling-session revocation** — hard-deletes the user's *other* sessions (keeps the current token; mirrors the `grants.ts` pattern). Degrades with logging.
 3. **Notification email** — `factorChangeTemplate`. Degrades with logging.
 
@@ -774,10 +774,12 @@ A mail outage can never block a security event from being recorded.
 
 Route `/account/security` (a Card link from `/account`):
 
-- **Passkeys** — list / add / rename / delete, **client-call-driven + `refreshAll`**, not Superforms. Deliberate: matches the login/verify client-call precedent (the WebAuthn ceremony is a browser API call, not a form post).
+- **Passkeys** — list / add / rename, **client-call-driven + `refreshAll`**, not Superforms; removal is a form action. Deliberate: matches the login/verify client-call precedent (the WebAuthn ceremony is a browser API call, not a form post).
 - **TOTP enroll** — `enable()` → `totpURI` + backup codes shown **once** → QR via `POST /api/account/two-factor/qr` (server-rendered with the existing `qrSvg()`) → `verifyTotp` confirm → `getSession({ disableCookieCache: true })` → `refreshAll`.
 
 > **`enable()` is not idempotent** — re-calling rotates the secret until the first code is verified, then it is refused. The UI locks the button to prevent an accidental re-roll.
+
+- **Recovery codes and linked providers** — form actions; `/unlink-account` and `/passkey/delete-passkey` are disabled endpoints, because only the actions protect the last way in. Rules: [security/account-recovery.md](./security/account-recovery.md).
 
 A dismissable **enrollment nudge** (sessionStorage, shown when the user has 0 passkeys) lives on the dashboard. In-flow prompts vastly outperform settings-only adoption.
 
@@ -956,6 +958,9 @@ src/
 │   │   │   ├── grant-requests.ts # Request lifecycle
 │   │   │   ├── step-up.ts        # Redis step-up freshness gate + twoFactorVerifyLimitKey (no auth import)
 │   │   │   ├── factor-changes.ts # Audit + revoke + notify chokepoint
+│   │   │   ├── ways-in.ts        # Which proof a change needs, last way in
+│   │   │   ├── account-recovery-codes.ts # Create, find and spend recovery codes
+│   │   │   ├── account-recovery-session.ts # Session issued for a recovery code
 │   │   │   ├── public-user.ts    # publicUser() — client-safe {id,email,name,image,emailVerified}
 │   │   │   └── send-auth-email.ts # Magic-link / OTP / factor-change templates
 │   │   └── db/user/queries.ts    # listPasskeyDtos, countPasskeys
@@ -1006,6 +1011,7 @@ from `VERCEL_PROJECT_PRODUCTION_URL` (that names the shortest custom domain, the
 | OAuth providers | GitHub, Google (built-in) |
 | Passkey | First-factor sign-in credential (phishing-resistant) |
 | TOTP | Step-up factor for sensitive actions — never a login challenge |
+| Recovery code | Single-use sign-in without email |
 | Step-up gate | Redis `stepup:session:<sessionId>`, 600s freshness, bound to one session, per-instance memory copy when Redis is down |
 | Route protection | Per-route in `+page.server.ts` |
 | Session access | `event.locals` → page data (SSR-safe) |
@@ -1034,6 +1040,7 @@ This approach requires implementing sessions, cookies, magic link flows, and OAu
 - [api.md](./api.md) - Protected API endpoints
 - [pages.md](./pages.md) - Auth routes (`/auth/*`) and protected routes (`/account/*`)
 - [security/cross-device-sign-in.md](./security/cross-device-sign-in.md) - Phone passkey sign-in and QR session transfer to a second device
+- [security/account-recovery.md](./security/account-recovery.md) - Recovery codes, linked providers and the last way in
 
 ---
 

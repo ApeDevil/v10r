@@ -11,6 +11,7 @@ import type { PGlite } from '@electric-sql/pglite';
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { userEvents } from '#lib/server/db/schema/analytics/index.ts';
 import { account, session, user } from '#lib/server/db/schema/auth/_better-auth.ts';
+import { accountRecoveryCode } from '#lib/server/db/schema/auth/account-recovery-code.ts';
 
 let testClient: PGlite;
 
@@ -203,6 +204,7 @@ describe('collectUserData — report shape', () => {
 		expect(report.blogComments.data?.count).toBe(0);
 		expect(report.palettes.data?.count).toBe(0);
 		expect(report.notifications.data?.telegramLinked).toBe(false);
+		expect(report.security.data?.recoveryCodes).toEqual({ left: 0, createdAt: null });
 		expect(report.preferences.data).toBeNull(); // read-only — must NOT create a row
 	});
 
@@ -250,6 +252,23 @@ describe('collectUserData — report shape', () => {
 
 		const report = await collectUserData('usr_someone_else');
 		expect(report.behavior.data?.eventCount).toBe(0);
+	});
+});
+
+describe('recovery codes', () => {
+	it('are reported by number and date without their digests, and erased with the account', async () => {
+		await seedUser();
+		const createdAt = new Date('2026-12-01T10:00:00Z');
+		await db.insert(accountRecoveryCode).values([
+			{ codeDigest: 'digest-one', userId: USER_ID, createdAt },
+			{ codeDigest: 'digest-two', userId: USER_ID, createdAt },
+		]);
+		const report = await collectUserData(USER_ID, { currentSessionId: CURRENT_SESSION });
+		expect(report.security.data?.recoveryCodes).toEqual({ left: 2, createdAt: createdAt.toISOString() });
+		expect(JSON.stringify(report)).not.toContain('digest-one');
+
+		await deleteUserData(USER_ID);
+		expect(await db.select().from(accountRecoveryCode)).toHaveLength(0);
 	});
 });
 
