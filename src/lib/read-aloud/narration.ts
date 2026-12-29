@@ -18,6 +18,7 @@
  * overlap. The voice of each block is chosen as it is spoken, so a voice chosen while paused
  * applies on resume.
  */
+import { claimAudio } from '#lib/audio-activity.ts';
 import { showReadAloudState } from './control-state.ts';
 import { listedVoices, localVoiceFor, primaryLanguage } from './local-voice.ts';
 import { readableSegments } from './readable-text.ts';
@@ -84,6 +85,7 @@ export function createNarration(platform: SpeechPlatform): Narration {
 		synth,
 		languagesOf: (control) => segmentsOf(control).map((segment) => segment.lang),
 		preview(voice, text) {
+			claimAudio(stop);
 			hush();
 			if (voice === 'provisioned') {
 				const token = {};
@@ -148,6 +150,7 @@ export function createNarration(platform: SpeechPlatform): Narration {
 
 	/** Speak from the current block and word on, at the current speed. */
 	function speak() {
+		claimAudio(stop);
 		const block = blocks[at];
 		if (!block) return stop();
 		const voice = speakerFor(block.lang);
@@ -205,6 +208,7 @@ export function createNarration(platform: SpeechPlatform): Narration {
 		const segments = segmentsOf(control);
 		if (segments.length === 0) return;
 
+		claimAudio(stop);
 		reading = control;
 		await listedVoices(synth);
 		withProvisioned = segments.some((segment) => choosesProvisioned(segment.lang)) && (await readyProvisioned());

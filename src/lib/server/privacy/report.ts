@@ -28,7 +28,7 @@
  *   the anonymous lane onto a different legal footing entirely.
  */
 import { isIP } from 'node:net';
-import { and, count, eq, isNotNull, isNull, max, sql } from 'drizzle-orm';
+import { and, count, eq, isNotNull, isNull, max, or, sql } from 'drizzle-orm';
 import { db } from '#lib/server/db/index.ts';
 import { getPreferences } from '#lib/server/db/preferences/index.ts';
 import { conversation } from '#lib/server/db/schema/ai/conversation.ts';
@@ -45,6 +45,16 @@ import { userDiscordAccounts } from '#lib/server/db/schema/notifications/discord
 import { userTelegramAccounts } from '#lib/server/db/schema/notifications/telegram.ts';
 import { customPalettes } from '#lib/server/db/schema/personalization/custom-palettes.ts';
 import { imageAsset, imageMetadata } from '#lib/server/db/schema/showcase/image-metadata.ts';
+import {
+	tribe,
+	tribeAgeVote,
+	tribeDecision,
+	tribeFollow,
+	tribeMember,
+	tribePost,
+	tribeRating,
+	tribeReport,
+} from '#lib/server/db/schema/tribe/index.ts';
 import { getUserOAuthSummary, getUserProfile, getUserSessions, listPasskeyDtos } from '#lib/server/db/user/index.ts';
 import { describeFailure } from '#lib/server/errors/index.ts';
 
@@ -128,6 +138,25 @@ export interface PersonalDataReport {
 			editedAt: Date | null;
 		}>;
 	}>;
+	tribes: Section<{
+		memberships: Array<TribeSeedColumns & { joinedAt: Date; lastVisitedAt: Date }>;
+		posts: Array<
+			TribeSeedColumns & {
+				body: string | null;
+				status: string;
+				createdAt: Date;
+				editedAt: Date | null;
+				deletedAt: Date | null;
+			}
+		>;
+		ratings: Array<
+			TribeSeedColumns & { stars: number; critique: string | null; critiqueStatus: string; updatedAt: Date }
+		>;
+		ageVotes: Array<TribeSeedColumns & { ageLevel: number; castAt: Date }>;
+		follows: Array<TribeSeedColumns & { followedAt: Date }>;
+		reports: Array<TribeSeedColumns & { reason: string; note: string | null; status: string; createdAt: Date }>;
+		appeals: Array<TribeSeedColumns & { appeal: string | null; appealedAt: Date | null }>;
+	}>;
 	/**
 	 * Feedback sent while signed in, in full — the user's own words and the technical context
 	 * they chose to attach. The admin's triage note is an internal working note and is not
@@ -200,6 +229,11 @@ export interface PersonalDataReport {
 	}>;
 }
 
+interface TribeSeedColumns {
+	seedType: string;
+	seedId: string;
+}
+
 interface SessionEntry {
 	createdAt: string;
 	expiresAt: string;
@@ -265,6 +299,69 @@ export async function countUserContent(userId: string): Promise<UserContentCount
 	return { conversations, comments, feedback: feedbackCount, palettes };
 }
 
+async function collectTribeParticipation(userId: string) {
+	const seed = { seedType: tribe.seedType, seedId: tribe.seedId };
+	const [memberships, posts, ratings, ageVotes, follows, reports, appeals] = await Promise.all([
+		db
+			.select({ ...seed, joinedAt: tribeMember.joinedAt, lastVisitedAt: tribeMember.lastVisitedAt })
+			.from(tribeMember)
+			.innerJoin(tribe, eq(tribe.id, tribeMember.tribeId))
+			.where(eq(tribeMember.userId, userId)),
+		db
+			.select({
+				...seed,
+				body: tribePost.body,
+				status: tribePost.status,
+				createdAt: tribePost.createdAt,
+				editedAt: tribePost.editedAt,
+				deletedAt: tribePost.deletedAt,
+			})
+			.from(tribePost)
+			.innerJoin(tribe, eq(tribe.id, tribePost.tribeId))
+			.where(eq(tribePost.authorId, userId)),
+		db
+			.select({
+				...seed,
+				stars: tribeRating.stars,
+				critique: tribeRating.critique,
+				critiqueStatus: tribeRating.critiqueStatus,
+				updatedAt: tribeRating.updatedAt,
+			})
+			.from(tribeRating)
+			.innerJoin(tribe, eq(tribe.id, tribeRating.tribeId))
+			.where(eq(tribeRating.userId, userId)),
+		db
+			.select({ ...seed, ageLevel: tribeAgeVote.ageLevel, castAt: tribeAgeVote.castAt })
+			.from(tribeAgeVote)
+			.innerJoin(tribe, eq(tribe.id, tribeAgeVote.tribeId))
+			.where(eq(tribeAgeVote.userId, userId)),
+		db
+			.select({ ...seed, followedAt: tribeFollow.followedAt })
+			.from(tribeFollow)
+			.innerJoin(tribe, eq(tribe.id, tribeFollow.tribeId))
+			.where(eq(tribeFollow.userId, userId)),
+		db
+			.select({
+				...seed,
+				reason: tribeReport.reason,
+				note: tribeReport.note,
+				status: tribeReport.status,
+				createdAt: tribeReport.createdAt,
+			})
+			.from(tribeReport)
+			.innerJoin(tribe, eq(tribe.id, tribeReport.tribeId))
+			.where(eq(tribeReport.reporterId, userId)),
+		db
+			.select({ ...seed, appeal: tribeDecision.appeal, appealedAt: tribeDecision.appealedAt })
+			.from(tribeDecision)
+			.innerJoin(tribe, eq(tribe.id, tribeDecision.tribeId))
+			.leftJoin(tribePost, eq(tribePost.id, tribeDecision.postId))
+			.leftJoin(tribeRating, eq(tribeRating.id, tribeDecision.ratingId))
+			.where(and(isNotNull(tribeDecision.appeal), or(eq(tribePost.authorId, userId), eq(tribeRating.userId, userId)))),
+	]);
+	return { memberships, posts, ratings, ageVotes, follows, reports, appeals };
+}
+
 export async function collectUserData(
 	userId: string,
 	opts: { currentSessionId?: string } = {},
@@ -279,6 +376,7 @@ export async function collectUserData(
 		desk,
 		notifications,
 		blogComments,
+		tribes,
 		feedbackItems,
 		palettes,
 		images,
@@ -404,6 +502,7 @@ export async function collectUserData(
 				.orderBy(comment.createdAt);
 			return { count: items.length, items };
 		}),
+		settle('contract', true, () => collectTribeParticipation(userId)),
 		settle('consent', true, async () => {
 			const rows = await db
 				.select({
@@ -558,6 +657,7 @@ export async function collectUserData(
 		desk,
 		notifications,
 		blogComments,
+		tribes,
 		feedback: feedbackItems,
 		palettes,
 		images,

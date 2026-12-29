@@ -41,7 +41,7 @@ These are enforced in `privacy/report.ts`, not left to callers:
 
 ### Erasure is the FK cascade — plus a Neo4j sweep
 
-`deleteUserData` removes the `auth.user` row. Every user-keyed Postgres table references it `onDelete: 'cascade'` (sessions, accounts, preferences, conversations, desk, notification links, palettes, RAG documents, `analytics.user_events`), so the cascade IS the relational erasure; the references that do not cascade are listed and handled in `mutations.ts` (comments, feedback, authorship, grants). Idempotent. Anonymous analytics rows are untouched: they are keyed by a hashed `visitorId`, never by user id.
+`deleteUserData` removes the `auth.user` row. Every user-keyed Postgres table references it `onDelete: 'cascade'` (sessions, accounts, preferences, conversations, desk, notification links, palettes, RAG documents, `analytics.user_events`), so the cascade IS the relational erasure; the references that do not cascade are listed and handled in `mutations.ts` (comments, feedback, tribe contributions, authorship, grants). Idempotent. Anonymous analytics rows are untouched: they are keyed by a hashed `visitorId`, never by user id.
 
 **Neo4j has no foreign keys**, so the cascade cannot reach it. `deleteUserData` therefore also calls `deleteUserGraph(userId)` to sweep the user's per-tenant `:Chunk` and `:Entity` nodes from the RAG graph. If the graph or an object delete fails, erasure stops before the account row goes (`ErasureIncompleteError`, 503) and a retry resumes. See [../../blueprint/ai/layered-rag.md](../../blueprint/ai/layered-rag.md#graph-tenancy-neo4j).
 
