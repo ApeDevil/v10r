@@ -78,6 +78,8 @@ const readiness = (page: Page, state: string) => page.locator(`[data-testid="loc
 /** Before a workspace is open it is a button; after that it is in the Workspace menu. */
 async function makeAvailable(page: Page) {
 	const button = desk(page).getByRole('button', { name: 'Make available offline' });
+	const menu = desk(page).getByRole('button', { name: 'Workspace', exact: true });
+	await expect(button.or(menu)).toBeVisible();
 	if (await button.isVisible()) await button.click();
 	else await chooseInWorkspaceMenu(page, 'Make available offline');
 }
