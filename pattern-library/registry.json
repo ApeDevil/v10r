@@ -19305,6 +19305,10 @@
 			"specializes": null,
 			"references": [
 				{
+					"id": "portable-workspace",
+					"why": "Documents that stay in a folder of the person: this Desk's Local mode."
+				},
+				{
 					"id": "adaptive-feature-supply",
 					"why": "How panel and tool code can arrive on first use, and the measurement that keeps this Desk loading it with the page."
 				}
@@ -33831,6 +33835,1014 @@
 			],
 			"emulation_notes": [],
 			"risk": "low — an operator sees one line a minute instead of every occurrence"
+		},
+		{
+			"id": "portable-workspace",
+			"kind": "pattern",
+			"tier": "deep",
+			"title": "Portable workspace",
+			"short_title": "Own Workspace",
+			"category": "databases",
+			"summary": "People keep documents in a place they choose: a folder on their disk, one browser tab, or a service. Ordinary files with a small manifest, one storage contract behind every place, and an interface that says saved only after the storage confirmed it. Conflicts are shown, projects leave as a backup file or a compared copy, and no name, path or text goes to a server unasked.",
+			"when_to_use": "Use when people should own their documents: work without an account or connection, open the files with other programs, and take a project elsewhere.",
+			"avoid_when": [
+				"Several people edit one document live, or a server must search or check it: keep it on the server",
+				"Most visitors use phones, Firefox or Safari: there is no folder access, so all that is left is work in one tab with a download",
+				"The files are uploads that belong to your application"
+			],
+			"alternatives": [
+				{
+					"approach": "Server documents with a save queue (versioned-document-session)",
+					"prefer_when": "the server is the one place of truth and people work signed in",
+					"pattern": "versioned-document-session"
+				},
+				{
+					"approach": "Browser-owned storage (IndexedDB, the origin private file system)",
+					"prefer_when": "the data may vanish with the site's data and nobody needs to open it in another program"
+				},
+				{
+					"approach": "Upload and download of single files",
+					"prefer_when": "people bring one file, change it and leave"
+				}
+			],
+			"needs": [
+				{
+					"need": "relational-db",
+					"level": "conditional",
+					"when": "a service keeps workspaces too; a folder or a tab needs none"
+				}
+			],
+			"capabilities": [
+				"user-owned documents",
+				"local folder storage",
+				"portable project format",
+				"backup and restore",
+				"verified project copy",
+				"crash recovery of saves"
+			],
+			"keywords": [
+				"file system access api",
+				"showdirectorypicker",
+				"local-first",
+				"own folder",
+				"offline documents",
+				"backup file",
+				"data ownership",
+				"saved indicator",
+				"save conflict",
+				"another program changed the file",
+				"project manifest",
+				"move project",
+				"folder permission",
+				"no account"
+			],
+			"builds_on": [],
+			"composes": [],
+			"specializes": null,
+			"references": [
+				{
+					"id": "consented-remote-run",
+					"why": "Where work on these documents runs is a second, separate choice."
+				},
+				{
+					"id": "versioned-document-session",
+					"why": "The same conflict rule where the server owns the document."
+				},
+				{
+					"id": "object-storage-adapter",
+					"why": "One way to hold the files of a service that keeps workspaces."
+				}
+			],
+			"docs": [
+				{
+					"path": "docs/blueprint/desk/portable-workspace.md",
+					"note": "Adoption: what to take, what to tell people, limits, recovery, and what was proven where"
+				},
+				{
+					"path": "docs/blueprint/desk/README.md",
+					"note": "Local mode, the reference application"
+				},
+				{
+					"path": "docs/blueprint/desk/workspace-audit.md",
+					"note": "What an application that was not built for this sends and stores"
+				}
+			],
+			"code": [
+				{
+					"path": "src/lib/workspace/README.md",
+					"note": "The contract: format 1, promises, limits, refusal codes"
+				},
+				{
+					"path": "src/lib/workspace/storage.ts",
+					"note": "WorkspaceStorage: operations, capabilities, answers"
+				},
+				{
+					"path": "src/lib/workspace/file-storage.ts",
+					"note": "Every rule about projects, history and recovery, on any WorkspaceFiles"
+				},
+				{
+					"path": "src/lib/workspace/workspace-files.ts",
+					"note": "The few file operations to implement for a new place"
+				},
+				{
+					"path": "src/lib/workspace/identity.ts"
+				},
+				{
+					"path": "src/lib/workspace/portable-path.ts",
+					"note": "Names that work on every system"
+				},
+				{
+					"path": "src/lib/workspace/document-text.ts",
+					"note": "Text to bytes and back without a change"
+				},
+				{
+					"path": "src/lib/workspace/manifest.ts",
+					"note": "Reading a manifest as untrusted input"
+				},
+				{
+					"path": "src/lib/workspace/recovery-copy.ts"
+				},
+				{
+					"path": "src/lib/workspace/save-record.ts"
+				},
+				{
+					"path": "src/lib/workspace/save-state.ts",
+					"note": "What an interface may say about a document"
+				},
+				{
+					"path": "src/lib/workspace/folder-connection.ts",
+					"note": "Choosing, creating, opening and reconnecting a folder"
+				},
+				{
+					"path": "src/lib/workspace/folder-files.ts"
+				},
+				{
+					"path": "src/lib/workspace/folder-storage.ts"
+				},
+				{
+					"path": "src/lib/workspace/memory-storage.ts"
+				},
+				{
+					"path": "src/lib/workspace/tab-workspace.ts",
+					"note": "Where there is no folder access"
+				},
+				{
+					"path": "src/lib/workspace/managed-storage.ts",
+					"note": "The same contract on a service, with safe repeats"
+				},
+				{
+					"path": "src/lib/workspace/managed-storage.md",
+					"note": "What the service has to do; only a stand-in exists"
+				},
+				{
+					"path": "src/lib/workspace/stored-zip.ts"
+				},
+				{
+					"path": "src/lib/workspace/backup-manifest.ts"
+				},
+				{
+					"path": "src/lib/workspace/create-backup.ts"
+				},
+				{
+					"path": "src/lib/workspace/open-backup.ts",
+					"note": "Checks a backup as untrusted input, then only adds"
+				},
+				{
+					"path": "src/lib/workspace/project-transfer.ts",
+					"note": "Disclosure, consent, copy, comparison"
+				},
+				{
+					"path": "src/lib/workspace/storage-contract.fixture.ts",
+					"note": "describeWorkspaceStorage: run it against your own storage first"
+				},
+				{
+					"path": "src/lib/workspace/storage-answers.fixture.ts"
+				},
+				{
+					"path": "src/lib/components/workspace/WorkspaceSetupDialog.svelte",
+					"note": "Says what can be lost before the browser's window opens"
+				},
+				{
+					"path": "src/lib/components/workspace/WorkspaceBackupDialog.svelte"
+				},
+				{
+					"path": "src/lib/utils/well-formed-text.ts"
+				},
+				{
+					"path": "tests/workspace-consumer/field-notes.ts",
+					"note": "A command-line program that reuses the contracts without the Desk"
+				},
+				{
+					"path": "tests/workspace-consumer/disk-files.ts",
+					"note": "WorkspaceFiles on a disk, for Node"
+				},
+				{
+					"path": "scripts/workspace/folder-access/README.md",
+					"note": "What each browser allows, observed or documented"
+				},
+				{
+					"path": "scripts/workspace/scenario/README.md",
+					"note": "One run in real Chrome windows, and what was not tried"
+				}
+			],
+			"invariants": [
+				{
+					"key": "saved-means-confirmed",
+					"text": "The interface says saved only after the storage confirmed exactly this text, and never where the storage ends with the page."
+				},
+				{
+					"key": "no-silent-overwrite",
+					"text": "A save names the revision it started from. If the document is at another one, nothing changes and the person sees both texts and chooses. A folder can check only just before it writes, and says so.",
+					"combined": {
+						"evidence": ["contract-in-memory", "document-status", "desk-local-browser"],
+						"why": "The refusal, the rules of the choice, and the question a person sees."
+					}
+				},
+				{
+					"key": "interrupted-save-recoverable",
+					"text": "Where files are replaced whole, a save that is cut off leaves the old or the new document whole. It is found afterwards, and nothing is put back unasked."
+				},
+				{
+					"key": "ordinary-files",
+					"text": "Documents are ordinary files under their own names. Without the manifest every document can still be read by any program.",
+					"combined": {
+						"evidence": ["contract-outside-the-desk", "backup-round-trip"],
+						"why": "A document read from a real disk without the storage, and a backup opened by another ZIP program."
+					}
+				},
+				{
+					"key": "untrusted-files",
+					"text": "Manifests and backup files are untrusted input: read whole and checked, or refused with one code before anything is written. No path leads out of the workspace.",
+					"combined": {
+						"evidence": ["manifest-reading", "path-rules", "backup-round-trip"],
+						"why": "Between them they read both manifests, every path and a whole backup file."
+					}
+				},
+				{
+					"key": "foreign-files-untouched",
+					"text": "A file or folder the workspace did not make is never opened, changed or deleted unless the person adopts it.",
+					"combined": {
+						"evidence": ["contract-in-memory", "contract-in-folder", "folder-connecting", "contract-outside-the-desk"],
+						"why": "Foreign files inside a workspace, in a folder about to become one, and on a real disk."
+					}
+				},
+				{
+					"key": "identity-before-writing",
+					"text": "The workspace's identity is checked before writing. A moved, replaced or withdrawn folder is refused as lost, never written to.",
+					"combined": {
+						"evidence": ["contract-in-folder", "folder-connecting", "contract-outside-the-desk"],
+						"why": "When connecting, at later operations, and on a real disk."
+					}
+				},
+				{
+					"key": "copy-compared-before-switch",
+					"text": "A project is copied to another place after consent, all or nothing, and read back. Only an equal copy may be opened in place of the source, which is never changed."
+				},
+				{
+					"key": "codes-not-content",
+					"text": "Refusals carry codes, never a path, name or text. Working in a folder sends no document content or name to a server.",
+					"combined": {
+						"evidence": ["contract-in-memory", "desk-local-browser"],
+						"why": "One checks the refusals of the storage, the other the requests and the browser storage of a page that uses it."
+					}
+				},
+				{
+					"key": "one-contract-every-place",
+					"text": "Every storage passes the same suite and names what it cannot do. A missing ability is refused, never replaced by browser storage."
+				}
+			],
+			"evidence": [
+				{
+					"id": "contract-in-memory",
+					"kind": "unit-test",
+					"path": "src/lib/workspace/memory-storage.test.ts",
+					"tests": [
+						"memory keeps the workspace storage contract",
+						"memory without optional operations keeps the workspace storage contract > refuses every operation it does not list, and changes nothing",
+						"changes made by other programs"
+					],
+					"covers": [
+						{
+							"invariant": "one-contract-every-place"
+						},
+						{
+							"invariant": "no-silent-overwrite",
+							"partial": "The refusal and the unchanged document; the choice is in document-status."
+						},
+						{
+							"invariant": "foreign-files-untouched",
+							"partial": "Files that other programs put into the workspace."
+						},
+						{
+							"invariant": "codes-not-content",
+							"partial": "The storage's refusals, not what a page sends."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "contract-in-folder",
+					"kind": "unit-test",
+					"path": "src/lib/workspace/folder-storage.test.ts",
+					"tests": [
+						"a folder on a disk that ignores case keeps the workspace storage contract",
+						"a folder on a disk that respects case keeps the workspace storage contract",
+						"files that are not ours",
+						"a folder that is no longer ours to use"
+					],
+					"covers": [
+						{
+							"invariant": "one-contract-every-place"
+						},
+						{
+							"invariant": "foreign-files-untouched",
+							"partial": "On a pretend disk."
+						},
+						{
+							"invariant": "identity-before-writing",
+							"partial": "On a pretend disk; the check is a moment before the write, not one step with it."
+						}
+					],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "On Android the folder storage reports that a save is not atomic."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "contract-on-service",
+					"kind": "unit-test",
+					"path": "src/lib/workspace/managed-storage.test.ts",
+					"tests": [
+						"managed keeps the workspace storage contract > stores text unchanged",
+						"managed keeps the workspace storage contract > refuses a stale save and changes nothing",
+						"managed keeps the workspace storage contract > lets one of two simultaneous saves win and refuses the other",
+						"managed keeps the workspace storage contract > gives a new revision to every save, also when the text returns to an earlier one",
+						"managed keeps the workspace storage contract > refuses text that UTF-8 cannot carry and text over its limit",
+						"managed keeps the workspace storage contract > refuses unsafe, taken and colliding paths and used identities",
+						"managed keeps the workspace storage contract > keeps identity and content when a document moves",
+						"managed keeps the workspace storage contract > deletes only the revision the person saw",
+						"managed keeps the workspace storage contract > keeps earlier revisions, newest first",
+						"managed keeps the workspace storage contract > keeps one recovery copy per writer and leaves the document alone",
+						"managed keeps the workspace storage contract > returns assets byte for byte and never replaces one",
+						"managed keeps the workspace storage contract > measures the files of a project without changing it",
+						"managed keeps the workspace storage contract > keeps projects apart",
+						"managed keeps the workspace storage contract > places a whole project, or nothing of it",
+						"managed keeps the workspace storage contract > places a document with its earlier revisions, of which it keeps the newest",
+						"managed keeps the workspace storage contract > finds everything again after reopening",
+						"managed keeps the workspace storage contract > refuses every operation it does not list, and changes nothing",
+						"a connection that fails"
+					],
+					"covers": [
+						{
+							"invariant": "one-contract-every-place",
+							"partial": "The service does not offer checking a save afterwards or restoring a document, so those two promises are not tested there."
+						}
+					],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "A save whose answer was lost is stored and counted once when it is repeated. The service is a stand-in in memory."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "contract-outside-the-desk",
+					"kind": "unit-test",
+					"path": "src/lib/workspace/independent-consumer.test.ts",
+					"tests": [
+						"a folder used by a command-line program keeps the workspace storage contract",
+						"a program that is not the Desk"
+					],
+					"covers": [
+						{
+							"invariant": "one-contract-every-place"
+						},
+						{
+							"invariant": "ordinary-files",
+							"partial": "Read back from a real disk with Node."
+						},
+						{
+							"invariant": "foreign-files-untouched",
+							"partial": "A folder with other files is refused."
+						},
+						{
+							"invariant": "identity-before-writing",
+							"partial": "A folder that is gone is refused and not made again."
+						}
+					],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "A command-line program runs in an empty project that holds only its own files, the files this record and consented-remote-run cite, and Valibot."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "folder-interruptions",
+					"kind": "unit-test",
+					"path": "src/lib/workspace/folder-recovery.test.ts",
+					"tests": [
+						"a page that ends in the middle of a save",
+						"a disk that refuses in the middle of a save",
+						"access withdrawn during a save",
+						"another program",
+						"two tabs",
+						"a damaged document",
+						"a damaged project file"
+					],
+					"covers": [
+						{
+							"invariant": "interrupted-save-recoverable",
+							"partial": "A pretend disk that stops after every change; a killed Chrome was tried by hand on Linux, and no power loss."
+						},
+						{
+							"invariant": "no-silent-overwrite",
+							"partial": "Another program can still write in the last milliseconds before a replacement."
+						}
+					],
+					"environments": ["node"],
+					"note": "A pretend disk, ended after every single change"
+				},
+				{
+					"id": "folder-connecting",
+					"kind": "unit-test",
+					"path": "src/lib/workspace/folder-connection.test.ts",
+					"tests": ["creating in a folder made for it", "opening", "reconnecting"],
+					"covers": [
+						{
+							"invariant": "identity-before-writing",
+							"partial": "When connecting again; later operations are in contract-in-folder."
+						},
+						{
+							"invariant": "foreign-files-untouched",
+							"partial": "While a workspace is made or opened."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "document-status",
+					"kind": "unit-test",
+					"path": "src/lib/workspace/save-state.test.ts",
+					"tests": [
+						"what the person is told",
+						"one save at a time",
+						"reading the document again",
+						"settling a conflict"
+					],
+					"covers": [
+						{
+							"invariant": "saved-means-confirmed"
+						},
+						{
+							"invariant": "no-silent-overwrite",
+							"partial": "The choice between both texts; the refusal is in contract-in-memory."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "manifest-reading",
+					"kind": "unit-test",
+					"path": "src/lib/workspace/manifest.test.ts",
+					"tests": ["project manifest", "format migration"],
+					"covers": [
+						{
+							"invariant": "untrusted-files",
+							"partial": "Manifests; backup files are in backup-round-trip."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "path-rules",
+					"kind": "unit-test",
+					"path": "src/lib/workspace/portable-path.test.ts",
+					"tests": ["pathProblem"],
+					"covers": [
+						{
+							"invariant": "untrusted-files",
+							"partial": "The names alone."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "backup-round-trip",
+					"kind": "unit-test",
+					"path": "src/lib/workspace/backup.test.ts",
+					"tests": [
+						"a round trip",
+						"what a backup holds",
+						"a file that is no sound backup is refused before anything is written",
+						"restoring"
+					],
+					"covers": [
+						{
+							"invariant": "untrusted-files",
+							"partial": "Backup files; manifests are in manifest-reading."
+						},
+						{
+							"invariant": "ordinary-files",
+							"partial": "A backup unpacked by another program."
+						}
+					],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "A restore only adds: a project that is there stays, and an interrupted restore leaves nothing listed."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "tab-only",
+					"kind": "unit-test",
+					"path": "src/lib/workspace/tab-workspace.test.ts",
+					"tests": ["a workspace in one tab"],
+					"covers": [
+						{
+							"invariant": "saved-means-confirmed",
+							"partial": "A workspace in one tab."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "project-copy",
+					"kind": "unit-test",
+					"path": "src/lib/workspace/project-transfer.test.ts",
+					"tests": [
+						"a project that travels",
+						"what a person is told and agrees to",
+						"cancelling",
+						"an interruption",
+						"a conflict",
+						"a source that changes",
+						"a destination that did not keep what it took"
+					],
+					"covers": [
+						{
+							"invariant": "copy-compared-before-switch",
+							"partial": "The service is a stand-in in memory; no real one was tried."
+						}
+					],
+					"environments": ["node"],
+					"note": "Between a pretend disk and a stand-in service"
+				},
+				{
+					"id": "desk-local-browser",
+					"kind": "browser-test",
+					"path": "tests/browser/desk-local.spec.ts",
+					"covers": [
+						{
+							"invariant": "codes-not-content",
+							"partial": "Requests and browser storage of one page in Chromium, with a folder in the browser's private storage."
+						},
+						{
+							"invariant": "saved-means-confirmed",
+							"partial": "The Desk's status line."
+						},
+						{
+							"invariant": "no-silent-overwrite",
+							"partial": "The question for one document."
+						}
+					],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "The view fits a phone's width in English and German."
+						}
+					],
+					"environments": ["browser"],
+					"routes": ["/showcases/desk"]
+				},
+				{
+					"id": "setup-dialog-browser",
+					"kind": "browser-test",
+					"path": "tests/browser/workspace-setup.spec.ts",
+					"covers": [
+						{
+							"invariant": "identity-before-writing",
+							"partial": "A deleted folder is noticed after a reload."
+						}
+					],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "The dialog says what can be lost before the folder window, remembers a folder only when asked, and works with the keyboard alone. The folder window itself is pretended."
+						}
+					],
+					"environments": ["browser"]
+				},
+				{
+					"id": "backup-dialog-browser",
+					"kind": "browser-test",
+					"path": "tests/browser/workspace-backup.spec.ts",
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "A folder workspace goes into a fresh one byte for byte through a real download, and the dialog names what a backup leaves out."
+						}
+					],
+					"environments": ["browser"]
+				},
+				{
+					"id": "transfer-browser",
+					"kind": "browser-test",
+					"path": "tests/browser/project-transfer.spec.ts",
+					"covers": [
+						{
+							"invariant": "copy-compared-before-switch",
+							"partial": "A round trip and a page closed while it copies, in Chromium."
+						}
+					],
+					"environments": ["browser"]
+				},
+				{
+					"id": "showcase-showcases-desk",
+					"kind": "showcase",
+					"path": "/showcases/desk",
+					"covers": [],
+					"environments": ["browser"],
+					"note": "This device, in the bar above the Desk, opens Local mode",
+					"verifiedBy": "desk-local-browser"
+				}
+			],
+			"emulation_notes": [
+				"Run describeWorkspaceStorage against your storage before you build an interface on it; it names every promise as a test.",
+				"Test for showDirectoryPicker, never for a browser's name. Without it offer the tab workspace, and say all the time that nothing is stored.",
+				"One text must fit a closed window, a refused question and a forbidden folder, because the browser reports all three alike.",
+				"Say before the first folder window that the folder is the only copy and that backing it up is the person's job.",
+				"Read the file again after close() before you say saved. A handle is a path: another folder at the same place still reads as granted.",
+				"Text fields change line ends and hide a byte order mark. Give them autocomplete=\"off\", or Chrome writes their text into its profile.",
+				"Keep the documents out of layouts, telemetry, addresses and assistant context. Look for every lane that already copies them before you add a folder.",
+				"Proven in Chrome on Linux only. Windows, macOS, phones, Safari, power loss and synchronized folders were not tried, and no real service took part."
+			],
+			"risk": "high: the folder can be the only copy of a person's work, so a wrong saved, an unchecked overwrite or a missing backup hint loses it for good"
+		},
+		{
+			"id": "consented-remote-run",
+			"kind": "pattern",
+			"tier": "deep",
+			"title": "Consented remote run",
+			"short_title": "Consented Run",
+			"category": "admin-privacy",
+			"summary": "A person picks where a job on their documents runs. On the device it needs no account, network or allowance. On a service it is off until allowed, and every run asks first with recipient, documents, size and estimated use; exactly that is sent, once. Neither place ever stands in for the other, and an allowance that cannot be read admits nothing.",
+			"when_to_use": "Use when the same job can run on the device or on a service, and what is sent is private or uses a limited allowance.",
+			"avoid_when": [
+				"The job only exists on a server and people come for exactly that: one clear notice is enough",
+				"Nothing private is sent and the work costs nothing"
+			],
+			"alternatives": [
+				{
+					"approach": "One consent for a purpose, kept until it is taken back (consent-cookies)",
+					"prefer_when": "the same small, known data is handled again and again",
+					"pattern": "consent-cookies"
+				},
+				{
+					"approach": "Admission per caller class on the server (resource-entitlement)",
+					"prefer_when": "the question is who may spend, not whether a person's documents may leave",
+					"pattern": "resource-entitlement"
+				}
+			],
+			"needs": [
+				{
+					"need": "external-api",
+					"level": "conditional",
+					"when": "the job is offered on a service at all; the local run needs none"
+				},
+				{
+					"need": "relational-db",
+					"level": "conditional",
+					"when": "the service counts use that has to outlast its process"
+				},
+				{
+					"need": "web-worker",
+					"level": "implementation",
+					"why": "the local job runs in a worker so that cancelling ends it at once"
+				}
+			],
+			"capabilities": [
+				"execution choice",
+				"per-run consent",
+				"disclosure before sending",
+				"allowance check before sending",
+				"cancellable local job"
+			],
+			"keywords": [
+				"local or cloud",
+				"ask before sending",
+				"on-device processing",
+				"no automatic fallback",
+				"remote processing",
+				"estimated usage",
+				"consent per run",
+				"data leaves the device",
+				"allowance",
+				"hold and settle"
+			],
+			"builds_on": [],
+			"composes": [],
+			"specializes": null,
+			"references": [
+				{
+					"id": "portable-workspace",
+					"why": "Where the documents live, chosen apart from where work runs."
+				},
+				{
+					"id": "resource-entitlement",
+					"why": "What the service decides about the caller once a run arrives."
+				},
+				{
+					"id": "ai-token-budget",
+					"why": "A daily cap for one kind of metered run."
+				}
+			],
+			"docs": [
+				{
+					"path": "docs/blueprint/desk/portable-workspace.md#resources",
+					"note": "What to take, what to tell people, and how allowances are configured"
+				}
+			],
+			"code": [
+				{
+					"path": "src/lib/workspace/execution-policy.ts",
+					"note": "decideExecution: it is not told where documents are kept"
+				},
+				{
+					"path": "src/lib/workspace/remote-run.ts",
+					"note": "The only way to a service: check, ask, check again, send once"
+				},
+				{
+					"path": "src/lib/workspace/execution-preference.ts",
+					"note": "never, unless the person allowed asking"
+				},
+				{
+					"path": "src/lib/workspace/resource-policy.ts",
+					"note": "Whether a use fits; unknown is not free"
+				},
+				{
+					"path": "src/lib/workspace/resource-account.ts",
+					"note": "Setting an estimate aside, then counting the use once per request"
+				},
+				{
+					"path": "src/lib/workspace/index-project.ts",
+					"note": "A local job with limits, progress and cancelling"
+				},
+				{
+					"path": "src/lib/workspace/document-indexer.ts"
+				},
+				{
+					"path": "src/lib/workspace/document-indexer.worker.ts"
+				},
+				{
+					"path": "src/lib/workspace/document-index.ts",
+					"note": "Accepts a service's answer only for the documents that were sent"
+				},
+				{
+					"path": "src/lib/workspace/until-aborted.ts"
+				},
+				{
+					"path": "src/lib/workspace/simulated-remote.ts",
+					"note": "A service played in memory"
+				},
+				{
+					"path": "src/lib/workspace/example-service.ts",
+					"note": "Every invented figure in one place"
+				},
+				{
+					"path": "src/lib/utils/canonical-json.ts"
+				},
+				{
+					"path": "src/lib/components/workspace/WorkspaceControls.svelte",
+					"note": "The choice, the question and the use in one panel"
+				},
+				{
+					"path": "tests/workspace-consumer/field-notes.ts",
+					"note": "countWords and countWordsRemotely, in a program without the Desk"
+				}
+			],
+			"invariants": [
+				{
+					"key": "no-fallback-between-places",
+					"text": "A job runs where the person chose or not at all. A local failure never starts a remote run, and a remote failure never starts a local one."
+				},
+				{
+					"key": "remote-off-by-default",
+					"text": "No service is used until the person allows it, and any unknown stored choice counts as not allowed."
+				},
+				{
+					"key": "consent-covers-one-disclosure",
+					"text": "Every run asks. Consent covers one recipient, set of documents, size and estimate; any change asks again."
+				},
+				{
+					"key": "sent-as-disclosed",
+					"text": "What is sent is the bytes that were measured for the question, once, without names, paths or project. There is no retry by itself."
+				},
+				{
+					"key": "unknown-admits-nothing",
+					"text": "An allowance that is missing, unreadable or used up refuses before the person is asked and before anything is sent."
+				},
+				{
+					"key": "counted-once",
+					"text": "An estimate is set aside before a run and settled after it, once per request however often it arrives, and never above what was agreed."
+				},
+				{
+					"key": "examples-marked",
+					"text": "Every example figure is marked as one and shown so, never as a price or a measurement.",
+					"combined": {
+						"evidence": ["use-counting", "example-figures", "choice-browser"],
+						"why": "The mark on the figures, on every plan, and on the screen."
+					}
+				}
+			],
+			"evidence": [
+				{
+					"id": "place-decision",
+					"kind": "unit-test",
+					"path": "src/lib/workspace/execution-policy.test.ts",
+					"tests": ["running remotely", "running locally"],
+					"covers": [
+						{
+							"invariant": "no-fallback-between-places",
+							"partial": "The decision; what the panel starts is in choice-browser."
+						},
+						{
+							"invariant": "consent-covers-one-disclosure"
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "stored-choice",
+					"kind": "unit-test",
+					"path": "src/lib/workspace/execution-preference.test.ts",
+					"covers": [
+						{
+							"invariant": "remote-off-by-default"
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "remote-sending",
+					"kind": "unit-test",
+					"path": "src/lib/workspace/remote-run.test.ts",
+					"tests": ["a remote run with consent", "nothing is sent or used", "after sending"],
+					"covers": [
+						{
+							"invariant": "sent-as-disclosed"
+						},
+						{
+							"invariant": "unknown-admits-nothing"
+						},
+						{
+							"invariant": "consent-covers-one-disclosure",
+							"partial": "For the runs of one example job."
+						}
+					],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "A cancelled or failed run says whether the documents had left the device."
+						}
+					],
+					"environments": ["node"],
+					"note": "A service played in memory"
+				},
+				{
+					"id": "use-counting",
+					"kind": "unit-test",
+					"path": "src/lib/workspace/resource-account.test.ts",
+					"tests": ["counting a run once", "resets", "allowances"],
+					"covers": [
+						{
+							"invariant": "counted-once"
+						},
+						{
+							"invariant": "unknown-admits-nothing",
+							"partial": "The account's own answer."
+						},
+						{
+							"invariant": "examples-marked",
+							"partial": "The figures, not how they are shown."
+						}
+					],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "Two simultaneous runs that only fit one at a time are not both admitted, within one process."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "example-figures",
+					"kind": "unit-test",
+					"path": "src/lib/workspace/example-service.test.ts",
+					"covers": [
+						{
+							"invariant": "examples-marked",
+							"partial": "The example plans."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "fits-or-not",
+					"kind": "unit-test",
+					"path": "src/lib/workspace/resource-policy.test.ts",
+					"covers": [
+						{
+							"invariant": "unknown-admits-nothing",
+							"partial": "The calculation alone."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "local-job",
+					"kind": "unit-test",
+					"path": "src/lib/workspace/index-project.test.ts",
+					"tests": ["indexing a project", "stopping"],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "The local job makes no request, stays within its limits, names what it left out and stops at once when cancelled."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "choice-outside-the-desk",
+					"kind": "unit-test",
+					"path": "src/lib/workspace/independent-consumer.test.ts",
+					"tests": ["counting words for a program that is not the Desk"],
+					"covers": [
+						{
+							"invariant": "consent-covers-one-disclosure",
+							"partial": "It asks before each of two runs."
+						},
+						{
+							"invariant": "sent-as-disclosed",
+							"partial": "The sent text holds no file or project name."
+						},
+						{
+							"invariant": "unknown-admits-nothing",
+							"partial": "Checked without a question being asked."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "choice-browser",
+					"kind": "browser-test",
+					"path": "tests/browser/workspace-controls.spec.ts",
+					"covers": [
+						{
+							"invariant": "remote-off-by-default",
+							"partial": "The Desk's panel in Chromium."
+						},
+						{
+							"invariant": "consent-covers-one-disclosure",
+							"partial": "Two runs in the Desk's panel."
+						},
+						{
+							"invariant": "examples-marked",
+							"partial": "The Desk's panel."
+						}
+					],
+					"environments": ["browser"],
+					"routes": ["/showcases/desk"]
+				},
+				{
+					"id": "showcase-showcases-desk",
+					"kind": "showcase",
+					"path": "/showcases/desk",
+					"covers": [],
+					"environments": ["browser"],
+					"verifiedBy": "choice-browser",
+					"note": "This device, then Workspace and resources"
+				}
+			],
+			"emulation_notes": [
+				"Do not hand the decision where documents are kept: a workspace on a service does not mean that work may run there.",
+				"Check policy, connection and allowance before the question and again after it, because it may stay open for minutes.",
+				"Keep the measured byte sequence and send that one. Building the request after the question can include a later edit.",
+				"Say whether documents had left when a run is cancelled or fails; the use may already count.",
+				"Treat the answer as untrusted input.",
+				"The service has to check consent size, allowance and request identity itself. This side only keeps an honest page honest.",
+				"No real service or paid provider was tried. Replace every example figure, and keep the mark until you have."
+			],
+			"risk": "high: a missed question sends private documents away, which cannot be taken back"
 		}
 	]
 }
