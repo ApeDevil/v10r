@@ -60,9 +60,16 @@ const cookies = $derived([
 		basis: 'vom Nutzer ausdrücklich gewünscht, § 25 Abs. 2 TDDDG',
 	},
 	{
+		name: 'workspace-remote-runs',
+		purpose:
+			'Merkt sich, dass dieser Browser für Arbeiten an Dokumenten dieses Geräts einen Dienst anbieten darf und Sie jedes Mal fragt. Solange alles auf diesem Gerät bleibt, wird nichts gespeichert.',
+		duration: 'bis Sie zurückwechseln oder die Websitedaten löschen',
+		basis: 'vom Nutzer ausdrücklich gewünscht, § 25 Abs. 2 TDDDG',
+	},
+	{
 		name: 'portable-workspace',
 		purpose:
-			'Verweis auf einen Ordner Ihres Geräts, den sich dieser Browser auf Ihren Wunsch merkt: der Ordner mit seinem Namen, die Kennung des Arbeitsbereichs und das Datum. Ihre Dokumente bleiben in diesem Ordner und werden nicht an uns gesendet.',
+			'Verweis auf einen Ordner Ihres Geräts, den sich dieser Browser auf Ihren Wunsch merkt: der Ordner mit seinem Namen, die Kennung des Arbeitsbereichs, das Datum der letzten Öffnung und das Ihrer letzten vollständigen Sicherungsdatei. Ihre Dokumente bleiben in diesem Ordner und werden nicht an uns gesendet.',
 		duration: 'bis Sie „Vergessen“ wählen, sich abmelden oder die Websitedaten löschen',
 		basis: 'vom Nutzer ausdrücklich gewünscht, § 25 Abs. 2 TDDDG',
 	},

@@ -7,6 +7,12 @@ import { AUTOSAVE } from './local-document.svelte.ts';
 import { LocalWorkspaceSession } from './local-workspace-session.svelte.ts';
 import { readStructured } from './structured-reading.ts';
 
+const { backups } = vi.hoisted(() => ({ backups: new Map<string, number>() }));
+vi.mock('#lib/workspace/remembered-folders.ts', () => ({
+	rememberedFolder: async (workspace: string) => ({ backedUpAt: backups.get(workspace) }),
+	noteFolderBackup: async (workspace: string, at: number) => void backups.set(workspace, at),
+}));
+
 const PROJECT = 'Plans/Velociraptor/projects/Diary';
 
 async function started() {
@@ -422,5 +428,27 @@ describe('a table in the folder', () => {
 		document.edit(kept.value);
 		await document.save();
 		expect(disk.contents()[file]).toBe(BEFORE);
+	});
+});
+
+describe('the last backup file', () => {
+	const at = Date.UTC(2026, 11, 28);
+
+	it('is known until the workspace is left', async () => {
+		const { session } = await started();
+		expect(session.lastBackup).toBeNull();
+		session.noteBackup({ at, complete: false });
+		expect(session.lastBackup).toEqual({ at, complete: false });
+		session.disconnect();
+		expect(session.lastBackup).toBeNull();
+	});
+
+	it('comes back with a remembered folder, if it was complete', async () => {
+		const { session, connection } = await started();
+		session.noteBackup({ at, complete: true });
+		session.noteBackup({ at: at + 1, complete: false });
+		session.disconnect();
+		await session.connect(connection);
+		await vi.waitFor(() => expect(session.lastBackup).toEqual({ at, complete: true }));
 	});
 });

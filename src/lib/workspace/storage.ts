@@ -95,6 +95,19 @@ export interface ProjectContents {
 	unlisted: readonly string[];
 }
 
+export interface ProjectFileSize {
+	path: string;
+	kind: 'document' | 'asset' | 'unlisted';
+	/** Null when the file is not there. */
+	bytes: number | null;
+}
+
+export interface ProjectSizes {
+	files: readonly ProjectFileSize[];
+	/** Earlier revisions, save records, recovery copies and copies of the project's list. */
+	helperBytes: number;
+}
+
 export interface StoredDocument {
 	content: string;
 	revision: RevisionToken;
@@ -165,6 +178,8 @@ export interface WorkspaceStorage {
 
 	projects(): Promise<StorageAnswer<ProjectSummary[]>>;
 	openProject(project: ProjectId): Promise<StorageAnswer<ProjectContents>>;
+	/** The size of every file in the project's folder, also of one that is too large to read here. Reads no content. */
+	measureProject(project: ProjectId): Promise<StorageAnswer<ProjectSizes>>;
 	createProject(project: { id: ProjectId; name: string }): Promise<StorageAnswer<null>>;
 	/**
 	 * Adds a finished project. It is listed only when all of it is there; refused or cancelled, what was already written is

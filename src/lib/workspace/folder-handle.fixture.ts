@@ -34,6 +34,8 @@ export class PretendDisk {
 	changes = 0;
 	/** Reads made through `getFile`, by path. */
 	readonly opened: string[] = [];
+	/** Files whose content was read, and not only their size. */
+	readonly contentsRead: string[] = [];
 	private readonly ignoresCase: boolean;
 
 	constructor({ ignoresCase = false } = {}) {
@@ -186,7 +188,19 @@ export class PretendDisk {
 			async getFile() {
 				const { name, content, lastModified } = at();
 				disk.opened.push(current);
-				return new File([content.slice()], name, { lastModified });
+				const path = current;
+				const file = new File([content.slice()], name, { lastModified });
+				const reading =
+					<T>(read: () => T) =>
+					() => {
+						disk.contentsRead.push(path);
+						return read.call(file);
+					};
+				return Object.assign(file, {
+					arrayBuffer: reading(file.arrayBuffer),
+					text: reading(file.text),
+					stream: reading(file.stream),
+				});
 			},
 			async createWritable() {
 				at();

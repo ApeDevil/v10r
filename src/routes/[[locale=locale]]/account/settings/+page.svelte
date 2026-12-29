@@ -2,6 +2,7 @@
 import { superForm } from 'sveltekit-superforms';
 import { valibotClient } from 'sveltekit-superforms/adapters';
 import { Alert, Card, FormField } from '#lib/components/composites/index.ts';
+import { loadLocalSession } from '#lib/components/desk/local/load-local-session.ts';
 import { Cluster, Stack } from '#lib/components/layout/index.ts';
 import {
 	Avatar,
@@ -14,9 +15,13 @@ import {
 	Switch,
 	ToggleGroup,
 } from '#lib/components/primitives/index.ts';
+import { WorkspaceStatusMenu } from '#lib/components/workspace/index.ts';
+import { type DeskMode, preferDeskMode, preferredDeskMode } from '#lib/desk/desk-mode.ts';
+import { getLocale, localizeHref } from '#lib/i18n/index.ts';
 import * as m from '#lib/paraglide/messages.js';
 import { userSettingsSchema } from '#lib/schemas/app/settings.ts';
 import { getSidebar } from '#lib/state/sidebar.svelte.ts';
+import { goto } from '$app/navigation';
 import type { PageProps } from './$types';
 
 let { data }: PageProps = $props();
@@ -36,6 +41,18 @@ const {
 });
 
 const sidebar = getSidebar();
+
+let deskMode = $state<DeskMode>(preferredDeskMode());
+
+function chooseDesk(mode: DeskMode) {
+	preferDeskMode(mode);
+	deskMode = preferredDeskMode();
+}
+
+function openLocalDesk() {
+	chooseDesk('local');
+	void goto(localizeHref('/showcases/desk'));
+}
 
 let sliderValue = $state<number[]>([$form.sidebarWidth]);
 
@@ -309,6 +326,23 @@ async function handleAvatarRemove() {
 		</Stack>
 	</form>
 
+	<Card>
+		{#snippet header()}
+			<h2 class="text-fluid-lg font-semibold">{m.workspace_controls_title()}</h2>
+		{/snippet}
+
+		{#snippet children()}
+			<Stack gap="2">
+				<p class="text-fluid-sm">{m.workspace_controls_account_text()}</p>
+				<WorkspaceStatusMenu
+					loadSession={loadLocalSession}
+					locale={getLocale()}
+					preferred={{ mode: deskMode, guest: false, onchoose: chooseDesk }}
+					onopendesk={openLocalDesk}
+				/>
+			</Stack>
+		{/snippet}
+	</Card>
 </Stack>
 
 

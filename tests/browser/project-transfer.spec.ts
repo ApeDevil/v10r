@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixed-conditions.ts';
 
-/** Needs the dev server: no page offers a transfer yet. The folder is a real handle in the browser's private storage. */
+/** Needs the dev server: it runs the steps of a copy one by one. The folder is a real handle in the browser's private storage. */
 type Workbench = Awaited<
 	ReturnType<typeof import('../../src/lib/workspace/project-transfer.fixture.ts').openTransferWorkbench>
 >;

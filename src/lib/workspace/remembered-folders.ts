@@ -1,13 +1,15 @@
 import type { WorkspaceId } from './identity.ts';
 
 /**
- * The browser keeps a reference to the folder, the workspace's identity and a date. No project name, no file name and no
+ * The browser keeps a reference to the folder, the workspace's identity and two dates. No project name, no file name and no
  * text ever goes in here.
  */
 export interface RememberedFolder {
 	workspace: WorkspaceId;
 	folder: FileSystemDirectoryHandle;
 	connectedAt: number;
+	/** When the last complete backup file was handed to the browser. */
+	backedUpAt?: number;
 }
 
 const DATABASE = 'portable-workspace';
@@ -47,7 +49,21 @@ const succeeded = async (work: Promise<unknown>) => {
 
 /** False when the browser did not keep it, as in some private windows. The workspace itself is not affected. */
 export const rememberFolder = (folder: FileSystemDirectoryHandle, workspace: WorkspaceId) =>
-	succeeded(withFolders('readwrite', (all) => all.put({ workspace, folder, connectedAt: Date.now() })));
+	succeeded(
+		(async () => {
+			const known = await rememberedFolder(workspace);
+			await withFolders('readwrite', (all) => all.put({ ...known, workspace, folder, connectedAt: Date.now() }));
+		})(),
+	);
+
+/** Only for a folder the person asked this browser to remember. */
+export async function noteFolderBackup(workspace: WorkspaceId, backedUpAt: number): Promise<void> {
+	const known = await rememberedFolder(workspace);
+	if (known) await succeeded(withFolders('readwrite', (all) => all.put({ ...known, backedUpAt })));
+}
+
+export const rememberedFolder = async (workspace: WorkspaceId) =>
+	(await rememberedFolders()).find((entry) => entry.workspace === workspace);
 
 /** Changes nothing in the folder. */
 export const forgetFolder = (workspace: WorkspaceId) =>
