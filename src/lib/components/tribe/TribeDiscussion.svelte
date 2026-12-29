@@ -6,7 +6,7 @@ import type { PostControlProps } from '#lib/tribe/action-control.ts';
 import { TRIBE_POST_MAX_LENGTH } from '#lib/tribe/discussion.ts';
 import type { ActionControl } from './action-controls.ts';
 import TribePost from './TribePost.svelte';
-import type { TribeConversation } from './tribe-conversation.svelte.ts';
+import type { TribeConversation } from './tribe-conversation.state.svelte.ts';
 
 interface Props {
 	conversation: TribeConversation;

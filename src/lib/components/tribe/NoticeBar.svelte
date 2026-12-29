@@ -1,7 +1,7 @@
 <script lang="ts">
 import { localizeHref } from '#lib/i18n/index.ts';
 import * as m from '#lib/paraglide/messages.js';
-import type { TribeNotice } from './tribe-conversation.svelte.ts';
+import type { TribeNotice } from './tribe-conversation.state.svelte.ts';
 
 let { notice }: { notice: TribeNotice | null } = $props();
 

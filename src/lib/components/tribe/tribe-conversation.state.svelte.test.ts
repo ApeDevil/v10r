@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { PublicTribePost } from '#lib/tribe/discussion.ts';
 import type { TribeOpening } from '#lib/tribe/opening.ts';
-import { TribeConversation } from './tribe-conversation.svelte.ts';
+import { TribeConversation } from './tribe-conversation.state.svelte.ts';
 
 const seed = { type: 'pattern', id: 'comments' };
 

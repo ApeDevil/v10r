@@ -7,7 +7,7 @@ import type { PostControlProps } from '#lib/tribe/action-control.ts';
 import { type PublicTribePost, TRIBE_POST_EDIT_WINDOW_MS, TRIBE_POST_MAX_LENGTH } from '#lib/tribe/discussion.ts';
 import { page } from '$app/state';
 import type { ActionControl } from './action-controls.ts';
-import type { TribeConversation } from './tribe-conversation.svelte.ts';
+import type { TribeConversation } from './tribe-conversation.state.svelte.ts';
 
 interface Props {
 	post: PublicTribePost;

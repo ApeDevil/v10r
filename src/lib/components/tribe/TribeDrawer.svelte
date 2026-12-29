@@ -13,7 +13,7 @@ import { type ActionControl, loadActionControls } from './action-controls.ts';
 import NoticeBar from './NoticeBar.svelte';
 import SeedControls from './SeedControls.svelte';
 import TribeDiscussion from './TribeDiscussion.svelte';
-import { TribeConversation } from './tribe-conversation.svelte.ts';
+import { TribeConversation } from './tribe-conversation.state.svelte.ts';
 
 interface Props {
 	open: boolean;
