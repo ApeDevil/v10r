@@ -2,7 +2,7 @@ import { isDictationLanguage } from './dictation-language.ts';
 import type { TranscriptionPathId } from './transcription-path.ts';
 
 const PREFERENCE_KEY = 'v10r:voice-input';
-const PATH_IDS: readonly unknown[] = ['on-device', 'browser-service'] satisfies TranscriptionPathId[];
+const PATH_IDS: readonly unknown[] = ['on-device', 'browser-service', 'site-service'] satisfies TranscriptionPathId[];
 
 /** A path in here was chosen by the person, which for a path that sends audio away is their agreement. */
 export interface VoiceInputPreference {

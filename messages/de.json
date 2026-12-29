@@ -7013,5 +7013,14 @@
 	"tribe_age_rule": "Die Stufe steigt nur, wenn genug Mitglieder zustimmen. Stimmen neuer Konten zählen weniger, und keine Stimme senkt die Stufe, die der Autor gesetzt hat.",
 	"tribe_age_send": "Vorschlag senden",
 	"tribe_age_withdraw": "Vorschlag zurückziehen",
-	"tribe_age_failed": "Das hat nicht geklappt. Bitte versuchen Sie es erneut."
+	"tribe_age_failed": "Das hat nicht geklappt. Bitte versuchen Sie es erneut.",
+	"composites_voice_input_cloudflare_notice": "Über diese Website: Bis zu einer Minute Ihrer Stimme wird aufgenommen und über diese Website an Cloudflare, Inc. (USA) gesendet, das sie in Text umwandelt. Diese Website behält die Aufnahme nicht und Cloudflare nach eigener Angabe auch nicht. Die Zahl der Aufnahmen pro Tag ist begrenzt.",
+	"composites_voice_input_cloudflare_agree": "Zustimmen und für Cloudflare aufnehmen",
+	"composites_voice_input_cloudflare_use": "Für Cloudflare aufnehmen",
+	"composites_voice_input_cloudflare_listening": "Aufnahme läuft, höchstens eine Minute. Wenn Sie stoppen, wird Ihre Stimme an Cloudflare gesendet und der Text erscheint.",
+	"composites_voice_input_signed_out": "Sie sind nicht mehr angemeldet. Melden Sie sich für diese Umwandlung wieder an oder tippen Sie Ihre Nachricht.",
+	"composites_voice_input_too_fast": "Zu viele Aufnahmen in kurzer Zeit. Warten Sie eine Minute oder tippen Sie Ihre Nachricht.",
+	"composites_voice_input_person_limit": "Ihre Aufnahmen für heute sind aufgebraucht. Tippen Sie Ihre Nachricht oder versuchen Sie es morgen wieder.",
+	"composites_voice_input_site_limit": "Die kostenlosen Aufnahmen dieser Website sind für heute aufgebraucht. Tippen Sie Ihre Nachricht oder versuchen Sie es morgen wieder.",
+	"composites_voice_input_service_closed": "Der Dienst zur Umwandlung in Text ist gerade nicht nutzbar. Tippen Sie Ihre Nachricht oder versuchen Sie es später wieder."
 }
