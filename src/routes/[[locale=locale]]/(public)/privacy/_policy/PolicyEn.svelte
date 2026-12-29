@@ -52,6 +52,13 @@ const cookies = $derived([
 		basis: 'explicitly requested by you, § 25(2) TDDDG',
 	},
 	{
+		name: 'v10r:voice-input',
+		purpose:
+			'Voice input: the language you speak and where you chose to have your voice turned into text, including your agreement to your browser’s online service. No audio and no text is stored here.',
+		duration: 'until you withdraw the agreement, choose again or clear the site’s data',
+		basis: 'explicitly requested by you, § 25(2) TDDDG',
+	},
+	{
 		name: 'desk-mode, desk-local',
 		purpose:
 			'Desk on this device: opens it again in the same mode and with the same panel arrangement. No project name, file name or text is stored here.',
@@ -246,6 +253,20 @@ const recipients = [
 	<p class="basis">
 		Legal basis: Art. 6(1)(f) GDPR, for signed-in users Art. 6(1)(b). Storage period: the texts are removed after
 		{retention.aiTurnBodies} days, the remaining metadata is deleted after {retention.aiTurns} days.
+	</p>
+	<p>
+		Voice input: when you press the microphone in the chat, your browser asks for access to the microphone and
+		turns your speech into text. Where the browser can do that on your device, the audio stays there; it may first
+		download a language package from its maker. Otherwise, and only after you agree in the notice, your browser sends
+		the audio to its own online service, run by its maker (for example Google for Chrome, Apple for Safari), which
+		processes it under its own privacy policy and possibly in a third country. Your browser never moves from the
+		first way to the second without your agreement. This website receives no audio on either way. The text appears in
+		the message field and reaches us only when you send the message.
+	</p>
+	<p class="basis">
+		Legal basis: Art. 6(1)(f) GDPR (providing the input you requested); for the online service, your consent given in
+		the notice (Art. 6(1)(a) GDPR). You withdraw it under "Voice input settings" in the chat, with effect for the
+		future.
 	</p>
 	{#if PROVISIONING_STAGE === 'public'}
 		<p>

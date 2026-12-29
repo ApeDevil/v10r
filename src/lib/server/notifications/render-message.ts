@@ -11,7 +11,7 @@ import { NOTIFICATION_MESSAGES } from './notification-messages';
 type AnyMessageFn = (params?: Record<string, unknown>, options?: { locale?: string }) => string;
 
 export function renderNotification(messageKey: string, params: NotificationParams, locale: string): string {
-	const registry = NOTIFICATION_MESSAGES as Record<string, AnyMessageFn | undefined>;
+	const registry = NOTIFICATION_MESSAGES as unknown as Record<string, AnyMessageFn | undefined>;
 	const fn = registry[messageKey];
 	if (typeof fn !== 'function') {
 		// Unknown key — surface the key so the missing translation is visible.

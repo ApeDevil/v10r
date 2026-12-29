@@ -53,6 +53,13 @@ const cookies = $derived([
 		basis: 'vom Nutzer ausdrücklich gewünscht, § 25 Abs. 2 TDDDG',
 	},
 	{
+		name: 'v10r:voice-input',
+		purpose:
+			'Spracheingabe: die Sprache, die Sie sprechen, und wo Ihre Stimme nach Ihrer Wahl in Text umgewandelt wird, einschließlich Ihrer Zustimmung zum Online-Dienst Ihres Browsers. Weder Ton noch Text wird hier gespeichert.',
+		duration: 'bis Sie die Zustimmung widerrufen, neu wählen oder die Websitedaten löschen',
+		basis: 'vom Nutzer ausdrücklich gewünscht, § 25 Abs. 2 TDDDG',
+	},
+	{
 		name: 'desk-mode, desk-local',
 		purpose:
 			'Desk auf diesem Gerät: öffnet ihn wieder im selben Modus und mit derselben Anordnung der Panels. Projektnamen, Dateinamen und Texte werden hier nicht gespeichert.',
@@ -269,6 +276,21 @@ const recipients = [
 		Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO, bei angemeldeten Nutzern lit. b. Speicherdauer:
 		die Texte werden nach {retention.aiTurnBodies} Tagen entfernt, die übrigen Metadaten nach
 		{retention.aiTurns} Tagen gelöscht.
+	</p>
+	<p>
+		Spracheingabe: Wenn Sie im Chat auf das Mikrofon drücken, fragt Ihr Browser nach dem Zugriff auf das Mikrofon und
+		wandelt Ihre Sprache in Text um. Kann der Browser das auf Ihrem Gerät, bleibt der Ton dort; eventuell lädt er
+		zuvor ein Sprachpaket von seinem Hersteller. Andernfalls sendet Ihr Browser den Ton, und zwar nur nachdem Sie im
+		Hinweis zugestimmt haben, an seinen eigenen Online-Dienst, den sein Hersteller betreibt (zum Beispiel Google bei
+		Chrome, Apple bei Safari) und der ihn nach seiner eigenen Datenschutzerklärung und möglicherweise in einem
+		Drittland verarbeitet. Ohne Ihre Zustimmung wird nie vom ersten auf den zweiten Weg gewechselt. Diese Website
+		erhält auf keinem der beiden Wege Ton. Der Text erscheint im Nachrichtenfeld und erreicht uns erst, wenn Sie die
+		Nachricht senden.
+	</p>
+	<p class="basis">
+		Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO (Bereitstellung der von Ihnen gewünschten Eingabe); für den
+		Online-Dienst Ihre im Hinweis erteilte Einwilligung (Art. 6 Abs. 1 lit. a DSGVO). Sie widerrufen sie im Chat unter
+		„Einstellungen der Spracheingabe“ mit Wirkung für die Zukunft.
 	</p>
 	{#if PROVISIONING_STAGE === 'public'}
 		<p>
