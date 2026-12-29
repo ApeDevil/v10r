@@ -33,6 +33,7 @@ export const storageOn = (files: WorkspaceFiles, workspace: WorkspaceId) =>
 			maxAssetBytes: 10_000_000,
 			historyRevisions: 5,
 			historyBytes: 5_000_000,
+			historyApartMs: 0,
 		},
 	});
 

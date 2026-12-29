@@ -2,7 +2,7 @@
 import { trackCommand } from '#lib/analytics/telemetry.ts';
 import type { MenuBarMenu } from '#lib/components/composites/menu-bar/types.ts';
 import { registerShortcut } from '#lib/shortcuts/index.ts';
-import { collectTypeInstances, composePanelMenus } from './compose-menus';
+import { collectTypeInstances, commandName, composePanelMenus } from './compose-menus';
 import { getDeskSettings } from './desk-settings.state.svelte';
 import { collectPanelIds } from './dock.operations';
 import { getDockContext } from './dock.state.svelte';
@@ -139,7 +139,7 @@ function handleKeyDown(e: KeyboardEvent) {
 			if (item.type === 'separator') continue;
 			if (item.shortcut && item.shortcut === shortcut && !item.disabled && item.onSelect) {
 				e.preventDefault();
-				trackCommand('shortcut', `${menu.label} › ${item.label}`);
+				trackCommand('shortcut', commandName(menu, item));
 				item.onSelect();
 				return;
 			}

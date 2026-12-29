@@ -1,4 +1,5 @@
 import type { BackupLimits } from './create-backup.ts';
+import { HISTORY_APART_MS } from './folder-storage.ts';
 import { newWorkspaceId } from './identity.ts';
 import { createMemoryStorage, MemoryFiles } from './memory-storage.ts';
 import type { WorkspaceStorage } from './storage.ts';
@@ -33,6 +34,7 @@ export function createTabWorkspace(maxBytes = TAB_WORKSPACE_BYTES): TabWorkspace
 		maxDocumentBytes: 20_000_000,
 		maxAssetBytes: TAB_BACKUP_LIMITS.fileBytes,
 		historyBytes: 20_000_000,
+		historyApartMs: HISTORY_APART_MS,
 	});
 	let changes = 0;
 	let copied = 0;

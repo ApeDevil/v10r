@@ -119,7 +119,7 @@ const lab = {
 	async storageIn(name: string, turns = true) {
 		const folder = await (await pickedFolder()).getDirectoryHandle(name);
 		const found = await openWorkspaceFolder(folder);
-		const connection = found.status === 'refused' ? await createWorkspaceIn(folder) : found;
+		const connection = found.status === 'refused' ? await createWorkspaceIn(folder, 'Mine') : found;
 		if (connection.status !== 'connected') throw new Error(JSON.stringify(connection));
 		const { workspace }: { workspace: WorkspaceId } = connection;
 		return createFolderStorage(connection.folder, workspace, {}, turns ? navigator.locks : noTurns);

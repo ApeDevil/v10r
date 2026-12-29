@@ -42,6 +42,7 @@ export const showcaseDirectory = [
 	{ href: '/showcases/cycle', title: m.showcase_cycle_title, domain: 'backend' },
 	{ href: '/showcases/jobs', title: m.showcase_jobs_title, domain: 'backend' },
 	{ href: '/showcases/workers', title: m.showcase_workers_title, domain: 'backend' },
+	{ href: '/showcases/allowances', title: m.showcase_allowances_title, domain: 'backend' },
 	{ href: '/showcases/notifications', title: m.showcase_notifications_title, domain: 'backend' },
 	{ href: '/showcases/db', title: m.showcase_db_title, domain: 'data' },
 	{ href: '/showcases/analytics', title: m.showcase_analytics_title, domain: 'data' },

@@ -8,6 +8,7 @@ import { focusPanel, getDeskBus, getDockContext, getPanelMenus } from '#lib/comp
 import { readApiData } from '#lib/components/desk/read-api-data.ts';
 import { Button, Spinner } from '#lib/components/primitives/index.ts';
 import { DESK_PANELS } from '#lib/desk/panels.ts';
+import * as m from '#lib/paraglide/messages.js';
 import { dataRootNode } from './adapters';
 import type { ContextMenuCallbacks } from './context-menu-items';
 import ExplorerBreadcrumb from './ExplorerBreadcrumb.svelte';
@@ -368,12 +369,14 @@ function dataAnchor(): ExplorerNode {
 
 const explorerMenus = $derived<MenuBarMenu[]>([
 	{
-		label: 'File',
+		label: m.desk_menu_file(),
+		command: 'File',
 		items: [
 			// Every create command lands in the selected context (the folder context menu
 			// does the same); the File menu only adds the "no selection" fallback.
 			{
-				label: 'New Post',
+				label: m.desk_explorer_new_post(),
+				command: 'New Post',
 				icon: 'i-lucide-plus',
 				shortcut: 'Ctrl+N',
 				onSelect: () => {
@@ -384,14 +387,34 @@ const explorerMenus = $derived<MenuBarMenu[]>([
 					handleNewPost(selectedNode());
 				},
 			},
-			{ label: 'New Spreadsheet', icon: 'i-lucide-sheet', onSelect: () => handleNewSpreadsheet(dataAnchor()) },
-			{ label: 'New Record', icon: 'i-lucide-list-tree', onSelect: () => handleNewRecord(dataAnchor()) },
-			{ label: 'New Folder', icon: 'i-lucide-folder-plus', onSelect: () => handleNewFolder(inferSelectedAnchor()) },
+			{
+				label: m.desk_explorer_new_spreadsheet(),
+				command: 'New Spreadsheet',
+				icon: 'i-lucide-sheet',
+				onSelect: () => handleNewSpreadsheet(dataAnchor()),
+			},
+			{
+				label: m.desk_explorer_new_record(),
+				command: 'New Record',
+				icon: 'i-lucide-list-tree',
+				onSelect: () => handleNewRecord(dataAnchor()),
+			},
+			{
+				label: m.desk_explorer_new_folder(),
+				command: 'New Folder',
+				icon: 'i-lucide-folder-plus',
+				onSelect: () => handleNewFolder(inferSelectedAnchor()),
+			},
 			{ type: 'separator' },
 			{ label: 'Import Markdown...', icon: 'i-lucide-file-up', onSelect: handleImportClick },
 			{ label: 'Upload Image...', icon: 'i-lucide-upload', onSelect: handleUploadClick },
 			{ type: 'separator' },
-			{ label: 'Refresh', icon: 'i-lucide-refresh-cw', onSelect: () => data.fetchAll(explorerState) },
+			{
+				label: m.desk_menu_refresh(),
+				command: 'Refresh',
+				icon: 'i-lucide-refresh-cw',
+				onSelect: () => data.fetchAll(explorerState),
+			},
 		],
 	},
 ]);

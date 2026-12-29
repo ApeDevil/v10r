@@ -50,7 +50,7 @@ export async function everythingIn(storage: WorkspaceStorage, project: ProjectId
 
 /** A workspace in `folder` beside an example service in memory, for a browser test. */
 export async function openTransferWorkbench(folder: FileSystemDirectoryHandle) {
-	const created = await createWorkspaceIn(folder);
+	const created = await createWorkspaceIn(folder, 'Mine');
 	const connection = created.status === 'already-a-workspace' ? await openWorkspaceFolder(folder) : created;
 	if (connection.status !== 'connected') throw new Error(connection.status);
 	const { storage } = connection;

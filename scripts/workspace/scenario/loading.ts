@@ -70,19 +70,12 @@ try {
 	});
 	await step('make a record', async () => {
 		await choose(page, 'Secret diary', 'New Record');
-		await expect(row(page, 'Record.json')).toBeVisible();
+		await expect(row(page, 'Record')).toBeVisible();
 	});
 	const controls = page.getByTestId('workspace-controls');
 	await step('open the workspace controls', async () => {
-		await page.getByRole('button', { name: 'Workspace and resources' }).click();
+		await page.getByRole('button', { name: 'Workspaces and storage' }).click();
 		await expect(controls).toBeVisible();
-	});
-	await step('copy to the example service', async () => {
-		await controls.getByRole('button', { name: 'Copy a project to another place' }).click();
-		await controls.getByRole('radio', { name: 'To the example service' }).click();
-		await controls.getByRole('button', { name: 'See what will be copied' }).click();
-		await controls.getByRole('button', { name: 'Copy now' }).click();
-		await expect(controls).toContainText('Copied and compared.');
 	});
 } finally {
 	await browser.close();

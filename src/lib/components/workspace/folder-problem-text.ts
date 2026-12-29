@@ -6,6 +6,7 @@ export const FOLDER_PROBLEM_TEXT: Record<FolderProblem, () => string> = {
 	denied: m.workspace_setup_problem_denied,
 	missing: m.workspace_setup_problem_missing,
 	'not-empty': m.workspace_setup_problem_not_empty,
+	'too-many-files': m.workspace_setup_problem_too_many_files,
 	'not-a-workspace': m.workspace_setup_problem_not_a_workspace,
 	'different-workspace': m.workspace_setup_problem_different_workspace,
 	damaged: m.workspace_setup_problem_damaged,

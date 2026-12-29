@@ -4,6 +4,7 @@ import { trackCommand } from '#lib/analytics/telemetry.ts';
 import { contextMenuContentVariants, contextMenuItemVariants } from '#lib/components/composites/context-menu/index.ts';
 import type { ActivityBarItem, ActivityBarPosition } from '#lib/desk/layout.types.ts';
 import * as m from '#lib/paraglide/messages.js';
+import { shownShortcut } from '#lib/shortcuts/index.ts';
 import { useSurface } from '#lib/styles/elevation.ts';
 import { cn } from '#lib/utils/cn.ts';
 import { getDeskSettings } from './desk-settings.state.svelte';
@@ -43,13 +44,13 @@ function isTypeInLayout(panelType: string): boolean {
 // Desktop toggle semantics (close-all-of-type / add) — shared via panel-actions.
 // Recorded under the View row's name so one command aggregates across its doors.
 function handleClick(item: ActivityBarItem) {
-	trackCommand('bar', `View › Toggle ${item.label}`);
+	trackCommand('bar', `View › Toggle ${item.panelType}`);
 	togglePanelType(dock, item.panelType, item.label, item.icon);
 }
 
 /** The chord is declared on the item; the tooltip is where the bar prints it. */
 function tooltip(item: ActivityBarItem): string {
-	return item.shortcut ? `${item.label} — ${item.shortcut}` : item.label;
+	return item.shortcut ? `${item.label} — ${shownShortcut(item.shortcut)}` : item.label;
 }
 </script>
 
@@ -79,8 +80,8 @@ function tooltip(item: ActivityBarItem): string {
 					{#if dock.namedLayouts}<WorkspaceZone />{/if}
 					<button
 						class="dock-activity-btn"
-						title="{m.composites_desk_prefs_title()} — {PREFERENCES_SHORTCUT}"
-						aria-label="{m.composites_desk_prefs_title()} — {PREFERENCES_SHORTCUT}"
+						title="{m.composites_desk_prefs_title()} — {shownShortcut(PREFERENCES_SHORTCUT)}"
+						aria-label="{m.composites_desk_prefs_title()} — {shownShortcut(PREFERENCES_SHORTCUT)}"
 						onclick={() => {
 							trackCommand('bar', 'View › Desk Preferences…');
 							deskSettings.openDialog();

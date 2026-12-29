@@ -51,7 +51,7 @@ const instancesByType = $derived(
 // The drawer is the mobile projection of the activity bar and of View's toggle
 // rows; recorded under the same names so one command aggregates across doors.
 function selectType(item: ActivityBarItem) {
-	trackCommand('bar', `View › Toggle ${item.label}`);
+	trackCommand('bar', `View › Toggle ${item.panelType}`);
 	openOrCycle(dock, items, item.panelType);
 	mobile.close();
 }

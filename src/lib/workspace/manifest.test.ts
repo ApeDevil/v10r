@@ -62,7 +62,7 @@ describe('project manifest', () => {
 });
 
 it('reads a workspace manifest and refuses a project in its place', () => {
-	const manifest = { kind: 'portable-workspace' as const, format: 1 as const, id: newWorkspaceId() };
+	const manifest = { kind: 'portable-workspace' as const, format: 2 as const, id: newWorkspaceId() };
 	expect(parseWorkspaceManifest(manifestText(manifest))).toEqual({ ok: true, manifest, migratedFrom: null });
 	expect(parseWorkspaceManifest(project())).toEqual({ ok: false, problem: 'wrong-kind' });
 });

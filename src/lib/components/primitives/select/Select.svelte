@@ -71,10 +71,10 @@ const s = useSurface();
 		aria-labelledby={field && !ariaLabel ? `${field.labelId} ${valueId}` : undefined}
 		aria-describedby={field?.describedBy}
 	>
-		<span id={valueId} class={cn(!value && 'text-muted')}>
+		<span id={valueId} class={cn('min-w-0 truncate', !value && 'text-muted')}>
 			{selectedLabel || placeholder}
 		</span>
-		<span class="i-lucide-chevrons-up-down h-4 w-4 opacity-50" ></span>
+		<span class="i-lucide-chevrons-up-down h-4 w-4 shrink-0 opacity-50" ></span>
 	</SelectPrimitive.Trigger>
 
 	<SelectPrimitive.Portal>

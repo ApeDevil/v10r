@@ -18,6 +18,7 @@
 
 import type { MenuBarMenu } from '#lib/components/composites/menu-bar/types.ts';
 import type { ActivityBarItem } from '#lib/desk/layout.types.ts';
+import * as m from '#lib/paraglide/messages.js';
 
 /** Declared once; the tab context menu prints it beside its own Preferences row. */
 export const PREFERENCES_SHORTCUT = 'Ctrl+Shift+,';
@@ -37,20 +38,33 @@ export interface ViewMenuInput {
 export function buildViewMenu(input: ViewMenuInput): MenuBarMenu {
 	const toggles = input.items.filter((item) => item.shortcut);
 	return {
-		label: 'View',
+		label: m.desk_menu_view(),
+		command: 'View',
 		items: [
 			...toggles.map((item) => ({
-				label: `Toggle ${item.label}`,
+				label: m.desk_menu_toggle({ panel: item.label }),
+				command: `Toggle ${item.panelType}`,
 				icon: item.icon,
 				shortcut: item.shortcut,
 				onSelect: () => input.togglePanelType(item.panelType),
 			})),
 			{ type: 'separator' as const },
-			{ label: 'Split Right', icon: 'i-lucide-columns-2', onSelect: () => input.splitFocused('right') },
-			{ label: 'Split Down', icon: 'i-lucide-rows-2', onSelect: () => input.splitFocused('bottom') },
+			{
+				label: m.desk_menu_split_right(),
+				command: 'Split Right',
+				icon: 'i-lucide-columns-2',
+				onSelect: () => input.splitFocused('right'),
+			},
+			{
+				label: m.desk_menu_split_down(),
+				command: 'Split Down',
+				icon: 'i-lucide-rows-2',
+				onSelect: () => input.splitFocused('bottom'),
+			},
 			{ type: 'separator' as const },
 			{
-				label: 'Desk Preferences…',
+				label: m.desk_menu_preferences(),
+				command: 'Desk Preferences…',
 				icon: 'i-lucide-settings',
 				shortcut: PREFERENCES_SHORTCUT,
 				onSelect: input.openPreferences,

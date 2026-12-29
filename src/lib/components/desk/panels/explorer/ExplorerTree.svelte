@@ -1,4 +1,5 @@
 <script lang="ts">
+import * as m from '#lib/paraglide/messages.js';
 import { type ContextMenuCallbacks, treeKeyOf } from './context-menu-items';
 import type { ExplorerState } from './explorer.state.svelte';
 import type { ExplorerNode } from './node';
@@ -126,7 +127,7 @@ function handleTreeKeydown(e: KeyboardEvent) {
 	class="explorer-tree"
 	bind:this={treeEl}
 	role="tree"
-	aria-label="Content files"
+	aria-label={m.desk_explorer_files()}
 	tabindex="0"
 	onkeydown={handleTreeKeydown}
 >

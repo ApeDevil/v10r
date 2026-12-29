@@ -20,9 +20,9 @@ save) carries a random word. [`results.json`](results.json) holds the last run.
 | Stop the server, open a new tab, edit text, sheet and CSV | Works; 0 requests arrive |
 | Kill the browser during a save, start it without a connection | The old text is whole; the text of the last save is offered and comes back complete |
 | Clear the site data | Every byte in the folder unchanged; the browser no longer knows the folder |
-| Open the folder from a profile that never saw it | Everything there; opening changes no byte |
+| Open the folder from a profile that never saw it | Everything there; opening changes only the note of what was open (`.workspace/last-opened.json`) |
 | Back up, damage the copy, restore into an empty folder | The damaged file is refused; restored files are identical |
-| Copy to the example service and into a third folder | Compared equal both ways; the controls show the use as an example |
+| Copy into a third folder | Compared equal, the original unchanged |
 | Search requests, Chrome's network log and both profiles for the words | None found, as UTF-8 or UTF-16 |
 | Let one word out on purpose | Found in all three, so the search works |
 
@@ -70,8 +70,8 @@ Median of 15 in Chrome 159, the folder real and on a local disk. The service is 
 | Save 1 MB | 154 ms | 0 | 76 ms | 1 | 1,025,181 |
 
 A folder save takes longer than a plain write because it stores the save record, the earlier version and the document,
-and reads the result back. The Desk saves at most every 30 s per document, so one hour of typing costs 0 calls in a
-folder and up to 120 in a service.
+and reads the result back. The Desk saves at most every 10 s per document while a person types without a pause, so one hour
+of that costs 0 calls in a folder and would cost up to 360 in a service.
 
 ## What loads when
 
@@ -79,15 +79,14 @@ JavaScript and CSS that a step asked for first, gzip, headless, counted by [`loa
 
 | Step | Files | kB |
 |---|---:|---:|
-| Open the Desk (Demo) | 201 | 551.0 |
-| Choose "This device" | 15 | 52.1 |
-| Connect a folder, make a project | 0 | 0 |
-| Write Markdown | 2 | 1.6 |
+| Open the Desk (Demo) | 203 | 554.2 |
+| Choose "This device" | 22 | 68.3 |
+| Connect a folder, make a project | 2 | 1.4 |
+| Write Markdown | 0 | 0 |
 | Show the preview | 2 | 0.6 |
 | Make the first sheet | 9 | 30.2 |
 | Make a record after it | 0 | 0 |
-| Open the workspace controls | 9 | 41.3 |
-| Copy to the example service | 0 | 0 |
+| Open the workspace controls | 10 | 32.8 |
 
 So a visitor of the Demo pays nothing for local work, and the parts of local work come one by one.
 

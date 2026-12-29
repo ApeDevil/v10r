@@ -64,14 +64,17 @@ export function settleSave(state: DocumentSaveState, answer: StorageAnswer<Revis
 	return state.content === state.stored ? idle : { ...idle, obstacle: { kind: 'failed', refusal: answer } };
 }
 
-/** Compares a fresh read with what this editor knows. It never touches the person's unsaved text. */
+/**
+ * Compares a fresh read with what this editor knows. It never touches the person's unsaved text. A file that was only
+ * touched, as synchronizing or copying does, is at another revision with the same text and is no conflict.
+ */
 export function reconcileDocument(state: DocumentSaveState, found: StoredDocument): DocumentSaveState {
 	if (state.sending !== null) return state;
 	const adopted = { ...state, stored: found.content, revision: found.revision, obstacle: null };
 	if (state.content === found.content) return adopted;
 	if (state.obstacle?.kind === 'unconfirmed' && found.content === state.obstacle.sent) return adopted;
-	if (found.revision === state.revision) {
-		return { ...state, obstacle: state.obstacle?.kind === 'failed' ? state.obstacle : null };
+	if (found.content === state.stored) {
+		return { ...state, revision: found.revision, obstacle: state.obstacle?.kind === 'failed' ? state.obstacle : null };
 	}
 	const untouched = state.content === state.stored && state.obstacle === null;
 	return untouched ? { ...adopted, content: found.content } : { ...state, obstacle: { kind: 'conflict' } };

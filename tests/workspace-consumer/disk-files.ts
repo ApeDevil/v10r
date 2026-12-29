@@ -2,11 +2,11 @@ import { createHash, randomUUID } from 'node:crypto';
 import { type FileHandle, lstat, mkdir, open, readdir, readFile, rename, rm, rmdir, unlink } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import type { RevisionToken } from '../../src/lib/workspace/identity.ts';
-import { pathCollisionKey } from '../../src/lib/workspace/portable-path.ts';
 import type { StorageRefusalReason } from '../../src/lib/workspace/storage.ts';
 import {
 	createTurns,
 	HELPER_FOLDER_NAME,
+	revisionToken,
 	WorkspaceFileProblem,
 	type WorkspaceFiles,
 } from '../../src/lib/workspace/workspace-files.ts';
@@ -35,7 +35,7 @@ async function attempt<T>(work: () => Promise<T>): Promise<T> {
 }
 
 const tokenOf = (modified: number, content: Uint8Array) =>
-	`${modified}-${createHash('sha256').update(content).digest('hex').slice(0, 24)}` as RevisionToken;
+	revisionToken(Math.trunc(modified), createHash('sha256').update(content).digest('hex').slice(0, 24));
 
 /** The files of a workspace in a folder on this computer, through Node instead of a browser. */
 export function createDiskFiles(root: string): WorkspaceFiles {
@@ -135,16 +135,6 @@ export function createDiskFiles(root: string): WorkspaceFiles {
 				}
 			}),
 
-		respell: (path, name) =>
-			attempt(async () => {
-				const target = path.slice(0, path.lastIndexOf('/') + 1) + name;
-				if (pathCollisionKey(path) !== pathCollisionKey(target)) throw new WorkspaceFileProblem('failed');
-				const revision = await revisionOf(path);
-				if (!revision) throw new WorkspaceFileProblem('missing');
-				await rename(join(root, path), join(root, target));
-				return revision;
-			}),
-
 		remove: (path, expected) =>
 			attempt(async () => {
 				if (expected) await requireStill(path, expected);
@@ -170,10 +160,11 @@ export function createDiskFiles(root: string): WorkspaceFiles {
 			attempt(async () => {
 				const below = async (path: string): Promise<string[]> => {
 					const entries = await readdir(join(root, path), { withFileTypes: true });
+					const pathOf = (name: string) => (path ? `${path}/${name}` : name);
 					const nested = entries
-						.filter((entry) => entry.isDirectory() && entry.name !== HELPER_FOLDER_NAME)
-						.map((entry) => below(`${path}/${entry.name}`));
-					const files = entries.filter((entry) => entry.isFile()).map((entry) => `${path}/${entry.name}`);
+						.filter((entry) => entry.isDirectory() && !entry.name.startsWith('.'))
+						.map((entry) => below(pathOf(entry.name)));
+					const files = entries.filter((entry) => entry.isFile()).map((entry) => pathOf(entry.name));
 					return [...files, ...(await Promise.all(nested)).flat()];
 				};
 				return (await find(folder))?.isDirectory() ? below(folder) : [];

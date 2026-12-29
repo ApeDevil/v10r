@@ -13,9 +13,11 @@ import type { TabWorkspace } from '#lib/workspace/tab-workspace.ts';
 interface Props {
 	tab: TabWorkspace;
 	onsave: () => void;
+	/** The notice may be made smaller, because it was read. */
+	onread?: () => void;
 }
 
-let { tab, onsave }: Props = $props();
+let { tab, onsave, onread }: Props = $props();
 
 const subscribe = $derived(createSubscriber((changed) => tab.watch(changed)));
 const hasUncopiedChanges = $derived.by(() => {
@@ -28,6 +30,7 @@ const hasUncopiedChanges = $derived.by(() => {
 	<p>{m.workspace_backup_tab_text()}</p>
 	<p class="state">{hasUncopiedChanges ? m.workspace_backup_tab_changed() : m.workspace_backup_tab_copied()}</p>
 	<Button size="sm" variant="outline" onclick={onsave}>{m.workspace_backup_save()}</Button>
+	{#if onread}<Button size="sm" onclick={onread}>{m.workspace_local_tab_understood()}</Button>{/if}
 </Alert>
 
 <style>

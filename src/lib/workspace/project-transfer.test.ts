@@ -39,16 +39,18 @@ type Place = TransferDestination & { storage: WorkspaceStorage };
 async function inFolder() {
 	const disk = new PretendDisk();
 	disk.put('Mine');
-	const connection = await createWorkspaceIn(disk.folder('Mine'));
+	const connection = await createWorkspaceIn(disk.folder('Mine'), 'Mine');
 	if (connection.status !== 'connected') throw new Error(connection.status);
-	const { folder, workspace, storage } = connection;
+	const { folder, workspace } = connection;
+	const reopened = () => createFolderStorage(folder, workspace, { historyApartMs: 0 });
+	const storage = reopened();
 	const at = (reached: WorkspaceStorage): Place => ({
 		kind: 'device',
 		name: 'Mine',
 		storage: reached,
 		allowances: async () => UNKNOWN_DISK_SPACE,
 	});
-	return { disk, storage, place: at(storage), reopened: () => at(createFolderStorage(folder, workspace)) };
+	return { disk, storage, place: at(storage), reopened: () => at(reopened()) };
 }
 
 type Interference = (call: ManagedCall, sent: number) => 'offline' | 'answer-lost' | undefined;
