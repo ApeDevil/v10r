@@ -435,6 +435,17 @@ For *translation* vocabulary (en/de/ru term lock, voice per locale) see
 | Where payment attempts, provider events and credits persist | **payment store** (`PaymentStore`, `createSqlPaymentStore`): PGlite in tests, the isolated sandbox Postgres (`PAYMENTS_SANDBOX_DATABASE_URL`, `openStripeSandboxStore`) on a sandbox deployment, never the production database | `payment repository`, `ledger` |
 | The one deployment and the one database the Stripe Sandbox surface accepts | **approved deployment** (the Vercel custom environment named by `PAYMENTS_SANDBOX_DEPLOYMENT`, served at `PAYMENTS_SANDBOX_ORIGIN`; anything else is a **sandbox absence**, `StripeSandboxAbsence`, answered 404) and **sandbox database** (`SandboxDatabase`, identified by its `NeonDatabaseIdentity`: endpoint, database, role; checked live by `verifySandboxDatabase`) | `staging`, `test environment`, `allowed host` |
 | The public teaching page that steps a fictional €10 contribution through visitor, browser, server, hosted checkout and database in the browser | **payment walkthrough** (`/showcases/payment-walkthrough`, `paymentWalkthrough`, i18n `showcase_payment_*`); one path through it is a **scenario** (`success` · `decline` · `cancel` · `retry` · `duplicate`), its state is **simulated** (`SimulatedPaymentState`), never a payment store | `payment demo`, `payment simulator` (the retired PAY-03 surface), `sandbox` (Stripe's isolated test account) |
+| A community around one thing in an app | a **tribe** (`tribe.tribe`, `#lib/tribe/`); an app may show its own label | `community`, `group`, `circle`, `forum` |
+| What a tribe is about | a **tribe seed** (`TribeSeed`, `seed_type` + `seed_id`): a type and an id, always qualified in a type name; not the retrieval `seed` (`docsSeed`) and not seeding a database | `subject`, `topic`, `target` (what a report is about) |
+| A kind of thing an app allows tribes about | a **seed type** (`SeedType`, `registered-seed-types.ts`), which **admits** a seed for an action | `entity type`, `resource type` |
+| What a tribe offers | a **tribe action** (`TRIBE_ACTIONS`): `discussion`, `rating`, `age`, `reporting`, `follow` | `feature`, `module`, `reaction` |
+| Someone who takes part in a tribe | a **member** (`tribe.member`); they **join** and leave | `subscriber`, `participant` |
+| What a member writes in the discussion | a **tribe post** (`tribe.post`); a blog **comment** stays a comment, a blog post stays `post` in `blog` | `message`, `reply`, `comment` |
+| The words that go with a member's stars | a **critique** (`tribe.rating.critique`) | `review` |
+| The youngest age something suits | an **age level** (`AGE_LEVELS`): the author's, the **community age level**, and the **effective** one, the higher of both; members cast an **age vote** | `age rating` in code, `badge`, `child-safe` |
+| What hides, restores or settles something reported, and why | a **tribe decision** (`tribe.decision`); its author may **appeal** | `verdict`, `strike`, `sanction` |
+| Getting a notice when a tribe has news | tribe **follow** (`tribe.follow`); not the turn inspector's `follow` | `subscribe`, `watch` |
+| Everything one tribe shows when it is opened | a **tribe opening** (`TribeOpening`) | `snapshot`, `bootstrap` |
 
 Two of these deserve their reasoning spelled out, because the losing name looked fine:
 

@@ -76,6 +76,12 @@ export const softReferences: Record<string, SoftReference> = {
 		note: 'mcp → an ai.mcp_peer row; a2a → a configured delegation peer (code/config). The operation keeps the id after a peer is revoked.',
 	},
 
+	'tribe.tribe.seed_id': {
+		kind: 'discriminated',
+		by: 'seed_type',
+		note: 'The thing a tribe formed around, owned by the app that registered the seed type. Dangling = the seed is gone; its tribe shows no link.',
+	},
+
 	'personalization.custom_palettes.base_palette_id': { kind: 'catalog', note: 'A built-in palette key (P0–P7).' },
 	'personalization.user_preferences.palette_id': { kind: 'catalog', note: 'Style randomizer: a built-in palette key.' },
 	'personalization.user_preferences.typography_id': {
