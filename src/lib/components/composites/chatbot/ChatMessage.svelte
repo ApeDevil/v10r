@@ -39,6 +39,8 @@ interface Props {
 	inspectHref?: string | null;
 	/** The view each `render_surface` part shows (`surfaceViewsOf` over the whole thread). */
 	surfaceViews?: ReadonlyMap<string, SurfaceView | null>;
+	/** This message's turn is still running: its last words are not here yet. */
+	unfinished?: boolean;
 	/** A Button was pressed on one of this message's surfaces — an event, never an approval. */
 	onsurfaceaction?: (action: GenerativeSurfaceAction, renderId: string) => void;
 }
@@ -51,8 +53,12 @@ let {
 	turnError,
 	inspectHref = null,
 	surfaceViews,
+	unfinished = false,
 	onsurfaceaction,
 }: Props = $props();
+
+const uid = $props.id();
+let AnswerReading: typeof import('./AnswerReading.svelte').default | undefined = $state();
 
 const surfaceLabels = $derived(localizedGenerativeSurfaceLabels());
 
@@ -89,8 +95,22 @@ function getTextContent(part: MessagePart): string {
 }
 
 function isStreaming(part: MessagePart): boolean {
-	return 'state' in part && (part as TextPart).state === 'streaming';
+	return unfinished && 'state' in part && (part as TextPart).state === 'streaming';
 }
+
+const proseId = (index: number) => `${uid}-prose-${index}`;
+const proseIds = $derived(displayParts.flatMap((part, index) => (getTextContent(part) ? [proseId(index)] : [])));
+const canBeRead = $derived(!isUser && !unfinished && proseIds.length > 0);
+
+$effect(() => {
+	if (!canBeRead || AnswerReading) return;
+	import('./AnswerReading.svelte').then(
+		(module) => {
+			AnswerReading = module.default;
+		},
+		() => {},
+	);
+});
 
 /**
  * An assistant frame exists from the stream's first `start` on and stays after a pre-text
@@ -127,7 +147,7 @@ function turnErrorCopy(error: TurnError): string {
 	</div>
 
 	<div class="chat-message-body flex max-w-[80%] flex-col gap-1">
-		{#each displayParts as part}
+		{#each displayParts as part, index}
 			{#if part.type === 'text'}
 				{@const text = getTextContent(part)}
 				{#if text}
@@ -140,7 +160,7 @@ function turnErrorCopy(error: TurnError): string {
 						{#if isUser}
 							<p class="whitespace-pre-wrap">{text}</p>
 						{:else}
-							<div class="chat-prose"><StreamedMarkdown {text} streaming={isStreaming(part)} /></div>
+							<div class="chat-prose" id={proseId(index)}><StreamedMarkdown {text} streaming={isStreaming(part)} /></div>
 						{/if}
 					</div>
 				{/if}
@@ -167,6 +187,12 @@ function turnErrorCopy(error: TurnError): string {
 				<ToolCallStatus label={toolLabel(toolName)} phase={toolPartFailed(part) ? 'error' : (TOOL_PHASE[part.state] ?? 'running')} output={part.output} />
 			{/if}
 		{/each}
+
+		{#if canBeRead && AnswerReading}
+			<AnswerReading target={proseIds} />
+		{:else if canBeRead}
+			<div class="answer-reading-room"></div>
+		{/if}
 
 		{#if turnError}
 			<!-- The turn failed after its first words: the text above is what arrived. -->
@@ -214,6 +240,10 @@ function turnErrorCopy(error: TurnError): string {
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-md, 8px);
 		padding: 0.75rem;
+	}
+
+	.answer-reading-room {
+		height: 2rem;
 	}
 
 	.chat-avatar-assistant {
