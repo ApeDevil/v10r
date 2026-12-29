@@ -238,7 +238,7 @@ Route areas under `src/routes/[[locale=locale]]/` and the parallel `src/routes/a
 | `db/` | 135 | Drizzle client + schema + all read/write query files |
 | `ai/` | 35 | Provider registry, orchestrator, tools, errors, budget |
 | `retrieval/` | 18 | Three-tier retrieval pipeline (tiers/, ingest/) |
-| `notifications/` | 20 | Send, stream (SSE), route, outbox, channel providers |
+| `notifications/` | 21 | Send, stream (SSE), route, outbox, channel providers |
 | `blog/` | 16 | Posts, comments, tags, assets, feed |
 | `jobs/` | 25 | Runner, scheduler, delivery-scheduler (both muted in dev), 20 registered jobs with a `cadence` |
 | `store/` | 12 | R2 object storage — uploads, presigned URLs, per-namespace budgets |

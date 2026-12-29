@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import messages from '../../../../messages/en.json';
 import { escapeHtml } from './channels/email';
+import { NOTIFICATION_MESSAGES } from './notification-messages';
 import { type DigestItem, messageOf, renderDigest, renderNotification } from './render-message';
 
 const item = (messageKey: string): DigestItem => ({ messageKey, messageParams: {} });
@@ -7,6 +9,11 @@ const item = (messageKey: string): DigestItem => ({ messageKey, messageParams: {
 describe('renderNotification', () => {
 	it('renders in the requested locale', () => {
 		expect(renderNotification('notif_mention', {}, 'de')).not.toBe(renderNotification('notif_mention', {}, 'en'));
+	});
+
+	it('knows every notification message', () => {
+		const written = Object.keys(messages).filter((key) => key.startsWith('notif_'));
+		expect(Object.keys(NOTIFICATION_MESSAGES).sort()).toEqual(written.sort());
 	});
 
 	it('surfaces an unknown key rather than rendering empty', () => {

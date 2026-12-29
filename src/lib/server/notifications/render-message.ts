@@ -4,14 +4,14 @@
  * narrowed with a runtime check + sensible fallback.
  */
 
-import * as m from '#lib/paraglide/messages.js';
 import type { NotificationParams } from '#lib/server/db/schema/notifications/notifications.ts';
 import type { NotificationType } from '#lib/types/db-enums.ts';
+import { NOTIFICATION_MESSAGES } from './notification-messages';
 
 type AnyMessageFn = (params?: Record<string, unknown>, options?: { locale?: string }) => string;
 
 export function renderNotification(messageKey: string, params: NotificationParams, locale: string): string {
-	const registry = m as unknown as Record<string, AnyMessageFn | undefined>;
+	const registry = NOTIFICATION_MESSAGES as Record<string, AnyMessageFn | undefined>;
 	const fn = registry[messageKey];
 	if (typeof fn !== 'function') {
 		// Unknown key — surface the key so the missing translation is visible.
