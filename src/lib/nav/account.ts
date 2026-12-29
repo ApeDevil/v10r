@@ -12,6 +12,7 @@ import type { SectionTab } from './types';
 export const accountSections: SectionTab[] = [
 	{ label: m.nav_overview, href: '/account/overview', icon: 'i-lucide-layout-dashboard' },
 	{ label: m.nav_my_data, href: '/account/data', icon: 'i-lucide-scan-eye' },
+	{ label: m.nav_my_tribes, href: '/account/tribes', icon: 'i-lucide-users' },
 	{ label: m.nav_settings, href: '/account/settings', icon: 'i-lucide-settings' },
 	{ label: m.nav_security, href: '/account/security', icon: 'i-lucide-shield-check' },
 	{ label: m.nav_connections, href: '/account/connections', icon: 'i-lucide-plug' },
