@@ -106,7 +106,7 @@ real stream, and the approve → receipt → revert round trip.
 and OpenAI connected under Admin → AI → Models, once per provider (set it as the default
 there, or pick it in the chat's provider menu):
 
-1. **Chatbot turn.** Open Vely (the chatbot) on any public page and ask *"Where does v10r keep
+1. **Chatbot turn.** Open Velo (the chatbot) on any public page and ask *"Where does v10r keep
    the approval gate?"* Expect a streamed answer with citation chips, one bubble, no error
    frame. Open *Inspect this turn* (or `/showcases/ai/chatbot#orchestration` signed in): at least one `search_*` tool execution with a duration, one model-call
    row per step, each with its own input/output tokens, and the turn's total equal to their sum.

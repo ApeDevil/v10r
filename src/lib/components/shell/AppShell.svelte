@@ -98,7 +98,7 @@ $effect(() => {
 
 // If this tab had a live thread before a reload, surface the minimized indicator
 // (AI-SDK-free; signed-in only — an anonymous visitor must not adopt a stale pointer).
-// Then honor a one-shot reopen intent from the sign-in round-trip: reopen Vely even if
+// Then honor a one-shot reopen intent from the sign-in round-trip: reopen Velo even if
 // auth was abandoned — the panel just shows the gate again, which is honest continuity.
 onMount(() => {
 	if (session?.user?.id) {

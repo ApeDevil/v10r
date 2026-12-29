@@ -32,7 +32,7 @@ describe('projectTurnTraceToGenAiSpans', () => {
 		for (const span of spans) {
 			expect(span.attributes['gen_ai.conversation.id']).toBe(trace.conversationId);
 			expect(span.attributes).not.toHaveProperty('gen_ai.agent.id');
-			if (span.operation !== 'chat') expect(span.attributes['gen_ai.agent.name']).toBe('Vely');
+			if (span.operation !== 'chat') expect(span.attributes['gen_ai.agent.name']).toBe('Velo');
 		}
 		expect(spans[0].attributes['v10r.surface']).toBe('chatbot');
 		const anonymous = projectTurnTraceToGenAiSpans({ ...trace, conversationId: null });

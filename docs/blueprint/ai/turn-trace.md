@@ -262,8 +262,8 @@ calls, plan and receipts are not, and the provenance strip says so. The deskbot 
 two: the plan halt (proposed through `desk_propose_plan`, then approved and run — receipts and
 all) and the sentinel denial (a gated tool refused before anyone was asked; the proposal is
 still pending). `live`: the viewer's own turn, fetched by id — from the picker, from "Inspect
-your latest Vely turn" on the chatbot page (its ids ride on the streamed snapshot), or from
-the **"Inspect this turn"** link every finished answer carries in Vely and in the desk's chat
+your latest Velo turn" on the chatbot page (its ids ride on the streamed snapshot), or from
+the **"Inspect this turn"** link every finished answer carries in Velo and in the desk's chat
 panel (`?conversation=…&turn=…#orchestration`; the owner-guarded routes decide what the ids
 may show).
 

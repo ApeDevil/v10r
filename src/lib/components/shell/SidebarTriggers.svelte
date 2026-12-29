@@ -1,6 +1,6 @@
 <script lang="ts">
 /**
- * Quick access triggers for command palette + Vely (AI assistant).
+ * Quick access triggers for command palette + Velo (AI assistant).
  * Persistent buttons that transition between rail (icon-only) and expanded (fake input) modes.
  * Icons stay mounted across expand/collapse to prevent DOM swap jank.
  */
@@ -32,10 +32,10 @@ $effect(() => {
 	cmdKey = shownShortcut(cmdKey);
 });
 
-// Vely trigger doubles as the restore affordance for a minimized/active conversation.
+// Velo trigger doubles as the restore affordance for a minimized/active conversation.
 const chatActive = $derived(chatbotConversation.phase !== 'closed');
-const velyLabel = $derived(
-	chatActive ? m.shell_vely_resume() : isExpanded ? m.shell_vely_ask() : `${m.shell_vely_ask()} (${cmdKey}J)`,
+const veloLabel = $derived(
+	chatActive ? m.shell_velo_resume() : isExpanded ? m.shell_velo_ask() : `${m.shell_velo_ask()} (${cmdKey}J)`,
 );
 </script>
 
@@ -54,16 +54,16 @@ const velyLabel = $derived(
 	<SidebarAction
 		expanded={isExpanded}
 		look="field"
-		label={velyLabel}
-		text={chatActive ? m.shell_vely_resume() : `${m.shell_vely_ask()}…`}
+		label={veloLabel}
+		text={chatActive ? m.shell_velo_resume() : `${m.shell_velo_ask()}…`}
 		onclick={() => chatbotConversation.open()}
 	>
 		{#snippet iconSnippet()}
 			<span class="relative flex shrink-0">
 				<span class="i-lucide-bot text-icon-md" aria-hidden="true"></span>
 				{#if chatActive}
-					<span class={cn('vely-dot', chatbotConversation.answerReady && 'vely-dot-ready')} aria-hidden="true">
-						{#if chatbotConversation.answerReady}<span class="vely-ping"></span>{/if}
+					<span class={cn('velo-dot', chatbotConversation.answerReady && 'velo-dot-ready')} aria-hidden="true">
+						{#if chatbotConversation.answerReady}<span class="velo-ping"></span>{/if}
 					</span>
 				{/if}
 			</span>
@@ -85,10 +85,10 @@ const velyLabel = $derived(
 		}
 	}
 
-	/* Active-conversation indicator on the Vely trigger. Non-color encoding: an active
+	/* Active-conversation indicator on the Velo trigger. Non-color encoding: an active
 	 * thread is an 8px dot; an unseen reply is a larger 10px dot with a ping halo —
 	 * size + motion, not hue alone. */
-	.vely-dot {
+	.velo-dot {
 		position: absolute;
 		top: -3px;
 		right: -3px;
@@ -99,20 +99,20 @@ const velyLabel = $derived(
 		box-shadow: 0 0 0 2px var(--color-bg);
 	}
 
-	.vely-dot-ready {
+	.velo-dot-ready {
 		width: 10px;
 		height: 10px;
 	}
 
-	.vely-ping {
+	.velo-ping {
 		position: absolute;
 		inset: 0;
 		border-radius: 9999px;
 		background-color: var(--color-primary);
-		animation: vely-ping 1.4s cubic-bezier(0, 0, 0.2, 1) infinite;
+		animation: velo-ping 1.4s cubic-bezier(0, 0, 0.2, 1) infinite;
 	}
 
-	@keyframes vely-ping {
+	@keyframes velo-ping {
 		75%,
 		100% {
 			transform: scale(2.2);
@@ -121,7 +121,7 @@ const velyLabel = $derived(
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		.vely-ping {
+		.velo-ping {
 			animation: none;
 		}
 	}

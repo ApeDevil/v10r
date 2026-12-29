@@ -5,7 +5,7 @@
  * the expanded "fake input" of the search and assistant triggers.
  *
  * The one place the sidebar's action button is defined (component-first exception
- * `specialized`): Search, Vely, Theme and Shuffle all render through it, so the rail keeps one
+ * `specialized`): Search, Velo, Theme and Shuffle all render through it, so the rail keeps one
  * look and one focus, disabled and tooltip contract. Icons stay mounted across expand/collapse to
  * prevent DOM swap jank.
  */

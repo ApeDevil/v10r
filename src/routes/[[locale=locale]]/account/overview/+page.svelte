@@ -25,10 +25,10 @@ const things = $derived([
 const offers = $derived(
 	[
 		{
-			id: 'vely',
+			id: 'velo',
 			show: data.counts.conversations === 0,
-			body: m.account_overview_offer_vely(),
-			action: m.account_overview_offer_vely_action(),
+			body: m.account_overview_offer_velo(),
+			action: m.account_overview_offer_velo_action(),
 			icon: 'i-lucide-bot',
 			href: null,
 		},
