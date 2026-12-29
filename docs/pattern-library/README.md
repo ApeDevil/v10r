@@ -2,7 +2,7 @@
 
 > Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
-One page per pattern record — 198 patterns (105 deep cards / 93 index rows) across 29 categories. Each page points to the docs that explain the pattern, the code that implements it, and the showcase that proves it; **bold** entries are deep-tier cards with invariants and emulation notes.
+One page per pattern record — 200 patterns (107 deep cards / 93 index rows) across 29 categories. Each page points to the docs that explain the pattern, the code that implements it, and the showcase that proves it; **bold** entries are deep-tier cards with invariants and emulation notes.
 
 This README is the GitHub navigation hub; in-app, this directory is the Pattern Library docs section — the catalog lives at `/docs/pattern-library` and every page below at `/docs/pattern-library/<id>`.
 
@@ -95,6 +95,7 @@ This README is the GitHub navigation hub; in-app, this directory is the Pattern 
 - [Polyglot freshness](./polyglot-freshness.md)
 - [Object storage adapter](./object-storage-adapter.md)
 - [Temporal data modeling](./temporal-data-modeling.md)
+- [**Portable workspace**](./portable-workspace.md)
 
 ### Database Operations
 
@@ -131,6 +132,7 @@ This README is the GitHub navigation hub; in-app, this directory is the Pattern 
 - [Cross-device debug pairing](./debug-pairing.md)
 - [Audit log](./audit-log.md)
 - [**Encryption key ring**](./encryption-key-ring.md)
+- [**Consented remote run**](./consented-remote-run.md)
 
 ### AI
 

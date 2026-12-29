@@ -4,7 +4,7 @@ description: "v10r reference patterns for Integrity in SvelteKit + TypeScript ap
 license: MIT
 metadata:
   source: "v10r pattern-library registry"
-  registry-digest: "fa8ec7da75352992"
+  registry-digest: "79875883bd849df6"
   generated: "true"
 ---
 

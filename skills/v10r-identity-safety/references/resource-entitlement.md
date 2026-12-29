@@ -85,6 +85,7 @@ _What each check covers and its current result (generated ledger)._
 - [Resource-Adaptive Architecture](resource-adaptive-architecture.md)
 - [Data Meaning Efficiency](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/data-meaning-efficiency.md)
 - [Cost-Efficient Design](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/cost-efficient-design.md)
+- [Consented remote run](consented-remote-run.md)
 
 
 ---

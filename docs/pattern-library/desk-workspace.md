@@ -94,6 +94,7 @@ _What each check covers and its current result (generated ledger)._
 
 **References (context only, never a step)**
 
+- [Portable workspace](/docs/pattern-library/portable-workspace) — Documents that stay in a folder of the person: this Desk's Local mode.
 - [Adaptive feature supply](/docs/pattern-library/adaptive-feature-supply) — How panel and tool code can arrive on first use, and the measurement that keeps this Desk loading it with the page.
 
 **Applies (principles to review the work against)**
