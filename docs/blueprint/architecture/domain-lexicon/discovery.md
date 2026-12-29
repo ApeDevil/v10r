@@ -2,7 +2,7 @@
 
 LE-3 (#100) made pattern search (`pattern-library/search.ts`) and the planner's discovery
 (`pattern-library/planner.ts`) read the resolver ([resolver.md](./resolver.md)) instead of the Slice 4.1
-phrase groups. There is still one scorer: the stdio MCP, the hosted MCP and Vely's
+phrase groups. There is still one scorer: the stdio MCP, the hosted MCP and Velo's
 `search_pattern_library` all call it, and no second retrieval path exists. Canonical-id lookup,
 assembly, the graph and the selection rules are unchanged.
 
@@ -35,7 +35,7 @@ let a request about bots on a sign-up form adopt the auth forms (fresh-2 G24).
 
 - It changes which records are found and how a hit explains itself: `Scored.viaSynonym` carries the
   word said, the record phrase matched, the concept (`kind:id`) and the label's kind and language;
-  planner candidates keep `synonyms` ("said → matched"), and Vely's rows add `match.lexicon` when one
+  planner candidates keep `synonyms` ("said → matched"), and Velo's rows add `match.lexicon` when one
   applied.
 - Only a stand-in label may complete a name or a declared capability in the planner (`phraseFit`); a
   contextual label never does.

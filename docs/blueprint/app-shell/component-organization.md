@@ -124,8 +124,8 @@ src/lib/components/shell/
 ├── SidebarFab.svelte         # Mobile nav trigger — slot-token positioned (--fab-*), open-only (scrim dismisses)
 ├── SidebarLogo.svelte        # Logo in sidebar header
 ├── SidebarNav.svelte         # Navigation container
-├── SidebarTriggers.svelte    # Quick Search + Vely trigger (state-aware: open-or-restore)
-├── VelyMinimizedBubble.svelte # Mobile floating restore bubble for a minimized chat
+├── SidebarTriggers.svelte    # Quick Search + Velo trigger (state-aware: open-or-restore)
+├── VeloMinimizedBubble.svelte # Mobile floating restore bubble for a minimized chat
 ├── NavItem.svelte            # Single nav item (compound)
 ├── NavLink.svelte            # Single nav link
 ├── NavFlyout.svelte          # Desktop hover flyout submenu

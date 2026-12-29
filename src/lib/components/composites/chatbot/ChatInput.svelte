@@ -43,7 +43,7 @@ function handleKeydown(e: KeyboardEvent) {
 
 <!--
 	The AI Act Art. 50(1) disclosure lives HERE, on the shared input, rather than
-	in each chat surface. Two surfaces render a chat — the Vely dock
+	in each chat surface. Two surfaces render a chat — the Velo dock
 	(Chatbot.svelte) and the desk panel (ChatPanel.svelte) — and both build their
 	UI from these primitives, so a disclosure added to Chatbot.svelte alone would
 	silently miss the other. Anchoring it to the input means any future chat

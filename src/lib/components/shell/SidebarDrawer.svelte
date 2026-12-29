@@ -70,7 +70,7 @@ afterNavigate(({ shallow }) => {
 });
 
 // Yield to a FOREIGN layer that opens above us (desk drawers/sheets, the command
-// palette, the Vely sheet — all register on the same layerStack) — one scrim at a
+// palette, the Velo sheet — all register on the same layerStack) — one scrim at a
 // time, with zero import edges between shell and dock. `ownsTop`, not `top !==
 // 'sidebar-drawer'`: our own UserMenu is a layer too, and a blanket check closed
 // the drawer — unmounting the menu with it — the instant it was tapped. No
@@ -82,7 +82,7 @@ $effect(() => {
 	}
 });
 
-// Focus hand-off: the control that opened the foreign layer (Search, Vely)
+// Focus hand-off: the control that opened the foreign layer (Search, Velo)
 // lived in this drawer and left with it, so that layer's own focus return lands on nothing.
 // When the last layer closes, focus comes home to the menu button the drawer belongs to,
 // unless the closing layer already put it somewhere real.

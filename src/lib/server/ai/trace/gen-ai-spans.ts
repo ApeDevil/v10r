@@ -61,7 +61,7 @@ const PROVIDER_NAMES: Record<string, string> = {
 };
 
 const AGENT_NAMES: Record<TurnTrace['surface'], string> = {
-	chatbot: 'Vely',
+	chatbot: 'Velo',
 	deskbot: 'Workspace operator',
 };
 

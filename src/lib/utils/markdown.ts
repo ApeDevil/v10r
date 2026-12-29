@@ -96,7 +96,7 @@ function buildOptions(untrusted: boolean): sanitizeHtml.IOptions {
 		disallowedTagsMode: 'discard',
 		transformTags: {
 			// External links open in a new tab with noopener+noreferrer (anti-tabnabbing).
-			// Internal/relative links (e.g. Vely's own `/docs/...` references) stay in the
+			// Internal/relative links (e.g. Velo's own `/docs/...` references) stay in the
 			// same tab so SvelteKit client-routes them — and the chatbot can minimize as the
 			// destination page takes over. Only absolute http(s) URLs are treated as external.
 			a: (_tagName, attribs) => {

@@ -129,7 +129,7 @@ describe('what a client may advertise', () => {
 		expect(safeParse(DeskRequestSchema, { messages: [message], clientActions: ['run_script'] }).success).toBe(false);
 	});
 
-	it('the chatbot route carries none into a turn — Vely reads, it never acts', () => {
+	it('the chatbot route carries none into a turn — Velo reads, it never acts', () => {
 		const parsed = safeParse(ChatbotRequestSchema, { messages: [message], clientActions: ['desk_open_file'] });
 		expect(parsed.success).toBe(true);
 		expect(parsed.success && 'clientActions' in parsed.output).toBe(false);

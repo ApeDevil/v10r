@@ -41,7 +41,7 @@ function traceFor(conversationId: string, messageId: string, overrides: Partial<
 		timings: { preStreamMs: 12 },
 		awareness: { locale: 'en', authCeiling: 'user', page: null },
 		activations: [{ id: 'project-docs', active: true }],
-		blocks: [{ id: 'role', section: 'identity', text: 'You are Vely.', chars: 13, stable: true }],
+		blocks: [{ id: 'role', section: 'identity', text: 'You are Velo.', chars: 13, stable: true }],
 		grounding: [
 			{
 				id: 'project-docs',
@@ -248,7 +248,7 @@ describe('AI mutations', () => {
 			const [row] = await db.select().from(turn);
 			expect(row.messageId).toBe('amsg-1');
 			expect(row.userId).toBe(USER_A.id);
-			expect(row.blocks?.[0]?.text).toBe('You are Vely.');
+			expect(row.blocks?.[0]?.text).toBe('You are Velo.');
 			const [call] = await db.select().from(modelCall);
 			expect(call).toMatchObject({
 				id: 'mcl_1',

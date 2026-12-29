@@ -176,7 +176,7 @@ layer at a time — the panel stops Bits UI's escape-defer chain with
 
 The drawer also **yields** — it closes itself when a competing full-screen
 surface opens (a desk panel drawer or commands sheet, the command palette, the
-Vely sheet), keeping one scrim on screen at a time with no import edge between
+Velo sheet), keeping one scrim on screen at a time with no import edge between
 shell and dock. The guard is `layerStack.ownsTop('sidebar-drawer')`, never a
 bare `top !== 'sidebar-drawer'`: the drawer's own user menu is a layer too, and
 a blanket check closed the drawer — unmounting the menu with it — on the very

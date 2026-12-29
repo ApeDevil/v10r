@@ -29,7 +29,7 @@ evidence half stays open.
 | F13 | Two "dependency graphs" with different populations | UI, MCP | medium | C |
 | F14 | Explorer excludes 124 records and misdirects recovery | MCP App, UI | medium | C |
 | F15 | Three dependency walkers, two requirement-closure implementations | query layer | low | C |
-| F16 | Vely's pattern tool reinterprets the model | AI | medium | C |
+| F16 | Velo's pattern tool reinterprets the model | AI | medium | C |
 | F17 | Volatile facts in canonical fields (titles, summaries) | registry, docs | medium | C |
 | F18 | Registry version not bound to content; bench baselines stale | registry, bench | low | C |
 | F19 | Ids encode the category, and the documented convention is false | registry, docs | low | C |
@@ -113,7 +113,7 @@ evidence half stays open.
 - **Resolution:** one root `assumes` list printed once per plan ("adopt first if your project lacks it") (Slice 2, decision D-05).
 
 ### F12 — Inverse relations are missing (medium, C)
-- `get_pattern`, generated pages and Vely show only outgoing `depends_on`; only `explore_patterns` (hosted only) shows dependents. stdio serves 8 tools without it; server instructions (`QUERY_WORKFLOW`) never mention it; `parity.test.ts` does not cover it.
+- `get_pattern`, generated pages and Velo show only outgoing `depends_on`; only `explore_patterns` (hosted only) shows dependents. stdio serves 8 tools without it; server instructions (`QUERY_WORKFLOW`) never mention it; `parity.test.ts` does not cover it.
 - **Resolution:** derived inverses (`built on by`, `part of`, `specialized by`) on cards and pages; move `explore_patterns` into the shared query layer so stdio serves it as text (Slice 3).
 
 ### F13 — Two dependency graphs (medium, C)
@@ -127,9 +127,9 @@ evidence half stays open.
 - `needsOf` (`query.ts:392`), `walk` + `inheritedNeeds` (`dependency-explorer.ts:132-157`), and the closure in `recommendPlan` (`query.ts:861`). The explorer rebuilds `byId` per call.
 - **Resolution:** one `pattern-graph.ts` (closure, inverses, typed traversal) used by all (Slice 2).
 
-### F16 — Vely's pattern tool reinterprets the model (medium, C)
+### F16 — Velo's pattern tool reinterprets the model (medium, C)
 - `search-pattern-library.ts`: weak hits returned as results (no strength), own browse tokens (`all|list|everything`), case-sensitive category, own (non-transitive) `requires`, no relationships; comment "≤11 deep records" (now 63) justifies its context bound. Pattern pages are also embedded into the docs corpus, so the chatbot has two retrievals over the same knowledge.
-- **Resolution:** Vely renders rows through the shared query layer (Slice 3).
+- **Resolution:** Velo renders rows through the shared query layer (Slice 3).
 
 ### F17 — Volatile facts in canonical fields (medium, C)
 - Titles: "Middleware / 14-stage hook chain" and "last of 14 middleware stages" (hooks.server.ts `sequence` has 18 handles); "Drizzle, 14 namespaces" (16 `pgSchema`); "four trust surfaces" (the protected `/api/mcp/3d` is another); "~40 Bits UI wrappers"; "7-layer view". Summary of `pattern-index`: "(136 rows, 20 categories, two tiers)" (199/30). `ai-chat-assistant` says AI SDK v6 (v7 shipped).
@@ -164,7 +164,7 @@ evidence half stays open.
 - No `docs/naming.md` row for the central noun: "pattern record / registry record / pattern card / deep card / deep record / index row / emulation card / registry entry" all in use.
 - `capability` has four subjects (pattern `capabilities[]`, `identity-capability-grants`, `ai/capabilities/` modules, `docs/stack/capabilities/`); naming.md lists three and omits the pattern one.
 - `dependency` is canonical for infrastructure in naming.md while the registry uses `depends_on` for pattern edges and `requires` for infrastructure — inverted.
-- `showcases[]` holds app routes that are not showcases; `workflow`, `architecture`, `tier`, `lane`, `surface`, `card`, `agent` each carry several referents; Vely has no vocabulary row.
+- `showcases[]` holds app routes that are not showcases; `workflow`, `architecture`, `tier`, `lane`, `surface`, `card`, `agent` each carry several referents; Velo has no vocabulary row.
 - **Resolution:** add the pattern vocabulary to naming.md and bind the registry field names to it; gate the retired terms (Slice 1, 7).
 
 ### F25 — Gates enforce less than documented (medium, C)

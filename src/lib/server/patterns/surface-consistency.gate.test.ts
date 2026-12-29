@@ -7,7 +7,7 @@
  * Surfaces: the registry; the catalog (`/docs/pattern-library`); the human explorer
  * (`/ontology/<id>`, the Atlas's Anatomy) and the MCP App explorer (`explore_patterns`, which both read
  * `pattern-explorer.ts`); the generated pattern pages and agent-skill references (committed
- * markdown); the MCP query tools (`get_pattern`); Vely (`search_pattern_library` rows); and the
+ * markdown); the MCP query tools (`get_pattern`); Velo (`search_pattern_library` rows); and the
  * showcase projection (`patternsShownAt`, the "Patterns shown here" links).
  *
  * Also: workflow associations (each page's declaration in `pattern-references.ts`, its

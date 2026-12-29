@@ -101,7 +101,7 @@ Outside pattern-library/
 | Gate | `validate.ts` (`patterns:validate`), `patterns:check`, `skills:check`, `mcp:excerpts:check`, `mcp:bundle:check`, `mcp:apps:check` | integrity + derived freshness | registry |
 | Transport | `mcp/stdio-server.ts` (8 tools), `src/lib/server/mcp/patterns/` (public/private: 9 tools incl. `explore_patterns`) | MCP | query layer |
 | App domain | `src/lib/server/patterns/` (catalog, render, agent-skills, registry) | docs pages, catalog, skills | registry |
-| AI | `src/lib/server/ai/tools/search-pattern-library.ts` (Vely) | in-app lookup | registry (own row shape) |
+| AI | `src/lib/server/ai/tools/search-pattern-library.ts` (Velo) | in-app lookup | registry (own row shape) |
 | Persistence | `retrieval.document`/`chunk` (embedded pattern pages), `mcp.call_log.subject`, `ai.turn.grounding` | derived text and references | generated docs |
 | Neo4j | no pattern data (`:Chunk`, `:Entity`, `:Resource` from showcases, demo `:Technology`/`:Concept`) | — | — |
 | Frontend | `/docs/pattern-library` catalog + pages, `/showcases/mcp` DAG (deep-only), `explore_patterns` MCP App View, `/studio/architecture` (ids only), `/showcases/interop` (skills) | human views | registry / AE |

@@ -6,7 +6,7 @@ How each proposed concept appears in each layer. **A** = authority (authored her
 
 ## E.1 Concept × layer
 
-| Concept | Registry | PostgreSQL | Neo4j | Server domains | APIs | Frontend | MCP | Vely | Arch. Engineering | Retrieval | Docs | Agent Skills | Validation |
+| Concept | Registry | PostgreSQL | Neo4j | Server domains | APIs | Frontend | MCP | Velo | Arch. Engineering | Retrieval | Docs | Agent Skills | Validation |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | Pattern identity | **A** `id` | R `PatternRef` in call_log / grounding (today: 3 spellings) | — | R via `#lib/server/patterns` | R in URLs `/docs/pattern-library/<id>` | D catalog, pages, explorer | D all tools | D shared rows | R decision/node-kind ids | R `source_uri` → parsed by one helper | D pages | D references | ids resolve everywhere (exists for AE; add showcases, workflows, bench) |
 | Kind (pattern/principle/workflow) | **A** | — | — | D | — | D badge + filter | D card header, plan treats principles as constraints | D | — | — | D | D | enum; principle never a step target |
@@ -40,4 +40,4 @@ How each proposed concept appears in each layer. **A** = authority (authored her
 
 - **No registry tables in PostgreSQL.** The registry is a build artifact; persisted data holds `PatternRef` strings without FKs (as `mcp.call_log` already argues).
 - **No pattern graph in Neo4j.** ≈200 nodes traverse in microseconds in memory; the stdio server runs with no network; nothing would read it (D-02).
-- **No pattern data in the embedding store beyond the generated pages.** Agents and Vely get relationships deterministically from the query layer; the vector corpus serves prose questions.
+- **No pattern data in the embedding store beyond the generated pages.** Agents and Velo get relationships deterministically from the query layer; the vector corpus serves prose questions.

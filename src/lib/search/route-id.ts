@@ -19,7 +19,7 @@ const WORKFLOW_ROUTE_ID = '/[[locale=locale]]/(public)/workflows/[slug]';
 /**
  * The route key the chatbot sends for the current page. A workflow tutorial's `[slug]` is
  * filled in when the slug is a catalogued workflow (a public page name from a fixed list,
- * never user data), so Vely knows which tutorial the reader is on; every other route id
+ * never user data), so Velo knows which tutorial the reader is on; every other route id
  * goes out unchanged, and its dynamic segments keep it unresolvable.
  */
 export function siteAwareRouteKey(routeId: string | null | undefined, slug: string | undefined): string | null {

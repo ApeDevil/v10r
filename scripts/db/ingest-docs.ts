@@ -128,7 +128,7 @@ const WORKFLOWS_ROOT = fileURLToPath(new URL('../../content/workflows', import.m
 /**
  * The corpus's language: the docs are English, and so is the tutorial locale that enters it. One language keeps the corpus free of three
  * copies of every passage; the embedding model matches a German or Russian question to it,
- * and Vely answers in the reader's language anyway.
+ * and Velo answers in the reader's language anyway.
  */
 const CORPUS_LOCALE = 'en';
 
@@ -157,7 +157,7 @@ const RETRIEVAL_ONLY_BLOCK = new Set<string>([
 	// specs. Entirely DESIGNED-not-built (no retrieval source code exists for any of it yet). Same
 	// hazard as the blueprint — held from the retrieval corpus so the chatbot can't assert these specs as shipped.
 	'docs/blueprint/ai/rag-roadmap.md',
-	// Plan record for the chatbot's site-awareness (Vely knows the current public route — the
+	// Plan record for the chatbot's site-awareness (Velo knows the current public route — the
 	// chatbot half of location-awareness). DESIGNED-not-built.
 	// Held from the retrieval corpus so the chatbot can't assert site-awareness as a live feature. Renders at /docs.
 	'docs/blueprint/ai/site-awareness.md',

@@ -62,7 +62,7 @@ The facet-to-gate map lives in [self-expressive-project.md § Five facets](../..
 | A showcase demonstrates, never verifies | 1 | derivation fixtures; consistency gate (no showcase `verifies` anything); Slice 7 closes a hole: a showcase no longer counts through a check that itself counts for nothing (8 did) |
 | The projection belongs to this registry | 1 | `attach.ts`: digest, records, maturity, and (Slice 7) per-record correspondence of invariant ids incl. inherited, evidence ids and kinds, recognized states, summary counts; 7 negative fixtures |
 | Maturity is derived, never authored | 1 | the schema refuses `verification` in `registry.json`; `patterns:evidence --check` |
-| Shared projections for humans and agents | 1 | `surface-consistency.gate.test.ts` (registry, catalog, explorer, pages, skills, `get_pattern`, Vely, showcase links; Slice 7: workflow associations and evidence decisions) |
+| Shared projections for humans and agents | 1 | `surface-consistency.gate.test.ts` (registry, catalog, explorer, pages, skills, `get_pattern`, Velo, showcase links; Slice 7: workflow associations and evidence decisions) |
 | No independently maintained relationship map | 1 | workflow page references are declared once (`pattern-references.ts`) and derived both ways; `workflowReferenceProblems` and its negative controls (Slice 7) |
 | Exemption lists do not grow silently | 1 | naming gate (stale exemptions fail, the count is stated in the authority); graph gate (listed readers must still read); architecture ratchets (both ways) |
 | `tools/list` ≤ 2,695 ≈tokens | 1 | Slice 7: `tools-list-budget.gate.test.ts` (it was a number in each slice report, never a check) |

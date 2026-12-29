@@ -253,7 +253,7 @@ trigger through the `Dialog` primitive: [../state.md](../state.md), Overlays.
 
 ## Chatbot Session State
 
-The Vely chatbot is **not** a modal and **not** a context. Its live thread is owned by a deliberate **module singleton**, `src/lib/state/chatbot-conversation.svelte.ts` (`chatbotConversation`), so it survives the chat panel unmounting — on minimize, on navigation, and on the cross-group `AppShell` remount. ESM module caching gives one instance per tab.
+The Velo chatbot is **not** a modal and **not** a context. Its live thread is owned by a deliberate **module singleton**, `src/lib/state/chatbot-conversation.svelte.ts` (`chatbotConversation`), so it survives the chat panel unmounting — on minimize, on navigation, and on the cross-group `AppShell` remount. ESM module caching gives one instance per tab.
 
 | Aspect | Detail |
 |--------|--------|
@@ -440,7 +440,7 @@ src/lib/state/
 ├── sidebar.svelte.ts            # Sidebar expanded/pinned/mobile state
 ├── theme.svelte.ts              # Theme mode
 ├── modals.svelte.ts             # Active modal tracking (quickSearch | shortcuts | sessionExpiry)
-├── chatbot-conversation.svelte.ts    # Vely chatbot live thread (module singleton, NOT a context)
+├── chatbot-conversation.svelte.ts    # Velo chatbot live thread (module singleton, NOT a context)
 └── index.ts                     # Exports
 ```
 

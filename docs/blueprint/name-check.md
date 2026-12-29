@@ -188,4 +188,4 @@ contract, which a mock cannot witness (see `testing/strategy.md`).
   gating does not yet).
 - Companies House and OpenCorporates as live sources once a key is worth its terms;
   DPMAconnectPlus if the contract is.
-- A Vely tool over the same `checkName()`, saved searches, monitoring for new filings.
+- A Velo tool over the same `checkName()`, saved searches, monitoring for new filings.

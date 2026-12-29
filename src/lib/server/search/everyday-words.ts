@@ -97,7 +97,7 @@ export const EVERYDAY_WORDS: Readonly<Record<string, WordsByLanguage>> = {
 		ru: 'загрузка файла, скачать',
 	},
 	'/showcases/db/relational/types': { en: 'PostgreSQL, SQL, database', de: 'Datenbank', ru: 'база данных' },
-	'/showcases/ai/chatbot': { en: 'chat, assistant, Vely, ask', de: 'Assistent, fragen', ru: 'ассистент, чат' },
+	'/showcases/ai/chatbot': { en: 'chat, assistant, Velo, ask', de: 'Assistent, fragen', ru: 'ассистент, чат' },
 	'/showcases/jobs': { en: 'cron, scheduled tasks, background', de: 'geplante Aufgaben', ru: 'задачи по расписанию' },
 	'/showcases/notifications/send': { en: 'email, push message', de: 'E-Mail', ru: 'письмо' },
 	'/showcases/privacy': { en: 'GDPR, data protection', de: 'DSGVO, Datenschutz', ru: 'защита данных' },

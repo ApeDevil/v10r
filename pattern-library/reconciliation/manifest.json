@@ -1510,7 +1510,18 @@
 				"capabilities": ["chat orchestration"],
 				"keywords": ["streaming", "ai sdk", "chat assistant"]
 			},
-			"dropped": [],
+			"dropped": [
+				{
+					"field": "keywords",
+					"value": "vely",
+					"reason": "The assistant was renamed from Vely to Velo on 2026-12-29; the target carries the same text under the new name."
+				},
+				{
+					"field": "summary",
+					"value": "The chat-orchestrator module streams multi-provider LLM responses through Vely, v10r's floating chat assistant, using Vercel AI SDK v6.",
+					"reason": "The assistant was renamed from Vely to Velo on 2026-12-29; the target carries the same text under the new name."
+				}
+			],
 			"relationships": [],
 			"record": {
 				"id": "ai-chat-assistant",
@@ -8248,6 +8259,11 @@
 					"field": "code",
 					"value": "src/lib/state/chatbot-session.svelte.ts",
 					"reason": "renamed to src/lib/state/chatbot-conversation.svelte.ts in POE Stage 8D (F-8: 'session' is the auth session only); still a code ref of chatbot-session"
+				},
+				{
+					"field": "summary",
+					"value": "A client-side Svelte state machine keeps Vely's conversation alive across page navigation, minimizing the panel instead of closing it when the user follows a link.",
+					"reason": "The assistant was renamed from Vely to Velo on 2026-12-29; the target carries the same text under the new name."
 				}
 			],
 			"relationships": [],
@@ -8488,7 +8504,13 @@
 			"kind": "pattern",
 			"reason": "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10).",
 			"transferred": {},
-			"dropped": [],
+			"dropped": [
+				{
+					"field": "showcases",
+					"value": "/showcases/ai/chatbot",
+					"reason": "The assistant was renamed from Vely to Velo on 2026-12-29; the showcase link stays, its note carries the new name."
+				}
+			],
 			"relationships": [],
 			"record": {
 				"id": "ai-turn-trace",

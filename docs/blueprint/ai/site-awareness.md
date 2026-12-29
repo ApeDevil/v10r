@@ -1,4 +1,4 @@
-# Site-aware chatbot (Vely knows where you are)
+# Site-aware chatbot (Velo knows where you are)
 
 > **Status: live** (built and browser-verified 2026-06-27). Built: the wire field + validation,
 > server `resolvePageContext` (trust boundary), the passive `<current-page>` block, the
@@ -18,12 +18,12 @@
 
 ## The idea
 
-The chatbot ([Vely](./persistent-chatbot.md)) floats across **every** page as a persistent
+The chatbot ([Velo](./persistent-chatbot.md)) floats across **every** page as a persistent
 singleton, but it has no idea which page you're on. Ask "how does **this** work?" on
-`/showcases/forms` and "this" resolves to nothing — Vely answers generically or guesses.
+`/showcases/forms` and "this" resolves to nothing — Velo answers generically or guesses.
 
 This design makes the **user's current page part of the chatbot's context**, so deixis
-("this", "here", "this page") resolves to the page in front of you, and Vely can answer
+("this", "here", "this page") resolves to the page in front of you, and Velo can answer
 about it *with real citations* — not a generic guess.
 
 Scope is the **chatbot** surface only. The [deskbot](./surfaces.md) already has
@@ -50,7 +50,7 @@ core path, no extra LLM/embedding cost.
 |---|----------|--------|
 | 1 | **LLM data policy** | **Public-only.** Send page context only for public catalog routes (showcases, docs, public pages). `/admin/**`, `/app/**`, `/auth/**` send nothing and show no chip — excluded *by construction* (not in the catalog), not by a hand-maintained blocklist. |
 | 2 | **Per-turn bubble stamp** | **Persist now.** Add a nullable `ai.message.route` column so the "asked from page X" tag survives reload. Stores only the allowlisted route key, never URLs/ids. |
-| 3 | **Content-instance deixis** (`/blog/[slug]` "summarize this post") | **Out of scope for v1.** Vely is the build-expert, not a content summarizer. Dynamic content routes resolve to a generic label or nothing. A public-slug allowlist is a separate, secy-reviewed later slice. |
+| 3 | **Content-instance deixis** (`/blog/[slug]` "summarize this post") | **Out of scope for v1.** Velo is the build-expert, not a content summarizer. Dynamic content routes resolve to a generic label or nothing. A public-slug allowlist is a separate, secy-reviewed later slice. |
 | 4 | Provenance | Designed via cross-pollination; this doc is the record. Next: implement v1. |
 
 ## The one rule (security spine)
@@ -197,11 +197,11 @@ expert-Q&A value).
 ## UX spec — disclosure as a single invariant
 
 > **The chip is shown if and only if the route is in the prompt this turn.**
-> Chip visible → Vely is being told where you are. Chip absent → nothing page-specific is
+> Chip visible → Velo is being told where you are. Chip absent → nothing page-specific is
 > sent.
 
 That 1:1 honesty keeps site-awareness on the helpful side of creepy — the user can always
-tell, at a glance, whether Vely "knows" their location.
+tell, at a glance, whether Velo "knows" their location.
 
 ### Context chip — three states
 
@@ -212,10 +212,10 @@ catch a wrong/stale route). It shows a page label, never a raw path.
 | State | When | Render |
 |-------|------|--------|
 | **A — resolved + has corpus** | tier (a), deixis retrieval finds chunks | Full chip + citation glyph + dismissible `×` (drops context for next turn). Empty-state **quick-actions** ("Explain this page" / "Show the code") that prefill-and-send canonically-deictic text. |
-| **B — resolved, no corpus** | tier (a)/(b), retrieval empty | Muted chip, **no** citation promise, quick-actions suppressed. Vely still answers from general knowledge. |
+| **B — resolved, no corpus** | tier (a)/(b), retrieval empty | Muted chip, **no** citation promise, quick-actions suppressed. Velo still answers from general knowledge. |
 | **C — unresolved / off-policy** | tier (c), or unknown route | **No chip.** Absence *is* the honest "I'm not reading this page" signal. |
 
-**Rule:** never offer a page action Vely can't honestly fulfill. (States B/C depend on the
+**Rule:** never offer a page action Velo can't honestly fulfill. (States B/C depend on the
 client knowing which route templates have corpus — a small public set of strings. If that
 proves not cheaply shippable, the chip collapses to two states and no-corpus honesty falls
 to the answer-level abstention in §6; the load-bearing transmission disclosure survives.)
