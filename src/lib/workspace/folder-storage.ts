@@ -6,6 +6,7 @@ import { createTurnsBetweenTabs } from './workspace-files.ts';
 
 const HISTORY_REVISIONS = 10;
 const HISTORY_BYTES = 20_000_000;
+export const HISTORY_APART_MS = 300_000;
 
 /** Chrome on Android writes straight into the file, so an interrupted save there can damage it. */
 export const folderReplacement = (userAgent = navigator.userAgent): StorageCapabilities['replacement'] =>
@@ -14,7 +15,7 @@ export const folderReplacement = (userAgent = navigator.userAgent): StorageCapab
 export const createFolderStorage = (
 	folder: FileSystemDirectoryHandle,
 	workspace: WorkspaceId,
-	limits: Partial<Pick<StorageCapabilities, 'maxDocumentBytes' | 'maxAssetBytes'>> = {},
+	limits: Partial<Pick<StorageCapabilities, 'maxDocumentBytes' | 'maxAssetBytes' | 'historyApartMs'>> = {},
 	locks: LockManager | undefined = navigator.locks,
 ): WorkspaceStorage =>
 	createFileStorage({
@@ -29,6 +30,7 @@ export const createFolderStorage = (
 			maxAssetBytes: 100_000_000,
 			historyRevisions: HISTORY_REVISIONS,
 			historyBytes: HISTORY_BYTES,
+			historyApartMs: HISTORY_APART_MS,
 			...limits,
 		},
 	});

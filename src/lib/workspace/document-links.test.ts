@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { relativeLinks } from './document-links.ts';
+import { relativeLinks, relinkedText } from './document-links.ts';
 
 const paths = (text: string, document = 'notes/plan.md') => relativeLinks(document, text).map(({ path }) => path);
 
@@ -36,4 +36,30 @@ it('stays quick on text made to slow it down', () => {
 	])
 		paths(text);
 	expect(performance.now() - started).toBeLessThan(2000);
+});
+
+describe('links after documents have moved', () => {
+	const stays = { from: 'notes/index.md', to: 'notes/index.md' };
+	const moved = [{ from: 'notes/Old plan.md', to: 'work/New (plan).md' }];
+
+	it.each([
+		['[a](Old%20plan.md#part)', '[a](../work/New%20%28plan%29.md#part)'],
+		['[a](<Old plan.md> "title")', '[a](<../work/New%20%28plan%29.md> "title")'],
+		['![a](./Old%20plan.md)', '![a](../work/New%20%28plan%29.md)'],
+		['[a]: Old%20plan.md', '[a]: ../work/New%20%28plan%29.md'],
+		['[a](other.md) [b](https://x.test/Old%20plan.md) [c](#Old)', null],
+	])('%s', (text, after) => {
+		expect(relinkedText(stays, text, moved)).toBe(after ?? text);
+	});
+
+	it('keep leading from a document that moved itself, and between two that moved together', () => {
+		const together = [
+			{ from: 'a/x.md', to: 'c/a/x.md' },
+			{ from: 'a/y.md', to: 'c/a/y.md' },
+		];
+		expect(relinkedText(together[0], '[y](y.md) [z](../z.md) [out](../../out.md)', together)).toBe(
+			'[y](y.md) [z](../../z.md) [out](../../out.md)',
+		);
+		expect(relinkedText({ from: 'a/x.csv', to: 'b.csv' }, '[y](y.md)', together)).toBe('[y](y.md)');
+	});
 });

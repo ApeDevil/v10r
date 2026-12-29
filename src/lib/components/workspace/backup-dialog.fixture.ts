@@ -7,7 +7,7 @@ import BackupDialogFixture from './BackupDialogFixture.svelte';
 /** Puts the dialog alone on a page of the dev server. With a folder it makes a workspace there. */
 export async function openBackupDialog(locale: string, folder: FileSystemDirectoryHandle | null) {
 	const target = document.body.insertBefore(document.createElement('div'), document.body.firstChild);
-	const connection = folder && (await createWorkspaceIn(folder));
+	const connection = folder && (await createWorkspaceIn(folder, 'Mine'));
 	const storage =
 		connection?.status === 'connected' ? createFolderStorage(connection.folder, connection.workspace) : null;
 	const fixture = mount(BackupDialogFixture, {

@@ -21,8 +21,10 @@ import {
 } from './storage.ts';
 import { WorkspaceFileProblem } from './workspace-files.ts';
 
-/** Nobody else can change a file in a service, so there is nothing to adopt, to forget or to put back. */
+/** Nobody else can change a file in a service, so there is nothing to adopt, to tell apart or to put back. It keeps no deleted documents, because their space would have to be counted. */
 const NOT_IN_SERVICES: readonly StorageOperation[] = [
+	'separate-project',
+	'keep-deleted',
 	'adopt-document',
 	'forget-missing-document',
 	'check-document',

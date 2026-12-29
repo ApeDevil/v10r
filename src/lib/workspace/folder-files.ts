@@ -1,13 +1,16 @@
 import type { RevisionToken } from './identity.ts';
-import { pathCollisionKey } from './portable-path.ts';
-import { createTurns, HELPER_FOLDER_NAME, WorkspaceFileProblem, type WorkspaceFiles } from './workspace-files.ts';
+import {
+	createTurns,
+	HELPER_FOLDER_NAME,
+	revisionToken,
+	WorkspaceFileProblem,
+	type WorkspaceFiles,
+} from './workspace-files.ts';
 
 /** A disk may record the time of a write up to this much late, so two quick writes could look like one. */
 const CLOCK_STEP_MS = 10;
 /** The half-written copy Chromium keeps beside a file until the write finishes. */
 const UNFINISHED_COPY = /\.crswap$/i;
-
-type MovableFile = FileSystemFileHandle & { move?: (name: string) => Promise<void> };
 
 export const errorName = (error: unknown) =>
 	error instanceof Error || error instanceof DOMException ? error.name : '';
@@ -51,7 +54,7 @@ async function orNull<T>(work: () => Promise<T>): Promise<T | null> {
 async function tokenOf(file: File, content: Uint8Array): Promise<RevisionToken> {
 	const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', content.slice()));
 	const hash = Array.from(digest.subarray(0, 12), (byte) => byte.toString(16).padStart(2, '0')).join('');
-	return `${String(file.lastModified).padStart(15, '0')}-${hash}` as RevisionToken;
+	return revisionToken(file.lastModified, hash);
 }
 
 const bytesOf = async (file: File) => new Uint8Array(await file.arrayBuffer());
@@ -124,7 +127,7 @@ export function createFolderFiles(root: FileSystemDirectoryHandle, inTurn = crea
 		const found: string[] = [];
 		for await (const [name, entry] of folder.entries()) {
 			if (entry.kind === 'file' && !UNFINISHED_COPY.test(name)) found.push(prefix + name);
-			if (entry.kind === 'directory' && name !== HELPER_FOLDER_NAME)
+			if (entry.kind === 'directory' && !name.startsWith('.'))
 				found.push(...(await namesBelow(entry as FileSystemDirectoryHandle, `${prefix}${name}/`)));
 		}
 		return found;
@@ -175,17 +178,6 @@ export function createFolderFiles(root: FileSystemDirectoryHandle, inTurn = crea
 				return write(handle, content, expected);
 			}),
 
-		respell: (path, name) =>
-			attempt(async () => {
-				const handle = (await fileAt(path)) as MovableFile | null;
-				if (!handle) throw new WorkspaceFileProblem('missing');
-				const same = pathCollisionKey(handle.name) === pathCollisionKey(name);
-				if (!same || !handle.move) throw new WorkspaceFileProblem('failed');
-				const content = await bytesOf(await handle.getFile());
-				await handle.move(name);
-				return storedToken(handle, content);
-			}),
-
 		remove: (path, expected) =>
 			attempt(async () => {
 				const handle = expected && (await fileAt(path));
@@ -213,13 +205,13 @@ export function createFolderFiles(root: FileSystemDirectoryHandle, inTurn = crea
 
 		list: (path) =>
 			attempt(async () => {
-				const folder = await orNull(() => folderAt(path.split('/')));
-				return folder ? namesBelow(folder, `${path}/`) : [];
+				const folder = await orNull(() => folderAt(path.split('/').filter(Boolean)));
+				return folder ? namesBelow(folder, path && `${path}/`) : [];
 			}),
 
 		folders: (path) =>
 			attempt(async () => {
-				const folder = await orNull(() => folderAt(path.split('/')));
+				const folder = await orNull(() => folderAt(path.split('/').filter(Boolean)));
 				if (!folder) return [];
 				const names: string[] = [];
 				for await (const [name, entry] of folder.entries()) if (entry.kind === 'directory') names.push(name);

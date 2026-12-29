@@ -2,7 +2,7 @@ import { decodeDocumentText } from './document-text.ts';
 import { createFileStorage, type WriteFault } from './file-storage.ts';
 import type { RevisionToken, WorkspaceId } from './identity.ts';
 import { manifestText, parseWorkspaceManifest, WORKSPACE_FORMAT } from './manifest.ts';
-import { PROJECT_MANIFEST_NAME, pathCollisionKey } from './portable-path.ts';
+import { PROJECT_MANIFEST_NAME } from './portable-path.ts';
 import {
 	STORAGE_OPERATIONS,
 	type StorageCapabilities,
@@ -11,7 +11,7 @@ import {
 } from './storage.ts';
 import {
 	createTurns,
-	HELPER_FOLDER_NAME,
+	revisionToken,
 	WORKSPACE_MANIFEST_NAME,
 	WorkspaceFileProblem,
 	type WorkspaceFiles,
@@ -22,12 +22,14 @@ const CONTENT_PATH = /^projects\/[^/]+\/(?!\.workspace\/)/;
 interface MemoryFile {
 	content: Uint8Array;
 	written: number;
+	time: number;
 }
 
 /** The portable layout as a map of paths, shared by every storage opened on it like windows share a folder. */
 export class MemoryFiles {
 	private readonly files = new Map<string, MemoryFile>();
 	private writes = 0;
+	private latest = 0;
 	private bytes = 0;
 	private readonly maxBytes: number;
 	/** Called after every change. */
@@ -42,7 +44,8 @@ export class MemoryFiles {
 		const bytes = typeof content === 'string' ? new TextEncoder().encode(content) : content.slice();
 		const total = this.bytes - this.sizeOf(path) + bytes.length;
 		if (total > this.maxBytes) throw new WorkspaceFileProblem('no-space');
-		const file = { content: bytes, written: ++this.writes };
+		this.latest = Math.max(this.latest, Date.now());
+		const file = { content: bytes, written: ++this.writes, time: this.latest };
 		this.files.set(path, file);
 		this.bytes = total;
 		this.onchange?.();
@@ -74,13 +77,14 @@ export interface MemoryStorageOptions {
 	maxAssetBytes?: number;
 	historyRevisions?: number;
 	historyBytes?: number;
+	historyApartMs?: number;
 	fault?: (operation: StorageOperation) => WriteFault | null;
 }
 
-const tokenOf = (file: MemoryFile) => String(file.written).padStart(12, '0') as RevisionToken;
+const tokenOf = (file: MemoryFile): RevisionToken => revisionToken(file.time, String(file.written).padStart(12, '0'));
 
 function workspaceFilesIn(files: MemoryFiles): WorkspaceFiles {
-	const below = (folder: string) => files.under(`${folder}/`);
+	const below = (folder: string) => files.under(folder && `${folder}/`);
 	const requireStill = (path: string, expected: RevisionToken) => {
 		const file = files.get(path);
 		if (!file || tokenOf(file) !== expected) throw new WorkspaceFileProblem(file ? 'conflict' : 'missing');
@@ -102,13 +106,6 @@ function workspaceFilesIn(files: MemoryFiles): WorkspaceFiles {
 			if (expected) requireStill(path, expected);
 			return tokenOf(files.put(path, content));
 		},
-		async respell(path, name) {
-			const target = path.slice(0, path.lastIndexOf('/') + 1) + name;
-			const file = files.get(path);
-			if (!file || pathCollisionKey(path) !== pathCollisionKey(target)) throw new WorkspaceFileProblem('missing');
-			files.remove(path);
-			return tokenOf(files.put(target, file.content));
-		},
 		async remove(path, expected) {
 			if (expected) requireStill(path, expected);
 			files.remove(path);
@@ -117,8 +114,7 @@ function workspaceFilesIn(files: MemoryFiles): WorkspaceFiles {
 			for (const path of below(folder)) files.remove(path);
 		},
 		removeEmptyFolder: async () => {},
-		list: async (folder) =>
-			below(folder).filter((path) => !path.slice(folder.length).split('/').includes(HELPER_FOLDER_NAME)),
+		list: async (folder) => below(folder).filter((path) => !/(^|\/)\.[^/]*\//.test(path.slice(folder.length))),
 		folders: async (folder) => [
 			...new Set(
 				below(folder).flatMap((path) =>
@@ -134,7 +130,8 @@ function workspaceFilesIn(files: MemoryFiles): WorkspaceFiles {
 }
 
 export function createMemoryStorage(options: MemoryStorageOptions): WorkspaceStorage {
-	const { files = new MemoryFiles(), workspace, historyRevisions = 10, historyBytes = 1_000_000, fault } = options;
+	const { files = new MemoryFiles(), workspace, historyRevisions = 10, historyBytes = 1_000_000 } = options;
+	const { historyApartMs = 0, fault } = options;
 	const existing = files.get(WORKSPACE_MANIFEST_NAME);
 	if (existing) {
 		const parsed = parseWorkspaceManifest(decodeDocumentText(existing.content) ?? '');
@@ -158,6 +155,7 @@ export function createMemoryStorage(options: MemoryStorageOptions): WorkspaceSto
 			maxAssetBytes: options.maxAssetBytes ?? 1_000_000,
 			historyRevisions,
 			historyBytes,
+			historyApartMs,
 		},
 	});
 }
