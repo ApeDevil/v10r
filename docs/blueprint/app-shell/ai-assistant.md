@@ -97,7 +97,8 @@ src/lib/
     ├── composites/chatbot/
     │   ├── Chatbot.svelte               # Non-modal panel; binds to chatbotConversation.chat
     │   ├── ChatMessage.svelte           # Message bubble
-    │   ├── ChatInput.svelte             # Input + send button
+    │   ├── ChatInput.svelte             # Input, microphone and send button
+    │   ├── VoiceInput.svelte            # Voice input, loaded by the first press of the microphone
     │   ├── PlanCard.svelte              # Plan/proposal card
     │   ├── ToolCallStatus.svelte        # Tool-call status row
     │   └── index.ts
@@ -107,6 +108,25 @@ src/lib/
 ```
 
 `AppShell.svelte` mounts the panel only while `chatbotConversation.phase !== 'closed'` (the heavy AI graph stays out of the initial payload). See [../ai/persistent-chatbot.md](../ai/persistent-chatbot.md) for ownership and resume, and [../ai/README.md](../ai/README.md) for provider configuration.
+
+---
+
+## Voice input
+
+The microphone in `ChatInput.svelte` turns speech into text in the message field on every chat
+surface; the person edits and sends it. Nothing about audio loads or starts before the press.
+`#lib/voice-input/` is framework-free: a further path is one more `TranscriptionPath` and its words
+in `VoiceInput.svelte`.
+
+| Path | Audio goes | Starts |
+|---|---|---|
+| `on-device` | nowhere (`processLocally = true`) | on the press, once the language is there |
+| `browser-service` | to the browser's maker | after an agreement kept in this browser, which can be withdrawn |
+
+- No path starts because another failed.
+- `available()` says `downloadable` until this site has called `install()` once, even for a language
+  the device already has.
+- The online path ends at a pause: Chrome for Android repeats words in a continuous session.
 
 ---
 

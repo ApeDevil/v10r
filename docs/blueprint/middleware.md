@@ -276,7 +276,7 @@ const securityHandle: Handle = async ({ event, resolve }) => {
     response.headers.set('X-Frame-Options', 'DENY');
     response.headers.set('X-Content-Type-Options', 'nosniff');
     response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
-    response.headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+    response.headers.set('Permissions-Policy', 'camera=(), microphone=(self), geolocation=()');
     response.headers.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
 
     // CSP - consider using nonce mode in the sveltekit() options (vite.config.ts) instead
