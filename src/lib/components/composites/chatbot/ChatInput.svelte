@@ -121,7 +121,24 @@ function handleKeydown(e: KeyboardEvent) {
 		aria-expanded={voicePhase === 'offering'}
 		aria-label={dictating ? m.composites_voice_input_stop() : m.composites_voice_input_start()}
 	>
-		<span class={voicePreparing ? 'i-lucide-loader-2 h-4 w-4 animate-spin' : 'i-lucide-mic h-4 w-4'}></span>
+		{#if voicePreparing}
+			<span class="i-lucide-loader-2 h-4 w-4 animate-spin"></span>
+		{:else}
+			<!-- Lucide "mic", drawn here because an icon class would join the stylesheet that every page loads. -->
+			<svg
+				class="h-4 w-4"
+				viewBox="0 0 24 24"
+				fill="none"
+				stroke="currentColor"
+				stroke-width="2"
+				stroke-linecap="round"
+				stroke-linejoin="round"
+				aria-hidden="true"
+			>
+				<path d="M12 19v3m7-12v2a7 7 0 0 1-14 0v-2" />
+				<rect width="6" height="13" x="9" y="2" rx="3" />
+			</svg>
+		{/if}
 	</Button>
 	{#if loading && onstop}
 		<Button variant="primary" size="icon" onclick={onstop} class="shrink-0" aria-label={m.ai_chat_stop()}>
