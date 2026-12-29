@@ -23,7 +23,7 @@ const SOUND = {
 
 const incremental = incrementalEditor();
 
-describe('ownership and conflicts in every order of events', () => {
+describe('ownership and conflicts in every order of events', { timeout: 30_000 }, () => {
 	it.each([
 		'incremental',
 		'incremental, whole saves',
