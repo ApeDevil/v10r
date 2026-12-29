@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { escapeHtml } from './channels/email';
-import { DIGEST_BODY_LIMITS, type DigestItem, renderDigest, renderNotification } from './render-message';
+import { type DigestItem, messageOf, renderDigest, renderNotification } from './render-message';
 
 const item = (messageKey: string): DigestItem => ({ messageKey, messageParams: {} });
 
@@ -11,6 +11,20 @@ describe('renderNotification', () => {
 
 	it('surfaces an unknown key rather than rendering empty', () => {
 		expect(renderNotification('notif_does_not_exist', {}, 'en')).toBe('notif_does_not_exist');
+	});
+});
+
+describe('messageOf', () => {
+	it.each([
+		'en',
+		'de',
+		'ru',
+	])('tells what happened and what to do in a security notice, without a link (%s)', (locale) => {
+		const { subject, body } = messageOf({ ...item('notif_security_passkey_added'), type: 'security' }, locale);
+		expect(subject).toBe(renderNotification('notif_security_subject', {}, locale));
+		expect(body).toContain(renderNotification('notif_security_passkey_added', {}, locale));
+		expect(body).toContain(renderNotification('notif_security_advice', {}, locale));
+		expect(body).not.toMatch(/https?:|www\./);
 	});
 });
 
@@ -31,17 +45,6 @@ describe('renderDigest', () => {
 		const { body } = renderDigest(many, 'en', 200);
 		expect(body).toMatch(/\+\d+ more/);
 		expect(body.length).toBeLessThanOrEqual(200);
-	});
-
-	it('respects the per-channel budget', () => {
-		const many = Array.from({ length: 400 }, () => item('notif_mention'));
-		const tg = renderDigest(many, 'en', DIGEST_BODY_LIMITS.telegram);
-		const dc = renderDigest(many, 'en', DIGEST_BODY_LIMITS.discord);
-		// Telegram caps at 4096 and Discord lower — exceeding either is a REJECTED
-		// send, not a truncated one, so these must hold hard.
-		expect(tg.body.length).toBeLessThanOrEqual(DIGEST_BODY_LIMITS.telegram);
-		expect(dc.body.length).toBeLessThanOrEqual(DIGEST_BODY_LIMITS.discord);
-		expect(dc.body.length).toBeLessThan(tg.body.length);
 	});
 
 	it('a single item needs no overflow marker', () => {

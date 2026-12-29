@@ -6780,7 +6780,7 @@
 			"title": "Auth forms",
 			"short_title": "Auth Forms",
 			"category": "forms",
-			"summary": "Passwordless login (magic link + OTP) and OAuth forms built directly on the Better Auth client instead of Superforms, since Better Auth already handles rate limiting and token validation.",
+			"summary": "Sign-in forms built directly on the Better Auth client instead of Superforms, since Better Auth already handles rate limiting and token validation: OAuth and passkey lead, an emailed code is the fallback the user opens.",
 			"when_to_use": "Use for any authentication entry point (email login, OTP verification, OAuth) instead of wiring the flow through Superforms.",
 			"avoid_when": ["The app sits behind a company sign-in page: redirect there and build no form"],
 			"alternatives": [
@@ -10118,7 +10118,7 @@
 					"claims": [
 						{
 							"scope": "security",
-							"claim": "A factor change writes an audit row and emails the owner for notify-worthy actions; a failed email or session revocation does not lose the audit row."
+							"claim": "A factor change writes an audit row and sends the owner a security notice for notify-worthy actions; a failed notice or session revocation does not lose the audit row."
 						}
 					],
 					"environments": ["node"]
@@ -15125,16 +15125,16 @@
 			"tier": "light",
 			"title": "Notification router, outbox and delivery worker",
 			"category": "notifications",
-			"summary": "sendNotification() writes an in-app record, evaluates the settings matrix per channel, then queues outbox rows delivered by an in-process worker on containers or a cron sweep on Vercel. Once a row is queued, delivery is retried and at-least-once; the queueing itself runs after the response.",
+			"summary": "sendNotification() writes an in-app record and evaluates the settings matrix. After the response it queues one outbox row per channel, then claims and sends them. A worker on containers or a cron sweep on Vercel retries what failed. Once a row is queued, delivery is at-least-once.",
 			"when_to_use": "Use as the single entry point for sending any multi-channel notification instead of calling a channel provider directly.",
 			"avoid_when": [
-				"An alert must arrive within minutes and the host has no persistent process — a daily sweep delivers it up to a day late",
+				"A failed message must be retried within minutes and the host has no persistent process: the first attempt leaves right after the response, but its retry waits for the daily sweep",
 				"The external message must never be lost: rows are queued after the response, so a crash in between keeps the in-app record but sends nothing. Insert the outbox row in the business transaction instead"
 			],
 			"alternatives": [
 				{
 					"approach": "A hosted queue that calls the app back (QStash, SQS with a consumer)",
-					"prefer_when": "the host is serverless and external messages must leave within seconds"
+					"prefer_when": "the host is serverless and a failed external message must be retried within seconds"
 				}
 			],
 			"needs": [
@@ -15142,7 +15142,7 @@
 				{
 					"need": "scheduler",
 					"level": "conditional",
-					"when": "the host has no persistent process to run the delivery worker (serverless: a cron sweep drains the outbox)"
+					"when": "the host has no persistent process to run the delivery worker (serverless: a cron sweep retries what the request could not deliver)"
 				}
 			],
 			"capabilities": ["notification routing", "outbox pattern", "delivery log"],
@@ -15210,6 +15210,10 @@
 					"note": "sendNotification(): in-app row first, external routing after the response"
 				},
 				{
+					"path": "src/lib/server/notifications/deliver.ts",
+					"note": "One delivery: claim, send, report. Shared by the request and the worker"
+				},
+				{
 					"path": "src/lib/server/jobs/notification-delivery.ts",
 					"note": "The worker: reclaim, claim in batches, send, report under the fence"
 				}
@@ -15274,10 +15278,27 @@
 					"claims": [
 						{
 							"scope": "capability",
-							"claim": "A failing external route never fails sendNotification; push skips the outbox; quiet hours drop external channels but keep the in-app record, and security alerts are exempt."
+							"claim": "A failing external route never fails sendNotification; push skips the outbox, and a failure of either leaves the other alone; quiet hours drop external channels but keep the in-app record, and security alerts are exempt."
 						}
 					],
 					"environments": ["node"]
+				},
+				{
+					"id": "immediate-delivery",
+					"kind": "db-test",
+					"path": "src/lib/server/notifications/immediate-delivery.pglite.test.ts",
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "On a platform without a persistent process, Telegram and Discord messages leave in the lifecycle of the request, whatever the digest setting; the daily sweep sends none of them again, also when it overlaps the request."
+						},
+						{
+							"scope": "capability",
+							"claim": "A refused message stays queued for the daily sweep and holds no other channel up."
+						}
+					],
+					"environments": ["node", "pglite"]
 				}
 			],
 			"emulation_notes": [],
@@ -15330,6 +15351,10 @@
 				{
 					"path": "src/lib/server/notifications/channels",
 					"kind": "dir"
+				},
+				{
+					"path": "src/lib/server/notifications/channel-linking.ts",
+					"note": "Linking and unlinking, each a security event for the channels connected before it"
 				}
 			],
 			"invariants": [],
@@ -15361,10 +15386,27 @@
 						}
 					],
 					"environments": ["node"]
+				},
+				{
+					"id": "channel-linking",
+					"kind": "db-test",
+					"path": "src/lib/server/notifications/channel-linking.pglite.test.ts",
+					"covers": [],
+					"claims": [
+						{
+							"scope": "security",
+							"claim": "Linking, unlinking or adding a push device alerts every channel connected before the change; an unlinked channel is told before its link is removed."
+						},
+						{
+							"scope": "security",
+							"claim": "One chat or Discord account belongs to one user, and a working link is never replaced by a new one."
+						}
+					],
+					"environments": ["node", "pglite"]
 				}
 			],
 			"emulation_notes": [],
-			"risk": "medium — sends to third parties: a timed-out send that was accepted can arrive twice on Telegram, which offers no deduplication; bot tokens live in the environment, only recipient ids are stored"
+			"risk": "medium — sends to third parties: a timed-out send that was accepted can arrive twice on Telegram, which offers no deduplication; bot tokens live in the environment, only recipient ids are stored; the notice about a removed channel must go out before the link does, or a thief can silence it"
 		},
 		{
 			"id": "notification-stream",
@@ -15493,7 +15535,7 @@
 			"tier": "light",
 			"title": "Settings matrix",
 			"category": "notifications",
-			"summary": "The settings UI renders a channel-by-notification-type matrix backed by a form schema, letting a user toggle which channels receive which notification types.",
+			"summary": "The settings UI renders a channel-by-notification-type matrix backed by a form schema, letting a user toggle which channels receive which notification types. Free channels start on, email starts off, and security notices have no switch.",
 			"when_to_use": "Use when users need granular per-channel, per-type control over which notifications they receive.",
 			"avoid_when": [],
 			"alternatives": [
@@ -15546,7 +15588,7 @@
 					"claims": [
 						{
 							"scope": "capability",
-							"claim": "Form, stored row and router describe the same cells, and each toggle switches exactly its own channel for its own type."
+							"claim": "Form, stored row and router describe the same cells except security, which has no switch, and each toggle switches exactly its own channel for its own type."
 						}
 					],
 					"environments": ["node"]
@@ -15559,10 +15601,23 @@
 					"claims": [
 						{
 							"scope": "capability",
-							"claim": "Security alerts always route to email, through a global mute and the never digest as well; types without a push column never route to push."
+							"claim": "Security alerts route to every channel, through a global mute and the never digest as well; types without a push column never route to push."
 						}
 					],
 					"environments": ["node"]
+				},
+				{
+					"id": "new-account-emails",
+					"kind": "db-test",
+					"path": "src/lib/server/notifications/new-account-emails.pglite.test.ts",
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "A new account that signs in with Google, GitHub or a passkey and receives a notice of every type is sent an email for the security notice only."
+						}
+					],
+					"environments": ["node", "pglite"]
 				}
 			],
 			"emulation_notes": [],
@@ -16164,7 +16219,7 @@
 			"tier": "light",
 			"title": "Web push channel",
 			"category": "pwa",
-			"summary": "Web push uses one Declarative Web Push JSON payload carrying no PII (brand title, generic body, same-origin navigate path) so real content only loads after tap-through session auth, delivered synchronously and bypassing the outbox.",
+			"summary": "Web push uses one Declarative Web Push JSON payload carrying no PII (brand title, generic body, same-origin navigate path) so real content only loads after tap-through session auth, sent once and bypassing the outbox.",
 			"when_to_use": "Use when adding browser push notifications that must render on iOS Safari without SW code while staying privacy-safe on lock screens.",
 			"avoid_when": [
 				"The message must arrive — a push is sent once, without retry, and the browser may drop the subscription"

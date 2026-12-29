@@ -15,12 +15,11 @@ vi.mock('#lib/server/db/index.ts', async () => {
 });
 vi.mock('#lib/server/cache/index.ts', () => ({ redis: null }));
 vi.mock('$app/env', () => ({ dev: false, building: false, browser: false }));
-const mail = vi.hoisted(() => ({ codes: [] as string[], notices: [] as string[] }));
+const mail = vi.hoisted(() => ({ codes: [] as string[] }));
 vi.mock('./send-auth-email', () => ({
 	sendAuthEmail: vi.fn(async () => {}),
 	otpTemplate: (code: string) => mail.codes.push(code),
 	magicLinkTemplate: (url: string) => url,
-	factorChangeTemplate: (label: string) => mail.notices.push(label),
 }));
 
 const { auth } = await import('./index');
@@ -40,7 +39,6 @@ let email: string;
 beforeEach(() => {
 	email = `${crypto.randomUUID()}@example.test`;
 	mail.codes.length = 0;
-	mail.notices.length = 0;
 });
 
 describe('a session alone cannot read or change the factors of an enrolled account', () => {

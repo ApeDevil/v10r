@@ -9,7 +9,9 @@ const mockNotifyUser = vi.fn().mockResolvedValue(undefined);
 // and the quiet-hours window through `mockSettings`.
 const mockChannelsForSettings = vi.fn();
 const mockCreateDeliveries = vi.fn();
+const mockDeliverNotification = vi.fn();
 const mockChannelSend = vi.fn();
+let reachable = new Set<string>();
 
 /** The settings row `getOrCreateSettings` returns. Quiet hours off by default. */
 let mockSettings: Record<string, unknown> = { quietStart: null, quietEnd: null };
@@ -23,8 +25,17 @@ vi.mock('./stream', () => ({
 	notifyUser: mockNotifyUser,
 }));
 
-vi.mock('./router', () => ({
+vi.mock('./router', async (importOriginal) => ({
+	...(await importOriginal<typeof import('./router')>()),
 	channelsForSettings: mockChannelsForSettings,
+}));
+
+vi.mock('./deliver', () => ({
+	deliverNotification: mockDeliverNotification,
+}));
+
+vi.mock('#lib/server/db/notifications/queries.ts', () => ({
+	getReachableMessagingChannels: vi.fn(async () => reachable),
 }));
 
 vi.mock('./outbox', () => ({
@@ -44,9 +55,7 @@ vi.mock('#lib/server/db/index.ts', () => ({
 		select: vi.fn(() => ({
 			from: vi.fn(() => ({
 				where: vi.fn(() => ({
-					// One shape for every select: the user row (email) and the
-					// preferences row (locale + timeZone) are both read here.
-					limit: vi.fn(() => [{ email: 'test@example.com', locale: 'de', timeZone: 'UTC' }]),
+					limit: vi.fn(() => [{ locale: 'de', timeZone: 'UTC' }]),
 				})),
 			})),
 		})),
@@ -60,15 +69,11 @@ vi.mock('drizzle-orm', async (importOriginal) => {
 	return { ...actual, eq: vi.fn() };
 });
 
-vi.mock('#lib/server/db/schema/auth/_better-auth.ts', () => ({
-	user: { id: 'id', email: 'email' },
-}));
-
 vi.mock('#lib/server/db/schema/personalization/user-preferences.ts', () => ({
 	userPreferences: { userId: 'userId', locale: 'locale', timezone: 'timezone' },
 }));
 
-const { sendNotification } = await import('./send');
+const { sendNotification, sendNotificationAndWait } = await import('./send');
 
 /** routeExternal is fire-and-forget — let its microtasks settle. */
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
@@ -97,6 +102,8 @@ describe('sendNotification', () => {
 		mockCreateNotification.mockResolvedValue(fakeNotification);
 		mockChannelsForSettings.mockReturnValue([]);
 		mockCreateDeliveries.mockResolvedValue([]);
+		mockDeliverNotification.mockResolvedValue(undefined);
+		reachable = new Set(['telegram', 'discord']);
 		mockChannelSend.mockResolvedValue({ success: true });
 	});
 
@@ -148,6 +155,57 @@ describe('sendNotification', () => {
 
 		expect(mockCreateDeliveries).not.toHaveBeenCalled();
 		expect(mockChannelSend).toHaveBeenCalled();
+	});
+
+	it('delivers what it has scheduled in the same go, on every platform', async () => {
+		mockChannelsForSettings.mockReturnValue(['email', 'telegram']);
+
+		await sendNotification(input);
+		await flush();
+
+		expect(mockDeliverNotification).toHaveBeenCalledExactlyOnceWith('notif-1', 'de');
+	});
+
+	it.each(['daily', 'weekly'])('leaves only email to the %s digest', async (digestFrequency) => {
+		mockChannelsForSettings.mockReturnValue(['email', 'telegram', 'discord', 'push']);
+		mockSettings = { ...mockSettings, digestFrequency };
+
+		await sendNotification(input);
+		await flush();
+
+		expect(mockCreateDeliveries).toHaveBeenCalledWith('notif-1', ['telegram', 'discord']);
+		expect(mockChannelSend).toHaveBeenCalled();
+	});
+
+	it('sends a security email at once whatever the digest says', async () => {
+		mockChannelsForSettings.mockReturnValue(['email']);
+		mockSettings = { ...mockSettings, digestFrequency: 'daily' };
+
+		await sendNotification({ ...input, type: 'security' });
+		await flush();
+
+		expect(mockCreateDeliveries).toHaveBeenCalledWith('notif-1', ['email']);
+	});
+
+	it('leaves out a chat that is not connected and the channel the event has just added', async () => {
+		mockChannelsForSettings.mockReturnValue(['email', 'telegram', 'discord']);
+		reachable = new Set(['discord']);
+		await sendNotificationAndWait({ ...input, type: 'security' });
+		expect(mockCreateDeliveries).toHaveBeenLastCalledWith('notif-1', ['email', 'discord']);
+
+		await sendNotificationAndWait({ ...input, type: 'security', exceptChannel: 'discord' });
+		expect(mockCreateDeliveries).toHaveBeenLastCalledWith('notif-1', ['email']);
+	});
+
+	it('delivers the messages even when push fails, and push even when the outbox does', async () => {
+		mockChannelsForSettings.mockReturnValue(['email', 'push']);
+		mockChannelSend.mockRejectedValueOnce(new Error('push down'));
+		await sendNotificationAndWait(input);
+		expect(mockDeliverNotification).toHaveBeenCalledOnce();
+
+		mockCreateDeliveries.mockRejectedValueOnce(new Error('outbox down'));
+		await sendNotificationAndWait(input);
+		expect(mockChannelSend).toHaveBeenCalledTimes(2);
 	});
 
 	describe('quiet hours', () => {

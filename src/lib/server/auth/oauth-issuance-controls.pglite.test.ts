@@ -21,7 +21,6 @@ vi.mock('./send-auth-email', () => ({
 	}),
 	otpTemplate: (otp: string) => otp,
 	magicLinkTemplate: (url: string) => url,
-	factorChangeTemplate: (label: string) => label,
 }));
 vi.mock('#lib/server/cache/index.ts', () => ({ redis: null }));
 const site = vi.hoisted(() => ({

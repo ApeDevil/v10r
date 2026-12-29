@@ -67,7 +67,7 @@ caller or not per instance), **open** (a caller can drive it without limit), **n
 | jobs | cron secret | everything | lease, 60 s, sequential | bounded |
 | mcp | anyone, token holders | CPU, Postgres telemetry | 60 to 300/min per address, daily and in-flight caps | bounded |
 | name-check | anyone | external APIs, Redis | 10/min, per-source daily quota and breaker | bounded |
-| notifications | signed in, cron | Postgres, Redis, email, bots | 60/min API; showcase sends now 10/h per account | bounded |
+| notifications | signed in, cron | Postgres, Redis, email, bots | 60/min API; unlink 5/h, new push device 10/h, showcase sends 10/h per account; email only for security or as one digest a day; one attempt per channel after the response, 5 s each, then the daily sweep | bounded |
 | retrieval | signed in | embeddings, model, Postgres, Neo4j | ingest 5/h, 50 chunks; every embedding and per-chunk model call reserved against the token budget first | bounded |
 | search | anyone | Postgres | 40 per 10 s, CDN 60 s | bounded |
 | showcases | anyone | Postgres, Redis, Neo4j, R2, model | was open on several form actions; see findings | bounded after this change |

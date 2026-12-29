@@ -1,13 +1,13 @@
 /**
  * FACTOR CHANGES — one chokepoint for the side effects of every passkey /
- * TOTP mutation: audit trail, sibling-session revocation, notification email.
+ * TOTP mutation: audit trail, sibling-session revocation, security notice.
  *
  * Called from the Better Auth after-hook (auth/index.ts), which is the only
  * path a factor mutation can take — client-direct authClient calls included.
  *
- * The audit write is the one leg that must land; revocation and email each
- * degrade independently (logged, never thrown) so a mail outage cannot block
- * a security event from being recorded.
+ * The audit write is the one leg that must land; revocation and notice each
+ * degrade independently (logged, never thrown) so an outage of either cannot
+ * block a security event from being recorded.
  *
  * Must never import the Better Auth instance (cycle: auth/index.ts → here).
  */
@@ -17,7 +17,6 @@ import { db } from '#lib/server/db/index.ts';
 import { session } from '#lib/server/db/schema/index.ts';
 import { describeFailure } from '#lib/server/errors/index.ts';
 import { stampRevocation } from './revocation';
-import { factorChangeTemplate, sendAuthEmail } from './send-auth-email';
 
 export type FactorChangeAction =
 	| 'passkey.added'
@@ -27,11 +26,11 @@ export type FactorChangeAction =
 	| '2fa.disabled'
 	| '2fa.backup_codes_regenerated';
 
-const NOTIFY_LABELS: Partial<Record<FactorChangeAction, string>> = {
-	'passkey.added': 'A new passkey was added to your account.',
-	'passkey.removed': 'A passkey was removed from your account.',
-	'2fa.enabled': 'Two-step verification (TOTP) was enabled on your account.',
-	'2fa.disabled': 'Two-step verification (TOTP) was disabled on your account.',
+const NOTICE_KEYS: Partial<Record<FactorChangeAction, string>> = {
+	'passkey.added': 'notif_security_passkey_added',
+	'passkey.removed': 'notif_security_passkey_removed',
+	'2fa.enabled': 'notif_security_2fa_enabled',
+	'2fa.disabled': 'notif_security_2fa_disabled',
 };
 
 interface FactorChangeParams {
@@ -79,16 +78,13 @@ export async function onFactorChanged(params: FactorChangeParams): Promise<void>
 		}
 	}
 
-	const label = NOTIFY_LABELS[action];
-	if (label) {
+	const messageKey = NOTICE_KEYS[action];
+	if (messageKey) {
 		try {
-			await sendAuthEmail({
-				to: userEmail,
-				subject: 'Security change on your Velociraptor account',
-				html: factorChangeTemplate(label),
-			});
+			const { sendNotification } = await import('#lib/server/notifications/index.ts');
+			await sendNotification({ userId, type: 'security', messageKey });
 		} catch (err) {
-			console.error('[factor-changes] notification email failed:', describeFailure(err));
+			console.error('[factor-changes] security notice failed:', describeFailure(err));
 		}
 	}
 }

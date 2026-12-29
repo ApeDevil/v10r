@@ -23,7 +23,6 @@ vi.mock('#lib/server/auth/send-auth-email.ts', () => ({
 	}),
 	otpTemplate: (otp: string) => otp,
 	magicLinkTemplate: (url: string) => url,
-	factorChangeTemplate: (label: string) => label,
 }));
 
 const liveness = vi.hoisted(() => ({ fail: false }));

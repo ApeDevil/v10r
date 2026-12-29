@@ -14,7 +14,9 @@ vi.mock('#lib/server/db/index.ts', async () => {
 	return { db };
 });
 
-const { createNotification, markAsRead, markAllAsRead, getOrCreateSettings } = await import('./mutations');
+const { createNotification, markAsRead, markAllAsRead, getOrCreateSettings, updateSettings } = await import(
+	'./mutations'
+);
 const { db } = await import('#lib/server/db/index.ts');
 
 const USER_A = makeUser({ id: 'user-a' });
@@ -127,8 +129,37 @@ describe('notification mutations', () => {
 
 			expect(settings).toBeDefined();
 			expect(settings?.userId).toBe(USER_A.id);
-			expect(settings?.emailMention).toBe(true);
-			expect(settings?.digestFrequency).toBe('instant');
+			expect(settings).toMatchObject({
+				emailMention: false,
+				emailComment: false,
+				emailSystem: false,
+				emailSuccess: false,
+				emailFollow: false,
+				emailSecurity: true,
+				pushMention: true,
+				pushFollow: true,
+				telegramFollow: false,
+				discordFollow: false,
+				digestFrequency: 'daily',
+			});
+		});
+
+		it('keeps every value of a settings row that already exists', async () => {
+			const chosen = {
+				emailMention: true,
+				emailFollow: true,
+				emailSecurity: false,
+				telegramSecurity: false,
+				pushMention: false,
+				digestFrequency: 'instant' as const,
+				quietStart: '22:00',
+				quietEnd: '07:00',
+			};
+			await db.insert(notificationSettings).values({ userId: USER_B.id, ...chosen });
+
+			expect(await getOrCreateSettings(USER_B.id)).toMatchObject(chosen);
+			await updateSettings(USER_B.id, { telegramFollow: true });
+			expect(await getOrCreateSettings(USER_B.id)).toMatchObject({ ...chosen, telegramFollow: true });
 		});
 
 		it('returns existing settings on second call (idempotent)', async () => {

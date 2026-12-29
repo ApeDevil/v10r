@@ -6,6 +6,7 @@
 
 import * as m from '#lib/paraglide/messages.js';
 import type { NotificationParams } from '#lib/server/db/schema/notifications/notifications.ts';
+import type { NotificationType } from '#lib/types/db-enums.ts';
 
 type AnyMessageFn = (params?: Record<string, unknown>, options?: { locale?: string }) => string;
 
@@ -19,20 +20,28 @@ export function renderNotification(messageKey: string, params: NotificationParam
 	return fn(params, { locale });
 }
 
+/**
+ * One notification as a channel message. A security notice says what happened and what to do; it
+ * names no link, because a message that asks to be clicked cannot be told from a forged one.
+ */
+export function messageOf(
+	{ type, messageKey, messageParams }: DigestItem & { type: NotificationType },
+	locale: string,
+): { subject: string; body: string } {
+	const text = renderNotification(messageKey, messageParams, locale);
+	if (type !== 'security') return { subject: text, body: text };
+	return {
+		subject: renderNotification('notif_security_subject', {}, locale),
+		body: `${text} ${renderNotification('notif_security_advice', {}, locale)}`,
+	};
+}
+
 export interface DigestItem {
 	messageKey: string;
 	messageParams: NotificationParams;
 }
 
-/**
- * Per-channel body budget, in characters.
- *
- * Telegram hard-caps a sendMessage at 4096 and Discord an embed description at
- * 4096 (2000 for plain content) — exceeding either is a rejected send, not a
- * truncated one. Email has no such limit. `maxChars` is deliberately a caller
- * argument: the renderer must not know which channel it is feeding.
- */
-export const DIGEST_BODY_LIMITS = { email: 100_000, telegram: 3500, discord: 1800 } as const;
+export const DIGEST_BODY_MAX_CHARS = 100_000;
 
 /**
  * Render N notifications as one message.
@@ -45,7 +54,7 @@ export const DIGEST_BODY_LIMITS = { email: 100_000, telegram: 3500, discord: 180
 export function renderDigest(
 	items: DigestItem[],
 	locale: string,
-	maxChars: number = DIGEST_BODY_LIMITS.email,
+	maxChars: number = DIGEST_BODY_MAX_CHARS,
 ): { body: string } {
 	// Routed through renderNotification so the locale stays a plain string —
 	// the generated message functions take a narrowed locale union. The subject is the

@@ -119,7 +119,7 @@ while the same statement without the lock exceeded it in every round.
 | Deny, cancel, expiry, wrong browser or account, replay, races, daily and site caps | Verified offline | domain and journey tests; cap and redemption races also on PostgreSQL 16 |
 | Fresh admin verification bound to the approving session | Verified offline | journey, `step-up.test.ts`, `device-sign-in-request.test.ts` |
 | Independent revocation from Account → Security | Verified offline | journey (the real `revokeSession` action) |
-| Passkeys and the other sign-in methods unchanged | Rendered | `/auth/login` on the dev server shows magic link, code, GitHub, Google and Passkey beside *Sign in with another device*; passkey proofs still count (`step-up.test.ts`) |
+| Passkeys and the other sign-in methods unchanged | Rendered | `/auth/login` on the dev server shows Google, GitHub, Passkey and the email code beside *Sign in with another device*; passkey proofs still count (`step-up.test.ts`) |
 | Scanned code survives a signed-out visit | Rendered | `/auth/device#code=…` signed out: the fragment leaves the address bar, the code is kept in session storage |
 | Showcase isolation | Verified offline | `showcase-isolation.test.ts`; the showcase stays on demo accounts |
 | Schema push and `GRANT` on `auth.device_sign_in` in production | **Open (owner)** | the grant is listed in `runtime-role.manifest.sql`; nothing was applied |

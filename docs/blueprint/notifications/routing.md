@@ -2,7 +2,7 @@
 
 Backend architecture for multi-channel notification delivery.
 
-**Runtime model:** one outbox, drained by an in-process worker on a persistent host and by the daily cron sweep on Vercel.
+**Runtime model:** the request that raises a notice also delivers it, right after its response. The outbox keeps what failed; an in-process worker on a persistent host, or the daily cron sweep on Vercel, retries it.
 
 ---
 
@@ -18,13 +18,13 @@ Backend architecture for multi-channel notification delivery.
 │  1. Create in-app notification record (always)                              │
 │  2. Load user settings + connected channels                                  │
 │  3. Apply routing rules:                                                     │
-│     - Security type → force email (cannot disable)                          │
+│     - Security type → every channel, no switch, mute or digest applies      │
 │     - Check settings matrix for each channel                                │
 │     - Skip disconnected/inactive channels                                   │
-│  4. Create delivery records in outbox                                       │
-│  5. routeExternal (fire-and-forget) writes outbox records:                  │
-│     - Container: in-process worker polls and delivers                       │
-│     - Vercel: the daily /api/cron/due sweep delivers pending records        │
+│     - Email waits for the digest if the user chose one                      │
+│  4. After the response: push at once, the rest into the outbox and          │
+│     delivered from there in the same go, channels side by side              │
+│  5. What failed stays in the outbox for the worker or the daily sweep       │
 │                                                                              │
 │  Output: the in-app notification row                                        │
 │                                                                              │
@@ -93,47 +93,40 @@ Unlike the other three providers, Web Push never goes through the outbox — see
 
 ## Rate Limits
 
-No provider budget is tracked: a 429 is retryable and waits for the outbox backoff, which ignores `Retry-After`. Sends are sequential, so one worker stays below Telegram's 30 messages a second. Resend's free tier allows 100 emails a day; the excess is retried and then dead-lettered.
+No provider budget is tracked: a 429 is retryable and waits for the outbox backoff, which ignores `Retry-After`. The worker sends one after another, so it stays below Telegram's 30 messages a second; a request sends only its own notice. Resend's free tier allows 100 emails a day; the excess is retried and then dead-lettered.
 
 ---
 
 ## Outbox Pattern
 
-Store pending deliveries in database before async processing:
+Every external message is a stored row before it is sent:
 
 ```
-Container runtime:
-┌─────────────┐     ┌─────────────────────┐     ┌──────────────────┐
-│  Sync       │────▶│ notification_       │────▶│  In-process      │
-│  Handler    │     │ deliveries (outbox) │     │  Worker          │
-└─────────────┘     └─────────────────────┘     │  (setInterval)   │
-      │                       │                  └──────────────────┘
-      ▼                       ▼                       │
- In-app notif           Delivery          External providers
-   created              persisted            called async
-
-Vercel serverless:
-┌─────────────┐     ┌─────────────────────┐     ┌──────────────────┐
-│  Sync       │────▶│ notification_       │────▶│  /api/cron/due   │
-│  Handler    │     │ deliveries (outbox) │     │  daily sweep     │
-└─────────────┘     └─────────────────────┘     └──────────────────┘
+request ──▶ in-app row ──▶ response
+                              │ waitUntil
+                              ▼
+                  outbox row ──▶ claim ──▶ provider ──▶ sent
+                       ▲                      │
+                       └── backoff ◀── failed ┘
+                       │
+          worker (15 s) or daily sweep
 ```
 
 ### Why Outbox?
 
 | Benefit | Explanation |
 |---------|-------------|
-| **Durable intent** | Rows are written after the response, separately from the notification: a crash in between loses the external sends, never the in-app record |
+| **Durable intent** | Rows are written after the response, separately from the notification: a crash in between loses the external sends, never the in-app record; a crash after them leaves the rest to the retry |
 | **Retry from source** | Failed deliveries can be retried from database state |
 | **Observability** | Full audit trail of what was sent where |
-| **Decoupling** | Request handler doesn't wait for external APIs |
+| **Once** | Request and worker take a row with the same atomic claim, so an overlap sends it once |
 | **Runtime-agnostic** | Same outbox table works regardless of who processes it |
 
 ---
 
 ## Delivery Processing (Runtime-Adaptive)
 
-The outbox table is the contract. **Who processes it** depends on the runtime.
+The outbox table is the contract. `deliverNotification(id)` (`deliver.ts`) claims and sends the rows of one notice on every runtime. **Who retries** depends on the runtime.
 
 ### Container: In-Process Worker (Primary)
 
@@ -145,21 +138,19 @@ The delivery worker runs on its own `setInterval` in `src/lib/server/jobs/delive
 | **Processing** | Atomic claims (`FOR UPDATE SKIP LOCKED`) of `DELIVERY_BATCH_SIZE` due rows until the queue is empty or the drain budget is spent |
 | **Retry** | Exponential backoff via `next_attempt_at`; dead-lettered when the budget is spent |
 | **Recovery** | Stale claims reclaimed after `DELIVERY_CLAIM_LEASE_MS` at the top of each drain |
-| **Advantage** | Zero external dependencies, immediate pickup, full control |
+| **Advantage** | Zero external dependencies, full control |
 
 The claim, the fence token, and the reaper are specified in [architecture/workers.md](../architecture/workers.md) — this table is only the routing view of them.
 
-`send.ts` calls `routeExternal` directly (fire-and-forget) after the outbox write — there is no runtime branch and no event emit.
-
 ### Vercel: Cron Sweep (Serverless)
 
-On serverless (no persistent process), `notification-delivery` is a registered daily job (`jobs/index.ts`) that runs inside the `/api/cron/due` sweep, immediately after `notification-digest` so digest rows are drained in the same run. That sweep is what drains pending Telegram / Discord / email deliveries on Vercel — the interval scheduler never runs there.
+On serverless (no persistent process), `notification-delivery` is a registered daily job (`jobs/index.ts`) that runs inside the `/api/cron/due` sweep, immediately after `notification-digest` so digest rows are drained in the same run. The sweep sends the digests and retries what a request could not deliver — the interval scheduler never runs there. A notice does not wait for it.
 
 | Setting | Value |
 |---------|-------|
 | **Endpoint** | `/api/cron/due` (registry order); `/api/cron/notification-delivery` for a manual re-run |
 | **Cadence** | once daily with the sweep (`0 3 * * *`) — Vercel Hobby rejects sub-daily crons at deploy time; on Pro, a dedicated `*/5 * * * *` entry could return |
-| **Purpose** | Process pending deliveries, retries |
+| **Purpose** | Digests, retries |
 
 > **Inngest is design-intent only.** It is not a dependency and is never imported. Async delivery uses the in-process worker (container) plus the cron sweep (serverless).
 
@@ -181,7 +172,7 @@ Terminal states are split deliberately: **`failed`** means the provider says thi
 
 ## Web Push Bypasses the Outbox
 
-Push never writes a `notification_deliveries` row. `send.ts` partitions `'push'` out of the router's channel list **before** `createDeliveries` runs, then calls `sendPushNow()` directly: it renders a generic localized category line (`renderNotification('notif_push_{type}', {}, recipientLocale)`) and hands it to `WebPushChannel` fire-and-forget. No outbox row means no retry and no dead-letter state — a push send either reaches the browser's push service on the first attempt or it doesn't. See [../pwa.md](../pwa.md) for the full payload contract and subscription lifecycle.
+Push never writes a `notification_deliveries` row. `send.ts` takes `'push'` out of the router's channel list and calls `sendPushNow()` beside the outbox: it renders a generic localized category line (`renderNotification('notif_push_{type}', {}, recipientLocale)`) and hands it to `WebPushChannel`. No outbox row means no retry and no dead-letter state — a push send either reaches the browser's push service on the first attempt or it doesn't. See [../pwa.md](../pwa.md) for the full payload contract and subscription lifecycle.
 
 ---
 
@@ -195,18 +186,20 @@ Both are decided at **enqueue** time in `routeExternal`, not at claim time. That
 
 `isQuietNow` (`quiet-hours.ts`) is pure and **fails closed** — anything unparseable disables quiet hours rather than silently swallowing notifications — and it handles the wrap-around window (`22:00 → 08:00`), which is the common configuration and the one a naive `start <= t && t <= end` gets wrong.
 
-Inside the window, external channels are **dropped, not deferred**. The in-app notification and its live SSE frame have already been delivered, so the user still sees everything the moment they look; only the interrupting channels are suppressed. Deferring would have meant queueing against a cron that fires once daily on Hobby anyway.
+Inside the window, external channels are **dropped, not deferred**. The in-app notification and its live SSE frame have already been delivered, so the user still sees everything the moment they look; only the interrupting channels are suppressed. Deferring would mean waiting for a cron that fires once daily on Hobby anyway.
 
-### Digest — a second producer, the same outbox
+### Digest — one email, the same outbox
 
-`digestFrequency` has four values and all four are now real: `instant` (enqueue immediately), `never` (a permanent global mute, checked beside `mutedUntil`), and `daily` / `weekly`, which **suppress** the instant enqueue so the `notification-digest` job can build the deliveries instead.
+`digestFrequency` decides when **email** arrives: `daily` (the default) and `weekly` leave it to the `notification-digest` job, `instant` sends one email per event. Push, Telegram and Discord never wait for it. `never` is a permanent global mute, checked beside `mutedUntil`.
+
+- **What it reports.** Only the types whose email switch is on, never a security notice, and at most the last two windows. Somebody with every email switch off is not claimed.
 
 - **Idempotency, not a lock.** `claimDigestRecipients` stamps `last_digest_at` in the same `UPDATE … FROM (SELECT … FOR UPDATE)` that selects due users, so a second cron fire in the same window matches zero rows. Same shape as `claimDeliveries`, and one statement for the same reason (`db.transaction()` takes the WebSocket path Bun mishandles).
 - **The carrier row.** `notification_deliveries.notification_id` is `NOT NULL`, but a digest summarizes N notifications rather than being one. `createDigestCarrier` writes a **pre-archived** notification holding the subject (`notif_digest_subject` + `{count}`); `archived_at` is set so it never appears in the inbox or the unread count. The body rides on the new nullable `notification_deliveries.body_override`.
-- **Per-channel bodies.** Telegram and Discord hard-cap message length — exceeding it is a *rejected* send, not a truncated one — so `renderDigest` takes a budget and the digest renders once per channel. Overflow is reported in the body (`… +N more`), never silently dropped.
+- **Bounded body.** `renderDigest` takes a budget and reports the overflow in the body (`… +N more`), never silently.
 - **Honest limit.** Hobby crons are daily-only, so `weekly` is a code-level gate (a 7-day window) inside the same daily job, and the sweep drains the outbox right after building the digests. What exceeds the drain budget waits for the next day.
 
-**Security alerts bypass all of it** — quiet hours, digest suppression, and the global mute. Previously `mutedUntil` was checked *before* the security force-send, so a global mute suppressed security alerts while an explicit `emailSecurity: false` did not; the two mutes disagreed about the one category that matters most. Resolved in favour of always-deliver.
+**Security notices bypass all of it**: type switches, quiet hours, digest and mute. They go to email and to every linked channel, because whoever holds a stolen session could otherwise switch the alarm off first. The message says what happened and to open the site oneself; it carries no link.
 
 ---
 
@@ -259,12 +252,13 @@ Deliveries have no window of their own; they go with their notification. `jobs/n
 src/lib/server/notifications/
 ├── index.ts                # Re-exports public API
 ├── send.ts                 # sendNotification() — single entry point (NotificationType inline union)
+├── deliver.ts              # Claimed rows → provider → outcome, for one notice or a batch
 ├── router.ts               # Preference resolution, channel selection
 ├── outbox.ts               # Delivery record management
 ├── stream.ts               # SSE: notifyUser() + connection registry (container only)
 ├── health.ts               # Channel health stats   (token encryption: #lib/server/security/aes-gcm.ts)
 ├── render-message.ts       # Notification → channel message body
-├── telegram-linking.ts     # Telegram link/verification
+├── channel-linking.ts      # Link and unlink channels, with their notices
 └── channels/
     ├── index.ts            # Channel registry (getChannel)
     ├── types.ts            # DeliveryChannel, payload and result
@@ -280,7 +274,7 @@ The delivery worker is `#lib/server/jobs/notification-delivery.ts`, driven by `#
 
 ### Runtime Detection
 
-`send.ts` does not branch on runtime. After the outbox write it calls `routeExternal` directly (fire-and-forget). The persistent container's `delivery-scheduler.ts` worker (gated on `platform.persistent`) picks up pending records on its own interval; on serverless the `/api/cron/[job]` route sweeps them. No `inngest.send` call exists.
+`send.ts` does not branch on runtime. `deferAfterResponse` (`#lib/server/platform`) keeps the work alive after the response: `waitUntil` on Vercel, a plain promise elsewhere.
 
 ---
 

@@ -2,12 +2,11 @@
 import { superForm } from 'sveltekit-superforms';
 import { BackLink, Card } from '#lib/components/composites/index.ts';
 import { Cluster, Stack } from '#lib/components/layout/index.ts';
-import { buttonVariants } from '#lib/components/primitives/button/index.ts';
 import { Badge, Button, Input, RadioGroup, Switch } from '#lib/components/primitives/index.ts';
 import * as m from '#lib/paraglide/messages.js';
 import { getCurrentPushSubscription, pushSupported, subscribeToPush, unsubscribeFromPush } from '#lib/pwa/push.ts';
 import { getToast } from '#lib/state/index.ts';
-import { goto } from '$app/navigation';
+import { goto, invalidateAll } from '$app/navigation';
 import { page } from '$app/state';
 
 let { data } = $props();
@@ -75,16 +74,49 @@ const { form, enhance, submitting, message } = superForm(data.form, {
 	},
 });
 
+const DISCORD_LINK_ERRORS: Record<string, () => string> = {
+	discord_denied: m.account_notifications_discord_denied_toast,
+	discord_account_taken: m.account_notifications_discord_account_taken_toast,
+	discord_already_linked: m.account_notifications_discord_already_linked_toast,
+};
+
 $effect(() => {
 	if (data.successMessage === 'discord_connected') {
 		toast.success(m.account_notifications_discord_connected_toast());
 		goto(page.url.pathname, { replace: true });
 	}
-	if (data.errorMessage === 'discord_denied') {
-		toast.error(m.account_notifications_discord_denied_toast());
+	const linkError = data.errorMessage ? DISCORD_LINK_ERRORS[data.errorMessage] : undefined;
+	if (linkError) {
+		toast.error(linkError());
 		goto(page.url.pathname, { replace: true });
 	}
 });
+
+const MESSAGING_CHANNELS = { telegram: 'Telegram', discord: 'Discord' } as const;
+type MessagingChannel = keyof typeof MESSAGING_CHANNELS;
+
+let disconnecting = $state<MessagingChannel | null>(null);
+
+async function disconnect(channel: MessagingChannel) {
+	disconnecting = channel;
+	const name = { channel: MESSAGING_CHANNELS[channel] };
+	try {
+		const res = await fetch(`/api/notifications/channels/${channel}`, {
+			method: 'DELETE',
+			headers: { 'X-Requested-With': 'fetch' },
+		});
+		if (!res.ok) {
+			toast.error(m.account_notifications_channel_disconnect_error(name));
+			return;
+		}
+		await invalidateAll();
+		toast.success(m.account_notifications_channel_disconnected_toast(name));
+	} catch {
+		toast.error(m.account_notifications_channel_disconnect_error(name));
+	} finally {
+		disconnecting = null;
+	}
+}
 
 async function connectTelegram() {
 	connectingTelegram = true;
@@ -109,6 +141,28 @@ async function connectTelegram() {
 }
 </script>
 
+{#snippet securityAlways()}
+	<Cluster gap="2">
+		<span class="i-lucide-shield-check text-muted" aria-hidden="true"></span>
+		<p class="text-fluid-sm text-muted">{m.account_notifications_security_always()}</p>
+	</Cluster>
+{/snippet}
+
+{#snippet disconnectButton(channel: MessagingChannel)}
+	<div>
+		<Button
+			type="button"
+			variant="ghost"
+			size="sm"
+			icon="i-lucide-unplug"
+			onclick={() => disconnect(channel)}
+			disabled={disconnecting !== null}
+		>
+			{m.account_notifications_channel_disconnect({ channel: MESSAGING_CHANNELS[channel] })}
+		</Button>
+	</div>
+{/snippet}
+
 <Stack gap="5">
 	<h2 class="text-fluid-lg font-semibold">{m.account_notifications_settings_heading()}</h2>
 
@@ -116,89 +170,9 @@ async function connectTelegram() {
 		<Stack gap="5">
 			<Card>
 				{#snippet header()}
-					<h3 class="text-fluid-base font-semibold">{m.account_notifications_email_heading()}</h3>
-					<p class="text-fluid-sm text-muted mt-1">{m.account_notifications_email_description()}</p>
+					<h3 class="text-fluid-base font-semibold">{m.account_notifications_in_app_heading()}</h3>
+					<p class="text-fluid-sm text-muted mt-1">{m.account_notifications_in_app_description()}</p>
 				{/snippet}
-
-				<Stack gap="3">
-					<Switch bind:checked={$form.emailMention} label={m.account_notifications_pref_mention()} size="sm" />
-					<Switch bind:checked={$form.emailComment} label={m.account_notifications_pref_comment()} size="sm" />
-					<Switch bind:checked={$form.emailSystem} label={m.account_notifications_pref_system()} size="sm" />
-					<Switch bind:checked={$form.emailSuccess} label={m.account_notifications_pref_success()} size="sm" />
-					<Switch bind:checked={$form.emailSecurity} label={m.account_notifications_pref_security()} size="sm" />
-					<Switch bind:checked={$form.emailFollow} label={m.account_notifications_pref_follow()} size="sm" />
-				</Stack>
-			</Card>
-
-			<Card>
-				{#snippet header()}
-					<Cluster gap="3">
-						<h3 class="text-fluid-base font-semibold">Telegram</h3>
-						{#if data.telegram}
-							<Badge variant={data.telegram.isActive ? 'success' : 'warning'}>
-								{data.telegram.isActive ? m.account_notifications_badge_connected() : m.account_notifications_badge_inactive()}
-							</Badge>
-						{/if}
-					</Cluster>
-					{#if data.telegram?.telegramUsername}
-						<p class="text-fluid-sm text-muted mt-1">{m.account_notifications_telegram_connected_as({ username: data.telegram.telegramUsername })}</p>
-					{/if}
-				{/snippet}
-
-				{#if data.telegram?.isActive}
-					<Stack gap="3">
-						<Switch bind:checked={$form.telegramMention} label={m.account_notifications_pref_mention()} size="sm" />
-						<Switch bind:checked={$form.telegramComment} label={m.account_notifications_pref_comment()} size="sm" />
-						<Switch bind:checked={$form.telegramSystem} label={m.account_notifications_pref_system()} size="sm" />
-						<Switch bind:checked={$form.telegramSecurity} label={m.account_notifications_pref_security()} size="sm" />
-					</Stack>
-				{:else}
-					<Stack gap="3">
-						<p class="text-fluid-sm text-muted">{m.account_notifications_telegram_description()}</p>
-						<div>
-							<Button type="button" variant="secondary" onclick={connectTelegram} disabled={connectingTelegram}>
-								{connectingTelegram ? m.account_notifications_telegram_generating() : m.account_notifications_telegram_connect()}
-							</Button>
-						</div>
-						{#if telegramDeepLink}
-							<p class="text-fluid-xs text-muted">{m.account_notifications_telegram_link_opened()}</p>
-						{/if}
-					</Stack>
-				{/if}
-			</Card>
-
-			<Card>
-				{#snippet header()}
-					<Cluster gap="3">
-						<h3 class="text-fluid-base font-semibold">Discord</h3>
-						{#if data.discord}
-							<Badge variant={data.discord.isActive ? 'success' : 'warning'}>
-								{data.discord.isActive ? m.account_notifications_badge_connected() : m.account_notifications_badge_inactive()}
-							</Badge>
-						{/if}
-					</Cluster>
-					{#if data.discord?.discordUsername}
-						<p class="text-fluid-sm text-muted mt-1">{m.account_notifications_discord_connected_as({ username: data.discord.discordUsername })}</p>
-					{/if}
-				{/snippet}
-
-				{#if data.discord?.isActive}
-					<Stack gap="3">
-						<Switch bind:checked={$form.discordMention} label={m.account_notifications_pref_mention()} size="sm" />
-						<Switch bind:checked={$form.discordComment} label={m.account_notifications_pref_comment()} size="sm" />
-						<Switch bind:checked={$form.discordSystem} label={m.account_notifications_pref_system()} size="sm" />
-						<Switch bind:checked={$form.discordSecurity} label={m.account_notifications_pref_security()} size="sm" />
-					</Stack>
-				{:else}
-					<Stack gap="3">
-						<p class="text-fluid-sm text-muted">{m.account_notifications_discord_description()}</p>
-						<div>
-							<a href="/api/notifications/discord/authorize" class={buttonVariants({ variant: 'secondary' })}>
-								{m.account_notifications_discord_connect()}
-							</a>
-						</div>
-					</Stack>
-				{/if}
 			</Card>
 
 			<Card>
@@ -218,10 +192,11 @@ async function connectTelegram() {
 					<Stack gap="3">
 						<Switch bind:checked={$form.pushMention} label={m.account_notifications_pref_mention()} size="sm" />
 						<Switch bind:checked={$form.pushComment} label={m.account_notifications_pref_comment()} size="sm" />
+						<Switch bind:checked={$form.pushFollow} label={m.account_notifications_pref_follow()} size="sm" />
 						<Switch bind:checked={$form.pushSystem} label={m.account_notifications_pref_system()} size="sm" />
-						<Switch bind:checked={$form.pushSecurity} label={m.account_notifications_pref_security()} size="sm" />
+						{@render securityAlways()}
 						<div>
-							<Button type="button" variant="ghost" size="sm" onclick={disablePush} disabled={pushBusy}>
+							<Button type="button" variant="ghost" size="sm" icon="i-lucide-bell-off" onclick={disablePush} disabled={pushBusy}>
 								{m.account_notifications_push_disable()}
 							</Button>
 						</div>
@@ -229,7 +204,7 @@ async function connectTelegram() {
 				{:else if pushStatus === 'off'}
 					<Stack gap="3">
 						<div>
-							<Button type="button" variant="secondary" onclick={enablePush} disabled={pushBusy}>
+							<Button type="button" variant="secondary" icon="i-lucide-bell-ring" onclick={enablePush} disabled={pushBusy}>
 								{pushBusy ? m.account_notifications_push_enabling() : m.account_notifications_push_enable()}
 							</Button>
 						</div>
@@ -245,7 +220,105 @@ async function connectTelegram() {
 
 			<Card>
 				{#snippet header()}
+					<Cluster gap="3">
+						<h3 class="text-fluid-base font-semibold">Telegram</h3>
+						{#if data.telegram}
+							<Badge variant={data.telegram.isActive ? 'success' : 'warning'}>
+								{data.telegram.isActive ? m.account_notifications_badge_connected() : m.account_notifications_badge_inactive()}
+							</Badge>
+						{/if}
+					</Cluster>
+					<p class="text-fluid-sm text-muted mt-1">{m.account_notifications_telegram_description()}</p>
+					{#if data.telegram?.telegramUsername}
+						<p class="text-fluid-sm text-muted mt-1">{m.account_notifications_telegram_connected_as({ username: data.telegram.telegramUsername })}</p>
+					{/if}
+				{/snippet}
+
+				<Stack gap="3">
+					{#if data.telegram?.isActive}
+						<Switch bind:checked={$form.telegramMention} label={m.account_notifications_pref_mention()} size="sm" />
+						<Switch bind:checked={$form.telegramComment} label={m.account_notifications_pref_comment()} size="sm" />
+						<Switch bind:checked={$form.telegramFollow} label={m.account_notifications_pref_follow()} size="sm" />
+						<Switch bind:checked={$form.telegramSystem} label={m.account_notifications_pref_system()} size="sm" />
+						{@render securityAlways()}
+					{:else}
+						<div>
+							<Button
+								type="button"
+								variant="secondary"
+								icon="i-lucide-send"
+								onclick={connectTelegram}
+								disabled={connectingTelegram}
+							>
+								{connectingTelegram ? m.account_notifications_telegram_generating() : m.account_notifications_telegram_connect()}
+							</Button>
+						</div>
+						{#if telegramDeepLink}
+							<p class="text-fluid-xs text-muted">{m.account_notifications_telegram_link_opened()}</p>
+						{/if}
+					{/if}
+					{#if data.telegram}
+						{@render disconnectButton('telegram')}
+					{/if}
+				</Stack>
+			</Card>
+
+			<Card>
+				{#snippet header()}
+					<Cluster gap="3">
+						<h3 class="text-fluid-base font-semibold">Discord</h3>
+						{#if data.discord}
+							<Badge variant={data.discord.isActive ? 'success' : 'warning'}>
+								{data.discord.isActive ? m.account_notifications_badge_connected() : m.account_notifications_badge_inactive()}
+							</Badge>
+						{/if}
+					</Cluster>
+					<p class="text-fluid-sm text-muted mt-1">{m.account_notifications_discord_description()}</p>
+					{#if data.discord?.discordUsername}
+						<p class="text-fluid-sm text-muted mt-1">{m.account_notifications_discord_connected_as({ username: data.discord.discordUsername })}</p>
+					{/if}
+				{/snippet}
+
+				<Stack gap="3">
+					{#if data.discord?.isActive}
+						<Switch bind:checked={$form.discordMention} label={m.account_notifications_pref_mention()} size="sm" />
+						<Switch bind:checked={$form.discordComment} label={m.account_notifications_pref_comment()} size="sm" />
+						<Switch bind:checked={$form.discordFollow} label={m.account_notifications_pref_follow()} size="sm" />
+						<Switch bind:checked={$form.discordSystem} label={m.account_notifications_pref_system()} size="sm" />
+						{@render securityAlways()}
+					{:else}
+						<div>
+							<Button href="/api/notifications/discord/authorize" variant="secondary" icon="i-lucide-message-circle">
+								{m.account_notifications_discord_connect()}
+							</Button>
+						</div>
+					{/if}
+					{#if data.discord}
+						{@render disconnectButton('discord')}
+					{/if}
+				</Stack>
+			</Card>
+
+			<Card>
+				{#snippet header()}
+					<h3 class="text-fluid-base font-semibold">{m.account_notifications_email_heading()}</h3>
+					<p class="text-fluid-sm text-muted mt-1">{m.account_notifications_email_description()}</p>
+				{/snippet}
+
+				<Stack gap="3">
+					<Switch bind:checked={$form.emailMention} label={m.account_notifications_pref_mention()} size="sm" />
+					<Switch bind:checked={$form.emailComment} label={m.account_notifications_pref_comment()} size="sm" />
+					<Switch bind:checked={$form.emailFollow} label={m.account_notifications_pref_follow()} size="sm" />
+					<Switch bind:checked={$form.emailSystem} label={m.account_notifications_pref_system()} size="sm" />
+					<Switch bind:checked={$form.emailSuccess} label={m.account_notifications_pref_success()} size="sm" />
+					{@render securityAlways()}
+				</Stack>
+			</Card>
+
+			<Card>
+				{#snippet header()}
 					<h3 class="text-fluid-base font-semibold">{m.account_notifications_digest_heading()}</h3>
+					<p class="text-fluid-sm text-muted mt-1">{m.account_notifications_digest_description()}</p>
 				{/snippet}
 
 				<RadioGroup
@@ -279,7 +352,7 @@ async function connectTelegram() {
 			</Card>
 
 			<Cluster justify="end">
-				<Button type="submit" disabled={$submitting}>
+				<Button type="submit" icon="i-lucide-save" disabled={$submitting}>
 					{$submitting ? m.account_notifications_save_saving() : m.account_notifications_save()}
 				</Button>
 			</Cluster>

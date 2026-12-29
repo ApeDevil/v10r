@@ -155,7 +155,7 @@ export type Auth = typeof auth;
 `src/lib/server/auth/send-auth-email.ts` sends through Resend's HTTP API and throws when
 `RESEND_API_KEY` is unset or Resend refuses: a link request then answers 500, but a code request
 still answers success, because Better Auth only logs the error. `RESEND_FROM_EMAIL` is the sender.
-One template per message: magic link, code, factor-change notice. Another provider replaces `sendAuthEmail`.
+One template per message: magic link, code. Another provider replaces `sendAuthEmail`.
 
 Tested against the real instance (`email-sign-in.pglite.test.ts`): a code or link signs in once,
 expires, and a code dies after three wrong guesses; known and unknown addresses get the same answer.
@@ -346,7 +346,7 @@ export const userProfile = pgTable('user_profile', {
 > 2. **OTP code** — Enter 6-digit code from email
 > 3. **OAuth** — GitHub, Google, etc.
 >
-> The login page sends one of the two, as the user chooses.
+> The login page leads with Google, GitHub and passkey, which send no email. "Use email instead" opens the code; the magic link stays available to other clients of the library.
 
 ### Email Entry (Step 1)
 
@@ -766,9 +766,9 @@ Remove the plugin once the installed Better Auth passes `single-use-totp.pglite.
 
 1. **Audit** — `recordAuditEvent` with dot-namespaced actions (`passkey.added/removed/renamed`, `2fa.enabled/disabled/backup_codes_regenerated`; `targetType: 'auth.user'`). **Must land.**
 2. **Sibling-session revocation** — hard-deletes the user's *other* sessions (keeps the current token; mirrors the `grants.ts` pattern). Degrades with logging.
-3. **Notification email** — `factorChangeTemplate`. Degrades with logging.
+3. **Security notice** — `sendNotification({ type: 'security' })`: in the app, email and every linked channel, without a link. Rename and backup-code rotation are audit-only. Degrades with logging.
 
-A mail outage can never block a security event from being recorded.
+No outage of a channel can block a security event from being recorded, and none stops another channel.
 
 ### Enrollment & management UI
 
@@ -788,7 +788,7 @@ Composite `#lib/components/composites/step-up-dialog`: TOTP-or-backup-code entry
 ### Login surface
 
 - Passkey sign-in button.
-- **Conditional-UI autofill**: `autocomplete="username webauthn"` + `onMount` `isConditionalMediationAvailable()` check. A user-cancel (`NotAllowedError`) is treated as a silent dismiss.
+- **Conditional-UI autofill**: `autocomplete="username webauthn"` + an `isConditionalMediationAvailable()` check when the email field opens. A user-cancel (`NotAllowedError`) is treated as a silent dismiss.
 
 ### Login DTO projection
 
@@ -957,14 +957,14 @@ src/
 │   │   │   ├── step-up.ts        # Redis step-up freshness gate + twoFactorVerifyLimitKey (no auth import)
 │   │   │   ├── factor-changes.ts # Audit + revoke + notify chokepoint
 │   │   │   ├── public-user.ts    # publicUser() — client-safe {id,email,name,image,emailVerified}
-│   │   │   └── send-auth-email.ts # Magic-link / OTP / factor-change templates
+│   │   │   └── send-auth-email.ts # Magic-link / OTP templates
 │   │   └── db/user/queries.ts    # listPasskeyDtos, countPasskeys
 │   ├── components/composites/step-up-dialog/  # TOTP / backup-code re-verify
 │   └── auth-client.ts            # twoFactorClient() + passkeyClient()
 ├── routes/
 │   ├── [[locale]]/
 │   │   ├── auth/
-│   │   │   ├── login/+page.svelte   # Email entry + passkey button + conditional-UI
+│   │   │   ├── login/+page.svelte   # OAuth + passkey buttons, email entry on request + conditional-UI
 │   │   │   └── verify/+page.svelte  # OTP verification
 │   │   └── app/account/security/    # Passkey + TOTP enrollment
 │   └── api/account/two-factor/qr/+server.ts  # Server-rendered TOTP QR (qrSvg)
@@ -982,7 +982,7 @@ GITHUB_CLIENT_ID=your_github_client_id
 GITHUB_CLIENT_SECRET=your_github_client_secret
 GOOGLE_CLIENT_ID=your_google_client_id
 GOOGLE_CLIENT_SECRET=your_google_client_secret
-RESEND_API_KEY=...                       # magic links, codes, factor notices
+RESEND_API_KEY=...                       # magic links, codes, notices
 RESEND_FROM_EMAIL=auth@yourdomain.com
 ```
 
