@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { looksLikeFormula, readCsvGrid } from './csv-grid.ts';
-import type { GridDocument } from './grid-document.ts';
+import { looksLikeFormula, readCsvGrid, readFields } from './csv-grid.ts';
+import type { GridChange, GridDocument } from './grid-document.ts';
+
+const cellChange = (col: number, row: number, raw: string): GridChange => ({
+	kind: 'cells',
+	edits: [{ col, row, raw }],
+});
 
 function grid(text: string): GridDocument {
 	const read = readCsvGrid(text);
@@ -38,9 +43,9 @@ describe('a CSV file', () => {
 		const opened = grid(text);
 		for (const [label, { v }] of Object.entries(opened.cells)) {
 			const [col, row] = [label.charCodeAt(0) - 65, Number(label.slice(1)) - 1];
-			const changed = opened.withCell(col, row, 'new');
+			const changed = opened.with(cellChange(col, row, 'new'));
 			expect(grid(changed.toText()).cells).toEqual({ ...opened.cells, [label]: { v: 'new' } });
-			expect(changed.withCell(col, row, String(v)).toText()).toBe(text);
+			expect(changed.with(cellChange(col, row, String(v))).toText()).toBe(text);
 		}
 	});
 
@@ -65,20 +70,91 @@ describe('a CSV file', () => {
 
 	it('quotes what needs it and leaves the neighbours alone', () => {
 		const text = '"a",b\r\n1,2\r\n';
-		expect(grid(text).withCell(1, 1, 'x, "y"').toText()).toBe('"a",b\r\n1,"x, ""y"""\r\n');
-		expect(grid(text).withCell(0, 0, 'z').toText()).toBe('"z",b\r\n1,2\r\n');
-		expect(grid(text).withCell(1, 0, 'x\ny').toText()).toBe('"a","x\ny"\r\n1,2\r\n');
+		expect(
+			grid(text)
+				.with(cellChange(1, 1, 'x, "y"'))
+				.toText(),
+		).toBe('"a",b\r\n1,"x, ""y"""\r\n');
+		expect(
+			grid(text)
+				.with(cellChange(0, 0, 'z'))
+				.toText(),
+		).toBe('"z",b\r\n1,2\r\n');
+		expect(
+			grid(text)
+				.with(cellChange(1, 0, 'x\ny'))
+				.toText(),
+		).toBe('"a","x\ny"\r\n1,2\r\n');
 	});
 
 	it('keeps the line break a field had, whatever the browser turned it into', () => {
-		expect(grid('"a\r\nb",c\r\n').withCell(0, 0, 'a\nb!').toText()).toBe('"a\r\nb!",c\r\n');
+		expect(
+			grid('"a\r\nb",c\r\n')
+				.with(cellChange(0, 0, 'a\nb!'))
+				.toText(),
+		).toBe('"a\r\nb!",c\r\n');
 	});
 
 	it('grows to a cell outside, in the way the file is written', () => {
-		expect(grid('').withCell(1, 0, 'x').toText()).toBe(',x\n');
-		expect(grid('a;b\r\n').withCell(2, 2, 'x').toText()).toBe('a;b\r\n\r\n;;x\r\n');
-		expect(grid('a,b\r\n1,2').withCell(0, 2, 'x').toText()).toBe('a,b\r\n1,2\r\nx');
-		expect(grid('a,b').withCell(4, 9, '').toText()).toBe('a,b');
+		expect(
+			grid('')
+				.with(cellChange(1, 0, 'x'))
+				.toText(),
+		).toBe(',x\n');
+		expect(
+			grid('a;b\r\n')
+				.with(cellChange(2, 2, 'x'))
+				.toText(),
+		).toBe('a;b\r\n\r\n;;x\r\n');
+		expect(
+			grid('a,b\r\n1,2')
+				.with(cellChange(0, 2, 'x'))
+				.toText(),
+		).toBe('a,b\r\n1,2\r\nx');
+		expect(
+			grid('a,b')
+				.with(cellChange(4, 9, ''))
+				.toText(),
+		).toBe('a,b');
+	});
+
+	it('gives the file its old characters back when a row or column is removed again', () => {
+		const text = '"a";b;c\r\n1;"2";3\r\n\r\n4;5\r\n';
+		for (const axis of ['row', 'column'] as const) {
+			const lines = { axis, at: 1, count: 2 };
+			const grown = grid(text).with({ kind: 'lines', lines: { ...lines, kind: 'insert' } });
+			expect(grown.toText()).not.toBe(text);
+			expect(grown.with({ kind: 'lines', lines: { ...lines, kind: 'delete' } }).toText()).toBe(text);
+		}
+	});
+
+	it('adds and removes rows and columns in the way the file is written', () => {
+		const lines = (text: string, kind: 'insert' | 'delete', axis: 'row' | 'column', at: number) =>
+			grid(text)
+				.with({ kind: 'lines', lines: { kind, axis, at, count: 1 } })
+				.toText();
+		expect(lines('a;b\r\n1;2', 'insert', 'row', 1)).toBe('a;b\r\n;\r\n1;2');
+		expect(lines('a;b\r\n1;2', 'delete', 'row', 1)).toBe('a;b');
+		expect(lines('a;b\n1\n', 'insert', 'column', 1)).toBe('a;;b\n1\n');
+		expect(lines('a;b\n1\n', 'delete', 'column', 0)).toBe('b\n\n');
+		expect(lines('a;b\n', 'insert', 'row', 7)).toBe('a;b\n');
+	});
+
+	it('keeps old quotes with a field that moved', () => {
+		const moved = grid('"a"\n"b"\n').with({ kind: 'lines', lines: { kind: 'delete', axis: 'row', at: 0, count: 1 } });
+		expect(
+			moved
+				.with(cellChange(0, 0, 'x'))
+				.with(cellChange(0, 0, 'b'))
+				.toText(),
+		).toBe('"b"\n');
+	});
+
+	it('reads the table another program copied', () => {
+		expect(readFields('a\t1,50\r\n"two\nlines"\t"say ""x"""\r\n', '\t')).toEqual([
+			['a', '1,50'],
+			['two\nlines', 'say "x"'],
+		]);
 	});
 
 	it('is refused where a table would guess', () => {

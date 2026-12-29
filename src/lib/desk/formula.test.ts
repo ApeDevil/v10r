@@ -1,9 +1,10 @@
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import {
 	type CellGetter,
 	type CellValue,
 	cellLabel,
 	colLabel,
+	createGridEvaluator,
 	createGridResolver,
 	evaluateFormula,
 	expandRange,
@@ -283,12 +284,25 @@ describe('a formula the grammar does not cover is an error, never a wrong number
 	const grid = makeGrid({ A1: 1, A2: 2, A12: 40, B1: '0', C1: 'x' });
 
 	test.each([
-		'=SUM(A1:A12',
-		'=SUM(A1:A2)+SUM(A1:A2)',
-		'=IF(A1>0,1,2)+IF(A1>0,3,4)',
-		'=IF(A1>0,1)',
-		'=SUM(A0:A2)',
-	])('%s', (formula) => expect(evaluateFormula(formula, grid)).toBe('#ERROR'));
+		['=SUM(A1:A12', '#ERROR'],
+		['=IF(A1>0,1)', '#ERROR'],
+		['=ROUND(1.5)', '#ERROR'],
+		['=A1+', '#ERROR'],
+		['=A1 A2', '#ERROR'],
+		['=A1:A2', '#ERROR'],
+		['=(A1', '#ERROR'],
+		['=A1*1,5', '#ERROR'],
+		['=A1?', '#ERROR'],
+		['=SUM(A0:A2)', '#REF!'],
+		['=AA1', '#REF!'],
+		['=#REF!+1', '#REF!'],
+		['=SUM(#REF!:#REF!)', '#REF!'],
+		['=SUMME(A1)', '#NAME?'],
+		['=A1+C1', '#VALUE!'],
+		['=A1/B1', '#DIV/0!'],
+		['=A1/D9', '#DIV/0!'],
+		['=constructor(1)', '#NAME?'],
+	])('%s is %s', (formula, error) => expect(evaluateFormula(formula, grid)).toBe(error));
 
 	test('a comma or bracket inside quotes stays part of the text', () => {
 		expect(evaluateFormula('=IF(A1>0,"yes, (really","no")', grid)).toBe('yes, (really');
@@ -307,11 +321,102 @@ describe('sheet bounds', () => {
 	});
 
 	test('a range past the last row is refused instead of expanded', () => {
-		expect(evaluateFormula('=SUM(A1:Z9999999)', makeGrid({ A1: 1 }))).toBe('#ERROR');
+		expect(evaluateFormula('=SUM(A1:Z9999999)', makeGrid({ A1: 1 }))).toBe('#REF!');
 	});
 
 	test('text that JavaScript reads as a non-finite number stays text, so JSON keeps it', () => {
 		expect(parseLiteral('Infinity')).toBe('Infinity');
 		expect(parseLiteral('1e999')).toBe('1e999');
+	});
+});
+
+describe('arithmetic', () => {
+	const grid = makeGrid({
+		A1: 10,
+		A2: 20,
+		A3: '50%',
+		A4: '1.50',
+		A5: '1,50',
+		B1: '2026-12-29',
+		B2: '2026-12-01',
+		C1: 'x',
+	});
+
+	test.each<[string, CellValue]>([
+		['=A1+A2', 30],
+		['=A1+A2*2', 50],
+		['=(A1+A2)*2', 60],
+		['=A1-A2-5', -15],
+		['=100/A1/2', 5],
+		['=-A1+3', -7],
+		['=A2*A3', 10],
+		['=A2*19%', 3.8],
+		['=0.1+0.2', 0.3],
+		['=1-0.9', 0.1],
+		['=SUM(A1:A2)+SUM(A1:A2)', 60],
+		['=SUM(A1;A2)', 30],
+		['=SUM(A4:A5)', 3],
+		['=A1+D9', 10],
+		['=9007199254740991+0', 9007199254740991],
+		['="Total: "&A1+A2', 'Total: 30'],
+		['="say ""hi"""', 'say "hi"'],
+		['=A1>5', 'TRUE'],
+		['=IF(A1+A2=30,A1*2,0)', 20],
+		['=IF(C1="X","same","other")', 'same'],
+		['=B1-B2', 28],
+		['=B1+3', '2027-01-01'],
+		['=IF(B1>B2,"later","earlier")', 'later'],
+		['=ROUND(1.234,1)', 1.2],
+		['=ROUND(1.005,2)', 1.01],
+		['=ROUND(-2.5,0)', -3],
+		['=ROUND(1234,-2)', 1200],
+		['=ROUND(-0.4,0)', 0],
+		['=ABS(A1-A2)', 10],
+	])('%s', (formula, value) => expect(evaluateFormula(formula, grid)).toBe(value));
+
+	test('TODAY is a day that can be calculated with', () => {
+		vi.useFakeTimers({ now: new Date(2026, 11, 29, 23, 30) });
+		expect(evaluateFormula('=TODAY()', grid)).toBe('2026-12-29');
+		expect(evaluateFormula('=TODAY()-B2', grid)).toBe(28);
+		vi.useRealTimers();
+	});
+});
+
+describe('COUNTIF and SUMIF', () => {
+	const grid = makeGrid({ A1: 'Food', A2: 'rent', A3: 'food', B1: 10, B2: 500, B3: '20,50', B5: 'x' });
+
+	test.each<[string, CellValue]>([
+		['=COUNTIF(A1:A4,"food")', 2],
+		['=COUNTIF(A1:A4,"<>food")', 2],
+		['=COUNTIF(A1:A4,"")', 1],
+		['=COUNTIF(B1:B5,">15")', 2],
+		['=COUNTIF(B1:B5,10)', 1],
+		['=COUNTIF(B1:B5,"<>10")', 4],
+		['=SUMIF(A1:A3,"food",B1:B3)', 30.5],
+		['=SUMIF(A1:A3,A2,B1:B3)', 500],
+		['=SUMIF(B1:B5,">15")', 520.5],
+		['=SUMIF(A1:A3,"food",B1:B2)', '#ERROR'],
+		['=COUNTIF(5,5)', '#ERROR'],
+	])('%s', (formula, value) => expect(evaluateFormula(formula, grid)).toBe(value));
+});
+
+describe('what a result does not say by itself', () => {
+	const resultOf = (data: Record<string, CellValue>, col = 0, row = 0) =>
+		createGridEvaluator((c, r) => data[cellLabel(c, r)]?.toString())(col, row);
+
+	test('text that a sum left out is counted, an empty cell is not', () => {
+		expect(resultOf({ A1: '=SUM(B1:B4)', B1: 1, B2: 'one', B3: '007' })).toMatchObject({ value: 1, uncounted: 2 });
+		expect(resultOf({ A1: '=COUNT(B1:B4)', B2: 'one' })).toMatchObject({ value: 1, uncounted: 0 });
+	});
+
+	test('a problem names the cell or the function it is about', () => {
+		expect(resultOf({ A1: '=B1*2', B1: 'x' }).problem).toMatchObject({ reason: 'not-a-number', about: 'B1' });
+		expect(resultOf({ A1: '=summe(B1)' }).problem).toMatchObject({ reason: 'unknown-function', about: 'SUMME' });
+		expect(resultOf({ A1: '=ROUND(1)' }).problem).toMatchObject({ reason: 'arguments', about: 'ROUND' });
+	});
+
+	test('a problem that comes from another cell names the one with the mistake', () => {
+		const data = { A1: '=B1+1', B1: '=C1', C1: '=1/0' };
+		expect(resultOf(data).problem).toMatchObject({ reason: 'divided-by-zero', origin: 'C1' });
 	});
 });

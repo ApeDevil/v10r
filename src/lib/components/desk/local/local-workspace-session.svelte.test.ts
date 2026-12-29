@@ -615,7 +615,7 @@ describe('a table in the folder', () => {
 		const change = (raw: string) => {
 			const read = readStructured('Table.csv', document.text?.content ?? '');
 			if (read.as !== 'grid') throw new Error('No grid.');
-			document.edit(read.grid.withCell(1, 1, raw).toText());
+			document.edit(read.grid.with({ kind: 'cells', edits: [{ col: 1, row: 1, raw: raw }] }).toText());
 		};
 		return { ...start, document, change };
 	}

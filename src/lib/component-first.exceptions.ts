@@ -126,7 +126,7 @@ export const COMPONENT_FIRST_EXCEPTIONS: Record<string, ControlDisposition> = {
 	'src/lib/components/desk/panels/explorer/TreeNode.svelte::button::9c773951': DESK,
 	'src/lib/components/desk/panels/explorer/TreeNode.svelte::button::e99a25a8': DESK,
 	'src/lib/components/desk/panels/explorer/TreeNode.svelte::button::3eb05f42': DESK,
-	'src/lib/components/desk/panels/spreadsheet/SpreadsheetFormulaBar.svelte::textarea::944a1a10': DESK,
+	'src/lib/components/desk/panels/spreadsheet/SpreadsheetFormulaBar.svelte::textarea::0497139e': DESK,
 	'src/lib/components/desk/panels/spreadsheet/SpreadsheetGrid.svelte::textarea::ac2c9481': DESK,
 	'src/lib/components/shell/SidebarAction.svelte::button::d77a858c': {
 		disposition: 'specialized',

@@ -3,13 +3,15 @@ import { copyBoundedJson, type JsonBounds, type JsonValue } from '#lib/dynamic-a
 import {
 	type CellValue,
 	cellLabel,
+	colLabel,
 	createGridResolver,
 	MAX_SHEET_ROWS,
 	parseCellRef,
 	parseLiteral,
 } from './formula.ts';
-import { type GridDocument, MAX_SHEET_COLUMNS } from './grid-document.ts';
-import { type PersistedCell, rawText, type SpreadsheetCells } from './spreadsheet-cells.ts';
+import { formulaAfterLines, movedLine } from './formula-references.ts';
+import { type ColumnWidths, type GridDocument, type LineChange, MAX_SHEET_COLUMNS } from './grid-document.ts';
+import { type PersistedCell, persistedCell, rawText, type SpreadsheetCells } from './spreadsheet-cells.ts';
 
 export const SHEET_FILE_KIND = 'desk-sheet';
 export const SHEET_FILE_FORMAT = 1;
@@ -34,15 +36,6 @@ const sheetFile = v.strictObject({
 	columnMeta: v.optional(v.unknown()),
 });
 
-/** A number is stored as one only when it reads back as the same characters: `007` and long digits stay text. */
-function typedCell(raw: string, format?: string): PersistedCell {
-	const value = parseLiteral(raw);
-	const cell: PersistedCell = raw.startsWith('=')
-		? { v: null, f: raw }
-		: { v: typeof value === 'number' && String(value) !== raw ? raw : value };
-	return format === undefined ? cell : { ...cell, t: format };
-}
-
 function derivedCells(cells: SpreadsheetCells): [string, PersistedCell][] {
 	const resolve = createGridResolver((col, row) => {
 		const cell = cells[cellLabel(col, row)];
@@ -58,17 +51,82 @@ function derivedCells(cells: SpreadsheetCells): [string, PersistedCell][] {
 const storable = (value: CellValue): CellValue =>
 	typeof value === 'number' && !Number.isFinite(value) ? '#ERROR' : value;
 
+type ColumnMeta = { [column: string]: JsonValue };
+
+const isObject = (value: JsonValue | undefined): value is ColumnMeta =>
+	value !== null && typeof value === 'object' && !Array.isArray(value);
+
+const columnOf = (name: string) => parseCellRef(`${name}1`)?.col;
+
+function storedWidths(columnMeta: JsonValue | undefined): ColumnWidths {
+	if (!isObject(columnMeta)) return {};
+	return Object.fromEntries(
+		Object.entries(columnMeta).flatMap(([name, settings]) => {
+			const col = columnOf(name);
+			const width = isObject(settings) ? settings.width : undefined;
+			return col === undefined || typeof width !== 'number' ? [] : [[col, width]];
+		}),
+	);
+}
+
+function withStoredWidth(columnMeta: JsonValue | undefined, col: number, width: number | undefined) {
+	if (columnMeta !== undefined && !isObject(columnMeta)) return columnMeta;
+	const name = colLabel(col);
+	const { [name]: before, ...others } = columnMeta ?? {};
+	const { width: _, ...settings } = isObject(before) ? before : {};
+	const next = width === undefined ? settings : { ...settings, width };
+	return Object.keys(next).length > 0 ? { ...others, [name]: next } : others;
+}
+
+function columnMetaAfterLines(columnMeta: JsonValue | undefined, lines: LineChange) {
+	if (lines.axis === 'row' || !isObject(columnMeta)) return columnMeta;
+	return Object.fromEntries(
+		Object.entries(columnMeta).flatMap(([name, settings]) => {
+			const col = columnOf(name);
+			const to = col === undefined ? undefined : movedLine(col, lines);
+			if (to === null || (to !== undefined && to >= MAX_SHEET_COLUMNS)) return [];
+			return [[to === undefined ? name : colLabel(to), settings]];
+		}),
+	);
+}
+
+function cellsAfterLines(cells: SpreadsheetCells, lines: LineChange): SpreadsheetCells {
+	return Object.fromEntries(
+		Object.entries(cells).flatMap(([label, cell]) => {
+			const at = parseCellRef(label);
+			const line = at && movedLine(lines.axis === 'row' ? at.row : at.col, lines);
+			if (!at || line === null) return [];
+			const moved = lines.axis === 'row' ? cellLabel(at.col, line) : cellLabel(line, at.row);
+			return [[moved, cell.f ? { ...cell, f: formulaAfterLines(cell.f, lines) } : cell]];
+		}),
+	);
+}
+
 function sheetGrid(cells: SpreadsheetCells, opened: SpreadsheetCells, columnMeta?: JsonValue): GridDocument {
 	return {
 		cells,
 		reading: 'values',
-		withCell(col, row, raw) {
-			const label = cellLabel(col, row);
-			const { [label]: before, ...others } = cells;
-			const first = opened[label];
-			if (raw === '') return before ? sheetGrid(others, opened, columnMeta) : this;
-			const next = first && rawText(first) === raw ? first : typedCell(raw, (before ?? first)?.t);
-			return sheetGrid({ ...cells, [label]: next }, opened, columnMeta);
+		columnWidths: storedWidths(columnMeta),
+		with(change) {
+			if (change.kind === 'width')
+				return sheetGrid(cells, opened, withStoredWidth(columnMeta, change.col, change.width));
+			if (change.kind === 'lines') {
+				return sheetGrid(
+					cellsAfterLines(cells, change.lines),
+					cellsAfterLines(opened, change.lines),
+					columnMetaAfterLines(columnMeta, change.lines),
+				);
+			}
+			const next = { ...cells };
+			for (const { col, row, raw } of change.edits) {
+				const label = cellLabel(col, row);
+				const first = opened[label];
+				if (raw === '') delete next[label];
+				else if (first && rawText(first) === raw) next[label] = first;
+				else
+					next[label] = persistedCell(raw, raw.startsWith('=') ? null : parseLiteral(raw), (next[label] ?? first)?.t);
+			}
+			return sheetGrid(next, opened, columnMeta);
 		},
 		toText() {
 			const lines = derivedCells(cells).map(([label, cell]) => `\t\t${JSON.stringify(label)}: ${JSON.stringify(cell)}`);

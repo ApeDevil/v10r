@@ -25,7 +25,8 @@ const CellValue = v.pipe(
 	v.union([v.string(), v.number(), v.null()]),
 	v.description(
 		'Cell value. String for text, number for numeric, null to clear; a string starting with "=" is a ' +
-			'formula (SUM, AVERAGE, COUNT, MIN, MAX, IF over refs like B2 and ranges like B2:B9). ' +
+			'formula: + - * / % & and brackets, refs like B2, ranges like B2:B9, and SUM, AVERAGE, COUNT, MIN, MAX, IF, ' +
+			'ROUND, ABS, COUNTIF, SUMIF, TODAY. Decimals take a point, values are parted by commas. ' +
 			'Formulas that read the cell are recomputed on save.',
 	),
 );

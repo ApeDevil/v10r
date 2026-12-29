@@ -1,4 +1,10 @@
 <script lang="ts">
+import { tick } from 'svelte';
+import { DropdownMenu } from '#lib/components/composites/dropdown-menu/index.ts';
+import { Button, IconButton } from '#lib/components/primitives/index.ts';
+import * as m from '#lib/paraglide/messages.js';
+import { lineCommands } from './sheet-commands.ts';
+import { FUNCTION_HELP } from './sheet-functions.ts';
 import type { SpreadsheetState } from './spreadsheet.state.svelte';
 
 interface Props {
@@ -6,6 +12,32 @@ interface Props {
 }
 
 let { sheet }: Props = $props();
+
+let input: HTMLTextAreaElement;
+
+const functions = $derived(
+	Object.entries(FUNCTION_HELP).map(([name, { example, what }]) => ({
+		label: `${sheet.notation.write(example)} · ${what()}`,
+		disabled: sheet.readonly || !sheet.activeCell,
+		onclick: () => insertFunction(name),
+	})),
+);
+
+/** After the menu has closed, because it gives the focus back to its button. */
+function insertFunction(name: string) {
+	setTimeout(async () => {
+		input.focus();
+		const written = sheet.editValue.startsWith('=') ? sheet.editValue : '=';
+		sheet.editValue = `${written}${name}(`;
+		await tick();
+		input.setSelectionRange(input.value.length, input.value.length);
+	});
+}
+
+function travel(step: () => void) {
+	step();
+	sheet.takeFocus();
+}
 
 function handleFormulaKeydown(event: KeyboardEvent) {
 	if (event.key === 'Enter' && !(event.shiftKey && sheet.reading === 'text')) {
@@ -27,8 +59,38 @@ function handleFormulaInput(event: Event) {
 
 <div class="sheet-formula-bar">
 	<span class="sheet-cell-ref">{sheet.activeCellLabel || '—'}</span>
-	{#if sheet.reading === 'values'}<span class="sheet-fx">fx</span>{/if}
+	<IconButton
+		size="sm"
+		icon="i-lucide-undo-2"
+		label={m.workspace_sheet_undo()}
+		title={m.workspace_sheet_undo()}
+		disabled={sheet.readonly || !sheet.canUndo}
+		onclick={() => travel(sheet.undo)}
+	/>
+	<IconButton
+		size="sm"
+		icon="i-lucide-redo-2"
+		label={m.workspace_sheet_redo()}
+		title={m.workspace_sheet_redo()}
+		disabled={sheet.readonly || !sheet.canRedo}
+		onclick={() => travel(sheet.redo)}
+	/>
+	<DropdownMenu items={lineCommands(sheet)} align="start">
+		{#snippet trigger({ props })}
+			<IconButton {...props} size="sm" icon="i-lucide-table-properties" label={m.workspace_sheet_lines()} title={m.workspace_sheet_lines()} />
+		{/snippet}
+	</DropdownMenu>
+	{#if sheet.reading === 'values'}
+		<DropdownMenu items={functions} align="start">
+			{#snippet trigger({ props })}
+				<Button {...props} size="sm" variant="ghost" class="px-2" aria-label={m.workspace_sheet_functions()} title={m.workspace_sheet_functions()}>
+					<span class="sheet-fx">fx</span>
+				</Button>
+			{/snippet}
+		</DropdownMenu>
+	{/if}
 	<textarea
+		bind:this={input}
 		class="sheet-formula-input"
 		autocomplete="off"
 		rows={sheet.reading === 'text' ? 2 : 1}
@@ -47,7 +109,7 @@ function handleFormulaInput(event: Event) {
 	.sheet-formula-bar {
 		display: flex;
 		align-items: center;
-		gap: 8px;
+		gap: 4px;
 		padding: 4px 8px;
 		border-bottom: 1px solid var(--color-border);
 		background: var(--surface-1);
