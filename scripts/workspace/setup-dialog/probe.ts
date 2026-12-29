@@ -46,8 +46,10 @@ if (!values.inside) {
 
 const EXECUTABLE = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE ?? '/opt/pw-browsers/chromium';
 const DENY_RETURNING_VISIT = [285, 395] as const;
-const FILE_ACCESS_ICON = [706, 62] as const;
-const REMOVE_ACCESS = [598, 245] as const;
+/** Where the icon stands once the wide sign-in button beside it has shrunk. */
+const SIGN_IN_BUTTON_MS = 15_000;
+const FILE_ACCESS_ICON = [855, 63] as const;
+const REMOVE_ACCESS = [747, 194] as const;
 const QUESTION_MS = 1800;
 
 const home = mkdtempSync(join(tmpdir(), 'setup-dialog-'));
@@ -199,6 +201,7 @@ try {
 		assert.equal(readFileSync(join(project, 'archive/Plan.md'), 'utf8'), 'changed by another program');
 	});
 	await step('withdrawn access is refused, and Reconnect asks again', async () => {
+		await pause(SIGN_IN_BUTTON_MS);
 		clickAt(...FILE_ACCESS_ICON);
 		await pause(700);
 		shoot('revoke');

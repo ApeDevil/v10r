@@ -1,7 +1,7 @@
 /**
  * The scenario of the Adaptive Workspace program in one go, with a real folder, Chromium's own windows and questions,
  * and the production build: create, edit offline, end the browser during a save, clear the site data, open the folder
- * from another profile, back up and restore, copy to the example service and back. Words made up for the run then
+ * from another profile, back up and restore, copy into a third folder. Words made up for the run then
  * must not be anywhere outside the folder: not in a request, not in what the browser keeps on disk.
  *
  *   bun run build
@@ -188,6 +188,7 @@ async function chooseFolder(folder: string, how: 'inside' | 'dedicated' | 'open'
 	await answerChooser(folder);
 	await allow(`allow-${how}`);
 	await expect(dialog()).toHaveCount(0);
+	if (how !== 'open') await expect(text(page, 'Untitled.md')).toBeFocused();
 }
 
 const saveNow = async () => {
@@ -308,7 +309,6 @@ try {
 		await openLocal();
 		await desk(page).getByRole('button', { name: 'Create a workspace' }).click();
 		await chooseFolder(original, 'inside');
-		await expect(text(page, 'Untitled.md')).toBeFocused();
 		await rename(page, 'Velociraptor', words.project);
 		await newDocument(page, words.document, `# ${words.paragraph}\n`);
 		await desk(page).getByRole('button', { name: 'Remember', exact: true }).click();
@@ -354,7 +354,7 @@ try {
 		await row(page, TABLE).click();
 		await typeInCell(1, 1, '2,75');
 		await saveNow();
-		await row(page, 'Sheet.json').click();
+		await row(page, 'Sheet').click();
 		await expect(cell(0, 0)).toHaveText(words.cell);
 		await expect(cell(1, 0)).toHaveText('3');
 		await typeInCell(0, 1, words.offline);
@@ -378,9 +378,12 @@ try {
 	});
 
 	const afterEditing = visibleFiles(workspace);
+	/** Which documents were open is noted in the folder; nothing else may change without a person's doing. */
 	const everyByte = () =>
 		Object.fromEntries(
-			filesBelow(original).map((path) => [path, readFileSync(join(original, path)).toString('base64')]),
+			filesBelow(original)
+				.filter((path) => !path.endsWith('.workspace/last-opened.json'))
+				.map((path) => [path, readFileSync(join(original, path)).toString('base64')]),
 		);
 	const folderBefore = everyByte();
 	await step('clear the site data', async () => {
@@ -408,7 +411,7 @@ try {
 		await openLocal();
 		await desk(page).getByRole('button', { name: 'Open a folder' }).click();
 		await chooseFolder(original, 'open');
-		await row(page, 'Sheet.json').click();
+		await row(page, 'Sheet').click();
 		await expect(cell(0, 0)).toHaveText(words.cell);
 		await expect(cell(0, 1)).toHaveText(words.offline);
 		await row(page, TABLE).click();
@@ -448,22 +451,19 @@ try {
 	});
 	const controls = page.getByTestId('workspace-controls');
 	const press1 = (name: string) => controls.getByRole('button', { name }).click();
-	await step('copy to the example service and from there into a third folder', async () => {
+	await step('copy into a third folder', async () => {
 		await page.getByRole('button', { name: 'Workspaces and storage' }).click();
 		await press1('Copy a project to another place');
-		await controls.getByRole('radio', { name: 'To the example service' }).click();
-		await press1('See what will be copied');
-		await press1('Copy now');
-		await expect(controls).toContainText('Copied and compared.');
-		await press1('Done');
-		await page.keyboard.press('Escape');
-		await chooseInWorkspaceMenu(page, 'Change folder');
-		await chooseFolder(returned, 'dedicated');
-		await page.getByRole('button', { name: 'Workspaces and storage' }).click();
-		await press1('Copy a project to another place');
-		await controls.getByRole('radio', { name: 'From the example service' }).click();
-		await press1('See what will be copied');
-		shoot('from-service');
+		await controls.getByRole('radio', { name: words.project }).click();
+		await controls.getByRole('button', { name: 'Choose folder' }).click();
+		await dialog().last().getByRole('button', { name: 'Create a workspace' }).click();
+		await dialog().last().getByRole('textbox', { name: 'Name' }).fill('Velociraptor');
+		await dialog().last().getByText('In an empty folder made for this').click();
+		await dialog().last().getByRole('button', { name: 'Choose folder' }).click({ noWaitAfter: true });
+		await answerChooser(returned);
+		await allow('allow-copy');
+		await expect(page.getByTestId('transfer-disclosure')).toBeVisible();
+		shoot('copy-to-folder');
 		await press1('Copy now');
 		await expect(controls).toContainText('Copied and compared.');
 		await page.keyboard.press('Escape');
