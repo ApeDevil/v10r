@@ -186,7 +186,7 @@ describe('aiTelemetryRetention — redacts turn bodies at 30 d, deletes rows at 
 		timings: {},
 		awareness: { locale: 'en', authCeiling: null },
 		activations: [],
-		blocks: [{ id: 'role' as const, section: 'identity' as const, text: 'You are Vely.', chars: 13, stable: true }],
+		blocks: [{ id: 'role' as const, section: 'identity' as const, text: 'You are Velo.', chars: 13, stable: true }],
 		grounding: [],
 		history: { messages: [], droppedMessages: 0 },
 		toolset: [],

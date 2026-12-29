@@ -72,14 +72,14 @@ Decisions D-01 … D-14 answered 2026-11-28; golden scenarios accepted; holdout 
   notifications, app shell) reviewed.
 - **Checkpoint:** composition trees and the D-15 decision.
 
-## Slice 4 — Ontology-aware emulation planning (MCP and Vely)
+## Slice 4 — Ontology-aware emulation planning (MCP and Velo)
 - **Objective:** plans follow the planning rules of [§C.3.2](./target-ontology.md#c32-planning-rules-deterministic-apply-to-every-consumer).
 - **Changes:** `recommend_emulation_plan`: `ids` (exact selection, D-07), light records eligible, kinds honoured
   (principles under "Applies", workflows as procedures), optional constituents listed with tri-state conditions
   (`include_optional` / `exclude`), blocked and conflicting prerequisites reported, a reason chain per step,
   shared constituents deduplicated; `get_pattern` header shows typed relations and derived inverses;
   `explore_patterns` moves into the shared query layer (stdio serves it as text); `trace_capability` renders
-  through the shared card; Vely's `search_pattern_library` uses the same query layer.
+  through the shared card; Velo's `search_pattern_library` uses the same query layer.
 - **Dependencies:** Slice 3. **Breaking:** tool text; new optional args only.
 - **Acceptance:** golden and holdout targets in [verification.md](./verification.md) met; parity on both
   transports; Claude Code compat kit run in the cloud (ApeDevil's local run remains B1).

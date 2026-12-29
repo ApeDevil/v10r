@@ -10,7 +10,7 @@ import type { InspectedTurn } from '#lib/showcases/ai/inspector.ts';
 import { chatbotConversation } from '#lib/state/chatbot-conversation.svelte.ts';
 import { page } from '$app/state';
 
-// The working chatbot, first on the page — the SAME Vely thread the dock shows, rendered in
+// The working chatbot, first on the page — the SAME Velo thread the dock shows, rendered in
 // place: one session, one transport, one history. While this is mounted the dock stays out
 // of the way (`attachEmbeddedHost`). Signed out, the page shows the fixture's own question
 // and answer as an example conversation (the section's provenance badge says so); the first
@@ -68,7 +68,7 @@ function ask(text: string) {
 
 		{#if showThread}
 			{#if !gated && pageLabel}
-				<div class="context" data-testid="vely-page-context">
+				<div class="context" data-testid="velo-page-context">
 					<span class="i-lucide-map-pin h-3 w-3 shrink-0" aria-hidden="true"></span>
 					<span class="truncate">{m.ai_chat_page_context({ pageLabel })}</span>
 				</div>
@@ -77,7 +77,7 @@ function ask(text: string) {
 				bind:value={inputValue}
 				loading={isLoading}
 				signedOut={gated}
-				signedOutHintId="vely-example-signin-hint"
+				signedOutHintId="velo-example-signin-hint"
 				onsubmit={() => ask(inputValue)}
 				onstop={() => session.stop()}
 			/>

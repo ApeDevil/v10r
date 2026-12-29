@@ -37,7 +37,7 @@ Every human- and agent-facing form of the pattern library is generated from this
 - **`/docs/pattern-library`** — the section's catalog index (every pattern + purpose, grouped by category), a live route over the same registry import (`#lib/server/patterns/catalog.ts`), so it is current without a build step
 - **`skills/`** — the registry as installable [Agent Skills](https://agentskills.io/specification) (`npx skills add ApeDevil/v10r --skill <name>`): one agent skill per registry group (`v10r-<group>`, an index of every pattern with maturity, use and avoid lines) plus `v10r-architecture-selection`, and each deep record as `references/<id>.md`, rendered by the same body renderer as its docs page with portable links. Built by `bun run skills:build`, gate-checked by `skills:check` (staleness, orphans, and the spec's frontmatter and size rules, mirrored in `src/lib/server/patterns/agent-skill-spec.ts`). Outside `docs/`, so the docs manifest and the RAG ingest never see it — the same knowledge is already ingested once, as these pages
 - both **MCP runtimes** (stdio + hosted) and the **`/showcases/mcp`** visualization
-- Vely's **`search_pattern_library`** chatbot tool — the same static registry import the hosted MCP uses
+- Velo's **`search_pattern_library`** chatbot tool — the same static registry import the hosted MCP uses
 
 ### Curated cards over raw grep
 

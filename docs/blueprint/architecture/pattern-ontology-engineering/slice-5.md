@@ -430,7 +430,7 @@ the ledger, the filesystem or Vitest at run time. The consumers are:
 |---|---|
 | Pattern MCP query layer, hosted and stdio | Card header: `Maturity (derived): <grade> (health: …) · n/m invariants verified`.<br>`## Evidence` replaces Tests/Proof; compact in a whole card, with full claims on `sections: ["evidence"]`.<br>Each invariant carries its status, and inherited ones are marked "verification here is this record's own".<br>The `search_patterns` maturity filter takes the four derived grades.<br>`trace_capability` shows compact evidence.<br>The plan mirrors the evidence test files |
 | Explorer (MCP App and text) | The node carries `maturity` and `health`; the view shows a health badge |
-| Vely (`search_pattern_library`) | Maturity with health; showcases from evidence |
+| Velo (`search_pattern_library`) | Maturity with health; showcases from evidence |
 | Pattern pages, README index, agent skills, catalog | Derived maturity; pages list evidence with results and invariant statuses |
 | Excerpt allowlist | Evidence files instead of `tests` and `showcases` |
 | `patterns:validate` | Evidence paths, showcase routes, browser routes and `dependsOn` exist; the old `verifiedAt` age warning is gone |

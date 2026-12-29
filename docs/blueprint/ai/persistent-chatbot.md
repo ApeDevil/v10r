@@ -16,24 +16,24 @@ description: "The chatbot can be minimized and keeps its conversation while the 
 >    cascade so minimize never hid it. Fixed by making display mutually exclusive
 >    (`phase === 'open' ? 'flex flex-col' : 'hidden'`).
 > 2. **Internal links opened new tabs** — `renderMarkdown` forced `target="_blank"` on
->    *every* link, so Vely's own `/docs/...` references opened a new tab and never
+>    *every* link, so Velo's own `/docs/...` references opened a new tab and never
 >    triggered minimize. Now only **external** (`http(s)://`) links get `_blank`;
 >    internal/relative links navigate same-tab (SvelteKit-routed) → minimize fires.
 
 ## Problem
 
-The "Vely" chatbot loses the conversation the moment you stop looking at it. The
-user's scenario: *Vely gives me a link, I open the page, I click into the page — and
+The "Velo" chatbot loses the conversation the moment you stop looking at it. The
+user's scenario: *Velo gives me a link, I open the page, I click into the page — and
 the chat closes, taking the live thread with it.* The desired behavior:
 
 - The live conversation is **persistent** — it survives navigation (and reload).
-- Following one of Vely's links and engaging the destination page **minimizes** the
+- Following one of Velo's links and engaging the destination page **minimizes** the
   chat (alive, parked) instead of **closing** it.
-- The minimized chat surfaces in the **sidebar** via the "Ask Vely" trigger, which
+- The minimized chat surfaces in the **sidebar** via the "Ask Velo" trigger, which
   restores it.
 
-**Mental model:** *Vely stays while you poke around the page you're **on**; Vely steps
-aside (still alive) when you **navigate** to a new page; Vely only dies when you
+**Mental model:** *Velo stays while you poke around the page you're **on**; Velo steps
+aside (still alive) when you **navigate** to a new page; Velo only dies when you
 explicitly end it.*
 
 ## Root cause (verified in code)
@@ -163,10 +163,10 @@ the instance, clears the sessionStorage pointer, sets `phase = 'closed'`. This c
 
 | Transition | Gesture / event |
 |---|---|
-| **open → minimized** | Any internal client-side nav to a **different pathname** (a Vely link, CitationChip, sidebar item, palette result, programmatic `goto`); the explicit **Minimize (—)** button; **Esc** (focus within panel, no sources Drawer open); **Ctrl+J**; another mutually-exclusive modal opening (yield, never die) |
+| **open → minimized** | Any internal client-side nav to a **different pathname** (a Velo link, CitationChip, sidebar item, palette result, programmatic `goto`); the explicit **Minimize (—)** button; **Esc** (focus within panel, no sources Drawer open); **Ctrl+J**; another mutually-exclusive modal opening (yield, never die) |
 | **stays OPEN (NOT minimized)** | Plain click / scroll / text-select / form-focus on the *current* page; same-page `#hash` jump (same pathname); `target=_blank` / external-origin links |
 | **open → closed (DESTROY)** | the **× button only** — nothing else destroys (mid-stream `×` allowed; thread already persisted → recoverable from History; no confirm dialog) |
-| **minimized → open (RESTORE)** | sidebar trigger click (desktop) / bubble tap (mobile) / **Ctrl+J** / palette "Ask Vely" — always deliberate; no auto-restore on nav or modal-close |
+| **minimized → open (RESTORE)** | sidebar trigger click (desktop) / bubble tap (mobile) / **Ctrl+J** / palette "Ask Velo" — always deliberate; no auto-restore on nav or modal-close |
 
 **Minimize wiring (svey, conceding to uxy):** a **synchronous delegated click handler
 on the chat messages container** sets `minimize()` *before* the link navigates:
@@ -324,7 +324,7 @@ relying on it; add the userId-stamped pointer guard in `ensureChat` as defense i
 
 ## Related
 
-- [site-awareness.md](./site-awareness.md) — Vely's **site-awareness**: the current public
+- [site-awareness.md](./site-awareness.md) — Velo's **site-awareness**: the current public
   route as a thin server-resolved page label, so deixis ("how does *this* work?") resolves to
   the page in front of you. Adds a disclosure chip above the input (public pages only) and
   records the resolved route on each user message (`ai.message.route` column; per-bubble

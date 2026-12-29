@@ -14,7 +14,7 @@ _Index card — the docs below are the canonical explanation._
 
 **Category:** AI · **Tier:** light · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · **Risk:** low — client-side state only, no external calls
 
-A client-side Svelte state machine keeps Vely's conversation alive across page navigation, minimizing the panel instead of closing it when the user follows a link.
+A client-side Svelte state machine keeps Velo's conversation alive across page navigation, minimizing the panel instead of closing it when the user follows a link.
 
 **When to use:** Use when a floating chat widget must survive route changes and reloads without losing the live thread.
 

@@ -622,7 +622,7 @@ src/lib/
 │   ├── theme.svelte.ts       # Theme state (light/dark/system)
 │   ├── sidebar.svelte.ts     # Sidebar open/pinned state
 │   ├── toast.svelte.ts       # Toast notification queue
-│   ├── chatbot-conversation.svelte.ts  # The live Vely conversation (see ai/persistent-chatbot.md)
+│   ├── chatbot-conversation.svelte.ts  # The live Velo conversation (see ai/persistent-chatbot.md)
 │   ├── selection.svelte.ts   # Feature-owned multi-selection (createSelection)
 │   ├── sidebar-width.ts      # The sidebar width's one authority (cookie contract, geometry)
 │   ├── optimistic.svelte.ts  # Optimistic mutations (velocity/interaction.md)

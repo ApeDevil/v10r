@@ -2,7 +2,7 @@
 
 Slice 4 corrects the graph semantics Slice 3 left open, splits plan generation into discovery,
 selection and assembly, adds exact-id planning and target fitness, aligns hosted MCP, offline MCP
-and Vely on one query layer, and attributes historical telemetry at read time. Authorized by
+and Velo on one query layer, and attributes historical telemetry at read time. Authorized by
 ApeDevil on 2026-11-28; branch `claude/cloud/pattern-ontology-engineering`, from `19d25b9`.
 Per-scenario plans before and after: [slice-4-plans.md](./slice-4-plans.md).
 
@@ -124,7 +124,7 @@ ids: ["hosted-mcp", "no-such-record"]
 ids: [<a retired id>]  →  not_found, with the valid ids and a search_patterns recovery — no alias
 ```
 
-## 4. MCP and Vely alignment
+## 4. MCP and Velo alignment
 
 - **One query layer.** `explore_patterns` moved into `pattern-library/query.ts` (`QUERY_TOOLS`,
   `REGISTRY_QUERIES`); offline (`mcp/server.bundle.js`) and hosted MCP serve the same nine tools.
@@ -134,7 +134,7 @@ ids: [<a retired id>]  →  not_found, with the valid ids and a search_patterns 
 - **`get_pattern`** shows typed relationships with inverses ("Part of" with its level, "Referenced
   by"); several cards beyond 36k characters are shown header-only with a "Withheld for size" note.
 - **`trace_capability`** separates **Owns it** from **Relevant, does not own it**.
-- **Vely** (`search-pattern-library.ts`) uses `discover`: rows carry `kind`, `specializes`,
+- **Velo** (`search-pattern-library.ts`) uses `discover`: rows carry `kind`, `specializes`,
   `references` and the match evidence, so the chatbot and MCP agree on what matched and why.
 - **Agent Skills** teach Discover → Select → Assemble (`agent-skills.ts`, `QUERY_WORKFLOW`).
 - **Parity**: `sdk-interop.test.ts` (official SDK client over stdio and Streamable HTTP),

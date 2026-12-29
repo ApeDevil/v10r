@@ -91,14 +91,14 @@ describe('the profiles as declarations', () => {
 		}
 	});
 
-	it('names Vely as the read-only v10r expert, never the workspace operator', () => {
-		const vely = identityBlock(CHATBOT_PROFILE.identity);
-		expect(vely).toContain('You are Vely');
-		expect(vely).toContain('read-only');
-		expect(vely).toContain('the Workflows');
-		expect(vely).toContain('the Studio');
-		expect(vely).not.toContain('desk-context');
-		expect(vely).not.toContain('workspace');
+	it('names Velo as the read-only v10r expert, never the workspace operator', () => {
+		const velo = identityBlock(CHATBOT_PROFILE.identity);
+		expect(velo).toContain('You are Velo');
+		expect(velo).toContain('read-only');
+		expect(velo).toContain('the Workflows');
+		expect(velo).toContain('the Studio');
+		expect(velo).not.toContain('desk-context');
+		expect(velo).not.toContain('workspace');
 		expect(identityBlock(DESKBOT_PROFILE.identity)).toContain('workspace assistant');
 	});
 

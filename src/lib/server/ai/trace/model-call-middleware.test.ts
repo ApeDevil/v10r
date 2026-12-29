@@ -12,7 +12,7 @@ vi.mock('#lib/server/db/ai/mutations.ts', () => ({ saveTurnTrace: vi.fn() }));
 
 const params: ModelCallOptions = {
 	prompt: [
-		{ role: 'system', content: 'You are Vely.' },
+		{ role: 'system', content: 'You are Velo.' },
 		{ role: 'user', content: [{ type: 'text', text: 'Where is auth?' }] },
 		{ role: 'assistant', content: [{ type: 'text', text: 'Looking.' }] },
 	],
@@ -28,7 +28,7 @@ describe('outlineCallOptions', () => {
 	it('hashes the system prompt, counts the history and names the tools — never the text', () => {
 		const request = outlineCallOptions(params, ['role', 'catalog-map']);
 		expect(request).toEqual({
-			systemHash: hashSystemPrompt('You are Vely.'),
+			systemHash: hashSystemPrompt('You are Velo.'),
 			blockIds: ['role', 'catalog-map'],
 			historyCount: 2,
 			toolResultIds: [],

@@ -4,7 +4,7 @@ description: "v10r reference patterns for Identity & Safety in SvelteKit + TypeS
 license: MIT
 metadata:
   source: "v10r pattern-library registry"
-  registry-digest: "46089ad56bba8357"
+  registry-digest: "79875883bd849df6"
   generated: "true"
 ---
 
@@ -76,6 +76,6 @@ Maturity is derived from the evidence, never declared: **proven** = every declar
 - **[Encryption key ring](references/encryption-key-ring.md)** (**demonstrated** · needs required relational-db, scheduler) — Stored credentials are AES-256-GCM envelopes that name the key sealing them (a derived key id), opened by a ring of current and…
   - Use when the app stores third-party credentials or other secrets encrypted under a deployment key that must be rotatable.
   - Avoid when: The secrets can live in a managed KMS or secret store that does the envelope encryption and rotation for you
-- **[Consented remote run](references/consented-remote-run.md)** (**demonstrated** · needs conditional external-api, relational-db · v10r's implementation uses web-worker) — A person picks where a job on their documents runs. On the device it needs no account, network or allowance. On a service it is…
+- **[Consented remote run](references/consented-remote-run.md)** (**implemented** · needs conditional external-api, relational-db · v10r's implementation uses web-worker) — A person picks where a job on their documents runs. On the device it needs no account, network or allowance. On a service it is…
   - Use when the same job can run on the device or on a service, and what is sent is private or uses a limited allowance.
   - Avoid when: The job only exists on a server and people come for exactly that: one clear notice is enough

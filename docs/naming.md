@@ -286,7 +286,7 @@ For *translation* vocabulary (en/de/ru term lock, voice per locale) see
 | What an edge of the turn graph stands for | `TurnGraphEdgeKind`: `containment` (where a record sits) vs. the data-flow kinds `inclusion` · `request` · `execution` · `result` · `citation` | `link`, `relation` on its own, `invocation` |
 | A turn-graph node drawn with its visible members inside it | `group` (`TurnGraphLayout.groups`, `TurnGraphGroupNode`; a card's `variant`: `card` · `header` · `row`) | `frame` (a stream frame), `container`, `cluster` |
 | Where a turn-graph edge travels so it crosses no card | `gutter` (the space between two columns), `track` (one vertical run in a gutter), `rail` (a column's shared line for its own edges), `detour` (the run beneath the columns) — `routeEdges`, `EdgeRoute` | `lane` (retrieval and analytics own it), `channel`, `bus` in code |
-| A page that shows the Vely thread in place of the dock | `embedded host` (`chatbotConversation.embedded`, `attachEmbeddedHost()`; the chatbot showcase's `ChatbotExample`) | `inline chat`, `panel mode`, a fourth `ChatPhase` |
+| A page that shows the Velo thread in place of the dock | `embedded host` (`chatbotConversation.embedded`, `attachEmbeddedHost()`; the chatbot showcase's `ChatbotExample`) | `inline chat`, `panel mode`, a fourth `ChatPhase` |
 | The conversation projection the dock and the embedded host share | `ChatThread` (`composites/chatbot/ChatThread.svelte`) — the dock around it stays `Chatbot` | `ChatView`, `MessageList` |
 | The inspector tracking the thread's newest turn | `follow` (`TurnInspectorState.follow`, `followLatest()`, `observeThread()`) | `auto-select`, `live mode`, `sync` |
 | Where the live turn stands on the inspector | `InspectorStatus`: `recorded` · `idle` · `streaming` · `loading` · `ready` · `error` | `state` (the rune), `phase` (the panel's) |
@@ -496,7 +496,8 @@ state conventions behind them are in `docs/blueprint/state.md` ("State conventio
 | Primitives composed into a reusable interaction with no feature knowledge | **composite** (`components/composites/`) | `molecule`, `widget` |
 | A component that knows one feature's data and rules | **feature component** (`3d/`, `viz/`, `style/`, route `_components/`) | `smart component`, `container` |
 | A user's authenticated login | `Session` — the only `session` in client code | a feature's live state |
-| The live Vely conversation (thread, phase, embedded host) | **chatbot conversation** (`chatbotConversation`, `state/chatbot-conversation.svelte.ts`). The pattern record keeps its id `chatbot-session` (registry ids cannot move) | `chatbotSession`, `chatbot-session.svelte.ts` |
+| The site's read-only chatbot, as people meet it | **Velo** (the identity in `ai/profile/chatbot.ts`; i18n `shell_velo_*`). The mascot shares the name | `Vely` |
+| The live Velo conversation (thread, phase, embedded host) | **chatbot conversation** (`chatbotConversation`, `state/chatbot-conversation.svelte.ts`). The pattern record keeps its id `chatbot-session` (registry ids cannot move) | `chatbotSession`, `chatbot-session.svelte.ts` |
 | The record an attribute editor has open, with its draft values | **open record** (`createOpenRecord`, `OpenRecord`, `composites/attributes/open-record.state.svelte.ts`) | `createRecordSession`, `RecordSession` (the Desk's own `record-session` file waits for D-14) |
 | One generative surface being rendered: its parsed tree, budget and actions | **rendered surface** (`createRenderedSurface`, `RenderedSurface`, `generative-surface/rendered-surface.state.svelte.ts`) | `createGenerativeSurfaceSession`, `GenerativeSurfaceSession` |
 | What a person typed into a form, kept in the browser until they submit | **form draft** (`createFormDraft`) | `unsaved work` |
@@ -694,6 +695,8 @@ Flagged by audit, examined, kept:
   value against the Paraglide registry at send time. Renaming the keys would blank every
   notification already in the table. An i18n key is only free to move when nothing persists
   it — check before assuming.
+- **The `v10r:vely` and `v10r:vely-reopen` session-storage keys.** An open tab holds them; new
+  names would drop the conversation it has minimized. They predate the name Velo.
 
 ## Names the framework owns
 
@@ -747,6 +750,7 @@ Exemptions outside this file: **4**.
 | `llmwiki` | corpus map (retrieval.corpus_map, the project-map capability) | `docs/blueprint/ai/knowledge-base.md` | knowledge-base.md is the retirement record |
 | `chatbotSession` | chatbotConversation | — | — |
 | `createGenerativeSurfaceSession` | createRenderedSurface | — | — |
+| `Vely` | Velo | — | — |
 
 
 ## Before you add a name

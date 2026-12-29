@@ -2,7 +2,7 @@
  * The semantic graph of the pattern library: the ONE implementation of relationship
  * interpretation, traversal, recursive composition, specialization, infrastructure resolution,
  * invariant inheritance, scoped assumptions, derived inverses and provenance. Every reader — MCP
- * tools, the dependency explorer, docs pages, Agent Skills, Vely, the benchmark — asks this module;
+ * tools, the dependency explorer, docs pages, Agent Skills, Velo, the benchmark — asks this module;
  * none walks the relationships itself (`pattern-graph.gate.test.ts`).
  *
  * The registry stays the only authority: the graph is a pure, deterministic view built from it,

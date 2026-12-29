@@ -70,7 +70,7 @@ refreshes the page's data, another account starts a new document, and the same a
 expiry changes nothing. If the server cannot be reached, the tab asks again on the next wake.
 
 **Late answers.** An answer that left with the previous account is dropped when it arrives after a
-sign-out or switch. This holds for the account itself and for Vely's stored conversations.
+sign-out or switch. This holds for the account itself and for Velo's stored conversations.
 
 ---
 
