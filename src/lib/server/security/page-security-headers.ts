@@ -13,7 +13,7 @@ export const PAGE_SECURITY_HEADERS: Readonly<Record<string, string>> = {
 	'X-Frame-Options': 'DENY',
 	'X-Content-Type-Options': 'nosniff',
 	'Referrer-Policy': 'strict-origin-when-cross-origin',
-	'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+	'Permissions-Policy': 'camera=(), microphone=(self), geolocation=()',
 	'Strict-Transport-Security': `max-age=${HSTS_MAX_AGE}; includeSubDomains; preload`,
 	// Cross-origin isolation (Spectre-class). same-origin-allow-popups keeps redirect/popup
 	// OAuth flows working. COEP is intentionally NOT set (would require a CORP audit of

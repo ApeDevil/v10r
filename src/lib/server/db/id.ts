@@ -55,5 +55,15 @@ export const createId = {
 	grantRequest: () => `grq_${shortId()}`,
 	/** Neon branch operation (branch refresh): dbr_a8f3e1b2c4d9 — prefix predates the rename. */
 	branchOperation: () => `dbr_${shortId()}`,
+	/** Tribe: trb_a8f3e1b2c4d9 */
+	tribe: () => `trb_${shortId()}`,
+	/** Tribe post: tpo_a8f3e1b2c4d9 */
+	tribePost: () => `tpo_${shortId()}`,
+	/** Tribe rating: trt_a8f3e1b2c4d9 */
+	tribeRating: () => `trt_${shortId()}`,
+	/** Tribe report: trp_a8f3e1b2c4d9 */
+	tribeReport: () => `trp_${shortId()}`,
+	/** Tribe decision: tdc_a8f3e1b2c4d9 */
+	tribeDecision: () => `tdc_${shortId()}`,
 	uuid: () => crypto.randomUUID(),
 } as const;
