@@ -11,14 +11,14 @@
 		},
 		"health": {
 			"not-run": 5,
-			"stale": 16,
+			"stale": 8,
 			"unscoped": 9,
-			"unverified-showcase": 188
+			"unverified-showcase": 173
 		},
 		"invariants": {
-			"verified": 135,
+			"verified": 136,
 			"partial": 324,
-			"unverified": 65,
+			"unverified": 64,
 			"failing": 0
 		}
 	},
@@ -2182,7 +2182,7 @@
 		},
 		"responsive-sidebar": {
 			"maturity": "demonstrated",
-			"reason": "shown working; 2 of 4 invariants not verified",
+			"reason": "shown working; 1 of 4 invariants not verified",
 			"invariants": [
 				{
 					"invariant": "responsive-sidebar#first-paint-width",
@@ -2203,8 +2203,10 @@
 				{
 					"invariant": "responsive-sidebar#drawer-yields",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "verified",
+					"by": [
+						"responsive-sidebar/drawer-yields"
+					]
 				},
 				{
 					"invariant": "responsive-sidebar#pinned-stays-open",
@@ -2214,11 +2216,6 @@
 				}
 			],
 			"health": [
-				{
-					"evidence": "responsive-sidebar/drawer-yields",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
 				{
 					"evidence": "responsive-sidebar/showcase-showcases-shell-sidebar",
 					"state": "unverified-showcase",
@@ -2240,12 +2237,17 @@
 				{
 					"evidence": "responsive-sidebar/drawer-yields",
 					"kind": "browser-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "verifies",
+					"counts": true,
 					"result": "passed",
-					"verifies": [],
+					"verifies": [
+						"responsive-sidebar#drawer-yields"
+					],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"browser",
+						"chromium"
+					],
 					"unobserved": []
 				},
 				{
@@ -2869,63 +2871,17 @@
 					"by": []
 				}
 			],
-			"health": [
-				{
-					"evidence": "component-system/ui-showcases",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "component-system/showcase-showcases-ui-components",
-					"state": "unverified-showcase",
-					"detail": "its check component-system/ui-showcases has no applicable passing result"
-				},
-				{
-					"evidence": "component-system/showcase-showcases-ui-layouts",
-					"state": "unverified-showcase",
-					"detail": "its check component-system/ui-showcases has no applicable passing result"
-				},
-				{
-					"evidence": "component-system/showcase-showcases-ui-tokens",
-					"state": "unverified-showcase",
-					"detail": "its check component-system/ui-showcases has no applicable passing result"
-				},
-				{
-					"evidence": "component-system/showcase-showcases-ui-components-primitives",
-					"state": "unverified-showcase",
-					"detail": "its check component-system/ui-showcases has no applicable passing result"
-				},
-				{
-					"evidence": "component-system/showcase-showcases-ui-components-composites",
-					"state": "unverified-showcase",
-					"detail": "its check component-system/ui-showcases has no applicable passing result"
-				},
-				{
-					"evidence": "component-system/showcase-showcases-ui-tables",
-					"state": "unverified-showcase",
-					"detail": "its check component-system/ui-showcases has no applicable passing result"
-				},
-				{
-					"evidence": "component-system/showcase-showcases-ui-menus",
-					"state": "unverified-showcase",
-					"detail": "its check component-system/ui-showcases has no applicable passing result"
-				},
-				{
-					"evidence": "component-system/showcase-showcases-ui-splits",
-					"state": "unverified-showcase",
-					"detail": "its check component-system/ui-showcases has no applicable passing result"
-				}
-			],
+			"health": [],
 			"evidence": [
 				{
 					"evidence": "component-system/showcase-showcases-ui-components",
 					"kind": "showcase",
-					"decision": "unverified-showcase",
-					"counts": false,
+					"decision": "demonstrates",
+					"counts": true,
 					"result": "none",
 					"via": {
 						"evidence": "component-system/ui-showcases",
-						"decision": "stale"
+						"decision": "supports-claims"
 					},
 					"verifies": [],
 					"partial": [],
@@ -2935,12 +2891,12 @@
 				{
 					"evidence": "component-system/showcase-showcases-ui-layouts",
 					"kind": "showcase",
-					"decision": "unverified-showcase",
-					"counts": false,
+					"decision": "demonstrates",
+					"counts": true,
 					"result": "none",
 					"via": {
 						"evidence": "component-system/ui-showcases",
-						"decision": "stale"
+						"decision": "supports-claims"
 					},
 					"verifies": [],
 					"partial": [],
@@ -2950,12 +2906,12 @@
 				{
 					"evidence": "component-system/showcase-showcases-ui-tokens",
 					"kind": "showcase",
-					"decision": "unverified-showcase",
-					"counts": false,
+					"decision": "demonstrates",
+					"counts": true,
 					"result": "none",
 					"via": {
 						"evidence": "component-system/ui-showcases",
-						"decision": "stale"
+						"decision": "supports-claims"
 					},
 					"verifies": [],
 					"partial": [],
@@ -2965,12 +2921,12 @@
 				{
 					"evidence": "component-system/showcase-showcases-ui-components-primitives",
 					"kind": "showcase",
-					"decision": "unverified-showcase",
-					"counts": false,
+					"decision": "demonstrates",
+					"counts": true,
 					"result": "none",
 					"via": {
 						"evidence": "component-system/ui-showcases",
-						"decision": "stale"
+						"decision": "supports-claims"
 					},
 					"verifies": [],
 					"partial": [],
@@ -2980,12 +2936,12 @@
 				{
 					"evidence": "component-system/showcase-showcases-ui-components-composites",
 					"kind": "showcase",
-					"decision": "unverified-showcase",
-					"counts": false,
+					"decision": "demonstrates",
+					"counts": true,
 					"result": "none",
 					"via": {
 						"evidence": "component-system/ui-showcases",
-						"decision": "stale"
+						"decision": "supports-claims"
 					},
 					"verifies": [],
 					"partial": [],
@@ -2995,12 +2951,12 @@
 				{
 					"evidence": "component-system/showcase-showcases-ui-tables",
 					"kind": "showcase",
-					"decision": "unverified-showcase",
-					"counts": false,
+					"decision": "demonstrates",
+					"counts": true,
 					"result": "none",
 					"via": {
 						"evidence": "component-system/ui-showcases",
-						"decision": "stale"
+						"decision": "supports-claims"
 					},
 					"verifies": [],
 					"partial": [],
@@ -3010,12 +2966,12 @@
 				{
 					"evidence": "component-system/showcase-showcases-ui-menus",
 					"kind": "showcase",
-					"decision": "unverified-showcase",
-					"counts": false,
+					"decision": "demonstrates",
+					"counts": true,
 					"result": "none",
 					"via": {
 						"evidence": "component-system/ui-showcases",
-						"decision": "stale"
+						"decision": "supports-claims"
 					},
 					"verifies": [],
 					"partial": [],
@@ -3025,12 +2981,12 @@
 				{
 					"evidence": "component-system/showcase-showcases-ui-splits",
 					"kind": "showcase",
-					"decision": "unverified-showcase",
-					"counts": false,
+					"decision": "demonstrates",
+					"counts": true,
 					"result": "none",
 					"via": {
 						"evidence": "component-system/ui-showcases",
-						"decision": "stale"
+						"decision": "supports-claims"
 					},
 					"verifies": [],
 					"partial": [],
@@ -3040,12 +2996,15 @@
 				{
 					"evidence": "component-system/ui-showcases",
 					"kind": "browser-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"browser",
+						"chromium"
+					],
 					"unobserved": []
 				},
 				{
@@ -3099,16 +3058,6 @@
 			"invariants": [],
 			"health": [
 				{
-					"evidence": "design-philosophy/ui-showcases",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "design-philosophy/showcase-showcases-ui-tokens",
-					"state": "unverified-showcase",
-					"detail": "its check design-philosophy/ui-showcases has no applicable passing result"
-				},
-				{
 					"evidence": "design-philosophy/showcase-showcases-shell-style",
 					"state": "unverified-showcase",
 					"detail": "no executed check of the route"
@@ -3118,12 +3067,12 @@
 				{
 					"evidence": "design-philosophy/showcase-showcases-ui-tokens",
 					"kind": "showcase",
-					"decision": "unverified-showcase",
-					"counts": false,
+					"decision": "demonstrates",
+					"counts": true,
 					"result": "none",
 					"via": {
 						"evidence": "design-philosophy/ui-showcases",
-						"decision": "stale"
+						"decision": "supports-claims"
 					},
 					"verifies": [],
 					"partial": [],
@@ -3133,12 +3082,15 @@
 				{
 					"evidence": "design-philosophy/ui-showcases",
 					"kind": "browser-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"browser",
+						"chromium"
+					],
 					"unobserved": []
 				},
 				{
@@ -3217,19 +3169,9 @@
 			],
 			"health": [
 				{
-					"evidence": "explosive-discovery/ui-showcases",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
 					"evidence": "explosive-discovery/showcase-showcases-desk",
 					"state": "unverified-showcase",
 					"detail": "no executed check of the route"
-				},
-				{
-					"evidence": "explosive-discovery/showcase-showcases-ui-menus",
-					"state": "unverified-showcase",
-					"detail": "its check explosive-discovery/ui-showcases has no applicable passing result"
 				}
 			],
 			"evidence": [
@@ -3264,12 +3206,12 @@
 				{
 					"evidence": "explosive-discovery/showcase-showcases-ui-menus",
 					"kind": "showcase",
-					"decision": "unverified-showcase",
-					"counts": false,
+					"decision": "demonstrates",
+					"counts": true,
 					"result": "none",
 					"via": {
 						"evidence": "explosive-discovery/ui-showcases",
-						"decision": "stale"
+						"decision": "supports-claims"
 					},
 					"verifies": [],
 					"partial": [],
@@ -3279,12 +3221,15 @@
 				{
 					"evidence": "explosive-discovery/ui-showcases",
 					"kind": "browser-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"browser",
+						"chromium"
+					],
 					"unobserved": []
 				},
 				{
@@ -3845,33 +3790,17 @@
 			"maturity": "demonstrated",
 			"reason": "shown working by applicable evidence; it declares no invariant, so it cannot be proven",
 			"invariants": [],
-			"health": [
-				{
-					"evidence": "design-tokens/ui-showcases",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "design-tokens/showcase-showcases-ui-tokens",
-					"state": "unverified-showcase",
-					"detail": "its check design-tokens/ui-showcases has no applicable passing result"
-				},
-				{
-					"evidence": "design-tokens/showcase-showcases-ui-typography",
-					"state": "unverified-showcase",
-					"detail": "its check design-tokens/ui-showcases has no applicable passing result"
-				}
-			],
+			"health": [],
 			"evidence": [
 				{
 					"evidence": "design-tokens/showcase-showcases-ui-tokens",
 					"kind": "showcase",
-					"decision": "unverified-showcase",
-					"counts": false,
+					"decision": "demonstrates",
+					"counts": true,
 					"result": "none",
 					"via": {
 						"evidence": "design-tokens/ui-showcases",
-						"decision": "stale"
+						"decision": "supports-claims"
 					},
 					"verifies": [],
 					"partial": [],
@@ -3881,12 +3810,12 @@
 				{
 					"evidence": "design-tokens/showcase-showcases-ui-typography",
 					"kind": "showcase",
-					"decision": "unverified-showcase",
-					"counts": false,
+					"decision": "demonstrates",
+					"counts": true,
 					"result": "none",
 					"via": {
 						"evidence": "design-tokens/ui-showcases",
-						"decision": "stale"
+						"decision": "supports-claims"
 					},
 					"verifies": [],
 					"partial": [],
@@ -3896,12 +3825,15 @@
 				{
 					"evidence": "design-tokens/ui-showcases",
 					"kind": "browser-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"browser",
+						"chromium"
+					],
 					"unobserved": []
 				},
 				{
@@ -3936,28 +3868,17 @@
 			"maturity": "demonstrated",
 			"reason": "shown working by applicable evidence; it declares no invariant, so it cannot be proven",
 			"invariants": [],
-			"health": [
-				{
-					"evidence": "tonal-elevation/ui-showcases",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "tonal-elevation/showcase-showcases-ui-layouts",
-					"state": "unverified-showcase",
-					"detail": "its check tonal-elevation/ui-showcases has no applicable passing result"
-				}
-			],
+			"health": [],
 			"evidence": [
 				{
 					"evidence": "tonal-elevation/showcase-showcases-ui-layouts",
 					"kind": "showcase",
-					"decision": "unverified-showcase",
-					"counts": false,
+					"decision": "demonstrates",
+					"counts": true,
 					"result": "none",
 					"via": {
 						"evidence": "tonal-elevation/ui-showcases",
-						"decision": "stale"
+						"decision": "supports-claims"
 					},
 					"verifies": [],
 					"partial": [],
@@ -3967,12 +3888,15 @@
 				{
 					"evidence": "tonal-elevation/ui-showcases",
 					"kind": "browser-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"browser",
+						"chromium"
+					],
 					"unobserved": []
 				},
 				{
@@ -8737,18 +8661,7 @@
 					]
 				}
 			],
-			"health": [
-				{
-					"evidence": "domain-lexicon/lexicon-showcase-browser",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "domain-lexicon/lexicon-showcase",
-					"state": "unverified-showcase",
-					"detail": "its check domain-lexicon/lexicon-showcase-browser has no applicable passing result"
-				}
-			],
+			"health": [],
 			"evidence": [
 				{
 					"evidence": "domain-lexicon/lexicon-integrity",
@@ -8838,23 +8751,29 @@
 				{
 					"evidence": "domain-lexicon/lexicon-showcase-browser",
 					"kind": "browser-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"domain-lexicon#explicit-outcomes",
+						"domain-lexicon#ambiguity-stays-open"
+					],
+					"observed": [
+						"browser",
+						"chromium"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "domain-lexicon/lexicon-showcase",
 					"kind": "showcase",
-					"decision": "unverified-showcase",
-					"counts": false,
+					"decision": "demonstrates",
+					"counts": true,
 					"result": "none",
 					"via": {
 						"evidence": "domain-lexicon/lexicon-showcase-browser",
-						"decision": "stale"
+						"decision": "partially-verifies"
 					},
 					"verifies": [],
 					"partial": [],
@@ -12445,19 +12364,9 @@
 					"detail": "the files, packages or declaration it verified changed since it ran"
 				},
 				{
-					"evidence": "desk-workspace/ui-showcases",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
 					"evidence": "desk-workspace/showcase-showcases-desk",
 					"state": "unverified-showcase",
 					"detail": "no executed check of the route"
-				},
-				{
-					"evidence": "desk-workspace/showcase-showcases-ui-dock",
-					"state": "unverified-showcase",
-					"detail": "its check desk-workspace/ui-showcases has no applicable passing result"
 				},
 				{
 					"evidence": "desk-workspace/showcase-showcases-ui-splits-reorderable",
@@ -12569,12 +12478,12 @@
 				{
 					"evidence": "desk-workspace/showcase-showcases-ui-dock",
 					"kind": "showcase",
-					"decision": "unverified-showcase",
-					"counts": false,
+					"decision": "demonstrates",
+					"counts": true,
 					"result": "none",
 					"via": {
 						"evidence": "desk-workspace/ui-showcases",
-						"decision": "stale"
+						"decision": "supports-claims"
 					},
 					"verifies": [],
 					"partial": [],
@@ -12584,12 +12493,15 @@
 				{
 					"evidence": "desk-workspace/ui-showcases",
 					"kind": "browser-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"browser",
+						"chromium"
+					],
 					"unobserved": []
 				},
 				{
