@@ -6,7 +6,7 @@ draft: true
 
 A small community around one thing in an app: a pattern, an article, a recipe. This document is
 the contract that the pieces of program #648 build on. The tables, types, input schemas, discussion,
-age levels and following exist; the drawer and the other actions do not yet.
+age levels, following and reporting exist; the drawer and ratings do not yet.
 
 | Owner of the fact | Where |
 |---|---|
@@ -105,6 +105,7 @@ Planned addresses. Each piece builds its own and declares its cost and rate limi
 | `/api/admin/tribe/age` | POST | `undoAgeRaiseSchema` | #653 |
 | `/api/tribe/reports` | POST | `fileTribeReportSchema` | #654 |
 | `/api/tribe/appeals` | POST | `appealDecisionSchema` | #654 |
+| `/api/tribe/decisions` | GET | `decisionNoticeQuerySchema` → `AuthorDecisionNotice` | #654 |
 | `/api/admin/tribe/decisions` | POST | `decideReportSchema` | #654 |
 | `/api/tribe/follow` | PUT | `followTribeSchema` | #655 |
 
@@ -150,6 +151,37 @@ row that is never rewritten: what happened, who decided (`system` for an automat
 person) and why. The tables refuse an automatic removal, a hide or removal without a reason, and a
 person's decision without an explanation. The author reads it as `AuthorDecisionNotice` and can
 appeal a hide or a removal once. Nobody is appointed leader by a computed score.
+
+**Whose report counts** (`report-trust.ts`). A report by someone who is not a member, or joined less
+than 7 days ago, waits for a person and never hides anything. A member's report weighs 1, or 2 after
+three upheld reports, or 0 once dismissed reports exceed upheld ones by more than two. Weights that
+add up to 3 hide a post or critique. The weight is worked out when a report arrives, is shown to
+nobody and gives no title.
+
+**An automatic hide is provisional.** It stays in the review queue until a person decides. After a
+person has decided, reports alone do not hide the same words again; an edit makes them count again.
+
+**Child safety does not wait.** The first such report about something tells every administrator at
+once and leads the queue. It does not hide the content by itself, because one false report would
+then be enough to silence anyone. Someone who already reported for another reason may still raise
+their report to child safety.
+
+**A person decides** on `/admin/tribe`. Every ruling needs an explanation, is a `tribe.decision` row
+and an audit event in one transaction, and can be reversed: a removal keeps the words, and only their
+author and administrators can read them. Restoring turns the reports behind the hide into dismissed ones,
+which is what corrects a reporter's weight.
+
+**Seed types do not gate the way back.** Filing calls `admit`; appeals, notices and rulings do not,
+so they still work when a seed is gone or its type is turned off. None of them asks the age gate:
+withheld content stays reportable, and no answer shows any of it.
+
+| Endpoint | Limit | Most work per request |
+|---|---|---|
+| `POST /api/tribe/reports` | 10 an hour per person; 10 alerts an hour in all | 50 trusted reports weighed |
+| `POST /api/tribe/appeals` | 10 an hour per person | one decision |
+| `GET /api/tribe/decisions` | 30 a minute per person, asked only on a click | one notice |
+| `POST /api/admin/tribe/decisions` | 60 a minute per administrator | one target's reports |
+| `/admin/tribe` | administrators | 25 cases, 5 reports and 5 decisions each |
 
 ## Personal data
 
