@@ -124,6 +124,7 @@ function onkeydown(event: KeyboardEvent) {
 		<Input
 			id="{base}-label"
 			class="label-input"
+			autocomplete="off"
 			placeholder={m.attributes_label_placeholder()}
 			aria-label={m.attributes_label_aria({ number: index + 1 })}
 			maxlength={engine.limits.labelLength}

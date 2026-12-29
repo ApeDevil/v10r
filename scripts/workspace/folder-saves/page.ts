@@ -1,6 +1,12 @@
+import { EXAMPLE_PLANS } from '#lib/workspace/example-service.ts';
 import { createWorkspaceIn, openWorkspaceFolder } from '#lib/workspace/folder-connection.ts';
 import { createFolderStorage } from '#lib/workspace/folder-storage.ts';
 import type { DocumentId, DocumentRef, ProjectId, WorkspaceId } from '#lib/workspace/identity.ts';
+import { newDocumentId, newWorkspaceId } from '#lib/workspace/identity.ts';
+import { createManagedReference } from '#lib/workspace/managed-reference.ts';
+import { connectManagedStorage, type ManagedService } from '#lib/workspace/managed-storage.ts';
+import { createResourceAccount } from '#lib/workspace/resource-account.ts';
+import type { StorageAnswer, WorkspaceStorage } from '#lib/workspace/storage.ts';
 
 const ref: DocumentRef = { project: 'project-one' as ProjectId, document: 'document-one' as DocumentId };
 const noTurns = { request: (_: string, work: () => Promise<unknown>) => work() } as unknown as LockManager;
@@ -32,7 +38,72 @@ async function handles<T>(mode: IDBTransactionMode, use: (store: IDBObjectStore)
 
 const pickedFolder = () => handles<FileSystemDirectoryHandle>('readonly', (store) => store.get('folder'));
 
+const pause = (ms: number) => new Promise((done) => setTimeout(done, ms));
+
+/** The stand-in service behind a pretended journey: it counts calls and the text in them, and every answer is late. */
+async function distantService(journeyMs: number) {
+	const seen = { calls: 0, bytes: 0 };
+	const reference = createManagedReference({
+		workspace: newWorkspaceId(),
+		account: createResourceAccount({ plans: EXAMPLE_PLANS }),
+		maxDocumentBytes: 5_000_000,
+		historyBytes: 5_000_000,
+	});
+	const service: ManagedService = {
+		...reference,
+		async call(call) {
+			seen.calls++;
+			seen.bytes += new TextEncoder().encode(JSON.stringify(call)).length;
+			await pause(journeyMs);
+			return reference.call(call);
+		},
+	};
+	return { seen, storage: (await connectManagedStorage(service)).storage };
+}
+
+async function timedOperations(storage: WorkspaceStorage, rounds: number, seen = { calls: 0, bytes: 0 }) {
+	const times: Record<string, { ms: number; calls: number; bytes: number }[]> = {};
+	async function timed<T>(name: string, work: () => Promise<StorageAnswer<T>>): Promise<T> {
+		const [{ calls, bytes }, began] = [{ ...seen }, performance.now()];
+		const answer = await work();
+		times[name] ??= [];
+		times[name].push({ ms: performance.now() - began, calls: seen.calls - calls, bytes: seen.bytes - bytes });
+		if (answer.status !== 'done') throw new Error(`${name}: ${answer.reason}`);
+		return answer.value;
+	}
+	const created = await storage.createProject({ id: ref.project, name: 'Plans' });
+	if (created.status !== 'done') throw new Error(created.reason);
+	for (const [size, bytes] of [
+		['20 kB', 20_000],
+		['1 MB', 1_000_000],
+	] as const) {
+		const at = { project: ref.project, document: newDocumentId() };
+		const line = 'A line of forty characters in this text\n';
+		const place = { id: at.document, path: `${bytes}.md` };
+		let revision = await timed(`create ${size}`, () => storage.createDocument(ref.project, place, line));
+		for (let round = 0; round < rounds; round++) {
+			const text = `${round}\n${line.repeat(bytes / line.length)}`;
+			const before = revision;
+			revision = await timed(`save ${size}`, () => storage.saveDocument(at, text, before));
+			const read = await timed(`open ${size}`, () => storage.readDocument(at));
+			if (read.content !== text) throw new Error('another text came back');
+		}
+	}
+	for (let round = 0; round < rounds; round++) {
+		await timed('list projects', () => storage.projects());
+		await timed('open project', () => storage.openProject(ref.project));
+	}
+	return times;
+}
+
 const lab = {
+	async timeFolder(name: string, rounds: number) {
+		return timedOperations(await lab.storageIn(name), rounds);
+	},
+	async timeService(journeyMs: number, rounds: number) {
+		const { storage, seen } = await distantService(journeyMs);
+		return timedOperations(storage, rounds, seen);
+	},
 	async keepDropped() {
 		const handle = await dropped;
 		if (!handle) return false;
@@ -63,7 +134,7 @@ const lab = {
 		const storage = await lab.storageIn(name, turns);
 		const opened = await storage.readDocument(ref);
 		if (opened.status !== 'done') return opened;
-		await new Promise((done) => setTimeout(done, Math.max(0, startAt - Date.now())));
+		await pause(Math.max(0, startAt - Date.now()));
 		return storage.saveDocument(ref, text.repeat(times), opened.value.revision);
 	},
 	async saveForever(name: string, times: number, from: number) {

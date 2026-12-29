@@ -1,7 +1,7 @@
 # Portable workspace contracts
 
 What a person's own workspace is, whatever keeps it: a folder they chose, a managed service, or one browser tab.
-Pieces #601 to #612 of Adaptive Workspace & Resources (#597). It rests on what was found about
+Pieces #601 to #613 of Adaptive Workspace & Resources (#597). It rests on what was found about
 [the Desk](../../../docs/blueprint/desk/workspace-audit.md), [folder access](../../../scripts/workspace/folder-access/README.md)
 and [storage formats](../../../scripts/perf/workspace-storage/README.md).
 
@@ -11,7 +11,7 @@ and [storage formats](../../../scripts/perf/workspace-storage/README.md).
 with their dialog ([`WorkspaceBackupDialog.svelte`](../components/workspace/WorkspaceBackupDialog.svelte)), and copying a
 project between two of these places. The Desk uses the folder, the tab workspace and the backups in its
 [Local mode](../../../docs/blueprint/desk/README.md#local-a-folder-on-this-device). The [workspace controls](#what-a-person-can-see-and-change) show all of it in one panel, also
-without an account. The only remote services are stand-ins.
+without an account. The only remote services are stand-ins. [One run through all of it](../../../scripts/workspace/scenario/README.md) says what was proven and what was not tried.
 Nothing here imports the Desk, Svelte or the network. Two files use browser storage: `remembered-folders.ts` for a
 reference to the folder and two dates, never for anything in it, and `execution-preference.ts` for one choice.
 

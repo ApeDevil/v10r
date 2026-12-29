@@ -81,6 +81,7 @@ const config: KnipConfig = {
 		'scripts/perf/vely-turn-tap.js',
 		'scripts/workspace/folder-access/{probe.ts,page.js}',
 		'scripts/workspace/folder-saves/{probe,page}.ts',
+		'scripts/workspace/scenario/{probe,loading}.ts',
 		'scripts/perf/workspace-indexing-probe.ts',
 		'scripts/perf/workspace-indexing/page.ts',
 		'scripts/perf/workspace-storage-probe.ts',

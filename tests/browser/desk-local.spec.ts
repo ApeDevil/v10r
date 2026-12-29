@@ -10,6 +10,7 @@ import {
 	mode,
 	newDocument,
 	openLocalDesk,
+	playAccount,
 	pretendFolderPicker,
 	row,
 	status,
@@ -255,42 +256,9 @@ test('stays as it is when an account signs in and out in another tab', async ({ 
 	await openLocalDesk(page);
 	await connect(page);
 	await newDocument(page, 'Secret plan', 'first');
-	let signedIn = false;
-	await page.route('**/desk/__data.json*', async (route) => {
-		const response = await route.fetch();
-		const answer = await response.json();
-		for (const node of answer.nodes) {
-			const [root] = node?.data ?? [];
-			if (root?.session === undefined || !signedIn) continue;
-			const at = node.data.length;
-			node.data.push(
-				{ expiresAt: at + 1, user: at + 2 },
-				new Date(Date.now() + 86_400_000).toISOString(),
-				{ id: at + 3, email: at + 4, name: at + 3 },
-				'ada',
-				'ada@example.test',
-			);
-			root.session = at;
-		}
-		for (const node of answer.nodes) {
-			const [root] = node?.data ?? [];
-			if (root?.deskGuest !== undefined) root.deskGuest = node.data.push(!signedIn) - 1;
-		}
-		await route.fulfill({ response, json: answer });
-	});
-	for (const [next, label] of [
-		[true, 'My account'],
-		[false, 'Demo'],
-	] as const) {
-		signedIn = next;
-		await expect(async () => {
-			await page.evaluate((signedIn) => {
-				if (signedIn) localStorage.setItem('v10r:auth-pending', String(Date.now()));
-				else localStorage.clear();
-				window.dispatchEvent(new Event('focus'));
-			}, signedIn);
-			await expect(mode(page, label)).toBeVisible({ timeout: 2000 });
-		}).toPass();
+	const signIn = await playAccount(page);
+	for (const next of [true, false]) {
+		await signIn(next);
 		await expect(text(page, 'Secret plan.md')).toHaveValue('first');
 		await expect(row(page, 'Secret plan.md')).toBeVisible();
 	}

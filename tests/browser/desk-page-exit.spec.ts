@@ -118,6 +118,7 @@ test('a visitor finds the last arrangement after leaving inside the save delay',
 
 test('leaving after Reset demo does not bring the old arrangement back', async ({ page }) => {
 	await page.goto('/showcases/desk');
+	await expect(tab(page, 'Budget sheet')).toHaveAttribute('aria-selected', 'false');
 	await settle(page);
 	const newDocument = page.waitForEvent('load');
 	await tab(page, 'Budget sheet').evaluate((element: HTMLElement) => {

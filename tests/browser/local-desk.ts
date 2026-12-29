@@ -101,6 +101,44 @@ export const writeFile = (page: Page, name: string, content: string) =>
 		[PROJECT, name, content],
 	);
 
+/** An account without a database: the Desk's page data says who is signed in, as after a sign-in in another tab. */
+export async function playAccount(page: Page) {
+	let signedIn = false;
+	await page.route('**/desk/__data.json*', async (route) => {
+		const response = await route.fetch();
+		const answer = await response.json();
+		for (const node of answer.nodes) {
+			const [root] = node?.data ?? [];
+			if (root?.session === undefined || !signedIn) continue;
+			const at = node.data.length;
+			node.data.push(
+				{ expiresAt: at + 1, user: at + 2 },
+				new Date(Date.now() + 86_400_000).toISOString(),
+				{ id: at + 3, email: at + 4, name: at + 3 },
+				'ada',
+				'ada@example.test',
+			);
+			root.session = at;
+		}
+		for (const node of answer.nodes) {
+			const [root] = node?.data ?? [];
+			if (root?.deskGuest !== undefined) root.deskGuest = node.data.push(!signedIn) - 1;
+		}
+		await route.fulfill({ response, json: answer });
+	});
+	return async (next: boolean) => {
+		signedIn = next;
+		await expect(async () => {
+			await page.evaluate((signedIn) => {
+				if (signedIn) localStorage.setItem('v10r:auth-pending', String(Date.now()));
+				else localStorage.clear();
+				window.dispatchEvent(new Event('focus'));
+			}, signedIn);
+			await expect(mode(page, signedIn ? 'My account' : 'Demo')).toBeVisible({ timeout: 2000 });
+		}).toPass();
+	};
+}
+
 /** Everything a browser keeps for this site by itself, as text. */
 export const keptByTheBrowser = (page: Page) =>
 	page.evaluate(async () => {
