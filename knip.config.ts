@@ -90,6 +90,7 @@ const config: KnipConfig = {
 		'static/showcases/3d/product-browser/package-browser.js',
 		'tests/browser/mcp-apps-host/host.ts',
 		'tests/browser/shared-trip/editor.ts',
+		'tests/workspace-consumer/field-notes.ts',
 	],
 
 	// SvelteKit's virtual `$app/*` modules exist only inside Vite; `./$types` is generated into

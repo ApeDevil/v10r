@@ -7,6 +7,7 @@ The desk (`/showcases/desk`) is a full-page immersive workspace built on DockLay
 | File | Main Topics |
 |------|-------------|
 | **[spreadsheet.md](./spreadsheet.md)** | Spreadsheet as file type, `desk.file` registry table, REST API (`/api/desk/files`), Explorer integration, auto-save, dual-mode panel |
+| **[portable-workspace.md](./portable-workspace.md)** | Reusing Local mode elsewhere: what to take, what to tell people, limits, recovery, what was proven on which device |
 
 ## Visitors: the guest Desk
 

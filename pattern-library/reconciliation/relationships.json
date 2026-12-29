@@ -2752,6 +2752,69 @@
 				"type": "references"
 			},
 			"why": "The phone's passkey signs the desktop in; the credential itself is the passkeys record. New record, issue 20, December 2026."
+		},
+		{
+			"from": "portable-workspace",
+			"to": "consented-remote-run",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "Where work on these documents runs is a second, separate choice. New record, issue 614, December 2026."
+		},
+		{
+			"from": "portable-workspace",
+			"to": "versioned-document-session",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "The same conflict rule where the server owns the document. New record, issue 614, December 2026."
+		},
+		{
+			"from": "portable-workspace",
+			"to": "object-storage-adapter",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "One way to hold the files of a service that keeps workspaces. New record, issue 614, December 2026."
+		},
+		{
+			"from": "consented-remote-run",
+			"to": "portable-workspace",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "Where the documents live, chosen apart from where work runs. New record, issue 614, December 2026."
+		},
+		{
+			"from": "consented-remote-run",
+			"to": "resource-entitlement",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "What the service decides about the caller once a run arrives. New record, issue 614, December 2026."
+		},
+		{
+			"from": "consented-remote-run",
+			"to": "ai-token-budget",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "A daily cap for one kind of metered run. New record, issue 614, December 2026."
+		},
+		{
+			"from": "desk-workspace",
+			"to": "portable-workspace",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "Documents that stay in a folder of the person: this Desk's Local mode. New record, issue 614, December 2026."
 		}
 	]
 }

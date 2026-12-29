@@ -54,6 +54,7 @@ _What each check covers and its current result (generated ledger)._
 
 - [Resource Entitlement](/docs/pattern-library/resource-entitlement)
 - [Resource-Adaptive Architecture](/docs/pattern-library/resource-adaptive-architecture)
+- [Consented remote run](/docs/pattern-library/consented-remote-run)
 
 
 ---

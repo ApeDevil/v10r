@@ -196,5 +196,7 @@
 	"static-delivery": "Serves pages as ready-made files, which is fast and costs almost nothing.",
 	"bounded-address-space": "Stops crawlers from finding endless pages and running up the bill.",
 	"resource-consumption-contract": "Writes down what a feature may use, and checks it.",
-	"bounded-observability": "Keeps logs small even when many things go wrong at once."
+	"bounded-observability": "Keeps logs small even when many things go wrong at once.",
+	"portable-workspace": "People keep their documents in a folder on their own computer, and can take them anywhere.",
+	"consented-remote-run": "Work on private documents stays on the device unless the person agrees to send exactly these."
 }

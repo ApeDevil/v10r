@@ -90,6 +90,10 @@ _What each check covers and its current result (generated ledger)._
 
 - [Dynamic attributes](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/dynamic-attributes.md) (required)
 
+**Referenced by**
+
+- [Portable workspace](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/portable-workspace.md)
+
 
 ---
 

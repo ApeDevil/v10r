@@ -96,6 +96,10 @@ _What each check covers and its current result (generated ledger)._
 
 - [Dynamic attributes](/docs/pattern-library/dynamic-attributes) (required)
 
+**Referenced by**
+
+- [Portable workspace](/docs/pattern-library/portable-workspace)
+
 
 ---
 
