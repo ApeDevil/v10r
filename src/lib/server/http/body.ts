@@ -38,11 +38,8 @@ export const MAX_BEACON_BODY_BYTES = 64 * 1024;
 /** Budget for AI conversation payloads — the largest legitimate bodies in the app. */
 export const MAX_AI_BODY_BYTES = 1024 * 1024;
 
-/**
- * Read at most `maxBytes` of the body as text. Returns `null` when the budget
- * is exceeded — the caller decides what that means.
- */
-async function readBounded(request: BodySource, maxBytes: number): Promise<string | null> {
+/** Read at most `maxBytes` of the body. Returns `null` when the budget is exceeded: the caller decides what that means. */
+export async function readBytesBounded(request: BodySource, maxBytes: number): Promise<Uint8Array | null> {
 	// A declared oversize is refused before a single byte is read. This is the
 	// cheap path and the common one for honest clients; it is not a control on
 	// its own, because chunked encoding omits the header entirely and it is
@@ -60,14 +57,12 @@ async function readBounded(request: BodySource, maxBytes: number): Promise<strin
 		// No readable stream (empty body, or a Request implementation without
 		// one). Buffer and bound after the fact — correct, just not incremental.
 		const buffered = await request.arrayBuffer();
-		if (buffered.byteLength > maxBytes) return null;
-		return new TextDecoder().decode(buffered);
+		return buffered.byteLength > maxBytes ? null : new Uint8Array(buffered);
 	}
 
 	const reader = body.getReader();
-	const decoder = new TextDecoder();
+	const chunks: Uint8Array[] = [];
 	let total = 0;
-	let out = '';
 	while (true) {
 		const { done, value } = await reader.read();
 		if (done) break;
@@ -77,9 +72,20 @@ async function readBounded(request: BodySource, maxBytes: number): Promise<strin
 			await reader.cancel().catch(() => {});
 			return null;
 		}
-		out += decoder.decode(value, { stream: true });
+		chunks.push(value);
 	}
-	return out + decoder.decode();
+	const bytes = new Uint8Array(total);
+	let offset = 0;
+	for (const chunk of chunks) {
+		bytes.set(chunk, offset);
+		offset += chunk.byteLength;
+	}
+	return bytes;
+}
+
+async function readBounded(request: BodySource, maxBytes: number): Promise<string | null> {
+	const bytes = await readBytesBounded(request, maxBytes);
+	return bytes && new TextDecoder().decode(bytes);
 }
 
 export async function readTextBounded(request: BodySource, maxBytes: number): Promise<BoundedText> {

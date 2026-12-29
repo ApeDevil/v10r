@@ -117,6 +117,7 @@ is no contract framework; the existing ones are:
 | Which addresses a crawler can make the server render | `CRAWLABLE_QUERY` in `#lib/server/http/crawlable-address.ts` | `crawlable-address.gate.test.ts`; the crawl probe must end |
 | How long a function may run | `maxDuration` (30 s default in `vite.config.ts`, per-route `config`) | The deployment: `.vc-config.json` of each function |
 | How often a caller may ask | `createLimiter(name, max, window)` at the call site | `authz-coverage.gate.test.ts` requires a guard or a written reason for every API method |
+| How many recordings a person and the site may have transcribed, and how large each is | `TRANSCRIPTION_BOUNDS` in `#lib/server/transcription/bounds.ts` | `transcription-bounds.gate.test.ts`: under half of the free allowance, and every bound refuses |
 | Which function families a crawl of the build reaches | `CRAWL_PLAN` in `scripts/cost/crawl-regression.ts` | `cost:crawl` in `validate:build` |
 | How much script a visitor downloads | `ceilings` in `#lib/server/perf/budgets.json` | `scripts/perf/snapshot.ts --check` on the production build |
 

@@ -6938,5 +6938,14 @@
 	"composites_voice_input_no_microphone": "Микрофон не найден.",
 	"composites_voice_input_no_speech": "Речь не слышна. Нажмите на микрофон, чтобы попробовать снова.",
 	"composites_voice_input_connection": "Браузер не смог связаться со своим онлайн-сервисом.",
-	"composites_voice_input_failed": "Диктовка неожиданно прервалась. Нажмите на микрофон, чтобы попробовать снова."
+	"composites_voice_input_failed": "Диктовка неожиданно прервалась. Нажмите на микрофон, чтобы попробовать снова.",
+	"composites_voice_input_cloudflare_notice": "Через этот сайт: записывается до одной минуты вашего голоса, и запись отправляется через этот сайт в Cloudflare, Inc. (США), где она превращается в текст. Этот сайт не хранит запись, и Cloudflare, по её заявлению, тоже. Число записей в день ограничено.",
+	"composites_voice_input_cloudflare_agree": "Согласиться и записать для Cloudflare",
+	"composites_voice_input_cloudflare_use": "Записать для Cloudflare",
+	"composites_voice_input_cloudflare_listening": "Идёт запись, не более одной минуты. Когда вы остановите её, голос будет отправлен в Cloudflare и появится текст.",
+	"composites_voice_input_signed_out": "Вы больше не авторизованы. Войдите снова, чтобы использовать это распознавание, или напечатайте сообщение.",
+	"composites_voice_input_too_fast": "Слишком много записей за короткое время. Подождите минуту или напечатайте сообщение.",
+	"composites_voice_input_person_limit": "Ваши записи на сегодня исчерпаны. Напечатайте сообщение или попробуйте завтра.",
+	"composites_voice_input_site_limit": "Бесплатные записи этого сайта на сегодня исчерпаны. Напечатайте сообщение или попробуйте завтра.",
+	"composites_voice_input_service_closed": "Сервис распознавания сейчас недоступен. Напечатайте сообщение или попробуйте позже."
 }

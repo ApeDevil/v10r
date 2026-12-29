@@ -6938,5 +6938,14 @@
 	"composites_voice_input_no_microphone": "No microphone was found.",
 	"composites_voice_input_no_speech": "No speech was heard. Press the microphone to try again.",
 	"composites_voice_input_connection": "The browser could not reach its online service.",
-	"composites_voice_input_failed": "Dictation stopped unexpectedly. Press the microphone to try again."
+	"composites_voice_input_failed": "Dictation stopped unexpectedly. Press the microphone to try again.",
+	"composites_voice_input_cloudflare_notice": "Through this website: up to one minute of your voice is recorded and sent through this website to Cloudflare, Inc. (USA), which turns it into text. This website does not keep the recording, and Cloudflare states that it does not either. The number of recordings per day is limited.",
+	"composites_voice_input_cloudflare_agree": "Agree and record for Cloudflare",
+	"composites_voice_input_cloudflare_use": "Record for Cloudflare",
+	"composites_voice_input_cloudflare_listening": "Recording, up to one minute. When you stop, your voice is sent to Cloudflare and the text appears.",
+	"composites_voice_input_signed_out": "You are no longer signed in. Sign in again to use this transcription, or type your message.",
+	"composites_voice_input_too_fast": "Too many recordings in a short time. Wait a minute, or type your message.",
+	"composites_voice_input_person_limit": "You have used your recordings for today. Type your message, or try again tomorrow.",
+	"composites_voice_input_site_limit": "This website's free recordings are used up for today. Type your message, or try again tomorrow.",
+	"composites_voice_input_service_closed": "The transcription service cannot be used right now. Type your message, or try again later."
 }
