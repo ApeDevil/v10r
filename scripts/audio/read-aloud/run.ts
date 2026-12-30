@@ -7,7 +7,7 @@ import type { SoundMeasures } from '../sound-measures.ts';
 import sources from '../sources.json' with { type: 'json' };
 import { runSpeech } from '../speech.ts';
 import { missingSentences, scoreWords, wordsOf } from '../word-errors.ts';
-import { type Finding, type HeardPart, perform, SCENARIOS, type Take } from './scenarios.ts';
+import { type HeardPart, type ListeningFinding, perform, SCENARIOS, type Take } from './scenarios.ts';
 import { serveBuild } from './site.ts';
 
 const ROOMS = 5;
@@ -33,7 +33,7 @@ function tellingWords({ skipped, expected }: HeardPart): string[] {
 
 const sentencesOf = (texts: string[]) => texts.flatMap((text) => text.split(/(?<=\p{L}[.!?:;])\s+/u));
 
-function judge(part: HeardPart, heard: string, clean: string): { findings: Finding[]; lines: string[] } {
+function judge(part: HeardPart, heard: string, clean: string): { findings: ListeningFinding[]; lines: string[] } {
 	const expected = part.expected.join(' ');
 	const cleanRate = scoreWords(expected, clean).rate;
 	const allowed = cleanRate + sources.voices[part.language].limit;

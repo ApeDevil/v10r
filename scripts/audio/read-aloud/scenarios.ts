@@ -28,7 +28,7 @@ const SETTLE_MS = 700;
 const LISTEN_MS = 2_000;
 const pauseFor = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-export interface Finding {
+export interface ListeningFinding {
 	what: string;
 	holds: boolean;
 }
@@ -46,7 +46,7 @@ export interface Take {
 	name: string;
 	mustPass: boolean;
 	parts: HeardPart[];
-	findings: Finding[];
+	findings: ListeningFinding[];
 	sound?: SoundMeasures;
 }
 
