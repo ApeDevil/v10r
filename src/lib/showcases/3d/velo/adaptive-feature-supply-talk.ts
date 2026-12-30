@@ -189,9 +189,9 @@ function beatPlans(
 			acts: inTurn(0, ['rethink'], 'idle'),
 			gestures: [
 				fade(['thought.all', 'thought.one'], 0, 0, AT_ONCE),
-				fade(['thought.all'], 1, 0.9, 0.5),
-				fade(['thought.one'], 1, 1.7, 0.4),
-				glow(['thought.one.body'], 1, 1.8, 0.4),
+				fade(['thought.all'], 1, 0.85, 0.3),
+				fade(['thought.one'], 1, 1.4, 0.3),
+				glow(['thought.one.body'], 1, 1.4, 0.4),
 			],
 		},
 		server: {
@@ -341,7 +341,9 @@ function beatPlans(
 				{ do: 'resize', target: COPY, to: plan.browser.scale * 0.8, at: 0, for: AT_ONCE },
 				{ do: 'move', target: COPY, to: room, at: 0.05, for: 0.9 },
 				fade([`${COPY}.streaks`], 0, 0.5, 0.4),
-				fade([`${BROWSER}.vacancy`, `${BROWSER}.tile`], 0, 0.6, 0.4),
+				fade([`${SERVER}.original`], 0, 0, 0.4),
+				fade([`${BROWSER}.tile`], 0, 0.1, 0.35),
+				fade([`${BROWSER}.vacancy`], 0, 0.6, 0.4),
 				{ do: 'erase', targets: [COPY], at: 0.95, for: 0.7 },
 				...openPicture(1.1, 1),
 			],

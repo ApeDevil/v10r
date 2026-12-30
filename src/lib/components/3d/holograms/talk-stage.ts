@@ -236,7 +236,7 @@ export class TalkStage {
 					vec2 rim = smoothstep(vec2(0.0), vec2(0.12), spot) * smoothstep(vec2(0.0), vec2(0.12), 1.0 - spot);
 					float shown = rim.x * rim.y * step(0.0, seen.w);
 					if (mirrorAlbum > 0.5) {
-						spot = vec2((clamp(vOnLens.x, 0.0, 1.0) + step(0.5, vOnLens.z)) * 0.5, vOnLens.y);
+						spot = vec2((clamp(vOnLens.x, 0.0, 1.0) + step(0.5, vOnLens.z)) * 0.5, 1.0 - vOnLens.y);
 						shown = 1.0;
 					}
 					totalEmissiveRadiance += texture2D(mirrored, spot).rgb * shown * mirrorPower;`,
@@ -256,6 +256,7 @@ export class TalkStage {
 	#cutTo(shot: Shot) {
 		if (this.#shot === shot || !this.#talk) return;
 		this.#shot = shot;
+		this.#frames = 0;
 		this.#sharp = withFollowers(this.#talk, shot.sharp ?? []);
 		const { eye, look } = shot.camera;
 		const yaw = Math.atan2(eye[0] - look[0], eye[2] - look[2]);
@@ -406,7 +407,7 @@ export class TalkStage {
 		this.#lensAlbum.value = album ? 1 : 0;
 		this.#lensPower.value = 0;
 		if (this.#quality !== 'full' || (!album && shown < 0.01)) return;
-		this.#lensPower.value = album ? 1.6 : 0.9;
+		this.#lensPower.value = album ? 0.6 : 0.9;
 		if (album) {
 			this.#albumEye.position.set((LENS_ALBUM.left[0] + LENS_ALBUM.right[0]) / 2, 0, 2);
 			this.#albumEye.updateMatrixWorld();

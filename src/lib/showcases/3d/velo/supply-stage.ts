@@ -84,7 +84,7 @@ export const SUPPLY_TAKES: Record<Composition, Record<SupplyTake, Take>> = {
 		},
 		rethink: {
 			camera: pose([0.28, 1.46, 1.5], [-0.02, 1.46, 0.1], 22),
-			moves: [{ at: 0, for: 4, to: pose([0.22, 1.47, 1.18], [-0.01, 1.47, 0.1], 22) }],
+			moves: [{ at: 0, for: 4, to: pose([0.24, 1.5, 1.1], [-0.03, 1.5, 0.1], 22) }],
 			figure: { at: [0, 0, 0], turn: 0.3 },
 			lenses: ['thought.all', 'thought.one'],
 		},
@@ -125,7 +125,8 @@ export const SUPPLY_TAKES: Record<Composition, Record<SupplyTake, Take>> = {
 		run: {
 			camera: pose([1.6, 0.42, 1.25], [1.06, 0.9, -0.6], 34),
 			moves: [{ at: 0, for: 4.8, to: pose([1.42, 0.5, 0.95], [1.06, 0.89, -0.6], 34) }],
-			figure: { at: [-0.6, 0, 0], turn: 0.9 },
+			figure: { at: [-1.9, 0, -0.4], turn: 0.9 },
+			sharp: ['browser', 'copy'],
 		},
 		reopen: {
 			camera: pose([0.5, 1.1, 3.9], [0.5, 0.92, 0], 28),
@@ -192,7 +193,8 @@ export const SUPPLY_TAKES: Record<Composition, Record<SupplyTake, Take>> = {
 		run: {
 			camera: pose([0.75, 0.48, 1.65], [0.34, 0.82, -0.45], 38),
 			moves: [{ at: 0, for: 4.8, to: pose([0.62, 0.55, 1.45], [0.34, 0.82, -0.45], 38) }],
-			figure: { at: [-0.6, 0, 0], turn: 0.9 },
+			figure: { at: [-1.9, 0, -0.4], turn: 0.9 },
+			sharp: ['browser', 'copy'],
 		},
 		reopen: {
 			camera: pose([0.05, 1.2, 4.5], [0, 1.2, 0], 35),

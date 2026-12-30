@@ -87,16 +87,16 @@ function stack(names: SupplyLabels['features']): Hologram[] {
 }
 
 function thoughts(feature: FeatureId): Hologram[] {
-	const rows = [0.2, 0, -0.2];
+	const rows = [0.24, 0, -0.24];
 	return [
 		group('thought.all', LENS_ALBUM.left),
 		...rows.flatMap((y, i): Hologram[] => [
-			{ ...slab(`thought.all.${i}`, 'thought.all', [0, y, 0], [0.52, 0.16, 0.12], 0.04), turn: 0.35 },
-			icon(`thought.all.${i}.dots`, `thought.all.${i}`, [-0.13, 0, 0.065], 'dots', 0.13),
+			{ ...slab(`thought.all.${i}`, 'thought.all', [0, y, 0], [0.66, 0.2, 0.12], 0.05), turn: 0.35 },
+			icon(`thought.all.${i}.dots`, `thought.all.${i}`, [-0.18, 0, 0.065], 'dots', 0.16),
 		]),
 		group('thought.one', LENS_ALBUM.right),
-		{ ...slab('thought.one.body', 'thought.one', [0, 0, 0], [0.6, 0.46, 0.12], 0.07), turn: -0.3 },
-		icon('thought.one.icon', 'thought.one.body', [0, 0, 0.065], FEATURE_ICONS[feature], 0.34),
+		{ ...slab('thought.one.body', 'thought.one', [0, 0, 0], [0.78, 0.62, 0.12], 0.08), turn: -0.3 },
+		icon('thought.one.icon', 'thought.one.body', [0, 0, 0.065], FEATURE_ICONS[feature], 0.46),
 	];
 }
 
