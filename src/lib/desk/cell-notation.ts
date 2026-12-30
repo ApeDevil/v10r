@@ -1,5 +1,6 @@
-import { isDay, plainDay, plainNumber, type WrittenForm } from './cell-literal.ts';
+import { isDay, numberParts, plainDay, plainNumber, type WrittenForm } from './cell-literal.ts';
 import type { CellValue } from './formula.ts';
+import { formulaNames } from './formula-names.ts';
 import { closedFormula, rewrittenFormula } from './formula-syntax.ts';
 
 /** How a sheet talks with one person: their numbers, days and formulas, to and from the stored form. */
@@ -13,6 +14,8 @@ export interface CellNotation {
 	/** A value for another program: every digit, no sign between thousands. */
 	copy(raw: string, value: CellValue): string;
 	number(value: number, decimals?: number): string;
+	/** What they call a function. */
+	functionName(name: string): string;
 }
 
 const A_NUMBER = 1_234_567.8;
@@ -20,7 +23,7 @@ const A_DAY = Date.UTC(2001, 1, 3);
 const MOST_DECIMALS = 6;
 const LARGEST_WRITTEN_OUT = 1e15;
 
-const decimalsOf = (plain: string) => plain.replace('%', '').split('.')[1]?.length ?? 0;
+const decimalsOf = (digits: string) => digits.split('.')[1]?.length ?? 0;
 
 export function cellNotation(locale: string): CellNotation {
 	const latin = { numberingSystem: 'latn' } as const;
@@ -32,6 +35,15 @@ export function cellNotation(locale: string): CellNotation {
 		year: 'numeric',
 		month: '2-digit',
 		day: '2-digit',
+		timeZone: 'UTC',
+	});
+	/** With the month as a word: `05/12/2026` is another day in Boston than in Berlin. */
+	const shownDay = new Intl.DateTimeFormat(locale, {
+		...latin,
+		calendar: 'gregory',
+		year: 'numeric',
+		month: 'short',
+		day: 'numeric',
 		timeZone: 'UTC',
 	});
 	const dayOrder = day
@@ -68,42 +80,56 @@ export function cellNotation(locale: string): CellNotation {
 		);
 	}
 
-	const written = (plain: string) => plain.replace('.', form.decimal);
+	const names = formulaNames(locale);
+	const written = (digits: string) => digits.replace('.', form.decimal);
 
-	function show(raw: string, value: CellValue) {
-		if (value === null) return '';
-		if (typeof value === 'string') return isDay(value) ? day.format(Date.parse(value)) : value;
-		const plain = raw.startsWith('=') ? null : plainNumber(raw);
-		if (!plain || plain.includes('e')) return number(value);
-		if (!plain.endsWith('%')) return number(value, decimalsOf(plain));
-		return `${number(Number(plain.slice(0, -1)), decimalsOf(plain))}%`;
+	function writtenNumber(raw: string): string | null {
+		const parts = numberParts(raw);
+		if (parts) return `${parts.minus}${parts.before}${written(parts.digits)}${parts.after}`;
+		const plain = plainNumber(raw);
+		return plain && written(plain);
 	}
 
 	return {
 		number,
+		functionName: names.own,
 		read(typed) {
 			if (!typed.startsWith('=')) return plainNumber(typed, form) ?? plainDay(typed, form) ?? typed;
 			const decimalComma = form.decimal === ',';
 			return rewrittenFormula(
 				closedFormula(typed, decimalComma),
-				({ kind, text }) => (kind === 'number' ? text.replace(',', '.') : kind === 'mark' && text === ';' ? ',' : text),
+				(token) => {
+					if (token.kind === 'number') return token.text.replace(',', '.');
+					if (token.kind === 'mark' && token.text === ';') return ',';
+					if (token.kind !== 'name') return token.text;
+					return names.stored(token.text);
+				},
 				decimalComma,
 			);
 		},
 		write(raw) {
 			if (raw.startsWith('=')) {
-				return rewrittenFormula(raw, ({ kind, text }) =>
-					kind === 'number' ? written(text) : kind === 'mark' && text === ',' ? separator : text,
-				);
+				return rewrittenFormula(raw, (token) => {
+					if (token.kind === 'number') return written(token.text);
+					if (token.kind === 'mark' && token.text === ',') return separator;
+					return token.kind === 'name' ? names.own(token.text) : token.text;
+				});
 			}
 			if (isDay(raw)) return day.format(Date.parse(raw));
-			const plain = plainNumber(raw);
-			return plain === null ? raw : written(plain);
+			return writtenNumber(raw) ?? raw;
 		},
-		show,
+		show(raw, value) {
+			if (value === null) return '';
+			if (typeof value === 'string') return isDay(value) ? shownDay.format(Date.parse(value)) : value;
+			const parts = raw.startsWith('=') ? null : numberParts(raw);
+			if (!parts) return number(value);
+			const { minus, before, digits, after } = parts;
+			return `${minus}${before}${number(Number(digits), decimalsOf(digits))}${after}`;
+		},
 		copy(raw, value) {
-			if (typeof value !== 'number') return show(raw, value);
-			return written((raw.startsWith('=') ? null : plainNumber(raw)) ?? String(value));
+			if (typeof value === 'string' && isDay(value)) return day.format(Date.parse(value));
+			if (typeof value !== 'number') return value ?? '';
+			return (raw.startsWith('=') ? null : writtenNumber(raw)) ?? written(String(value));
 		},
 	};
 }

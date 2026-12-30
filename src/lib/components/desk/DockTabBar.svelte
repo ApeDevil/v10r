@@ -30,15 +30,12 @@ interface Props {
 let { leaf, menus = [], class: className }: Props = $props();
 
 const dock = getDockContext();
+const id = $props.id();
+const tabId = (panelId: string) => `${id}-${panelId}`;
 const deskSettings = getDeskSettings();
 
 // Relative elevation — one rung above the surface that owns the trigger.
 const s = useSurface();
-
-function handleClose(e: MouseEvent, panelId: string) {
-	e.stopPropagation();
-	dock.requestClose(panelId);
-}
 
 /** Close every tab of this leaf except `keepPanelId`, one guard prompt for the batch. */
 function closeOthers(keepPanelId: string) {
@@ -67,7 +64,6 @@ const DRAG_THRESHOLD = 5;
 
 function handlePointerDown(e: PointerEvent, panelId: string) {
 	if (e.button !== 0) return;
-	if ((e.target as HTMLElement).closest('[data-close-btn], [data-menu-btn]')) return;
 
 	e.preventDefault();
 	dragId = panelId;
@@ -139,11 +135,7 @@ function handleKeyDown(e: KeyboardEvent, panelId: string, index: number) {
 		const newIndex = index + dir;
 		if (newIndex >= 0 && newIndex < leaf.tabs.length) {
 			dock.reorderTab(leaf.id, panelId, newIndex);
-			requestAnimationFrame(() => {
-				const tabBar = (e.currentTarget as HTMLElement).parentElement;
-				const tabs = tabBar?.querySelectorAll<HTMLElement>('[role="tab"]');
-				tabs?.[newIndex]?.focus();
-			});
+			requestAnimationFrame(() => document.getElementById(tabId(panelId))?.focus());
 		}
 	}
 }
@@ -183,11 +175,14 @@ function removeGhost() {
 }
 </script>
 
-<div
-	class={cn('dock-tab-bar', className)}
-	aria-label="Panel tabs"
->
-	<div class="dock-tab-scroll" role="tablist">
+<div class={cn('dock-tab-bar', className)}>
+	<!-- It owns the tabs from outside, because their close and menu buttons may not stand inside a tab list. -->
+	<div
+		role="tablist"
+		aria-label={m.composites_dock_mobile_tabs()}
+		aria-owns={leaf.tabs.filter((panelId) => dock.panels[panelId]).map(tabId).join(' ')}
+	></div>
+	<div class="dock-tab-scroll">
 	{#each leaf.tabs as panelId, i (panelId)}
 		{@const panel = dock.panels[panelId]}
 		{@const isActive = leaf.activeTab === panelId}
@@ -196,16 +191,14 @@ function removeGhost() {
 			<ContextMenuPrimitive.Root>
 				<ContextMenuPrimitive.Trigger class="dock-tab-ctx-trigger">
 					{#snippet child({ props })}
+						<div {...props} class={cn('dock-tab', isActive && 'active', isDragging && 'dragging')}>
 						<button
-							{...props}
+							id={tabId(panelId)}
+							type="button"
 							role="tab"
 							aria-selected={isActive}
 							tabindex={isActive ? 0 : -1}
-							class={cn(
-								'dock-tab',
-								isActive && 'active',
-								isDragging && 'dragging'
-							)}
+							class="dock-tab-name"
 							aria-label={panel.indicator ? `${panel.label} (${panel.indicator})` : panel.label}
 							onpointerdown={(e) => handlePointerDown(e, panelId)}
 							onkeydown={(e) => handleKeyDown(e, panelId, i)}
@@ -220,25 +213,24 @@ function removeGhost() {
 									aria-hidden="true"
 								></span>
 							{/if}
+						</button>
 							{#if panel.closable !== false}
-								<span
-									role="button"
-									data-close-btn
+								<button
+									type="button"
 									class="dock-tab-close"
 									aria-label={m.desk_menu_close_named({ panel: panel.label })}
 									tabindex={-1}
-									onclick={(e) => handleClose(e, panelId)}
-									onkeydown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.stopPropagation(); dock.requestClose(panelId); } }}
+									onclick={() => dock.requestClose(panelId)}
 								>
 									<span class="i-lucide-x"></span>
-								</span>
+								</button>
 							{/if}
 							{#if isActive && menus.length > 0}
-								<span data-menu-btn class="dock-tab-menu-wrap">
+								<span class="dock-tab-menu-wrap">
 									<DockLeafMenu {menus} />
 								</span>
 							{/if}
-						</button>
+						</div>
 					{/snippet}
 				</ContextMenuPrimitive.Trigger>
 
@@ -334,17 +326,28 @@ function removeGhost() {
 		display: flex;
 		align-items: center;
 		gap: 4px;
-		padding: 0 10px;
+		padding-right: 10px;
 		font-size: 0.75rem;
 		line-height: 1;
 		color: var(--color-muted);
 		background: transparent;
-		border: none;
 		border-right: 1px solid var(--desk-shell-border, var(--color-border));
 		border-bottom: 1px solid var(--desk-shell-border, var(--color-border));
 		white-space: nowrap;
-		cursor: pointer;
 		position: relative;
+	}
+
+	.dock-tab-name {
+		display: flex;
+		align-items: center;
+		align-self: stretch;
+		gap: 4px;
+		padding: 0 0 0 10px;
+		font: inherit;
+		color: inherit;
+		background: none;
+		border: none;
+		cursor: pointer;
 		touch-action: none;
 	}
 
@@ -364,7 +367,7 @@ function removeGhost() {
 		opacity: 0.4;
 	}
 
-	.dock-tab:focus-visible {
+	.dock-tab-name:focus-visible {
 		outline: 2px solid var(--color-primary);
 		outline-offset: -2px;
 	}
@@ -432,6 +435,11 @@ function removeGhost() {
 		justify-content: center;
 		width: 16px;
 		height: 16px;
+		padding: 0;
+		color: inherit;
+		background: none;
+		border: none;
+		cursor: pointer;
 		border-radius: var(--radius-sm);
 		opacity: 0;
 		flex-shrink: 0;

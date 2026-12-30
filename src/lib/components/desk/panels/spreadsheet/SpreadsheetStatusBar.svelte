@@ -18,7 +18,7 @@ const stats = $derived(sheet.selectionStats);
 const shown = (value: number) => sheet.notation.number(Math.round(value * 100) / 100);
 const message = $derived.by(() => {
 	if (sheet.refusal) return REFUSALS[sheet.refusal]();
-	return sheet.remark ? `${sheet.remark.cell}: ${remarkText(sheet.remark)}` : '';
+	return sheet.remark ? `${sheet.remark.cell}: ${remarkText(sheet.remark, sheet.notation)}` : '';
 });
 </script>
 

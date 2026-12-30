@@ -28,7 +28,7 @@ function insertFunction(name: string) {
 	setTimeout(async () => {
 		input.focus();
 		const written = sheet.editValue.startsWith('=') ? sheet.editValue : '=';
-		sheet.editValue = `${written}${name}(`;
+		sheet.editValue = `${written}${sheet.notation.functionName(name)}(`;
 		await tick();
 		input.setSelectionRange(input.value.length, input.value.length);
 	});
@@ -83,7 +83,7 @@ function handleFormulaInput(event: Event) {
 	{#if sheet.reading === 'values'}
 		<DropdownMenu items={functions} align="start">
 			{#snippet trigger({ props })}
-				<Button {...props} size="sm" variant="ghost" class="px-2" aria-label={m.workspace_sheet_functions()} title={m.workspace_sheet_functions()}>
+				<Button {...props} size="sm" variant="ghost" class="px-2" aria-label={`fx ${m.workspace_sheet_functions()}`} title={m.workspace_sheet_functions()}>
 					<span class="sheet-fx">fx</span>
 				</Button>
 			{/snippet}
@@ -94,7 +94,7 @@ function handleFormulaInput(event: Event) {
 		class="sheet-formula-input"
 		autocomplete="off"
 		rows={sheet.reading === 'text' ? 2 : 1}
-		aria-label={sheet.activeCellLabel}
+		aria-label={m.workspace_sheet_content({ cell: sheet.activeCellLabel })}
 		value={sheet.editing ? sheet.editValue : sheet.activeCellRaw}
 		disabled={!sheet.activeCell}
 		readonly={sheet.readonly}

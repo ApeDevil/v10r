@@ -29,6 +29,8 @@ A *portable workspace* is not the Desk's `Workspace`, which is a saved panel lay
 | `manifest.ts` | The two manifest files: reading, checking, migrating, writing |
 | `recovery-copy.ts` | The stored form of unsaved text |
 | `save-record.ts` | The stored form of the last save that was begun |
+| `replaced-text.ts` | Whether a save takes away text that a person would miss |
+| `moved-files.ts` | Which unlisted file is a missing document or asset, renamed or moved by another program |
 | `storage.ts` | `WorkspaceStorage`, the contract every storage implements, with its capabilities and refusals |
 | `save-state.ts` | What an editor may say about a document: saved, unsaved, failed, unconfirmed, conflict |
 | `resource-policy.ts` | What is included, used and left, and whether a use fits |
@@ -144,7 +146,7 @@ its folder until the person gives it one. The three points are tested with made-
 3. **A refusal says what happened to the data.** `unchanged`, or `unknown` when the write may have landed.
 4. **A refusal is a code.** No path, name, text or system message goes into it.
 5. **What is not supported is refused** as `unsupported` and listed as absent in `capabilities.operations`, so an interface can leave it out beforehand.
-6. **Files it did not list are only named**, never opened, changed or deleted, until the person adopts one.
+6. **Files it did not list are only named**, never changed or deleted, until the person adopts one. Only `findMoved` reads some of them, and only those as large as a file that is missing.
 7. **Text comes back exactly**, with its line ends and byte order mark. Text that UTF-8 cannot carry is refused rather than altered. So read bytes through `decodeDocumentText`: the browser's own `File.text()` drops the mark and replaces what it cannot read.
 
 Four capabilities have to be told to people honestly:
@@ -197,7 +199,9 @@ finished save into a refused one. Every storage names its two limits in `capabil
 storage, because they may be the only copy; the editor drops its own.
 
 Saves close together share one earlier revision (`historyApartMs`, five minutes in a folder), so an editor can save seconds
-after the last key without using up the ten. A save that names `keepReplaced`, as restoring an earlier version does, always
+after the last key without using up the ten. A save that takes away more than a third of the text, or more than 200
+characters of it, always leaves the text behind: deleting everything by mistake is saved as quickly as anything else.
+Words that only moved do not count. An empty text is never kept. A save that names `keepReplaced`, as restoring an earlier version does, always
 keeps what it replaces.
 
 A deleted document stays 30 days, at most 100 of them per project, with its identity and its earlier revisions.

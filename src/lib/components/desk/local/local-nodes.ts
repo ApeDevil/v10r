@@ -3,15 +3,7 @@ import type { DocumentId } from '#lib/workspace/identity.ts';
 import type { AssetEntry, DocumentEntry } from '#lib/workspace/manifest.ts';
 import type { ExplorerNode, NodeCapability, NodeSource } from '../panels/explorer/node.ts';
 import { type DocumentKind, shownName } from './document-kind.ts';
-import {
-	adoptabilityOf,
-	endingOf,
-	folderOf,
-	foldersOf,
-	nameOf,
-	type ProjectTree,
-	visibleUnlisted,
-} from './project-tree.ts';
+import { adoptabilityOf, endingOf, folderOf, foldersOf, nameOf, type ProjectTree } from './project-tree.ts';
 
 export const LOCAL_ROOT = 'virtual:local';
 
@@ -91,7 +83,7 @@ const assetNode = ({ id, path }: AssetEntry, missing: boolean) =>
 		'local-asset',
 		path,
 		{ id, icon: 'i-lucide-image', iconColor: 'var(--color-success)', badge: missingBadge(missing) },
-		missing ? [] : ['delete'],
+		missing ? [] : ['open', 'rename', 'move', 'delete'],
 	);
 
 const ADOPTING: Record<ReturnType<typeof adoptabilityOf>, readonly NodeCapability[]> = {
@@ -108,7 +100,11 @@ const unlistedNode = (path: string) =>
 		ADOPTING[adoptabilityOf(path)],
 	);
 
-export function localNodes(tree: ProjectTree, kinds: ReadonlyMap<DocumentId, DocumentKind>): ExplorerNode[] {
+export function localNodes(
+	tree: ProjectTree,
+	kinds: ReadonlyMap<DocumentId, DocumentKind>,
+	unlisted: readonly string[],
+): ExplorerNode[] {
 	const { contents } = tree;
 	const missing = new Set<string>(contents.missing);
 	return [
@@ -121,7 +117,7 @@ export function localNodes(tree: ProjectTree, kinds: ReadonlyMap<DocumentId, Doc
 			icon: 'i-lucide-book-open',
 			iconColor: 'var(--color-primary)',
 			isFolder: true,
-			capabilities: new Set<NodeCapability>(['rename', ...NEW_ENTRIES]),
+			capabilities: new Set<NodeCapability>(['rename', ...NEW_ENTRIES, 'remove-project']),
 			sortKey: '0',
 		},
 		...foldersOf(tree).map((path) =>
@@ -134,6 +130,6 @@ export function localNodes(tree: ProjectTree, kinds: ReadonlyMap<DocumentId, Doc
 		),
 		...contents.documents.map((entry) => documentNode(entry, missing.has(entry.id), kinds.get(entry.id))),
 		...contents.assets.map((entry) => assetNode(entry, missing.has(entry.id))),
-		...visibleUnlisted(contents).map(unlistedNode),
+		...unlisted.map(unlistedNode),
 	];
 }

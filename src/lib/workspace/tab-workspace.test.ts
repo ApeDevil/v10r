@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { createBackup } from './create-backup.ts';
-import { newProjectId } from './identity.ts';
-import { documentFile, importDocuments } from './loose-documents.ts';
+import { type DocumentId, newProjectId } from './identity.ts';
+import { documentFile, importFiles } from './loose-files.ts';
 import { backupFileName } from './start-download.ts';
 import { accepted, refusalOf } from './storage-answers.fixture.ts';
 import { createTabWorkspace } from './tab-workspace.ts';
@@ -14,7 +14,15 @@ async function withProject(maxBytes?: number) {
 }
 const importInto = async (files: File[]) => {
 	const { tab, project } = await withProject();
-	return { tab, project, ...(await importDocuments(tab.storage, project, files)) };
+	return {
+		tab,
+		project,
+		...(await importFiles(
+			tab.storage,
+			project,
+			files.map((file) => ({ file, path: file.name })),
+		)),
+	};
 };
 
 describe('a workspace in one tab', () => {
@@ -47,12 +55,14 @@ describe('a workspace in one tab', () => {
 
 	it('refuses growth over its limit and keeps what is there', async () => {
 		const { tab, project } = await withProject(2000);
-		const { imported, refused } = await importDocuments(tab.storage, project, [
-			new File(['small'], 'small.md'),
-			new File(['x'.repeat(3000)], 'large.md'),
+		const { imported, refused } = await importFiles(tab.storage, project, [
+			{ file: new File(['small'], 'small.md'), path: 'small.md' },
+			{ file: new File(['x'.repeat(3000)], 'large.md'), path: 'large.md' },
 		]);
 		expect(refused).toEqual([{ name: 'large.md', reason: 'no-space' }]);
-		expect(accepted(await tab.storage.readDocument({ project, document: imported[0].id })).content).toBe('small');
+		expect(accepted(await tab.storage.readDocument({ project, document: imported[0].id as DocumentId })).content).toBe(
+			'small',
+		);
 	});
 });
 
@@ -61,7 +71,7 @@ describe('single documents', () => {
 		const bytes = new TextEncoder().encode('\uFEFFline\r\nGrüße');
 		const { tab, project, imported } = await importInto([new File([bytes], 'Gru\u0308ße.md')]);
 		expect(imported.map(({ path }) => path)).toEqual(['Grüße.md']);
-		const file = accepted(await documentFile(tab.storage, { project, document: imported[0].id }));
+		const file = accepted(await documentFile(tab.storage, { project, document: imported[0].id as DocumentId }));
 		expect(file.name).toBe('Grüße.md');
 		expect(new Uint8Array(await file.arrayBuffer())).toEqual(bytes);
 	});
@@ -81,9 +91,9 @@ describe('single documents', () => {
 			'invalid-path',
 			'invalid-content',
 		]);
-		expect(refusalOf(await documentFile(tab.storage, { project: newProjectId(), document: imported[0].id }))).toBe(
-			'missing',
-		);
+		expect(
+			refusalOf(await documentFile(tab.storage, { project: newProjectId(), document: imported[0].id as DocumentId })),
+		).toBe('missing');
 	});
 });
 

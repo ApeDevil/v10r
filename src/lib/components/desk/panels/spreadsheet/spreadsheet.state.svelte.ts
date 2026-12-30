@@ -21,6 +21,7 @@ import {
 	parseCellRef,
 	parseLiteral,
 } from '#lib/desk/formula.ts';
+import { type PointedReference, rangeLabel, takesReference } from '#lib/desk/formula-pointing.ts';
 import { copiedFormula, formulaAfterLines, movedLine } from '#lib/desk/formula-references.ts';
 import {
 	type CellEdit,
@@ -145,6 +146,7 @@ export function createSpreadsheetState(
 	let past = $state.raw<readonly RememberedStep[]>([]);
 	let future = $state.raw<readonly RememberedStep[]>([]);
 	let lastEdited = $state<string | null>(null);
+	let pointed = $state.raw<PointedReference | null>(null);
 	let refusal = $state<SheetRefusal | null>(null);
 	let focusGrid: (() => void) | undefined;
 	let changed: ((cells: SpreadsheetCells, step: GridStep, side: GridStepSide) => void) | undefined;
@@ -470,6 +472,43 @@ export function createSpreadsheetState(
 		const cell = getCell(activeCell.col, activeCell.row);
 		editValue = written(cell?.raw ?? '');
 		editing = true;
+		pointed = null;
+	}
+
+	/** Shows the text being typed and hands it to the document as it stands. */
+	function draftText(text: string): void {
+		editValue = text;
+		if (!editing || !activeCell || !staged) return;
+		const draft = toJSON();
+		const label = cellLabel(activeCell.col, activeCell.row);
+		const raw = typed(text);
+		if (!raw.trim()) delete draft[label];
+		else draft[label] = persistedCell(raw, raw.startsWith('=') ? null : parseLiteral(raw));
+		staged(draft);
+	}
+
+	/**
+	 * Puts a cell, or with `extend` the range up to it, into the formula being typed. `at` is the selected part of that
+	 * text. Answers with the place behind the reference, or null where the text takes none.
+	 */
+	function pointAt(col: number, row: number, at: { start: number; end: number }, extend = false): number | null {
+		if (!editing || reading === 'text' || isActiveCell(col, row)) return null;
+		const last = pointed && pointed.end === at.end ? pointed : null;
+		if (!last && !takesReference(editValue, at.start)) return null;
+		const to = { col, row };
+		const from = extend && last ? last.from : to;
+		const { start, end } = last ?? at;
+		const text = rangeLabel(from, to);
+		draftText(editValue.slice(0, start) + text + editValue.slice(end));
+		pointed = { from, to, start, end: start + text.length };
+		return pointed.end;
+	}
+
+	function isPointedAt(col: number, row: number): boolean {
+		if (!editing || !pointed) return false;
+		const { from, to } = pointed;
+		const isBetween = (at: number, a: number, b: number) => at >= Math.min(a, b) && at <= Math.max(a, b);
+		return isBetween(col, from.col, to.col) && isBetween(row, from.row, to.row);
 	}
 
 	function commitEdit(): void {
@@ -679,15 +718,8 @@ export function createSpreadsheetState(
 			return editValue;
 		},
 		set editValue(v: string) {
-			editValue = v;
-			if (editing && activeCell && staged) {
-				const draft = toJSON();
-				const label = cellLabel(activeCell.col, activeCell.row);
-				const raw = typed(v);
-				if (!raw.trim()) delete draft[label];
-				else draft[label] = persistedCell(raw, raw.startsWith('=') ? null : parseLiteral(raw));
-				staged(draft);
-			}
+			if (v !== editValue) pointed = null;
+			draftText(v);
 		},
 		/** What is being typed, in the form a cell stores. */
 		get editRaw() {
@@ -758,6 +790,11 @@ export function createSpreadsheetState(
 		extendSelection,
 		select,
 		startEditing,
+		pointAt,
+		isPointedAt,
+		get isPointing() {
+			return editing && pointed !== null;
+		},
 		commitEdit,
 		cancelEdit,
 		moveSelection,

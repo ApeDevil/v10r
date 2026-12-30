@@ -2,18 +2,20 @@
 import type { MenuBarMenu } from '#lib/components/composites/menu-bar/types.ts';
 import { Button, FileInput, IconButton, Input, Select } from '#lib/components/primitives/index.ts';
 import * as m from '#lib/paraglide/messages.js';
-import type { DocumentId } from '#lib/workspace/identity.ts';
+import type { AssetId, DocumentId } from '#lib/workspace/identity.ts';
 import { getPanelMenus } from '../panel-menus.state.svelte.ts';
 import type { ContextMenuCallbacks } from '../panels/explorer/context-menu-items.ts';
 import ExplorerTree from '../panels/explorer/ExplorerTree.svelte';
 import MoveToDialog from '../panels/explorer/MoveToDialog.svelte';
 import type { ExplorerNode } from '../panels/explorer/node.ts';
 import { shownName } from './document-kind.ts';
-import { problemText } from './local-messages.ts';
-import { documentIcon, folderForNew, LOCAL_ROOT, localNodes, pathOfNode } from './local-nodes.ts';
+import ImportRefusal from './ImportRefusal.svelte';
+import LocalSearchResults from './LocalSearchResults.svelte';
+import { movedText, problemText } from './local-messages.ts';
+import { folderForNew, LOCAL_ROOT, localNodes, pathOfNode } from './local-nodes.ts';
 import { localWorkspaceSession } from './local-workspace-session.svelte.ts';
 import { NEW_DOCUMENTS, type NewDocument } from './new-documents.ts';
-import { folderOf, nameOf, pathIn, typedName } from './project-tree.ts';
+import { folderOf, type ListedFile, nameOf, pathIn, typedName } from './project-tree.ts';
 
 interface Props {
 	panelId: string;
@@ -31,49 +33,25 @@ let naming = $state(false);
 let newName = $state('');
 
 let words = $state('');
-let search = $state.raw<{ words: string; found: readonly DocumentId[] | null } | null>(null);
-let searching = $state(false);
 let dropFolder = $state<string | null>(null);
 let RecentlyDeleted = $state.raw<typeof import('./RecentlyDeleted.svelte').default | null>(null);
 let showsDeleted = $state(false);
+let PictureView = $state.raw<typeof import('./PictureView.svelte').default | null>(null);
+let shownPicture = $state.raw<{ id: AssetId; path: string } | null>(null);
+/** How to remove the project with this folder, while a person reads about it. */
+let removalOf = $state.raw<{ name: string; folder: string } | null>(null);
 
 const readableProjects = $derived(
 	session.projects.flatMap((project) => ('name' in project ? [{ id: project.id, name: project.name }] : [])),
 );
 const otherProjects = $derived(session.projects.filter((project) => project.state !== 'ready'));
-const foundDocuments = $derived.by(() => {
-	const found = new Set(search?.found);
-	return session.contents?.documents.filter(({ id }) => found.has(id)) ?? [];
-});
-const outside = $derived(session.adoptable);
+const outside = $derived(session.unlisted.length);
+const joinable = $derived(session.adoptable.length);
 const copyName = (name: string) => m.workspace_local_copy({ name });
 
-$effect(() => explorer.setNodes(session.tree ? localNodes(session.tree, session.kinds) : []));
+const nodes = () => (session.tree ? localNodes(session.tree, session.kinds, session.unlisted) : []);
 
-/** Looks into the documents once the person stops typing for a moment. */
-$effect(() => {
-	const { contents } = session;
-	const asked = words.trim();
-	if (!contents || !asked) {
-		search = null;
-		return;
-	}
-	const stop = new AbortController();
-	const timer = setTimeout(async () => {
-		searching = true;
-		const found = await import('./document-search.ts')
-			.then(({ findDocuments }) => findDocuments(session.storage, contents, asked, stop.signal))
-			.catch(() => null);
-		if (stop.signal.aborted) return;
-		searching = false;
-		search = { words: asked, found };
-	}, 300);
-	return () => {
-		clearTimeout(timer);
-		stop.abort();
-		searching = false;
-	};
-});
+$effect(() => explorer.setNodes(nodes()));
 
 const documentIdOf = (node: ExplorerNode) => node.id as DocumentId;
 
@@ -96,20 +74,13 @@ async function createDocument(node: ExplorerNode | null | undefined, kind: NewDo
 	onopen(created);
 }
 
-async function importInto(files: readonly File[], folder: string) {
-	if (files.length === 0) return;
-	const added = await session.importFiles(files, folder);
-	if (added.length === 0) return;
-	explorer.expanded.add(folder ? `folder:${folder}` : LOCAL_ROOT);
-	if (added.length > 1) return;
-	explorer.selectedId = added[0];
-	onopen(added[0]);
-}
-
 function takeChosenFiles(event: Event & { currentTarget: HTMLInputElement }) {
 	const files = [...(event.currentTarget.files ?? [])];
 	event.currentTarget.value = '';
-	void importInto(files, folderForNew(chosen()));
+	void session.importFiles(
+		files.map((file) => ({ file, path: file.name })),
+		folderForNew(chosen()),
+	);
 }
 
 /** The folder of the project under the pointer. */
@@ -132,13 +103,31 @@ function dropFiles(event: DragEvent) {
 	dropFolder = null;
 	if (!event.dataTransfer || !carriesFiles(event)) return;
 	event.preventDefault();
-	void importInto([...event.dataTransfer.files], folderUnder(event));
+	void session.importDropped(event.dataTransfer, folderUnder(event));
 }
 
 async function showDeleted() {
 	RecentlyDeleted ??= (await import('./RecentlyDeleted.svelte').catch(() => null))?.default ?? null;
 	showsDeleted = true;
 }
+
+async function showPicture(node: ExplorerNode) {
+	PictureView ??= (await import('./PictureView.svelte').catch(() => null))?.default ?? null;
+	shownPicture = { id: node.id as AssetId, path: pathOfNode(node) };
+}
+
+function explainRemoval() {
+	const open = session.projects.find((project) => project.state === 'ready' && project.id === session.contents?.id);
+	if (open?.state === 'ready') removalOf = open;
+}
+
+const removalText = ({ name, folder }: { name: string; folder: string }) => {
+	const workspace = session.connection?.folder.name;
+	if (!workspace) return m.workspace_local_remove_project_tab({ name });
+	return folder
+		? m.workspace_local_remove_project({ name, folder: `${workspace}/${folder}` })
+		: m.workspace_local_remove_project_folder({ name, folder: workspace });
+};
 
 function showVersions(node: ExplorerNode) {
 	onopen(documentIdOf(node));
@@ -150,22 +139,26 @@ function createFolder(node: ExplorerNode | null | undefined) {
 	const path = session.createFolder(parent, m.workspace_local_new_folder());
 	if (!path) return;
 	explorer.expanded.add(parent ? `folder:${parent}` : LOCAL_ROOT);
-	explorer.setNodes(session.tree ? localNodes(session.tree, session.kinds) : []);
+	explorer.setNodes(nodes());
 	explorer.startRename(`folder:${path}`);
 }
+
+/** The document or picture of the project that a node stands for. */
+const fileOf = ({ id, source }: ExplorerNode): ListedFile =>
+	source === 'local-asset' ? { kind: 'asset', id: id as AssetId } : { kind: 'document', id: id as DocumentId };
 
 async function placeAt(node: ExplorerNode, path: string) {
 	if (node.source === 'local-folder') {
 		await session.moveFolder(pathOfNode(node), path);
 		if (!session.problem && explorer.expanded.has(node.id)) explorer.expanded.add(`folder:${path}`);
-	} else if (node.source === 'local-document') await session.moveDocument(documentIdOf(node), path);
+	} else await session.moveFile(fileOf(node), path);
 }
 
 /** The tree hands over the node with the typed name as its label. */
 function rename(node: ExplorerNode) {
 	if (node.source === 'virtual') return void session.renameProject(node.label);
 	const path = pathOfNode(node);
-	const name = typedName(node.label, node.source === 'local-document' ? nameOf(path) : '');
+	const name = typedName(node.label, node.isFolder ? '' : nameOf(path));
 	if (name.includes('/')) session.problem = { kind: 'name', problem: 'unsafe-character' };
 	else void placeAt(node, pathIn(folderOf(path), name));
 }
@@ -179,14 +172,14 @@ function move(nodeId: string, targetId: string | null) {
 function remove(node: ExplorerNode) {
 	explorer.cancelDelete();
 	if (node.source === 'local-folder') void session.deleteFolder(pathOfNode(node));
-	else if (node.source === 'local-document') void session.deleteDocument(documentIdOf(node));
-	else if (node.source === 'local-asset') void session.deleteAsset(pathOfNode(node));
+	else void session.deleteFile(fileOf(node));
 }
 
 function open(node: ExplorerNode) {
 	explorer.selectedId = node.id;
 	if (node.isFolder) explorer.toggleExpanded(node.id);
 	else if (node.source === 'local-document') onopen(documentIdOf(node));
+	else if (node.source === 'local-asset') void showPicture(node);
 	else if (node.source === 'local-unlisted') session.explainFile(pathOfNode(node));
 }
 
@@ -203,6 +196,7 @@ const callbacks: ContextMenuCallbacks = {
 	onNewFolder: createFolder,
 	onAdopt: (node) => void session.adoptFile(pathOfNode(node)),
 	onEarlierVersions: showVersions,
+	onRemoveProject: explainRemoval,
 	onForget: (node) => void session.forgetMissing(documentIdOf(node)),
 	onMoveRequest: (node) => {
 		moving = node;
@@ -260,6 +254,10 @@ const menus = $derived<MenuBarMenu[]>([
 $effect(() => panelMenus.register(panelId, { menuBar: menus }));
 </script>
 
+{#snippet close(act: () => void)}
+	<IconButton size="sm" icon="i-lucide-x" label={m.workspace_local_close_message()} title={m.workspace_local_close_message()} onclick={act} />
+{/snippet}
+
 <div
 	class="local-explorer"
 	class:dropping={dropFolder !== null}
@@ -274,7 +272,7 @@ $effect(() => panelMenus.register(panelId, { menuBar: menus }));
 		{#if readableProjects.length > 0}
 			<Select
 				class="h-9 min-w-0 flex-1"
-				aria-label={m.workspace_local_project()}
+				aria-label={`${m.workspace_local_project()}: ${session.contents?.name ?? ''}`}
 				disabled={session.busy}
 				options={readableProjects.map(({ id, name }) => ({ value: id, label: name }))}
 				bind:value={() => session.contents?.id ?? '', (id) => {
@@ -297,19 +295,37 @@ $effect(() => panelMenus.register(panelId, { menuBar: menus }));
 	{/if}
 	{#if session.tree}
 		<div class="row">
-			<Button size="sm" variant="outline" disabled={session.busy} onclick={() => createDocument(chosen())}>
+			<Button size="sm" class="flex-1" variant="outline" disabled={session.busy} onclick={() => createDocument(chosen())}>
 				{m.desk_explorer_new_document()}
 			</Button>
 			<FileInput size="sm" variant="ghost" label={m.workspace_local_import()} multiple disabled={session.busy} onchange={takeChosenFiles} />
+		</div>
+		<div class="row find">
+			<Input class="h-9 flex-1" type="search" aria-label={m.workspace_local_find()} placeholder={m.workspace_local_find()} autocomplete="off" maxlength={200} bind:value={words} />
 			<IconButton size="sm" icon="i-lucide-folder-plus" label={m.desk_explorer_new_folder()} title={m.desk_explorer_new_folder()} disabled={session.busy} onclick={() => createFolder(chosen())} />
 			<IconButton size="sm" icon="i-lucide-refresh-cw" label={m.desk_menu_refresh()} title={m.desk_menu_refresh()} disabled={session.busy} onclick={() => session.refresh()} />
 		</div>
-		<div class="row">
-			<Input class="h-9 flex-1" type="search" aria-label={m.workspace_local_find()} placeholder={m.workspace_local_find()} autocomplete="off" maxlength={200} bind:value={words} />
-		</div>
 	{/if}
 	<div class="messages">
-		{#if session.problem}<p class="problem" role="alert">{problemText(session.problem)}</p>{/if}
+		{#if session.importing}
+			<p class="message" role="status">{m.workspace_local_importing(session.importing)}</p>
+		{/if}
+		{#if session.problem}
+			<div class="problem closable" role="alert">
+				{#if session.problem.kind === 'not-imported'}
+					<ImportRefusal files={session.problem.files} />
+				{:else}
+					<p>{problemText(session.problem)}</p>
+				{/if}
+				{@render close(() => session.dismissMessage())}
+			</div>
+		{/if}
+		{#if removalOf && removalOf.name === session.contents?.name}
+			<div class="message closable" role="status">
+				<p>{removalText(removalOf)}</p>
+				{@render close(() => (removalOf = null))}
+			</div>
+		{/if}
 		{#each otherProjects as project}
 			<div class="problem" role="alert">
 				{#if project.state === 'damaged'}
@@ -332,15 +348,23 @@ $effect(() => panelMenus.register(panelId, { menuBar: menus }));
 			</div>
 		{/each}
 		{#if session.justDeleted}
-			{@const { documents } = session.justDeleted}
+			{@const { files } = session.justDeleted}
 			<div class="message" role="status">
 				<p>
-					{documents.length === 1
-						? m.workspace_local_deleted_one({ name: shownName(documents[0].path, session.kinds.get(documents[0].id)) })
-						: m.workspace_local_deleted_many({ count: documents.length })}
+					{files.length === 1
+						? m.workspace_local_deleted_one({ name: shownName(files[0].path, session.kinds.get(files[0].id as DocumentId)) })
+						: m.workspace_local_deleted_many({ count: files.length })}
 				</p>
 				<Button size="sm" variant="outline" onclick={() => session.undoDelete()}>{m.workspace_local_undo()}</Button>
 				<Button size="sm" variant="ghost" onclick={showDeleted}>{m.workspace_local_recently_deleted()}</Button>
+				{@render close(() => session.dismissMessage())}
+			</div>
+		{/if}
+		{#if session.movedFiles.length > 0}
+			<div class="message" role="status">
+				<p>{movedText(session.movedFiles)}</p>
+				<Button size="sm" disabled={session.busy} onclick={() => session.followMoved()}>{m.workspace_local_moved_yes()}</Button>
+				<Button size="sm" variant="ghost" onclick={() => session.keepMovedApart()}>{m.workspace_local_moved_no()}</Button>
 			</div>
 		{/if}
 		{#if session.linksToUpdate}
@@ -350,32 +374,17 @@ $effect(() => panelMenus.register(panelId, { menuBar: menus }));
 				<Button size="sm" variant="ghost" onclick={() => session.leaveLinks()}>{m.workspace_local_links_leave()}</Button>
 			</div>
 		{/if}
-		{#if outside.length > 0}
+		{#if joinable > 0 && session.outsideRead !== joinable}
 			<div class="message">
-				<p>{m.workspace_local_outside({ count: outside.length })}</p>
+				<p>{joinable === outside ? m.workspace_local_outside({ count: outside }) : m.workspace_local_outside_some({ count: outside, joinable })}</p>
 				<Button size="sm" variant="outline" disabled={session.busy} onclick={() => session.adoptAll()}>{m.workspace_local_add_all()}</Button>
+				{@render close(() => (session.outsideRead = joinable))}
 			</div>
 		{/if}
 	</div>
 	{#if session.tree}
 		{#if words.trim()}
-			<div class="found" role="status" aria-busy={searching}>
-				{#if search?.found === null}
-					<p>{m.workspace_local_find_failed()}</p>
-				{:else if search && foundDocuments.length === 0}
-					<p>{m.workspace_local_find_none()}</p>
-				{:else if search}
-					<ul>
-						{#each foundDocuments as { id, path } (id)}
-							<li>
-								<Button size="sm" variant="ghost" class="w-full justify-start" icon={documentIcon(path, session.kinds.get(id))} onclick={() => onopen(id)}>
-									<span class="path">{path}</span>
-								</Button>
-							</li>
-						{/each}
-					</ul>
-				{/if}
-			</div>
+			<LocalSearchResults words={words.trim()} {onopen} />
 		{:else}
 			<ExplorerTree explorerState={explorer} uploading={[]} {callbacks} />
 		{/if}
@@ -384,6 +393,10 @@ $effect(() => panelMenus.register(panelId, { menuBar: menus }));
 		<MoveToDialog explorerState={explorer} source={moving} onConfirm={move} onClose={() => (moving = null)} />
 	{/if}
 </div>
+
+{#if shownPicture && PictureView}
+	{#key shownPicture.id}<PictureView {...shownPicture} onclose={() => (shownPicture = null)} />{/key}
+{/if}
 
 {#if showsDeleted && RecentlyDeleted}<RecentlyDeleted onclose={() => (showsDeleted = false)} />{/if}
 
@@ -409,6 +422,10 @@ $effect(() => panelMenus.register(panelId, { menuBar: menus }));
 		align-items: center;
 		gap: var(--spacing-1) var(--spacing-2);
 		padding: var(--spacing-1) var(--spacing-3);
+	}
+
+	.find {
+		flex-wrap: nowrap;
 	}
 
 	p {
@@ -442,25 +459,15 @@ $effect(() => panelMenus.register(panelId, { menuBar: menus }));
 		border-inline-start: 3px solid var(--color-error);
 	}
 
-	.found {
-		flex: 1;
-		min-height: 0;
-		padding: var(--spacing-1) var(--spacing-3);
-		overflow: auto;
+	.closable {
+		display: flex;
+		flex-wrap: nowrap;
+		align-items: start;
 	}
 
-	ul {
-		margin: 0;
-		padding: 0;
-		list-style: none;
-	}
-
-	.path {
+	.closable > :global(:first-child) {
 		flex: 1;
 		min-width: 0;
-		text-align: start;
-		overflow: hidden;
-		text-overflow: ellipsis;
 	}
 
 	.drop-hint {

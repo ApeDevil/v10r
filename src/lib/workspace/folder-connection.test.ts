@@ -150,21 +150,42 @@ describe('names', () => {
 });
 
 describe('using a folder of notes', () => {
-	const notes = { 'Plans/a.md': '# a', 'Plans/sub/b.csv': 'x,y', 'Plans/photo.png': 'pixels', 'Plans/.git/x.md': 'x' };
+	const notes = {
+		'Plans/a.md': '# a',
+		'Plans/sub/b.csv': 'x,y',
+		'Plans/photo.png': 'pixels',
+		'Plans/.git/x.md': 'x',
+		'Plans/tool.pdf': 'pages',
+	};
 
 	it('says first what it would list, and then adds the two lists and changes nothing else', async () => {
 		const disk = diskWith(notes);
 		const folder = disk.folder('Plans');
-		expect(await previewFolder(folder)).toEqual({ status: 'found', documents: ['a.md', 'sub/b.csv'], others: 1 });
+		expect(await previewFolder(folder)).toEqual({
+			status: 'found',
+			documents: ['a.md', 'sub/b.csv'],
+			pictures: ['photo.png'],
+			others: 1,
+		});
 		expect(disk.contents()).toEqual(notes);
-		const { storage, name } = connected(await useFolder(folder, 'Notes'));
+		const read: string[] = [];
+		const { storage, name } = connected(
+			await useFolder(folder, 'Notes', (done, total) => read.push(`${done}/${total}`)),
+		);
+		expect(read).toEqual(['1/1']);
 		expect(name).toBe('Notes');
 		expect(disk.contents()).toMatchObject(notes);
-		expect(Object.keys(disk.contents())).toHaveLength(6);
+		expect(Object.keys(disk.contents())).toHaveLength(7);
 		const projects = await storage.projects();
 		if (projects.status !== 'done' || projects.value[0]?.state !== 'ready') throw new Error('No project');
 		const opened = await storage.openProject(projects.value[0].id);
-		expect(opened).toMatchObject({ status: 'done', value: { name: 'Notes', missing: [], unlisted: ['photo.png'] } });
+		expect(opened).toMatchObject({
+			status: 'done',
+			value: { name: 'Notes', missing: [], unlisted: ['tool.pdf'], assets: [{ path: 'photo.png', bytes: 6 }] },
+		});
+		if (opened.status !== 'done') return;
+		const picture = await storage.readAsset(opened.value.id, opened.value.assets[0].id);
+		expect(picture).toMatchObject({ status: 'done', value: new TextEncoder().encode('pixels') });
 	});
 
 	it('refuses a folder that already has a list, and leaves a workspace alone', async () => {

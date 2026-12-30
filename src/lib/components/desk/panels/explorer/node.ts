@@ -26,7 +26,8 @@ export type NodeCapability =
 	| 'adopt'
 	| 'adopt-renamed'
 	| 'earlier-versions'
-	| 'forget';
+	| 'forget'
+	| 'remove-project';
 
 export type NodeSource =
 	| 'desk-file'
