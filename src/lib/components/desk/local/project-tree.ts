@@ -14,11 +14,11 @@ import { isBookkeeping } from '#lib/workspace/program-folders.ts';
 import type { ProjectContents } from '#lib/workspace/storage.ts';
 
 /** A file that the project lists. */
-export type ListedFile = { kind: 'document'; id: DocumentId } | { kind: 'asset'; id: AssetId };
+export type ProjectFileRef = { kind: 'document'; id: DocumentId } | { kind: 'asset'; id: AssetId };
 
 export type RearrangeProblem = PathProblem | 'path-taken' | 'into-itself' | 'holds-other-files';
 
-export type PlannedMove = ListedFile & { path: string };
+export type PlannedMove = ProjectFileRef & { path: string };
 
 export type RearrangePlan =
 	| { status: 'planned'; moves: readonly PlannedMove[]; emptyFolders: readonly string[] }
@@ -96,7 +96,7 @@ export function typedName(typed: string, current: string): string {
 	return ending && name && !endingIn(name) ? name + ending : name;
 }
 
-export function planFileMove(tree: ProjectTree, file: ListedFile, path: string): RearrangePlan {
+export function planFileMove(tree: ProjectTree, file: ProjectFileRef, path: string): RearrangePlan {
 	const { documents, assets } = tree.contents;
 	const current = [...documents, ...assets].find(({ id }) => id === file.id)?.path;
 	const others = filePaths(tree.contents).filter((other) => other !== current);

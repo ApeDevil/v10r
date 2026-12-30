@@ -15,7 +15,7 @@ import { movedText, problemText } from './local-messages.ts';
 import { folderForNew, LOCAL_ROOT, localNodes, pathOfNode } from './local-nodes.ts';
 import { localWorkspaceSession } from './local-workspace-session.svelte.ts';
 import { NEW_DOCUMENTS, type NewDocument } from './new-documents.ts';
-import { folderOf, type ListedFile, nameOf, pathIn, typedName } from './project-tree.ts';
+import { folderOf, nameOf, type ProjectFileRef, pathIn, typedName } from './project-tree.ts';
 
 interface Props {
 	panelId: string;
@@ -144,7 +144,7 @@ function createFolder(node: ExplorerNode | null | undefined) {
 }
 
 /** The document or picture of the project that a node stands for. */
-const fileOf = ({ id, source }: ExplorerNode): ListedFile =>
+const fileOf = ({ id, source }: ExplorerNode): ProjectFileRef =>
 	source === 'local-asset' ? { kind: 'asset', id: id as AssetId } : { kind: 'document', id: id as DocumentId };
 
 async function placeAt(node: ExplorerNode, path: string) {

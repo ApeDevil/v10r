@@ -52,10 +52,10 @@ import {
 	freeFolderPath,
 	freePathLike,
 	isInFolder,
-	type ListedFile,
 	listablePath,
 	listedInside,
 	nameOf,
+	type ProjectFileRef,
 	type ProjectTree,
 	pathIn,
 	planFileMove,
@@ -83,7 +83,7 @@ export interface LinksToUpdate {
 }
 
 /** A deleted file and where it was. */
-type DeletedPlace = ListedFile & { path: string };
+type DeletedPlace = ProjectFileRef & { path: string };
 
 export interface JustDeleted {
 	project: ProjectId;
@@ -774,7 +774,7 @@ export class LocalWorkspaceSession implements WorkspaceSession {
 		return path;
 	}
 
-	async moveFile(file: ListedFile, path: string): Promise<void> {
+	async moveFile(file: ProjectFileRef, path: string): Promise<void> {
 		if (this.tree) await this.#rearrange(planFileMove(this.tree, file, path));
 	}
 
@@ -870,7 +870,7 @@ export class LocalWorkspaceSession implements WorkspaceSession {
 		if (emptied.length > 0) this.emptyFolders = [...this.emptyFolders, ...emptied];
 	}
 
-	deleteFile = (file: ListedFile) => this.#delete([file]);
+	deleteFile = (file: ProjectFileRef) => this.#delete([file]);
 
 	/** Deletes the project's files in a folder. Files that the project does not list are not touched. */
 	async deleteFolder(folder: string): Promise<void> {
@@ -880,7 +880,7 @@ export class LocalWorkspaceSession implements WorkspaceSession {
 		this.problem = { kind: 'name', problem: 'holds-other-files' };
 	}
 
-	#delete = (files: readonly ListedFile[], folder?: string) =>
+	#delete = (files: readonly ProjectFileRef[], folder?: string) =>
 		this.#operate(async () => {
 			const before = this.#folders();
 			const { contents } = this;
