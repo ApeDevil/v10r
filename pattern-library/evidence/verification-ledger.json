@@ -1161,6 +1161,285 @@
 			"run": "4c67a718-f266-481d-a3e9-97576af40413"
 		},
 		{
+			"evidence": "age-gate/gate",
+			"record": "age-gate",
+			"kind": "unit-test",
+			"lane": "vitest",
+			"result": "passed",
+			"counts": {
+				"passed": 5,
+				"failed": 0,
+				"expectedFailures": 0,
+				"unexpectedPasses": 0,
+				"skipped": 0,
+				"missing": 0
+			},
+			"missing": [],
+			"failures": [],
+			"covers": [
+				{
+					"invariant": "adult-content-needs-proof",
+					"partial": "With a pretend proof, on a page and in a list."
+				},
+				{
+					"invariant": "withheld-before-written",
+					"partial": "One pretend adult product."
+				}
+			],
+			"declaredEnvironments": [
+				"node"
+			],
+			"observed": {
+				"runner": "vitest 4.1.12",
+				"runtime": "node 22.24.0",
+				"platform": "linux-x64",
+				"environments": [
+					"node"
+				]
+			},
+			"executedAt": "2026-12-30T10:33:26.040Z",
+			"contentIdentity": "9f273e01d454627f52bce49b58f64c83",
+			"packages": {},
+			"invariantDigests": {
+				"age-gate#adult-content-needs-proof": "ae8e32a43587c9c2",
+				"age-gate#withheld-before-written": "deead6b3c89374fd"
+			},
+			"provenance": {
+				"by": "cloud",
+				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
+			},
+			"run": "42471fac-63a1-4380-9894-5660c0d2f5cd"
+		},
+		{
+			"evidence": "age-gate/nothing-connected",
+			"record": "age-gate",
+			"kind": "unit-test",
+			"lane": "vitest",
+			"result": "passed",
+			"counts": {
+				"passed": 1,
+				"failed": 0,
+				"expectedFailures": 0,
+				"unexpectedPasses": 0,
+				"skipped": 0,
+				"missing": 0
+			},
+			"missing": [],
+			"failures": [],
+			"covers": [
+				{
+					"invariant": "adult-content-needs-proof",
+					"partial": "As shipped, the proof answers for nobody."
+				}
+			],
+			"declaredEnvironments": [
+				"node"
+			],
+			"observed": {
+				"runner": "vitest 4.1.12",
+				"runtime": "node 22.24.0",
+				"platform": "linux-x64",
+				"environments": [
+					"node"
+				]
+			},
+			"executedAt": "2026-12-30T10:33:26.040Z",
+			"contentIdentity": "f7b092113a78978398bb2b6180672db0",
+			"packages": {},
+			"invariantDigests": {
+				"age-gate#adult-content-needs-proof": "ae8e32a43587c9c2"
+			},
+			"provenance": {
+				"by": "cloud",
+				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
+			},
+			"run": "42471fac-63a1-4380-9894-5660c0d2f5cd"
+		},
+		{
+			"evidence": "age-gate/raise-rule",
+			"record": "age-gate",
+			"kind": "unit-test",
+			"lane": "vitest",
+			"result": "passed",
+			"counts": {
+				"passed": 6,
+				"failed": 0,
+				"expectedFailures": 0,
+				"unexpectedPasses": 0,
+				"skipped": 0,
+				"missing": 0
+			},
+			"missing": [],
+			"failures": [],
+			"covers": [
+				{
+					"invariant": "votes-only-raise",
+					"partial": "How votes add up to a level."
+				}
+			],
+			"declaredEnvironments": [
+				"node"
+			],
+			"observed": {
+				"runner": "vitest 4.1.12",
+				"runtime": "node 22.24.0",
+				"platform": "linux-x64",
+				"environments": [
+					"node"
+				]
+			},
+			"executedAt": "2026-12-30T10:33:26.040Z",
+			"contentIdentity": "2a21f8e2b0ac5b6dd3dffae9bc8864d5",
+			"packages": {},
+			"invariantDigests": {
+				"age-gate#votes-only-raise": "2d6c3100e2e97e18"
+			},
+			"provenance": {
+				"by": "cloud",
+				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
+			},
+			"run": "42471fac-63a1-4380-9894-5660c0d2f5cd"
+		},
+		{
+			"evidence": "age-gate/showcase-browser",
+			"record": "age-gate",
+			"kind": "browser-test",
+			"lane": "playwright",
+			"result": "passed",
+			"counts": {
+				"passed": 8,
+				"failed": 0,
+				"expectedFailures": 0,
+				"unexpectedPasses": 0,
+				"skipped": 0,
+				"missing": 0
+			},
+			"missing": [],
+			"failures": [],
+			"covers": [],
+			"declaredEnvironments": [
+				"browser"
+			],
+			"observed": {
+				"runner": "playwright 1.56.1",
+				"runtime": "node 22.24.0",
+				"platform": "linux-x64",
+				"environments": [
+					"browser",
+					"chromium"
+				]
+			},
+			"executedAt": "2026-12-30T10:39:49.166Z",
+			"contentIdentity": "09dbed26108dd13e002d8a27c1d506d1",
+			"packages": {},
+			"invariantDigests": {},
+			"provenance": {
+				"by": "cloud",
+				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
+			},
+			"run": "9b50cf58-3c4e-456b-821c-0d556c871b4a"
+		},
+		{
+			"evidence": "age-gate/tribe-routes-ask",
+			"record": "age-gate",
+			"kind": "unit-test",
+			"lane": "vitest",
+			"result": "passed",
+			"counts": {
+				"passed": 2,
+				"failed": 0,
+				"expectedFailures": 0,
+				"unexpectedPasses": 0,
+				"skipped": 0,
+				"missing": 0
+			},
+			"missing": [],
+			"failures": [],
+			"covers": [
+				{
+					"invariant": "withheld-before-written",
+					"partial": "Reads the code of every tribe endpoint; other surfaces of an app are not looked at."
+				}
+			],
+			"declaredEnvironments": [
+				"node"
+			],
+			"observed": {
+				"runner": "vitest 4.1.12",
+				"runtime": "node 22.24.0",
+				"platform": "linux-x64",
+				"environments": [
+					"node"
+				]
+			},
+			"executedAt": "2026-12-30T10:33:26.040Z",
+			"contentIdentity": "20dc8dc48c3685fb3cf7180cad45f4ab",
+			"packages": {},
+			"invariantDigests": {
+				"age-gate#withheld-before-written": "deead6b3c89374fd"
+			},
+			"provenance": {
+				"by": "cloud",
+				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
+			},
+			"run": "42471fac-63a1-4380-9894-5660c0d2f5cd"
+		},
+		{
+			"evidence": "age-gate/votes",
+			"record": "age-gate",
+			"kind": "db-test",
+			"lane": "vitest",
+			"result": "passed",
+			"counts": {
+				"passed": 8,
+				"failed": 0,
+				"expectedFailures": 0,
+				"unexpectedPasses": 0,
+				"skipped": 0,
+				"missing": 0
+			},
+			"missing": [],
+			"failures": [],
+			"covers": [
+				{
+					"invariant": "votes-only-raise",
+					"partial": "Votes, withdrawal and an administrator's undoing, through the routes."
+				},
+				{
+					"invariant": "withheld-before-written",
+					"partial": "The tribe of a seed after ten votes for 18."
+				}
+			],
+			"declaredEnvironments": [
+				"node",
+				"pglite"
+			],
+			"observed": {
+				"runner": "vitest 4.1.12",
+				"runtime": "node 22.24.0",
+				"platform": "linux-x64",
+				"environments": [
+					"node",
+					"pglite"
+				]
+			},
+			"executedAt": "2026-12-30T10:33:26.040Z",
+			"contentIdentity": "cd4cb8943ce22fd925be28e6dc55248e",
+			"packages": {
+				"@electric-sql/pglite": "0.3.15",
+				"drizzle-orm": "0.45.2"
+			},
+			"invariantDigests": {
+				"age-gate#votes-only-raise": "2d6c3100e2e97e18",
+				"age-gate#withheld-before-written": "deead6b3c89374fd"
+			},
+			"provenance": {
+				"by": "cloud",
+				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
+			},
+			"run": "42471fac-63a1-4380-9894-5660c0d2f5cd"
+		},
+		{
 			"evidence": "agent-actions/arrange-handlers",
 			"record": "agent-actions",
 			"kind": "unit-test",
@@ -17198,8 +17477,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-30T08:44:16.770Z",
-			"contentIdentity": "dccbe17148339e422e35ae285643334d",
+			"executedAt": "2026-12-30T10:33:26.040Z",
+			"contentIdentity": "249a112e8cc54cfe4657f63d6000df94",
 			"packages": {},
 			"invariantDigests": {
 				"heavy-dependency-quarantine#heavy-off-shared-baseline": "7f015cab8caa4c3d",
@@ -17209,7 +17488,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "b444a78e-4e38-4671-ad50-e975be155c71"
+			"run": "42471fac-63a1-4380-9894-5660c0d2f5cd"
 		},
 		{
 			"evidence": "hierarchical-cache/account-isolation",
@@ -21909,8 +22188,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-30T10:15:12.263Z",
-			"contentIdentity": "e9c7c20b3cfe1690317b2dae09da5f44",
+			"executedAt": "2026-12-30T10:33:26.040Z",
+			"contentIdentity": "75834127a9ab85f7373216d4f37a57b3",
 			"packages": {},
 			"invariantDigests": {
 				"multi-client-core#domains-framework-free": "b68cc3f480d65c05"
@@ -21919,7 +22198,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "140695fd-c92a-4351-8be2-f3f519dacbbe"
+			"run": "42471fac-63a1-4380-9894-5660c0d2f5cd"
 		},
 		{
 			"evidence": "multi-client-core/csrf-transport-gate",
@@ -21949,15 +22228,15 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-30T10:15:12.263Z",
-			"contentIdentity": "3c9f7478bad0c6ef5dec89b38c2a8759",
+			"executedAt": "2026-12-30T10:33:26.040Z",
+			"contentIdentity": "78f29c1afc091293ad0b0aebe7892aea",
 			"packages": {},
 			"invariantDigests": {},
 			"provenance": {
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "140695fd-c92a-4351-8be2-f3f519dacbbe"
+			"run": "42471fac-63a1-4380-9894-5660c0d2f5cd"
 		},
 		{
 			"evidence": "multi-client-core/handle-chain-order",
@@ -21987,15 +22266,15 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-30T10:15:12.263Z",
-			"contentIdentity": "f961230a64e8ea922c15abb90c90c468",
+			"executedAt": "2026-12-30T10:33:26.040Z",
+			"contentIdentity": "8d9e5b8ce34c3a6458cdc0446c260ba7",
 			"packages": {},
 			"invariantDigests": {},
 			"provenance": {
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "140695fd-c92a-4351-8be2-f3f519dacbbe"
+			"run": "42471fac-63a1-4380-9894-5660c0d2f5cd"
 		},
 		{
 			"evidence": "multi-client-core/multi-client-tool-adapter",
@@ -22034,8 +22313,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-30T10:15:12.263Z",
-			"contentIdentity": "b54e00aabbc92dc4d0bd0f4596bf07ba",
+			"executedAt": "2026-12-30T10:33:26.040Z",
+			"contentIdentity": "29279ed332da0b39bf9c4befd1cc80ca",
 			"packages": {},
 			"invariantDigests": {
 				"multi-client-core#tools-return-errors": "a90875d68877a420",
@@ -22045,7 +22324,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "140695fd-c92a-4351-8be2-f3f519dacbbe"
+			"run": "42471fac-63a1-4380-9894-5660c0d2f5cd"
 		},
 		{
 			"evidence": "multi-client-core/profile-manifest-equivalence",
@@ -22080,8 +22359,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-30T10:15:12.263Z",
-			"contentIdentity": "1dbc01013a5d78365e819c0df6aab3f8",
+			"executedAt": "2026-12-30T10:33:26.040Z",
+			"contentIdentity": "8d9a5b7f1eebebbc74875015cbce8158",
 			"packages": {},
 			"invariantDigests": {
 				"multi-client-core#manifest-fail-closed": "2e9252bdbca1b092"
@@ -22090,7 +22369,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "140695fd-c92a-4351-8be2-f3f519dacbbe"
+			"run": "42471fac-63a1-4380-9894-5660c0d2f5cd"
 		},
 		{
 			"evidence": "multi-client-core/signed-out-turn",
@@ -22127,8 +22406,8 @@
 					"pglite"
 				]
 			},
-			"executedAt": "2026-12-30T10:15:12.263Z",
-			"contentIdentity": "76ecc3c98536f897e573e94aa5e1e181",
+			"executedAt": "2026-12-30T10:33:26.040Z",
+			"contentIdentity": "b3f5b9f5c864db95bdf4d9b3219cde72",
 			"packages": {
 				"@electric-sql/pglite": "0.3.15",
 				"drizzle-orm": "0.45.2"
@@ -22140,7 +22419,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "140695fd-c92a-4351-8be2-f3f519dacbbe"
+			"run": "42471fac-63a1-4380-9894-5660c0d2f5cd"
 		},
 		{
 			"evidence": "multi-source-aggregation/check-fanout",
@@ -24015,8 +24294,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-30T07:28:39.971Z",
-			"contentIdentity": "88c6dd4d029de33abe50b9074a18b288",
+			"executedAt": "2026-12-30T10:33:26.040Z",
+			"contentIdentity": "0f9b12e53d8a53b5b58e8a99b9fa010f",
 			"packages": {},
 			"invariantDigests": {
 				"pattern-index#row-docs-code-proof": "9aa11a39eecdc6f1"
@@ -24025,7 +24304,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "b88d06b6-36a5-4355-8f61-8e3902651d91"
+			"run": "42471fac-63a1-4380-9894-5660c0d2f5cd"
 		},
 		{
 			"evidence": "pattern-index/explorer-browser",
@@ -24103,8 +24382,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-30T07:28:39.971Z",
-			"contentIdentity": "688d7d04f7a19d10e69cf987a221c650",
+			"executedAt": "2026-12-30T10:33:26.040Z",
+			"contentIdentity": "0e6164ccbb68a2e4577cd998abb2b0a3",
 			"packages": {},
 			"invariantDigests": {
 				"pattern-index#registry-generates-index": "489d4ce9afd0ead1",
@@ -24114,7 +24393,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "b88d06b6-36a5-4355-8f61-8e3902651d91"
+			"run": "42471fac-63a1-4380-9894-5660c0d2f5cd"
 		},
 		{
 			"evidence": "pattern-index/stale-page-fails",
@@ -24123,7 +24402,7 @@
 			"lane": "vitest",
 			"result": "passed",
 			"counts": {
-				"passed": 816,
+				"passed": 824,
 				"failed": 0,
 				"expectedFailures": 0,
 				"unexpectedPasses": 0,
@@ -24149,8 +24428,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-30T07:28:39.971Z",
-			"contentIdentity": "12aab6bfed552dc2fcf8feeaaccd8f20",
+			"executedAt": "2026-12-30T10:33:26.040Z",
+			"contentIdentity": "a6fedfc8ef8991a3e65a9b97baa06f00",
 			"packages": {},
 			"invariantDigests": {
 				"pattern-index#stale-index-blocked": "e3b97fc4959da0df"
@@ -24159,7 +24438,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "b88d06b6-36a5-4355-8f61-8e3902651d91"
+			"run": "42471fac-63a1-4380-9894-5660c0d2f5cd"
 		},
 		{
 			"evidence": "pattern-index/surface-consistency",
@@ -24168,7 +24447,7 @@
 			"lane": "vitest",
 			"result": "passed",
 			"counts": {
-				"passed": 816,
+				"passed": 824,
 				"failed": 0,
 				"expectedFailures": 0,
 				"unexpectedPasses": 0,
@@ -24194,8 +24473,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-30T07:28:39.971Z",
-			"contentIdentity": "7cfa8fbd35265cb6a95974739de61bcf",
+			"executedAt": "2026-12-30T10:33:26.040Z",
+			"contentIdentity": "1e7bd4e8997ee7469c56555d0ed838fd",
 			"packages": {},
 			"invariantDigests": {
 				"pattern-index#surfaces-agree": "29b8dce869512c35"
@@ -24204,7 +24483,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "b88d06b6-36a5-4355-8f61-8e3902651d91"
+			"run": "42471fac-63a1-4380-9894-5660c0d2f5cd"
 		},
 		{
 			"evidence": "pattern-mcp/stdio-tools-and-security",
@@ -24281,8 +24560,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-30T08:44:16.770Z",
-			"contentIdentity": "371567b676291e6285235046b262d4d5",
+			"executedAt": "2026-12-30T10:33:26.040Z",
+			"contentIdentity": "ace2824406ac983a40a99762a01b2d84",
 			"packages": {},
 			"invariantDigests": {
 				"performance-budget-ratchet#dev-lab-field-separate": "27797934ec849643",
@@ -24292,7 +24571,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "b444a78e-4e38-4671-ad50-e975be155c71"
+			"run": "42471fac-63a1-4380-9894-5660c0d2f5cd"
 		},
 		{
 			"evidence": "performance-budget-ratchet/held-results",
@@ -24322,15 +24601,15 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-30T08:55:24.637Z",
-			"contentIdentity": "02612131c6650f80c7a863d5e409edcd",
+			"executedAt": "2026-12-30T10:33:26.040Z",
+			"contentIdentity": "9291eba40914c0bc5f970a9696f19659",
 			"packages": {},
 			"invariantDigests": {},
 			"provenance": {
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "aca6d997-aa27-46cf-b8fb-5960a2b5e005"
+			"run": "42471fac-63a1-4380-9894-5660c0d2f5cd"
 		},
 		{
 			"evidence": "performance-budget-ratchet/snapshot-ratchet-gate",
@@ -24375,8 +24654,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-30T08:44:16.770Z",
-			"contentIdentity": "bf965a46ece4095666075539e630af2f",
+			"executedAt": "2026-12-30T10:33:26.040Z",
+			"contentIdentity": "65f1f87ad10ad098a422205e3ee0ef57",
 			"packages": {},
 			"invariantDigests": {
 				"performance-budget-ratchet#targets-distinct-from-gates": "8c01014be35ed8b2",
@@ -24388,7 +24667,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "b444a78e-4e38-4671-ad50-e975be155c71"
+			"run": "42471fac-63a1-4380-9894-5660c0d2f5cd"
 		},
 		{
 			"evidence": "pim-sheet-transform/bounded-profile",
@@ -25905,15 +26184,15 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-29T15:52:11.501Z",
-			"contentIdentity": "6854c347350a821284aa3de2e592ec7e",
+			"executedAt": "2026-12-30T10:33:26.040Z",
+			"contentIdentity": "22e2b03d3699686d40c5b3658e9acaf7",
 			"packages": {},
 			"invariantDigests": {},
 			"provenance": {
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "cfd9a156-0cf2-46f0-b7e5-d130f7a7c740"
+			"run": "42471fac-63a1-4380-9894-5660c0d2f5cd"
 		},
 		{
 			"evidence": "product-connection-engine/compose-boundary-gate",
@@ -29470,8 +29749,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-30T08:55:24.637Z",
-			"contentIdentity": "7958d92152b907db5d9f42a3768c24fb",
+			"executedAt": "2026-12-30T10:33:26.040Z",
+			"contentIdentity": "f093b0071755e9709e1dc190f1e30117",
 			"packages": {},
 			"invariantDigests": {
 				"resource-consumption-contract#unknown-not-zero": "776a255a7f724142",
@@ -29481,7 +29760,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "aca6d997-aa27-46cf-b8fb-5960a2b5e005"
+			"run": "42471fac-63a1-4380-9894-5660c0d2f5cd"
 		},
 		{
 			"evidence": "resource-entitlement/admission-order",
@@ -33349,8 +33628,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-30T08:30:33.003Z",
-			"contentIdentity": "419b5be10c8b91c9699b6fa9e1ac0123",
+			"executedAt": "2026-12-30T10:33:26.040Z",
+			"contentIdentity": "516bc7e17ad7b7694cb5aaf064c1572a",
 			"packages": {},
 			"invariantDigests": {
 				"translated-messages#every-plural-form": "494024e38d92f4c0",
@@ -33360,7 +33639,649 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "4b96455b-df36-4de4-a530-fa7e2ba1c817"
+			"run": "42471fac-63a1-4380-9894-5660c0d2f5cd"
+		},
+		{
+			"evidence": "tribe/demo-rules",
+			"record": "tribe",
+			"kind": "unit-test",
+			"lane": "vitest",
+			"result": "passed",
+			"counts": {
+				"passed": 10,
+				"failed": 0,
+				"expectedFailures": 0,
+				"unexpectedPasses": 0,
+				"skipped": 0,
+				"missing": 0
+			},
+			"missing": [],
+			"failures": [],
+			"covers": [],
+			"declaredEnvironments": [
+				"node"
+			],
+			"observed": {
+				"runner": "vitest 4.1.12",
+				"runtime": "node 22.24.0",
+				"platform": "linux-x64",
+				"environments": [
+					"node"
+				]
+			},
+			"executedAt": "2026-12-30T10:33:26.040Z",
+			"contentIdentity": "9ee9091e167347143bce2eb76ba3907d",
+			"packages": {},
+			"invariantDigests": {},
+			"provenance": {
+				"by": "cloud",
+				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
+			},
+			"run": "42471fac-63a1-4380-9894-5660c0d2f5cd"
+		},
+		{
+			"evidence": "tribe/discussion-routes",
+			"record": "tribe",
+			"kind": "db-test",
+			"lane": "vitest",
+			"result": "passed",
+			"counts": {
+				"passed": 34,
+				"failed": 0,
+				"expectedFailures": 0,
+				"unexpectedPasses": 0,
+				"skipped": 0,
+				"missing": 0
+			},
+			"missing": [],
+			"failures": [],
+			"covers": [
+				{
+					"invariant": "opens-with-the-first-act",
+					"partial": "Reading writes nothing and the first comment opens the tribe, on one connection."
+				},
+				{
+					"invariant": "app-admits-seeds",
+					"partial": "Every route of the discussion."
+				},
+				{
+					"invariant": "counts-match-rows",
+					"partial": "Posts and members through the routes."
+				},
+				{
+					"invariant": "way-out-stays-open",
+					"partial": "Deleting a post and leaving where the age level withholds the seed."
+				}
+			],
+			"declaredEnvironments": [
+				"node",
+				"pglite"
+			],
+			"observed": {
+				"runner": "vitest 4.1.12",
+				"runtime": "node 22.24.0",
+				"platform": "linux-x64",
+				"environments": [
+					"node",
+					"pglite"
+				]
+			},
+			"executedAt": "2026-12-30T10:33:26.040Z",
+			"contentIdentity": "d62b5cc9a8cad5cdb70d57040a84a887",
+			"packages": {
+				"@electric-sql/pglite": "0.3.15",
+				"drizzle-orm": "0.45.2"
+			},
+			"invariantDigests": {
+				"tribe#opens-with-the-first-act": "857d76e914f06707",
+				"tribe#app-admits-seeds": "35cdfbfb61941f33",
+				"tribe#counts-match-rows": "9c0bf0fcb3d47cbe",
+				"tribe#way-out-stays-open": "ceefa481313cb325"
+			},
+			"provenance": {
+				"by": "cloud",
+				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
+			},
+			"run": "42471fac-63a1-4380-9894-5660c0d2f5cd"
+		},
+		{
+			"evidence": "tribe/drawer-browser",
+			"record": "tribe",
+			"kind": "browser-test",
+			"lane": "playwright",
+			"result": "passed",
+			"counts": {
+				"passed": 10,
+				"failed": 0,
+				"expectedFailures": 0,
+				"unexpectedPasses": 0,
+				"skipped": 0,
+				"missing": 0
+			},
+			"missing": [],
+			"failures": [],
+			"covers": [],
+			"declaredEnvironments": [
+				"browser"
+			],
+			"observed": {
+				"runner": "playwright 1.56.1",
+				"runtime": "node 22.24.0",
+				"platform": "linux-x64",
+				"environments": [
+					"browser",
+					"chromium"
+				]
+			},
+			"executedAt": "2026-12-30T10:39:49.166Z",
+			"contentIdentity": "5b01d063b710e056aff5c8a420b2c988",
+			"packages": {},
+			"invariantDigests": {},
+			"provenance": {
+				"by": "cloud",
+				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
+			},
+			"run": "9b50cf58-3c4e-456b-821c-0d556c871b4a"
+		},
+		{
+			"evidence": "tribe/follow",
+			"record": "tribe",
+			"kind": "db-test",
+			"lane": "vitest",
+			"result": "passed",
+			"counts": {
+				"passed": 26,
+				"failed": 0,
+				"expectedFailures": 0,
+				"unexpectedPasses": 0,
+				"skipped": 0,
+				"missing": 0
+			},
+			"missing": [],
+			"failures": [],
+			"covers": [
+				{
+					"invariant": "one-notice-per-visit",
+					"partial": "With a pretend notification service, on one connection."
+				},
+				{
+					"invariant": "way-out-stays-open",
+					"partial": "Unfollowing a seed that is gone or withheld."
+				}
+			],
+			"declaredEnvironments": [
+				"node",
+				"pglite"
+			],
+			"observed": {
+				"runner": "vitest 4.1.12",
+				"runtime": "node 22.24.0",
+				"platform": "linux-x64",
+				"environments": [
+					"node",
+					"pglite"
+				]
+			},
+			"executedAt": "2026-12-30T10:33:26.040Z",
+			"contentIdentity": "76ef81cd4a8549aefe0742372f6bcb09",
+			"packages": {
+				"@electric-sql/pglite": "0.3.15",
+				"drizzle-orm": "0.45.2"
+			},
+			"invariantDigests": {
+				"tribe#one-notice-per-visit": "a9f17722b242312c",
+				"tribe#way-out-stays-open": "ceefa481313cb325"
+			},
+			"provenance": {
+				"by": "cloud",
+				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
+			},
+			"run": "42471fac-63a1-4380-9894-5660c0d2f5cd"
+		},
+		{
+			"evidence": "tribe/moderation",
+			"record": "tribe",
+			"kind": "db-test",
+			"lane": "vitest",
+			"result": "passed",
+			"counts": {
+				"passed": 22,
+				"failed": 0,
+				"expectedFailures": 0,
+				"unexpectedPasses": 0,
+				"skipped": 0,
+				"missing": 0
+			},
+			"missing": [],
+			"failures": [],
+			"covers": [
+				{
+					"invariant": "hidden-until-a-person-decides",
+					"partial": "Threshold, weights and rulings, on one connection."
+				},
+				{
+					"invariant": "author-knows-and-appeals",
+					"partial": "Reason, one appeal, reversal and removal."
+				}
+			],
+			"declaredEnvironments": [
+				"node",
+				"pglite"
+			],
+			"observed": {
+				"runner": "vitest 4.1.12",
+				"runtime": "node 22.24.0",
+				"platform": "linux-x64",
+				"environments": [
+					"node",
+					"pglite"
+				]
+			},
+			"executedAt": "2026-12-30T10:33:26.040Z",
+			"contentIdentity": "74c983d314543ed515979391c2cb004f",
+			"packages": {
+				"@electric-sql/pglite": "0.3.15",
+				"drizzle-orm": "0.45.2"
+			},
+			"invariantDigests": {
+				"tribe#hidden-until-a-person-decides": "cb297e0955136c65",
+				"tribe#author-knows-and-appeals": "095b27bfb57e75f4"
+			},
+			"provenance": {
+				"by": "cloud",
+				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
+			},
+			"run": "42471fac-63a1-4380-9894-5660c0d2f5cd"
+		},
+		{
+			"evidence": "tribe/pattern-page-browser",
+			"record": "tribe",
+			"kind": "browser-test",
+			"lane": "playwright",
+			"result": "passed",
+			"counts": {
+				"passed": 2,
+				"failed": 0,
+				"expectedFailures": 0,
+				"unexpectedPasses": 0,
+				"skipped": 0,
+				"missing": 0
+			},
+			"missing": [],
+			"failures": [],
+			"covers": [
+				{
+					"invariant": "unopened-costs-nothing",
+					"partial": "One pattern page in English and German, with pretend answers."
+				}
+			],
+			"declaredEnvironments": [
+				"browser"
+			],
+			"observed": {
+				"runner": "playwright 1.56.1",
+				"runtime": "node 22.24.0",
+				"platform": "linux-x64",
+				"environments": [
+					"browser",
+					"chromium"
+				]
+			},
+			"executedAt": "2026-12-30T10:39:49.166Z",
+			"contentIdentity": "d2e4be4ee37d8dabab2fbf9b7da9459c",
+			"packages": {},
+			"invariantDigests": {
+				"tribe#unopened-costs-nothing": "6cc7d2cdc743c255"
+			},
+			"provenance": {
+				"by": "cloud",
+				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
+			},
+			"run": "9b50cf58-3c4e-456b-821c-0d556c871b4a"
+		},
+		{
+			"evidence": "tribe/pattern-seeds",
+			"record": "tribe",
+			"kind": "unit-test",
+			"lane": "vitest",
+			"result": "passed",
+			"counts": {
+				"passed": 2,
+				"failed": 0,
+				"expectedFailures": 0,
+				"unexpectedPasses": 0,
+				"skipped": 0,
+				"missing": 0
+			},
+			"missing": [],
+			"failures": [],
+			"covers": [
+				{
+					"invariant": "app-admits-seeds",
+					"partial": "v10r's own type: every record is a seed, an unknown id is not."
+				}
+			],
+			"declaredEnvironments": [
+				"node"
+			],
+			"observed": {
+				"runner": "vitest 4.1.12",
+				"runtime": "node 22.24.0",
+				"platform": "linux-x64",
+				"environments": [
+					"node"
+				]
+			},
+			"executedAt": "2026-12-30T10:33:26.040Z",
+			"contentIdentity": "879927feded518701ca688c0c2334d6f",
+			"packages": {},
+			"invariantDigests": {
+				"tribe#app-admits-seeds": "35cdfbfb61941f33"
+			},
+			"provenance": {
+				"by": "cloud",
+				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
+			},
+			"run": "42471fac-63a1-4380-9894-5660c0d2f5cd"
+		},
+		{
+			"evidence": "tribe/rating",
+			"record": "tribe",
+			"kind": "db-test",
+			"lane": "vitest",
+			"result": "passed",
+			"counts": {
+				"passed": 15,
+				"failed": 0,
+				"expectedFailures": 0,
+				"unexpectedPasses": 0,
+				"skipped": 0,
+				"missing": 0
+			},
+			"missing": [],
+			"failures": [],
+			"covers": [
+				{
+					"invariant": "counts-match-rows",
+					"partial": "Rating totals through changes, withdrawal and erasure."
+				}
+			],
+			"declaredEnvironments": [
+				"node",
+				"pglite"
+			],
+			"observed": {
+				"runner": "vitest 4.1.12",
+				"runtime": "node 22.24.0",
+				"platform": "linux-x64",
+				"environments": [
+					"node",
+					"pglite"
+				]
+			},
+			"executedAt": "2026-12-30T10:33:26.040Z",
+			"contentIdentity": "9155832810a42bafb4d65ed8726f8c3e",
+			"packages": {
+				"@electric-sql/pglite": "0.3.15",
+				"drizzle-orm": "0.45.2"
+			},
+			"invariantDigests": {
+				"tribe#counts-match-rows": "9c0bf0fcb3d47cbe"
+			},
+			"provenance": {
+				"by": "cloud",
+				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
+			},
+			"run": "42471fac-63a1-4380-9894-5660c0d2f5cd"
+		},
+		{
+			"evidence": "tribe/rating-routes",
+			"record": "tribe",
+			"kind": "db-test",
+			"lane": "vitest",
+			"result": "passed",
+			"counts": {
+				"passed": 16,
+				"failed": 0,
+				"expectedFailures": 0,
+				"unexpectedPasses": 0,
+				"skipped": 0,
+				"missing": 0
+			},
+			"missing": [],
+			"failures": [],
+			"covers": [
+				{
+					"invariant": "way-out-stays-open",
+					"partial": "Withdrawing a rating from a withheld seed."
+				},
+				{
+					"invariant": "app-admits-seeds",
+					"partial": "The rating routes."
+				}
+			],
+			"declaredEnvironments": [
+				"node",
+				"pglite"
+			],
+			"observed": {
+				"runner": "vitest 4.1.12",
+				"runtime": "node 22.24.0",
+				"platform": "linux-x64",
+				"environments": [
+					"node",
+					"pglite"
+				]
+			},
+			"executedAt": "2026-12-30T10:33:26.040Z",
+			"contentIdentity": "8db61f9bfe018821d55f3d96d724031b",
+			"packages": {
+				"@electric-sql/pglite": "0.3.15",
+				"drizzle-orm": "0.45.2"
+			},
+			"invariantDigests": {
+				"tribe#way-out-stays-open": "ceefa481313cb325",
+				"tribe#app-admits-seeds": "35cdfbfb61941f33"
+			},
+			"provenance": {
+				"by": "cloud",
+				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
+			},
+			"run": "42471fac-63a1-4380-9894-5660c0d2f5cd"
+		},
+		{
+			"evidence": "tribe/reporting-routes",
+			"record": "tribe",
+			"kind": "db-test",
+			"lane": "vitest",
+			"result": "passed",
+			"counts": {
+				"passed": 11,
+				"failed": 0,
+				"expectedFailures": 0,
+				"unexpectedPasses": 0,
+				"skipped": 0,
+				"missing": 0
+			},
+			"missing": [],
+			"failures": [],
+			"covers": [
+				{
+					"invariant": "hidden-until-a-person-decides",
+					"partial": "From three reports over the appeal back to visible, through the routes."
+				},
+				{
+					"invariant": "author-knows-and-appeals",
+					"partial": "The notice goes to the author alone."
+				}
+			],
+			"declaredEnvironments": [
+				"node",
+				"pglite"
+			],
+			"observed": {
+				"runner": "vitest 4.1.12",
+				"runtime": "node 22.24.0",
+				"platform": "linux-x64",
+				"environments": [
+					"node",
+					"pglite"
+				]
+			},
+			"executedAt": "2026-12-30T10:33:26.040Z",
+			"contentIdentity": "6d27bc03073d863123cde29dc12ae8b1",
+			"packages": {
+				"@electric-sql/pglite": "0.3.15",
+				"drizzle-orm": "0.45.2"
+			},
+			"invariantDigests": {
+				"tribe#hidden-until-a-person-decides": "cb297e0955136c65",
+				"tribe#author-knows-and-appeals": "095b27bfb57e75f4"
+			},
+			"provenance": {
+				"by": "cloud",
+				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
+			},
+			"run": "42471fac-63a1-4380-9894-5660c0d2f5cd"
+		},
+		{
+			"evidence": "tribe/seed-types",
+			"record": "tribe",
+			"kind": "unit-test",
+			"lane": "vitest",
+			"result": "passed",
+			"counts": {
+				"passed": 6,
+				"failed": 0,
+				"expectedFailures": 0,
+				"unexpectedPasses": 0,
+				"skipped": 0,
+				"missing": 0
+			},
+			"missing": [],
+			"failures": [],
+			"covers": [
+				{
+					"invariant": "app-admits-seeds",
+					"partial": "Admission alone, with a made-up seed type."
+				}
+			],
+			"declaredEnvironments": [
+				"node"
+			],
+			"observed": {
+				"runner": "vitest 4.1.12",
+				"runtime": "node 22.24.0",
+				"platform": "linux-x64",
+				"environments": [
+					"node"
+				]
+			},
+			"executedAt": "2026-12-30T10:33:26.040Z",
+			"contentIdentity": "783034ad216f2d1fe46c25b409dcdf9e",
+			"packages": {},
+			"invariantDigests": {
+				"tribe#app-admits-seeds": "35cdfbfb61941f33"
+			},
+			"provenance": {
+				"by": "cloud",
+				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
+			},
+			"run": "42471fac-63a1-4380-9894-5660c0d2f5cd"
+		},
+		{
+			"evidence": "tribe/showcase-browser",
+			"record": "tribe",
+			"kind": "browser-test",
+			"lane": "playwright",
+			"result": "passed",
+			"counts": {
+				"passed": 8,
+				"failed": 0,
+				"expectedFailures": 0,
+				"unexpectedPasses": 0,
+				"skipped": 0,
+				"missing": 0
+			},
+			"missing": [],
+			"failures": [],
+			"covers": [],
+			"declaredEnvironments": [
+				"browser"
+			],
+			"observed": {
+				"runner": "playwright 1.56.1",
+				"runtime": "node 22.24.0",
+				"platform": "linux-x64",
+				"environments": [
+					"browser",
+					"chromium"
+				]
+			},
+			"executedAt": "2026-12-30T10:39:49.166Z",
+			"contentIdentity": "5ce8a66118fce80630428d8930d434be",
+			"packages": {},
+			"invariantDigests": {},
+			"provenance": {
+				"by": "cloud",
+				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
+			},
+			"run": "9b50cf58-3c4e-456b-821c-0d556c871b4a"
+		},
+		{
+			"evidence": "tribe/tables",
+			"record": "tribe",
+			"kind": "db-test",
+			"lane": "vitest",
+			"result": "passed",
+			"counts": {
+				"passed": 9,
+				"failed": 0,
+				"expectedFailures": 0,
+				"unexpectedPasses": 0,
+				"skipped": 0,
+				"missing": 0
+			},
+			"missing": [],
+			"failures": [],
+			"covers": [
+				{
+					"invariant": "counts-match-rows",
+					"partial": "Members, posts and ratings after one person's account is erased."
+				},
+				{
+					"invariant": "opens-with-the-first-act",
+					"partial": "One tribe per seed, on one connection."
+				}
+			],
+			"declaredEnvironments": [
+				"node",
+				"pglite"
+			],
+			"observed": {
+				"runner": "vitest 4.1.12",
+				"runtime": "node 22.24.0",
+				"platform": "linux-x64",
+				"environments": [
+					"node",
+					"pglite"
+				]
+			},
+			"executedAt": "2026-12-30T10:33:26.040Z",
+			"contentIdentity": "f6919767506625949debd35afc4ba633",
+			"packages": {
+				"@electric-sql/pglite": "0.3.15",
+				"drizzle-orm": "0.45.2"
+			},
+			"invariantDigests": {
+				"tribe#counts-match-rows": "9c0bf0fcb3d47cbe",
+				"tribe#opens-with-the-first-act": "857d76e914f06707"
+			},
+			"provenance": {
+				"by": "cloud",
+				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
+			},
+			"run": "42471fac-63a1-4380-9894-5660c0d2f5cd"
 		},
 		{
 			"evidence": "turn-trace/inspector-projection",

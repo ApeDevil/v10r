@@ -52,7 +52,7 @@ async function save(event: SubmitEvent) {
 		});
 		const isOutdated = response.status === 404 || response.status === 409;
 		if (!response.ok && !isOutdated) {
-			problem = response.status === 429 ? m.errors_rate_limited() : m.tribe_reporting_failed();
+			problem = response.status === 429 ? m.errors_rate_limited() : m.tribe_failed();
 			return;
 		}
 		if (isOutdated) toast?.info(m.admin_tribe_outdated());
@@ -60,7 +60,7 @@ async function save(event: SubmitEvent) {
 		open = false;
 		await invalidateAll();
 	} catch {
-		problem = m.tribe_reporting_failed();
+		problem = m.tribe_failed();
 	} finally {
 		saving = false;
 	}

@@ -123,6 +123,8 @@
 	"scroll-driven-spatial-transformation": "A drawing that changes shape as you scroll, forwards and back.",
 	"blog-engine": "A blog with several authors, languages and a history of every change.",
 	"comments": "Readers can comment, and administrators can hide what does not belong.",
+	"tribe": "Gives each thing in an app its own small community that discusses, rates and looks after it.",
+	"age-gate": "Keeps adult content from everyone whose age is not proven.",
 	"markdown-pipeline": "Turns simply formatted text into safe web pages.",
 	"markdown-editor": "Write formatted text and see the result beside it.",
 	"prerendered-docs-site": "A documentation website built from plain text files.",

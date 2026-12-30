@@ -5,11 +5,13 @@ import * as m from '#lib/paraglide/messages.js';
 import { getLocale } from '#lib/paraglide/runtime.js';
 import type { SeedControlProps } from '#lib/tribe/action-control.ts';
 import { type CritiquePage, MAX_STARS } from '#lib/tribe/rating.ts';
+import { usedTribeFetch } from '../tribe-fetch.ts';
 import CritiqueList from './CritiqueList.svelte';
 import RatingForm from './RatingForm.svelte';
 import StarRow from './StarRow.svelte';
 
-let { seed, opening, refresh }: SeedControlProps = $props();
+let { seed, actions, opening, refresh }: SeedControlProps = $props();
+const tribeFetch = usedTribeFetch();
 
 const headingId = $props.id();
 let read = $state<CritiquePage | null>(null);
@@ -38,7 +40,7 @@ async function readCritiques(cursor: string | null) {
 	readFailed = false;
 	try {
 		const query = new URLSearchParams({ seedType: seed.type, seedId: seed.id, ...(cursor && { cursor }) });
-		const response = await fetch(`/api/tribe/critiques?${query}`);
+		const response = await tribeFetch(`/api/tribe/critiques?${query}`);
 		if (!response.ok) throw new Error(`critiques answered ${response.status}`);
 		const { data } = (await response.json()) as { data: CritiquePage };
 		if (!isLatest()) return;
@@ -50,6 +52,11 @@ async function readCritiques(cursor: string | null) {
 	} finally {
 		if (isLatest()) isReading = false;
 	}
+}
+
+async function readAgain() {
+	await refresh();
+	await readCritiques(null);
 }
 
 function toggleRating() {
@@ -88,7 +95,7 @@ function returnHere(event: MouseEvent) {
 	<div class="flex flex-wrap items-center gap-2" role="alert">
 		<p class="m-0 text-fluid-sm text-error">{m.tribe_rating_read_failed()}</p>
 		<Button size="sm" variant="outline" icon="i-lucide-rotate-cw" onclick={() => readCritiques(read?.nextCursor ?? null)}>
-			{m.tribe_rating_retry()}
+			{m.tribe_retry()}
 		</Button>
 	</div>
 {/snippet}
@@ -102,8 +109,8 @@ function returnHere(event: MouseEvent) {
 		<p class="m-0 flex flex-wrap items-center gap-2 text-fluid-sm">
 			<StarRow stars={average} />
 			<span>
-				{m.tribe_rating_average({
-					average: formatNumber(average, getLocale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 }),
+				{m.tribe_rating_stars({
+					stars: formatNumber(average, getLocale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 }),
 					max: MAX_STARS,
 				})}
 				·
@@ -115,7 +122,7 @@ function returnHere(event: MouseEvent) {
 	<div class="flex flex-wrap gap-2">
 			{#if opening.viewer}
 				<Button bind:ref={rateButton} type="button" size="sm" variant="outline" icon="i-lucide-star" aria-expanded={isRating} onclick={toggleRating}>
-					{ownStars === null ? m.tribe_rating_rate() : m.tribe_rating_change({ stars: m.tribe_rating_stars({ count: ownStars }) })}
+					{ownStars === null ? m.tribe_rating_rate() : m.tribe_rating_change({ stars: m.tribe_rating_stars({ stars: ownStars, max: MAX_STARS }) })}
 				</Button>
 			{:else}
 				<Button href={localizeHref('/auth/login')} onclick={returnHere} size="sm" variant="outline" icon="i-lucide-log-in">
@@ -144,7 +151,7 @@ function returnHere(event: MouseEvent) {
 
 	{#if showsCritiques && read}
 		{#if read.critiques.length > 0}
-			<CritiqueList critiques={read.critiques} />
+			<CritiqueList critiques={read.critiques} {seed} isReportable={actions.includes('reporting')} refresh={readAgain} />
 		{:else}
 			<p class="m-0 text-fluid-sm text-muted">{m.tribe_rating_no_critiques()}</p>
 		{/if}

@@ -19,6 +19,7 @@ function drawn(opening: Partial<TribeOpening>): string {
 	return render(SeedControl as Component<SeedControlProps>, {
 		props: {
 			seed: { type: 'pattern', id: 'comments' },
+			actions: [],
 			opening: { summary: null, viewer: null, discussion: null, ...opening },
 			refresh: async () => {},
 		},

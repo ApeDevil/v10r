@@ -5,8 +5,8 @@ draft: true
 # Tribe
 
 A small community around one thing in an app: a pattern, an article, a recipe. This document is
-the contract that the pieces of program #648 build on. The tables, types, input schemas, entry point,
-drawer, discussion, age levels, following and reporting exist; ratings do not yet.
+the contract that the pieces of program #648 build on. What another app takes and
+replaces is in [adoption.md](./adoption.md), the published page.
 
 | Owner of the fact | Where |
 |---|---|
@@ -26,6 +26,10 @@ seeds (title, address, author, the author's age level). Every write that adds so
 so a person can withdraw from a seed that is gone. It refuses an unknown type (400), an
 action that is off (403) and a seed that does not exist (404), so nobody can open a tribe about
 nothing. One seed has one tribe in all languages.
+
+v10r allows one type, `pattern` (`pattern-seed-type.ts`): every record of the pattern library, with every
+action but `age`, because its pages are prerendered. It looks the library up on the first use, so a
+request that names no pattern does not load it. `PATTERN_SEED_ACTIONS` is read by the page and the server.
 
 ## Rules every action keeps
 
@@ -127,7 +131,7 @@ No piece edits a line another piece edits.
 | Control about the seed | `src/lib/components/tribe/<action>/SeedControl.svelte` (`SeedControlProps`) | the drawer's `import.meta.glob`, in `SEED_CONTROL_ORDER` |
 | Control on a post | `src/lib/components/tribe/<action>/PostControl.svelte` (`PostControlProps`) | the drawer's `import.meta.glob` |
 | Texts | `tribe_<action>_*` | the `tribe` area of the naming gate |
-| Seed types | `registered-seed-types.ts` | #656 alone |
+| Seed types | `registered-seed-types.ts` | the endpoints, by the type's name |
 
 An action without a control is simply absent, so each works without the others.
 
@@ -135,7 +139,7 @@ An action without a control is simply absent, so each works without the others.
 
 `TribeEntry` (`#lib/components/tribe/index.ts`) is what a page places on a seed: an icon with the count
 the page already has. It takes `seed`, the `actions` the app switched on, `postCount` and an own
-`label`. Before a press it loads no tribe code and sends no request. Opening costs one
+`label`. Without a count it shows the label. Before a press it loads no tribe code and sends no request. Opening costs one
 `GET /api/tribe`, every older page one more, and the conversation is read again after a post, a
 deletion, joining and leaving.
 
@@ -146,6 +150,11 @@ deletion, joining and leaving.
 | Controls about the seed: rating, age, follow, reporting | each action's `SeedControl.svelte` |
 | Writing, then the posts, newest first | `discussion` |
 | Controls on a post, after edit and delete | each action's `PostControl.svelte` |
+
+Every control sends its requests through `usedTribeFetch()`, which is `apiFetch` unless a parent called
+`answerTribeRequestsWith`. The showcase does: its demo tribe answers the same addresses in memory, with
+the module's own `raise-rule.ts` and `report-trust.ts`. A control learns from `actions` what else is on; the
+critique list offers a report only with `reporting`.
 
 A `403` with the code `age_restricted` empties the drawer down to a short explanation. A refused post
 keeps its words, and a repeated one keeps its `clientNonce`. After its own act a control calls

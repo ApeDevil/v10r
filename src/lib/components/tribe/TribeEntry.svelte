@@ -36,7 +36,7 @@ async function show() {
 	hasFailed = false;
 	isLoading = true;
 	try {
-		Drawer ??= (await import('./TribeDrawer.svelte')).default;
+		Drawer ??= await (await import('./lazy-drawer.ts')).loadTribeDrawer();
 		open = true;
 	} catch {
 		hasFailed = true;
@@ -60,7 +60,7 @@ async function show() {
 		onclick={show}
 	>
 		<span class="i-lucide-messages-square" aria-hidden="true"></span>
-		{#if count !== null}<span class="count">{count}</span>{/if}
+		<span class="caption">{postCount === null ? name : count}</span>
 	</Button>
 	<span class="failure" role="status">{hasFailed ? m.tribe_entry_failed() : ''}</span>
 </span>
@@ -78,7 +78,7 @@ async function show() {
 		gap: var(--spacing-2);
 	}
 
-	.count {
+	.caption {
 		margin-inline-start: 0.4em;
 		font-variant-numeric: tabular-nums;
 	}
