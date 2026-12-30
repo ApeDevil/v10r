@@ -69,9 +69,7 @@ function storedRows(report: DataReport) {
 }
 
 function providerWhy(provider: string): string {
-	if (provider === 'discord') return m.account_data_oauth_discord_why();
-	if (provider === 'telegram') return m.account_data_oauth_telegram_why();
-	return m.account_data_oauth_why();
+	return provider === 'discord' || provider === 'telegram' ? data.words[provider] : data.words.provider;
 }
 
 const activeTier = $derived(consent?.tier ?? data.consentTier);
@@ -151,7 +149,7 @@ function formatTimestamp(iso: string): string {
 						/>
 						<DataField
 							label={m.account_data_field_email()}
-							value={report.identity.data.email ?? m.account_no_address()}
+							value={report.identity.data.email ?? data.words.noAddress}
 							collected={report.identity.data.email !== null}
 							statusLabel={report.identity.data.email === null ? m.account_data_status_empty() : m.account_data_status_collected()}
 							why={report.identity.data.email === null ? '' : m.account_data_identity_why()}
@@ -170,15 +168,15 @@ function formatTimestamp(iso: string): string {
 
 			<Card>
 				{#snippet header()}
-					<h3 class="text-fluid-base font-semibold">{m.account_data_heading_oauth()}</h3>
+					<h3 class="text-fluid-base font-semibold">{data.words.providers}</h3>
 				{/snippet}
 				{#if !report.oauthAccounts.data}
 					<p class="text-sm text-muted">{m.account_data_section_unavailable()}</p>
 				{:else if report.oauthAccounts.data.length === 0}
-					<p class="text-sm text-muted">{m.account_data_oauth_none()}</p>
+					<p class="text-sm text-muted">{data.words.noProviders}</p>
 				{:else}
 					<div role="list">
-						{#each report.oauthAccounts.data as { provider, scope, linkedAt } (provider + linkedAt)}
+						{#each report.oauthAccounts.data as { provider, scope } (provider)}
 							<DataField
 								label={signInProviderName(provider)}
 								value={scope}
