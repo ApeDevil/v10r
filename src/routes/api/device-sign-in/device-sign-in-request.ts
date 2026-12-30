@@ -18,6 +18,7 @@ import { getClientIp } from '#lib/server/http/client-ip.ts';
 import { isAdmin } from '#lib/server/http/guards.ts';
 import { createLimiter, rateLimitResponse } from '#lib/server/http/rate-limit.ts';
 import { apiError } from '#lib/server/http/response.ts';
+import { shownAddress } from '#lib/server/shown-address.ts';
 import { dev } from '$app/env';
 
 export const DEVICE_SIGN_IN_COOKIE = 'v10r_device_sign_in';
@@ -94,7 +95,12 @@ export async function readDeviceSignInBody(event: RequestEvent): Promise<Record<
 }
 
 export function statusWire(view: RequesterView): DeviceSignInStatusWire {
-	return { ...view, expiresAt: view.expiresAt.toISOString() };
+	const { approvingAccount } = view;
+	return {
+		...view,
+		approvingAccount: approvingAccount && { ...approvingAccount, email: shownAddress(approvingAccount.email) },
+		expiresAt: view.expiresAt.toISOString(),
+	};
 }
 
 export function approvalWire(view: ApproverView): DeviceSignInApprovalWire {

@@ -12,6 +12,8 @@ import { dev } from '$app/env';
 import {
 	BETTER_AUTH_SECRET,
 	BETTER_AUTH_URL,
+	DISCORD_CLIENT_ID,
+	DISCORD_CLIENT_SECRET,
 	GITHUB_CLIENT_ID,
 	GITHUB_CLIENT_SECRET,
 	GOOGLE_CLIENT_ID,
@@ -19,12 +21,16 @@ import {
 	MCP_PATTERNS_SURFACE,
 	NODE_ENV,
 	OAUTH_ISSUANCE_CONTROLS,
+	TELEGRAM_CLIENT_ID,
+	TELEGRAM_CLIENT_SECRET,
 	VERCEL_ENV,
 } from '$app/env/private';
+import type { SignInProviderId } from '../../sign-in-providers';
 // Use relative import — the Better Auth CLI resolves no import alias, `#lib` included (Issue #2252)
 import { db } from '../db';
 import { user as userTable } from '../db/schema/auth/_better-auth';
 import { touchPasskeyLastUsed } from '../db/user/mutations';
+import { isPlaceholderAddress } from '../db/user/placeholder-address';
 import { findAccountRecoveryCode, spendAccountRecoveryCode } from './account-recovery-codes';
 import { accountRecoverySessions } from './account-recovery-session';
 import { authorizationAlreadyCovers } from './application-authorizations';
@@ -39,6 +45,7 @@ import {
 } from './config';
 import { findRedeemableDeviceSignIn, redeemDeviceSignIn } from './device-sign-in';
 import { deviceSignInSessions } from './device-sign-in-session';
+import { discordPersonOf } from './discord-sign-in';
 import { type FactorChangeAction, onFactorChanged } from './factor-changes';
 import {
 	type OAuthIssuanceLease,
@@ -59,6 +66,7 @@ import { magicLinkTemplate, otpTemplate, sendAuthEmail } from './send-auth-email
 import { singleUseTotp } from './single-use-totp';
 import { resolveSiteUrl } from './site-url';
 import { recordAccountRecovery, recordAuthentication } from './step-up';
+import { telegramSignIn } from './telegram-sign-in';
 import { wayInChangeStanding } from './ways-in';
 
 function requireEnv(name: string, value: string | undefined): string {
@@ -81,6 +89,22 @@ const githubClientId = requireEnv('GITHUB_CLIENT_ID', GITHUB_CLIENT_ID);
 const githubClientSecret = requireEnv('GITHUB_CLIENT_SECRET', GITHUB_CLIENT_SECRET);
 const googleClientId = requireEnv('GOOGLE_CLIENT_ID', GOOGLE_CLIENT_ID);
 const googleClientSecret = requireEnv('GOOGLE_CLIENT_SECRET', GOOGLE_CLIENT_SECRET);
+
+const discordCredentials =
+	DISCORD_CLIENT_ID && DISCORD_CLIENT_SECRET
+		? { clientId: DISCORD_CLIENT_ID, clientSecret: DISCORD_CLIENT_SECRET }
+		: null;
+const telegramCredentials =
+	TELEGRAM_CLIENT_ID && TELEGRAM_CLIENT_SECRET
+		? { clientId: TELEGRAM_CLIENT_ID, clientSecret: TELEGRAM_CLIENT_SECRET }
+		: null;
+
+export const offeredSignInProviders: readonly SignInProviderId[] = [
+	'google',
+	'github',
+	...(discordCredentials ? (['discord'] as const) : []),
+	...(telegramCredentials ? (['telegram'] as const) : []),
+];
 
 /**
  * Passkeys are disabled on Vercel preview deployments at the plugin level
@@ -190,7 +214,15 @@ const oauthIssuanceControlsPlugin = {
 	},
 } satisfies BetterAuthPlugin;
 
+function namesPlaceholderAddress(body: unknown): boolean {
+	const email = (body as { email?: unknown } | undefined)?.email;
+	return typeof email === 'string' && isPlaceholderAddress(email);
+}
+
 const beforeHook = createAuthMiddleware(async (ctx) => {
+	if (namesPlaceholderAddress(ctx.body)) {
+		throw new APIError('BAD_REQUEST', { message: 'invalid_email', code: 'INVALID_EMAIL' });
+	}
 	if (!STEP_UP_REQUIRED_PATHS.has(ctx.path)) return;
 	const session = ctx.context.session ?? (await getSessionFromCtx(ctx));
 	if (!session) return;
@@ -203,6 +235,23 @@ const beforeHook = createAuthMiddleware(async (ctx) => {
 		throw new APIError('FORBIDDEN', { message: 'fresh_sign_in_required', code: 'FRESH_SIGN_IN_REQUIRED' });
 	}
 });
+
+/**
+ * Better Auth labels a passkey and an authenticator entry with the account's address, which the
+ * browser's picker and the authenticator app then show. Without a real address, the name stands in.
+ */
+function withNameForAddress(returned: unknown, user: { email: string; name: string }): object | null {
+	if (typeof returned !== 'object' || returned === null) return null;
+	const label = user.name || TWO_FACTOR_ISSUER;
+	if ('totpURI' in returned && typeof returned.totpURI === 'string') {
+		const totpURI = returned.totpURI.replace(encodeURIComponent(user.email), encodeURIComponent(label));
+		return { ...returned, totpURI };
+	}
+	if ('challenge' in returned && 'user' in returned && typeof returned.user === 'object') {
+		return { ...returned, user: { ...returned.user, name: label, displayName: label } };
+	}
+	return null;
+}
 
 const afterHook = createAuthMiddleware(async (ctx) => {
 	if (ctx.context.returned instanceof APIError) return;
@@ -254,6 +303,10 @@ const afterHook = createAuthMiddleware(async (ctx) => {
 	if (session?.session?.id) {
 		await recordAuthentication(ctx.path, session.session.id, ctx.context.newSession?.session.id === session.session.id);
 	}
+	if (isPlaceholderAddress(user.email)) {
+		const named = withNameForAddress(ctx.context.returned, user);
+		if (named) return ctx.json(named);
+	}
 });
 
 export const auth = betterAuth({
@@ -301,7 +354,12 @@ export const auth = betterAuth({
 	 */
 	account: {
 		encryptOAuthTokens: true,
-		accountLinking: { disableImplicitLinking: true, allowDifferentEmails: true },
+		accountLinking: {
+			disableImplicitLinking: true,
+			allowDifferentEmails: true,
+			// Linking from inside the account needs no verified address there; implicit linking stays off.
+			trustedProviders: ['discord', 'telegram'],
+		},
 	},
 
 	disabledPaths: UNGUARDED_REMOVAL_PATHS,
@@ -366,8 +424,8 @@ export const auth = betterAuth({
 	/**
 	 * Scopes are deliberately NOT declared.
 	 *
-	 * Both providers fall back to their identity-only defaults — `user:email` for
-	 * GitHub, `openid email profile` for Google — which is already the minimum
+	 * All providers fall back to their identity-only defaults — `user:email` for
+	 * GitHub, `openid email profile` for Google, `identify email` for Discord — which is already the minimum
 	 * this app needs, since it consumes no provider API. Re-stating them here
 	 * would add a way to get sign-in wrong (OAuth is the only way in; there is no
 	 * password path) without removing a single permission. If a provider API is
@@ -382,6 +440,7 @@ export const auth = betterAuth({
 			clientId: googleClientId,
 			clientSecret: googleClientSecret,
 		},
+		...(discordCredentials ? { discord: { ...discordCredentials, mapProfileToUser: discordPersonOf } } : {}),
 	},
 
 	session: {
@@ -447,6 +506,7 @@ export const auth = betterAuth({
 			skipVerificationOnEnable: false,
 		}),
 		singleUseTotp,
+		...(telegramCredentials ? [telegramSignIn(telegramCredentials)] : []),
 		/**
 		 * Velociraptor as an OAuth 2.1 authorization server for external applications (MCP
 		 * hosts) acting on behalf of a signed-in user — docs/blueprint/architecture/mcp-authorization.md.

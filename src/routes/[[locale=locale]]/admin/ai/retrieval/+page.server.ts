@@ -19,7 +19,15 @@ import { SYSTEM_DOCS_USER_ID } from '#lib/server/retrieval/config.ts';
 import { readRetrievalGraphStats } from '#lib/server/retrieval/graph-views.ts';
 import { retireDocumentAsAdmin } from '#lib/server/retrieval/index.ts';
 import { buildSearchIndex } from '#lib/server/search/index.ts';
+import { withShownAddress } from '#lib/server/shown-address.ts';
 import type { Actions, PageServerLoad } from './$types';
+
+async function listDocuments(filters: Parameters<typeof getDocumentsAdmin>[0]) {
+	const listed = await getDocumentsAdmin(filters);
+	return { ...listed, entries: withShownAddress(listed.entries, 'userEmail') };
+}
+
+const listCollections = async () => withShownAddress(await getCollectionsAdmin(), 'userEmail');
 
 export const load: PageServerLoad = async ({ url, locals }) => {
 	const { user } = requireAdmin(locals);
@@ -46,7 +54,7 @@ export const load: PageServerLoad = async ({ url, locals }) => {
 	return {
 		title: 'Retrieval',
 		overview,
-		errorDocs,
+		errorDocs: withShownAddress(errorDocs, 'userEmail'),
 		bySource,
 		// The catalog corpus is the in-process ⌘K index, not `retrieval.document` rows.
 		catalogEntries: buildSearchIndex(locals.locale).length,
@@ -54,14 +62,14 @@ export const load: PageServerLoad = async ({ url, locals }) => {
 		graph,
 		filters: { status, page },
 		documents: safeDeferPromise(
-			getDocumentsAdmin({ status: status !== 'all' ? status : undefined, page, pageSize: RETRIEVAL_PAGE_SIZE }),
+			listDocuments({ status: status !== 'all' ? status : undefined, page, pageSize: RETRIEVAL_PAGE_SIZE }),
 			{
 				entries: [],
 				total: 0,
 				totalPages: 1,
 			},
 		),
-		collections: safeDeferPromise(getCollectionsAdmin(), []),
+		collections: safeDeferPromise(listCollections(), []),
 	};
 };
 

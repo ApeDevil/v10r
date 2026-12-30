@@ -20,7 +20,7 @@ function countWaysIn({ passkeyIds, providerAccountIds }: WaysIn): number {
 	return passkeyIds.length + providerAccountIds.length;
 }
 
-/** Email always works, so this counts what is left when the inbox is out of reach; a set of codes is one way. */
+/** What is left when the inbox is out of reach, or when the account has no address; a set of codes is one way. */
 export function waysBesidesEmail(held: { passkeys: number; providers: number; recoveryCodesLeft: number }): number {
 	return held.passkeys + held.providers + (held.recoveryCodesLeft > 0 ? 1 : 0);
 }

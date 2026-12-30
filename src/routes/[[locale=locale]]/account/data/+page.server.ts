@@ -25,6 +25,14 @@ export const load: PageServerLoad = async ({ locals, url, cookies, request, getC
 	return {
 		title: m.account_data_title(),
 		welcome: url.searchParams.get('welcome') === '1',
+		words: {
+			noAddress: m.account_no_address(),
+			providers: m.account_data_heading_oauth(),
+			noProviders: m.account_data_oauth_none(),
+			provider: m.account_data_oauth_why(),
+			discord: m.account_data_oauth_discord_why(),
+			telegram: m.account_data_oauth_telegram_why(),
+		},
 		consentTier: parseConsentTier(cookies.get(CONSENT_COOKIE)),
 		deviceCookies: cookies.getAll().map((c) => ({
 			name: c.name,

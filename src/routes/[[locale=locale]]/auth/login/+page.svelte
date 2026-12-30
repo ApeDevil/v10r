@@ -8,6 +8,7 @@ import { continueAfterSignIn } from '#lib/continue-after-sign-in.ts';
 import { authErrorMessage, errorMessage } from '#lib/errors/index.ts';
 import { localizeHref } from '#lib/i18n/index.ts';
 import * as m from '#lib/paraglide/messages.js';
+import { SIGN_IN_PROVIDERS, type SignInProviderId } from '#lib/sign-in-providers.ts';
 import { clearAuthPendingMarker, setAuthPendingMarker } from '#lib/state/account-shell.svelte.ts';
 import { browser } from '$app/env';
 import { goto } from '$app/navigation';
@@ -54,8 +55,8 @@ let pendingOtp = $state<PendingOtp | null>(null);
 // decides which group is primary. Written when a method is STARTED
 // successfully (code sent, OAuth redirect issued, passkey resolved); a
 // method, not an identity, so a shared device leaks nothing worth guarding.
-type LoginMethod = 'otp' | 'github' | 'google' | 'passkey';
-const LOGIN_METHODS: readonly LoginMethod[] = ['otp', 'github', 'google', 'passkey'];
+type LoginMethod = 'otp' | 'passkey' | SignInProviderId;
+const LOGIN_METHODS: readonly LoginMethod[] = ['otp', 'passkey', ...SIGN_IN_PROVIDERS.map(({ id }) => id)];
 const LAST_METHOD_KEY = 'v10r:last-login-method';
 
 let lastMethod = $state<LoginMethod | null>(null);
@@ -162,7 +163,10 @@ async function handleOtp(event: SubmitEvent) {
 	}
 }
 
-async function handleOAuth(provider: 'github' | 'google') {
+/** Asks a new account without an email address for a second way in; every other one passes straight through. */
+const KEEP_ACCESS_PATH = '/auth/keep-access';
+
+async function handleOAuth(provider: SignInProviderId) {
 	loadingProvider = provider;
 	error = null;
 
@@ -176,6 +180,7 @@ async function handleOAuth(provider: 'github' | 'google') {
 		const result = await authClient.signIn.social({
 			provider,
 			callbackURL: data.returnTo,
+			newUserCallbackURL: `${localizeHref(KEEP_ACCESS_PATH)}?${new URLSearchParams({ returnTo: data.returnTo })}`,
 		});
 		if (result?.error) {
 			// signIn.social reports rate limiting (429) via result.error, not throw.
@@ -271,39 +276,27 @@ onMount(() => {
 {/snippet}
 
 {#snippet oauthButtons()}
-	<Button
-		variant="outline"
-		size="lg"
-		class="w-full justify-center"
-		disabled={isBusy}
-		onclick={() => handleOAuth('google')}
-	>
-		{#if loadingProvider === 'google'}
-			<Spinner size="sm" class="mr-3" />
-		{:else}
-			<svg class="mr-3" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-				<path d="M12.48 10.92v3.28h7.84c-.24 1.84-.853 3.187-1.787 4.133-1.147 1.147-2.933 2.4-6.053 2.4-4.827 0-8.6-3.893-8.6-8.72s3.773-8.72 8.6-8.72c2.6 0 4.507 1.027 5.907 2.347l2.307-2.307C18.747 1.44 16.133 0 12.48 0 5.867 0 .307 5.387.307 12s5.56 12 12.173 12c3.573 0 6.267-1.173 8.373-3.36 2.16-2.16 2.84-5.213 2.84-7.667 0-.76-.053-1.467-.173-2.053H12.48z"/>
-			</svg>
-		{/if}
-		Google
-		{@render lastUsed('google')}
-	</Button>
-
-	<Button
-		variant="outline"
-		size="lg"
-		class="w-full justify-center"
-		disabled={isBusy}
-		onclick={() => handleOAuth('github')}
-	>
-		{#if loadingProvider === 'github'}
-			<Spinner size="sm" class="mr-3" />
-		{:else}
-			<span class="i-lucide-github text-xl mr-3" aria-hidden="true"></span>
-		{/if}
-		GitHub
-		{@render lastUsed('github')}
-	</Button>
+	{#each SIGN_IN_PROVIDERS.filter(({ id }) => data.offeredSignInProviders.includes(id)) as provider (provider.id)}
+		<Button
+			variant="outline"
+			size="lg"
+			class="w-full justify-center"
+			disabled={isBusy}
+			onclick={() => handleOAuth(provider.id)}
+		>
+			{#if loadingProvider === provider.id}
+				<Spinner size="sm" class="mr-3" />
+			{:else if provider.id === 'google'}
+				<svg class="mr-3" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+					<path d="M12.48 10.92v3.28h7.84c-.24 1.84-.853 3.187-1.787 4.133-1.147 1.147-2.933 2.4-6.053 2.4-4.827 0-8.6-3.893-8.6-8.72s3.773-8.72 8.6-8.72c2.6 0 4.507 1.027 5.907 2.347l2.307-2.307C18.747 1.44 16.133 0 12.48 0 5.867 0 .307 5.387.307 12s5.56 12 12.173 12c3.573 0 6.267-1.173 8.373-3.36 2.16-2.16 2.84-5.213 2.84-7.667 0-.76-.053-1.467-.173-2.053H12.48z"/>
+				</svg>
+			{:else}
+				<span class="{provider.icon} text-xl mr-3" aria-hidden="true"></span>
+			{/if}
+			{provider.name}
+			{@render lastUsed(provider.id)}
+		</Button>
+	{/each}
 {/snippet}
 
 <div class="login-page">

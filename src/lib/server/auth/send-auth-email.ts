@@ -1,4 +1,5 @@
 import { RESEND_API_KEY, RESEND_FROM_EMAIL } from '$app/env/private';
+import { isPlaceholderAddress } from '../db/user/placeholder-address';
 import { DELIVERY_SEND_TIMEOUT_MS } from '../notifications/config';
 import { EMAIL_THEME } from '../notifications/email-theme-config';
 
@@ -9,6 +10,7 @@ interface AuthEmailParams {
 }
 
 export async function sendAuthEmail({ to, subject, html }: AuthEmailParams): Promise<void> {
+	if (isPlaceholderAddress(to)) throw new Error('This account has no email address');
 	const apiKey = RESEND_API_KEY;
 	const from = RESEND_FROM_EMAIL ?? 'noreply@example.com';
 

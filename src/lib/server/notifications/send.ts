@@ -10,6 +10,7 @@ import { createNotification, getOrCreateSettings } from '#lib/server/db/notifica
 import { getReachableMessagingChannels } from '#lib/server/db/notifications/queries.ts';
 import type { NotificationParams } from '#lib/server/db/schema/notifications/notifications.ts';
 import { userPreferences } from '#lib/server/db/schema/personalization/user-preferences.ts';
+import { getEmailAddress } from '#lib/server/db/user/index.ts';
 import { describeFailure } from '#lib/server/errors/index.ts';
 import { deferAfterResponse } from '#lib/server/platform/index.ts';
 import type { NotificationType } from '#lib/types/db-enums.ts';
@@ -34,9 +35,14 @@ interface SendInput {
 }
 
 async function reachableChannels(userId: string, channels: NotificationChannel[]): Promise<NotificationChannel[]> {
-	if (!channels.includes('telegram') && !channels.includes('discord')) return channels;
-	const messaging = await getReachableMessagingChannels(userId);
-	return channels.filter((channel) => (channel !== 'telegram' && channel !== 'discord') || messaging.has(channel));
+	const [messaging, emailAddress] = await Promise.all([
+		channels.includes('telegram') || channels.includes('discord') ? getReachableMessagingChannels(userId) : null,
+		channels.includes('email') ? getEmailAddress(userId) : null,
+	]);
+	return channels.filter((channel) => {
+		if (channel === 'email') return emailAddress !== null;
+		return (channel !== 'telegram' && channel !== 'discord') || !!messaging?.has(channel);
+	});
 }
 
 async function routeExternal(notificationId: string, { userId, type, exceptChannel }: SendInput) {

@@ -17,6 +17,7 @@ import {
 	PROTECTED_MCP_SERVICES,
 	serviceForResource,
 } from '#lib/server/auth/protected-mcp-services.ts';
+import { shownIdentity } from '#lib/server/shown-address.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ locals, url }) => {
@@ -48,7 +49,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		application,
 		services,
 		staysConnected: scopes.includes(OFFLINE_ACCESS_SCOPE),
-		account: { email: locals.user.email },
+		account: { email: shownIdentity(locals.user) },
 		oauthQuery: url.search.slice(1),
 	};
 };

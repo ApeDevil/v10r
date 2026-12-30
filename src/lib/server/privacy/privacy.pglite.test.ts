@@ -12,6 +12,7 @@ import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { userEvents } from '#lib/server/db/schema/analytics/index.ts';
 import { account, session, user } from '#lib/server/db/schema/auth/_better-auth.ts';
 import { accountRecoveryCode } from '#lib/server/db/schema/auth/account-recovery-code.ts';
+import { newPlaceholderAddress } from '#lib/server/db/user/placeholder-address.ts';
 
 let testClient: PGlite;
 
@@ -206,6 +207,21 @@ describe('collectUserData — report shape', () => {
 		expect(report.notifications.data?.telegramLinked).toBe(false);
 		expect(report.security.data?.recoveryCodes).toEqual({ left: 0, createdAt: null });
 		expect(report.preferences.data).toBeNull(); // read-only — must NOT create a row
+	});
+
+	it('says that an account without an address has none, and names the provider that opened it', async () => {
+		await db.insert(user).values({ id: USER_ID, name: 'Maki', email: newPlaceholderAddress() });
+		await db.insert(account).values({
+			id: 'acc_telegram',
+			accountId: '42',
+			providerId: 'telegram',
+			userId: USER_ID,
+			scope: 'openid,profile',
+		});
+		const report = await collectUserData(USER_ID);
+		expect(report.identity.data).toMatchObject({ name: 'Maki', email: null, emailVerified: false });
+		expect(report.oauthAccounts.data).toMatchObject([{ provider: 'telegram', hasAccessToken: false }]);
+		expect(JSON.stringify(report)).not.toContain('no-address');
 	});
 
 	it('identity section degrades for a nonexistent user instead of throwing', async () => {

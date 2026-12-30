@@ -59,7 +59,7 @@ Cron endpoints do not use Redis at all: `cron-guard.ts` puts a process-local buc
 | Tribe report, appeal (per-user) | user ID | 10 each | 1 hour | `ratelimit:tribe:{report,appeal}` | `POST /api/tribe/{reports,appeals}` |
 | Grant request (per-user) | user ID | 1 | 24 hours | `ratelimit:grant-request:user` | `POST /api/grant-requests` |
 | Recovery code entry | client IP | 5 | 1 min | `rl:auth:recovery` | `/auth/recovery` form action |
-| Change of a way in | user ID | 10 | 10 min | `rl:auth:way-in-change` | `/account/security` form actions |
+| Change of a way in | user ID | 10 | 10 min | `rl:auth:way-in-change` | `/account/security` form actions, also used by `/auth/keep-access` |
 | Admin grant actions | admin user ID | 30 | 1 min | `ratelimit:admin-grant` | `/api/admin/grant-requests/*`, `/api/admin/users/[id]/grants/*` |
 
 ---
