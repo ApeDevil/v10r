@@ -6,6 +6,7 @@ import sentences from '../sentences.json' with { type: 'json' };
 import type { SoundMeasures } from '../sound-measures.ts';
 import sources from '../sources.json' with { type: 'json' };
 import { runSpeech } from '../speech.ts';
+import { percent } from '../verdict.ts';
 import { missingSentences, scoreWords, wordsOf } from '../word-errors.ts';
 import { type HeardPart, type ListeningFinding, perform, SCENARIOS, type Take } from './scenarios.ts';
 import { serveBuild } from './site.ts';
@@ -21,8 +22,6 @@ the microphone, by Chromium's test device. Not shown: other browsers, phones, th
 const { values } = parseArgs({
 	options: { only: { type: 'string' }, keep: { type: 'string' }, port: { type: 'string', default: '4186' } },
 });
-
-const percent = (rate: number) => `${(rate * 100).toFixed(1)} %`;
 
 /** Words of the left-out parts that the prose does not use in any form, so hearing one means it was read out. */
 function tellingWords({ skipped, expected }: HeardPart): string[] {
@@ -142,7 +141,7 @@ async function main(): Promise<number> {
 			wav: join(folder, `clean-${index}.wav`),
 		}));
 		const listened = performance.now();
-		const heard = runSpeech({
+		const heard = await runSpeech({
 			speak: [
 				...clean,
 				...controls.map(({ take, text, voice }) => ({ language: voice, text, wav: take.parts[0]?.wav ?? '' })),
