@@ -344,9 +344,9 @@ export const userProfile = pgTable('user_profile', {
 > **Passwordless only.** No passwords in the system. Users authenticate via:
 > 1. **Magic link** — Click link in email, instant sign in
 > 2. **OTP code** — Enter 6-digit code from email
-> 3. **OAuth** — GitHub, Google, etc.
+> 3. **OAuth** — Google, GitHub, Discord, Telegram
 >
-> The login page leads with Google, GitHub and passkey, which send no email. "Use email instead" opens the code; the magic link stays available to other clients of the library.
+> The login page leads with Google, GitHub, Discord, Telegram and passkey, which send no email. Discord and Telegram appear only when their credentials are set ([Accounts without an email address](#accounts-without-an-email-address)). "Use email instead" opens the code; the magic link stays available to other clients of the library.
 
 ### Email Entry (Step 1)
 
@@ -976,6 +976,32 @@ src/
 
 ---
 
+## Accounts without an email address
+
+Telegram never gives an address, and Discord gives one only if the person has it there. An address
+Discord has not verified is dropped, because it may belong to somebody else.
+
+- The account gets a random **placeholder address** under `no-address.invalid`, a reserved domain
+  that no mail server can have. It stays unverified. Being random, it matches no other account.
+- The two functions that can send email refuse it, and Better Auth's endpoints refuse a request that
+  names it. Pages print a name or "No email address" instead.
+- After sign-up `/auth/keep-access` says that losing the provider means losing the account, and
+  offers a passkey and recovery codes. It can be skipped; the security page and the overview keep
+  reminding.
+- An existing account is joined only by linking from inside it. Another account's address refuses the
+  sign-in, and a username is never compared.
+
+**Telegram** speaks OpenID Connect. Better Auth has no provider for it, so a small plugin adds one
+from the library's own building blocks; no dependency was needed. It checks signature, issuer,
+audience, expiry and nonce, asks only for `openid profile` and stores no Telegram token. The scope
+that lets the bot write to the person is never requested: messages have their own consent in the
+notification settings.
+
+**Discord** uses the application that already links notification channels. Its redirect address
+`/api/auth/callback/discord` must be registered there before the credentials reach a deployment.
+
+---
+
 ## Environment Variables
 
 ```bash
@@ -985,6 +1011,10 @@ GITHUB_CLIENT_ID=your_github_client_id
 GITHUB_CLIENT_SECRET=your_github_client_secret
 GOOGLE_CLIENT_ID=your_google_client_id
 GOOGLE_CLIENT_SECRET=your_google_client_secret
+DISCORD_CLIENT_ID=...                    # optional: without both, Discord is not offered
+DISCORD_CLIENT_SECRET=...
+TELEGRAM_CLIENT_ID=...                   # optional: without both, Telegram is not offered
+TELEGRAM_CLIENT_SECRET=...
 RESEND_API_KEY=...                       # magic links, codes, notices
 RESEND_FROM_EMAIL=auth@yourdomain.com
 ```
@@ -1006,7 +1036,7 @@ from `VERCEL_PROJECT_PRODUCTION_URL` (that names the shortest custom domain, the
 | Auth framework | Better Auth |
 | Primary auth | Magic link + OTP (passwordless) |
 | Session storage | PostgreSQL via Drizzle |
-| OAuth providers | GitHub, Google (built-in) |
+| OAuth providers | Google, GitHub, Discord (built-in), Telegram (`telegram-sign-in.ts`) |
 | Passkey | First-factor sign-in credential (phishing-resistant) |
 | TOTP | Step-up factor for sensitive actions — never a login challenge |
 | Step-up gate | Redis `stepup:session:<sessionId>`, 600s freshness, bound to one session, per-instance memory copy when Redis is down |

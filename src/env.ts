@@ -22,6 +22,8 @@ export const variables = defineEnvVars({
 	GITHUB_CLIENT_SECRET: { schema: optional },
 	GOOGLE_CLIENT_ID: { schema: optional },
 	GOOGLE_CLIENT_SECRET: { schema: optional },
+	TELEGRAM_CLIENT_ID: { schema: optional },
+	TELEGRAM_CLIENT_SECRET: { schema: optional },
 	ADMIN_USER_ID: { schema: optional },
 	ANALYTICS_VISITOR_SALT: { schema: optional },
 	ANALYTICS_CONFIRM_SECRET: { schema: optional },

@@ -15,11 +15,12 @@ interface Props {
 	createdOn: string;
 	/** Codes a browser without scripts got back with the page. */
 	postedCodes: string[] | null;
+	action?: string;
 	/** Opens what the refusal asks for and submits again afterwards; false when the refusal is final. */
 	settleRefusal: (result: ActionResult, form: HTMLFormElement) => boolean;
 }
 
-let { copy, left, createdOn, postedCodes, settleRefusal }: Props = $props();
+let { copy, left, createdOn, postedCodes, action = '?/createRecoveryCodes', settleRefusal }: Props = $props();
 
 const toast = getToast();
 
@@ -81,7 +82,7 @@ function dismiss() {
 				? fillSignInCopy(copy.recoveryLeft, { count: String(left), date: createdOn })
 				: copy.recoveryNone}
 		</p>
-		<form method="POST" action="?/createRecoveryCodes" bind:this={form} use:enhance={create}>
+		<form method="POST" {action} bind:this={form} use:enhance={create}>
 			<Button
 				type="submit"
 				variant={left > 0 ? 'outline' : 'default'}

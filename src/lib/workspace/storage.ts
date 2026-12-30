@@ -14,7 +14,10 @@ export const STORAGE_OPERATIONS = [
 	'keep-deleted',
 	'adopt-document',
 	'forget-missing-document',
+	'find-moved',
 	'add-asset',
+	'move-asset',
+	'adopt-asset',
 	'delete-asset',
 	'read-history',
 	'keep-recovery',
@@ -38,7 +41,7 @@ export interface StorageCapabilities {
 	/** The text that the last save replaced is kept even where it is larger than `historyBytes`. */
 	historyRevisions: number;
 	historyBytes: number;
-	/** Saves closer together than this keep one earlier revision between them. */
+	/** Saves closer together than this keep one earlier revision between them, unless much of the text disappears. */
 	historyApartMs: number;
 }
 
@@ -82,7 +85,8 @@ export interface StorageRefusal {
 export type StorageAnswer<T> = { status: 'done'; value: T } | StorageRefusal;
 
 export type ProjectSummary =
-	| { state: 'ready'; id: ProjectId; name: string }
+	/** `folder` is where it lies in the workspace, '' for the workspace's own folder. */
+	| { state: 'ready'; id: ProjectId; name: string; folder: string }
 	/** `folders` holds the names of the copies. The first is the one that is read, and none can be changed. */
 	| { state: 'duplicate-project'; id: ProjectId; name: string; folders: readonly string[] }
 	/** `restorable` is the project as this storage last wrote it, when that copy can be read. */
@@ -96,8 +100,19 @@ export interface ProjectContents {
 	assets: readonly AssetEntry[];
 	/** Listed in the project but not found where the project says. */
 	missing: readonly (DocumentId | AssetId)[];
-	/** Found in the project's folder but not listed. Never opened, changed or deleted unasked. */
+	/** Found in the project's folder but not listed. Never changed or deleted unasked, and read only by `findMoved`. */
 	unlisted: readonly string[];
+}
+
+/** A missing file and an unlisted one that are probably the same, renamed or moved by another program. */
+export interface MovedFile {
+	id: DocumentId | AssetId;
+	kind: 'document' | 'asset';
+	from: string;
+	/** As it is named on the disk, which need not work as a path. */
+	to: string;
+	/** Without it only the names speak for it. */
+	sameContent: boolean;
 }
 
 export interface ProjectFileSize {
@@ -113,6 +128,12 @@ export interface ProjectSizes {
 	helperBytes: number;
 }
 
+/** Another value than before for a document means that its file was written since. */
+export interface DocumentMark {
+	id: DocumentId;
+	mark: string;
+}
+
 export interface StoredDocument {
 	content: string;
 	revision: RevisionToken;
@@ -125,12 +146,11 @@ export interface EarlierRevision {
 	bytes: number;
 }
 
-export interface DeletedDocument {
-	id: DocumentId;
+export type DeletedFile = ({ kind: 'document'; id: DocumentId } | { kind: 'asset'; id: AssetId }) & {
 	/** Where it was. */
 	path: string;
 	deletedAt: number;
-}
+};
 
 export interface DocumentCheck {
 	/**
@@ -194,6 +214,8 @@ export interface WorkspaceStorage {
 	openProject(project: ProjectId): Promise<StorageAnswer<ProjectContents>>;
 	/** The size of every file in the project's folder, also of one that is too large to read here. Reads no content. */
 	measureProject(project: ProjectId): Promise<StorageAnswer<ProjectSizes>>;
+	/** One mark for every document whose file is there. Reads no content. */
+	documentMarks(project: ProjectId): Promise<StorageAnswer<DocumentMark[]>>;
 	createProject(project: { id: ProjectId; name: string }): Promise<StorageAnswer<null>>;
 	/**
 	 * Adds a finished project. It is listed only when all of it is there; refused or cancelled, what was already written is
@@ -217,7 +239,7 @@ export interface WorkspaceStorage {
 	createDocument(project: ProjectId, entry: DocumentEntry, content: string): Promise<StorageAnswer<RevisionToken>>;
 	/**
 	 * Refuses with `conflict`, changing nothing, unless the document is still at `expected`. With `keepReplaced` the text
-	 * it replaces becomes an earlier revision whatever `historyApartMs` says.
+	 * it replaces becomes an earlier revision whatever `historyApartMs` says. An empty text is never kept.
 	 */
 	saveDocument(
 		ref: DocumentRef,
@@ -237,7 +259,7 @@ export interface WorkspaceStorage {
 	/** With `keep-deleted` it can be brought back for a while, history included; without, all of it is gone. */
 	deleteDocument(ref: DocumentRef, expected: RevisionToken): Promise<StorageAnswer<null>>;
 	/** Newest first. Bounded in number and age, so an old one may be gone. */
-	deletedDocuments(project: ProjectId): Promise<StorageAnswer<DeletedDocument[]>>;
+	deletedFiles(project: ProjectId): Promise<StorageAnswer<DeletedFile[]>>;
 	/** Refuses with `path-taken` when something else is at `path` by now. */
 	undeleteDocument(ref: DocumentRef, path: string): Promise<StorageAnswer<RevisionToken>>;
 	/**
@@ -249,6 +271,9 @@ export interface WorkspaceStorage {
 	/** Refuses with `conflict` while the document's file is there. */
 	forgetMissingDocument(ref: DocumentRef): Promise<StorageAnswer<null>>;
 
+	/** Reads an unlisted file only when it has the size of a missing one. Changes nothing: adopting is the answer. */
+	findMoved(project: ProjectId): Promise<StorageAnswer<MovedFile[]>>;
+
 	readAsset(project: ProjectId, asset: AssetId): Promise<StorageAnswer<Uint8Array>>;
 	/** An asset never changes under its identity; a new picture is a new asset. */
 	addAsset(
@@ -256,7 +281,21 @@ export interface WorkspaceStorage {
 		entry: Pick<AssetEntry, 'id' | 'path'>,
 		content: Uint8Array,
 	): Promise<StorageAnswer<AssetEntry>>;
+	/** The asset keeps its identity and content. */
+	moveAsset(project: ProjectId, asset: AssetId, path: string): Promise<StorageAnswer<AssetEntry>>;
+	/**
+	 * Lists a file that is in the project's folder, under the same rules as `adoptDocument`. With the identity and the path
+	 * of an asset that is there, it takes the content that another program wrote into it.
+	 */
+	adoptAsset(
+		project: ProjectId,
+		entry: Pick<AssetEntry, 'id' | 'path'>,
+		found?: string,
+	): Promise<StorageAnswer<AssetEntry>>;
+	/** Kept for a while like a document. An asset whose file is already gone only leaves the list. */
 	deleteAsset(project: ProjectId, asset: AssetId): Promise<StorageAnswer<null>>;
+	/** Refuses with `path-taken` when something else is at `path` by now. */
+	undeleteAsset(project: ProjectId, asset: AssetId, path: string): Promise<StorageAnswer<AssetEntry>>;
 
 	/** Newest first, also for a damaged or missing document. Bounded, so an old revision may be gone. */
 	earlierRevisions(ref: DocumentRef): Promise<StorageAnswer<EarlierRevision[]>>;

@@ -40,6 +40,8 @@ export interface ProjectIndexing {
 	storage: Pick<WorkspaceStorage, 'openProject' | 'readDocument'>;
 	project: ProjectId;
 	indexer: DocumentIndexer;
+	/** Only these of the project's documents. */
+	only?: ReadonlySet<DocumentId>;
 	limits?: IndexingLimits;
 	signal: AbortSignal;
 	onProgress?: (progress: JobProgress) => void;
@@ -47,7 +49,7 @@ export interface ProjectIndexing {
 
 /** Reads one document at a time, so at most one is on its way to the indexer. Has no means to send anything. */
 export async function indexProject(indexing: ProjectIndexing): Promise<IndexingOutcome> {
-	const { storage, project, indexer, limits = INDEXING_LIMITS, signal, onProgress } = indexing;
+	const { storage, project, indexer, only, limits = INDEXING_LIMITS, signal, onProgress } = indexing;
 	const deadline = new AbortController();
 	const timer = setTimeout(() => deadline.abort(), limits.milliseconds);
 	const stop = AbortSignal.any([signal, deadline.signal]);
@@ -56,7 +58,7 @@ export async function indexProject(indexing: ProjectIndexing): Promise<IndexingO
 		const opened = await storage.openProject(project);
 		stop.throwIfAborted();
 		if (opened.status !== 'done') return { status: 'failed' };
-		const { documents } = opened.value;
+		const documents = opened.value.documents.filter(({ id }) => only?.has(id) ?? true);
 		const leftOut: LeftOutDocument[] = [];
 		let indexed = 0;
 		let bytes = 0;

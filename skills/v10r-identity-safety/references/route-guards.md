@@ -78,6 +78,11 @@ _What each check covers and its current result (generated ledger; proven = every
 
 - [Admin area, guards & data-table pattern](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/admin-area.md)
 - [Comments](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/comments.md)
+- [Tribe](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/tribe.md)
+
+**Referenced by**
+
+- [Age gate](age-gate.md)
 
 
 ---

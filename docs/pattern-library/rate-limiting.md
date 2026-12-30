@@ -82,6 +82,7 @@ _What each check covers and its current result (generated ledger; proven = every
 - [Step-up verification](/docs/pattern-library/step-up-verification)
 - [Asset production pipeline](/docs/pattern-library/asset-production-pipeline)
 - [Comments](/docs/pattern-library/comments)
+- [Tribe](/docs/pattern-library/tribe)
 - [Name check](/docs/pattern-library/name-check)
 
 **Referenced by**

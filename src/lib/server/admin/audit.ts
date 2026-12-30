@@ -1,7 +1,11 @@
 import { and, count, desc, eq, getTableColumns, gte, ilike, lt, type SQL, sql } from 'drizzle-orm';
 import { type DbHandle, db } from '#lib/server/db/index.ts';
 import { adminAuditLog } from '#lib/server/db/schema/admin/index.ts';
+import { realAddress } from '#lib/server/db/user/placeholder-address.ts';
 import { AUDIT_PAGE_SIZE } from './config';
+
+/** The log keeps `actorId` beside it, which names the account. */
+const ACTOR_WITHOUT_ADDRESS = 'no email address';
 
 export interface AuditEventInput {
 	actorId: string;
@@ -33,7 +37,7 @@ export async function recordAuditEvent(input: AuditEventInput, handle: DbHandle 
 	await handle.insert(adminAuditLog).values({
 		action: input.action,
 		actorId: input.actorId,
-		actorEmail: input.actorEmail,
+		actorEmail: realAddress(input.actorEmail) ?? ACTOR_WITHOUT_ADDRESS,
 		targetType: input.targetType,
 		targetId: input.targetId,
 		detail: input.detail,

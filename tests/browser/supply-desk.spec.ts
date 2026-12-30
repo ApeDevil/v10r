@@ -27,12 +27,7 @@ async function openPanel(page: Page, label: 'Budget sheet' | 'Notes') {
 }
 
 function sheetCell(page: Page, row: number, col: number) {
-	return page
-		.getByTestId('supply-sheet')
-		.locator('tbody tr')
-		.nth(row)
-		.locator('td')
-		.nth(col + 1);
+	return page.getByTestId('supply-sheet').locator('tbody tr').nth(row).getByRole('gridcell').nth(col);
 }
 
 async function editCell(page: Page, row: number, col: number, value: string) {

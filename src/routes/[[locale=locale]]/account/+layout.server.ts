@@ -1,5 +1,6 @@
 import { redirect } from '@sveltejs/kit';
 import { localizeHref } from '#lib/i18n/index.ts';
+import { publicUser } from '#lib/server/auth/public-user.ts';
 import { getUnreadCount } from '#lib/server/db/notifications/queries.ts';
 import { consumeTransparencyMarker, hasSeenTransparency } from '#lib/server/db/preferences/index.ts';
 import { renderedAccount } from '#lib/server/http/account-shell.ts';
@@ -25,5 +26,5 @@ export const load: LayoutServerLoad = async ({ locals, url, depends }) => {
 
 	const unreadCount = await getUnreadCount(user.id);
 
-	return { user, unreadCount, ...renderedAccount(locals) };
+	return { user: publicUser(user), unreadCount, ...renderedAccount(locals) };
 };

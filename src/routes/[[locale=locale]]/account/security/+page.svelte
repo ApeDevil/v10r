@@ -1,6 +1,5 @@
 <script lang="ts">
 import { addPasskey } from '#lib/account-setup/add-passkey.ts';
-import { PROVIDERS, providerName } from '#lib/account-setup/sign-in-providers.ts';
 import { authClient } from '#lib/auth-client.ts';
 import type WayInProofDialogs from '#lib/components/account/WayInProof.svelte';
 import WayInProof from '#lib/components/account/WayInProof.svelte';
@@ -10,6 +9,7 @@ import { Badge, Button, Input, Spinner } from '#lib/components/primitives/index.
 import { fillSignInCopy } from '#lib/device-sign-in/device-sign-in-client.ts';
 import { formatDate } from '#lib/i18n/index.ts';
 import * as m from '#lib/paraglide/messages.js';
+import { SIGN_IN_PROVIDERS, signInProviderName } from '#lib/sign-in-providers.ts';
 import { getToast } from '#lib/state/toast.svelte.ts';
 import type { SubmitFunction } from '$app/forms';
 import { enhance } from '$app/forms';
@@ -471,9 +471,10 @@ function formatPasskeyDate(iso: string | null): string {
 	<LinkedProvidersCard
 		{copy}
 		linked={data.providers}
+		offered={data.offeredSignInProviders}
 		linkProblem={data.providerLinkProblem}
 		settleRefusal={(code, again) => proof.settleCode(code, again)}
-		onunlink={({ id, provider }) => requestRemoval({ action: 'unlinkProvider', id, label: providerName(provider) })}
+		onunlink={({ id, provider }) => requestRemoval({ action: 'unlinkProvider', id, label: signInProviderName(provider) })}
 	/>
 
 	<Card>
@@ -555,8 +556,8 @@ function formatPasskeyDate(iso: string | null): string {
 	bind:this={proof}
 	{copy}
 	hasPasskey={data.passkeys.length > 0}
-	providers={PROVIDERS.map(({ id }) => id).filter((id) => data.providers.some(({ provider }) => provider === id))}
-	returnTo="/account/security"
+	providers={SIGN_IN_PROVIDERS.map(({ id }) => id).filter((id) => data.providers.some(({ provider }) => provider === id))}
+	askedFrom="/account/security"
 	refused={!!form && 'freshSignInRequired' in form}
 />
 

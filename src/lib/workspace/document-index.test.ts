@@ -70,3 +70,15 @@ it.each([
 ])('refuses an answer with %s', (_, answer) => {
 	expect(DocumentIndex.fromUntrusted(answer, both, 2)).toBeNull();
 });
+
+it('forgets the words a document had before, and a document that is gone', () => {
+	const index = new DocumentIndex(3);
+	index.add(first, 'one two');
+	index.add(second, 'one three');
+	expect(index.add(first, 'one four five')).toBe(false);
+	expect([index.search('two'), index.search('one')]).toEqual([[], [second]]);
+	expect(index.add(first, 'four')).toBe(true);
+	index.remove(second);
+	expect([index.search('one'), index.search('four')]).toEqual([[], [first]]);
+	expect(index.entries()).toEqual({ documents: [first], words: [['four', [0]]] });
+});

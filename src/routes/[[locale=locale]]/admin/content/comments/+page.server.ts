@@ -3,6 +3,7 @@ import { hideComment, listForModeration, removeComment, unhideComment } from '#l
 import { commandFields, readCommandFields } from '#lib/server/http/command-form.ts';
 import { requireAdmin } from '#lib/server/http/guards.ts';
 import { readPage } from '#lib/server/http/pagination.ts';
+import { withShownAddress } from '#lib/server/shown-address.ts';
 import type { CommentStatus } from '#lib/types/db-enums.ts';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -17,7 +18,11 @@ export const load: PageServerLoad = async ({ url, locals }) => {
 	const page = readPage(url);
 
 	const result = await listForModeration({ status, postId, q, page, pageSize: 25 });
-	return { ...result, filters: { status, postId: postId ?? '', q: q ?? '' } };
+	return {
+		...result,
+		items: withShownAddress(result.items, 'authorEmail'),
+		filters: { status, postId: postId ?? '', q: q ?? '' },
+	};
 };
 
 export const actions: Actions = {

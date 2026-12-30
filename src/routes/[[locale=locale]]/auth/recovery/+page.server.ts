@@ -10,6 +10,7 @@ import { wayInChangeStanding } from '#lib/server/auth/ways-in.ts';
 import { getClientIp } from '#lib/server/http/client-ip.ts';
 import { readCommandFields } from '#lib/server/http/command-form.ts';
 import { createLimiter } from '#lib/server/http/rate-limit.ts';
+import { shownIdentity } from '#lib/server/shown-address.ts';
 import { accountRecoveryCopy } from '../account-recovery-copy.ts';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -34,7 +35,7 @@ export const load: PageServerLoad = async ({ locals, url, setHeaders }) => {
 		providerProblem: providerProblem(url.searchParams.get('error')),
 		recovered: mayAddPasskey
 			? {
-					email: user.email,
+					email: shownIdentity(user),
 					codesLeft: (await accountRecoveryCodeSummary(user.id)).left,
 				}
 			: null,

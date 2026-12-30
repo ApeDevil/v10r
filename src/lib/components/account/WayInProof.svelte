@@ -1,6 +1,6 @@
 <script lang="ts">
-import type { ProviderId } from '#lib/account-setup/sign-in-providers.ts';
 import { StepUpDialog } from '#lib/components/composites/index.ts';
+import type { SignInProviderId } from '#lib/sign-in-providers.ts';
 import type { ActionResult } from '$app/forms';
 import FreshSignInDialog from './FreshSignInDialog.svelte';
 import type { ProofCopy } from './way-in-copy.ts';
@@ -8,14 +8,14 @@ import type { ProofCopy } from './way-in-copy.ts';
 interface Props {
 	copy: ProofCopy;
 	hasPasskey: boolean;
-	providers: readonly ProviderId[];
+	providers: readonly SignInProviderId[];
 	/** The page that a sign-in elsewhere comes back to. */
-	returnTo: string;
+	askedFrom: string;
 	/** A browser without scripts already got the refusal with the page. */
 	refused?: boolean;
 }
 
-let { copy, hasPasskey, providers, returnTo, refused = false }: Props = $props();
+let { copy, hasPasskey, providers, askedFrom, refused = false }: Props = $props();
 
 let stepUpOpen = $state(false);
 // svelte-ignore state_referenced_locally
@@ -54,4 +54,4 @@ function proven() {
 
 <StepUpDialog bind:open={stepUpOpen} onverified={proven} oncancel={() => (retry = null)} />
 
-<FreshSignInDialog bind:open={freshSignInOpen} {copy} {hasPasskey} {providers} {returnTo} onproven={proven} />
+<FreshSignInDialog bind:open={freshSignInOpen} {copy} {hasPasskey} {providers} {askedFrom} onproven={proven} />

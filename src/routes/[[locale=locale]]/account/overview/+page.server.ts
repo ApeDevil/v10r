@@ -1,14 +1,18 @@
 import { fail } from '@sveltejs/kit';
 import { type AccountHoldings, SETUP_CHANNELS } from '#lib/account-setup/account-setup.ts';
 import { setupCopy } from '#lib/account-setup/setup-copy.ts';
-import { PROVIDERS } from '#lib/account-setup/sign-in-providers.ts';
 import * as m from '#lib/paraglide/messages.js';
 import { accountRecoveryCodeSummary } from '#lib/server/auth/account-recovery-codes.ts';
 import { passkeysEnabled } from '#lib/server/auth/index.ts';
 import { waysBesidesEmail } from '#lib/server/auth/ways-in.ts';
 import { getNotifications } from '#lib/server/db/notifications/queries.ts';
 import { getPreferences, updatePreferences } from '#lib/server/db/preferences/index.ts';
-import { countPasskeys, getUserSessions, listLinkedProviders } from '#lib/server/db/user/index.ts';
+import {
+	countPasskeys,
+	getUserSessions,
+	isPlaceholderAddress,
+	listLinkedProviders,
+} from '#lib/server/db/user/index.ts';
 import { readCommandFields } from '#lib/server/http/command-form.ts';
 import { requireAuth } from '#lib/server/http/guards.ts';
 import { createLimiter } from '#lib/server/http/rate-limit.ts';
@@ -20,6 +24,8 @@ import {
 } from '#lib/server/notifications/index.ts';
 import { renderNotification } from '#lib/server/notifications/render-message.ts';
 import { countUserContent } from '#lib/server/privacy/index.ts';
+import { shownAddress } from '#lib/server/shown-address.ts';
+import { SIGN_IN_PROVIDERS } from '#lib/sign-in-providers.ts';
 import { waysInCopy } from '../security/ways-in-copy.ts';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -108,9 +114,11 @@ export const load: PageServerLoad = async ({ locals, url, setHeaders }) => {
 			? null
 			: {
 					copy: setupCopy(locals.locale),
-					words: waysInCopy(locals.locale),
+					words: waysInCopy(locals.locale, !isPlaceholderAddress(user.email)),
 					holdings,
-					providers: PROVIDERS.map(({ id }) => id).filter((id) => providers.some(({ provider }) => provider === id)),
+					providers: SIGN_IN_PROVIDERS.map(({ id }) => id).filter((id) =>
+						providers.some(({ provider }) => provider === id),
+					),
 					discordInvitation: offered.includes('discord') ? discordInvitation() : null,
 				},
 		resumeSetup: m.account_setup_resume(),
@@ -123,7 +131,7 @@ export const load: PageServerLoad = async ({ locals, url, setHeaders }) => {
 			createdAt: n.createdAt.toISOString(),
 			read: n.readAt !== null,
 		})),
-		advanced: { id: user.id, email: user.email },
+		advanced: { id: user.id, email: shownAddress(user.email) },
 	};
 };
 

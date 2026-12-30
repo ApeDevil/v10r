@@ -1,33 +1,36 @@
 <script lang="ts">
-import { PROVIDERS, type ProviderId, providerName } from '#lib/account-setup/sign-in-providers.ts';
 import { authClient } from '#lib/auth-client.ts';
 import { Alert, Card } from '#lib/components/composites/index.ts';
 import { Badge, Button } from '#lib/components/primitives/index.ts';
 import { fillSignInCopy } from '#lib/device-sign-in/device-sign-in-client.ts';
 import { localizeHref } from '#lib/i18n/index.ts';
 import * as m from '#lib/paraglide/messages.js';
+import { SIGN_IN_PROVIDERS, type SignInProviderId, signInProviderName } from '#lib/sign-in-providers.ts';
 import type { WaysInCopy } from '../ways-in-copy.ts';
 
 interface Props {
 	copy: WaysInCopy;
 	linked: readonly { id: string; provider: string }[];
+	offered: readonly SignInProviderId[];
 	linkProblem: 'taken' | 'failed' | null;
 	/** Opens what the refusal asks for and runs the retry afterwards; false when the refusal is final. */
 	settleRefusal: (code: string | undefined, retry: () => void) => boolean;
 	onunlink: (provider: { id: string; provider: string }) => void;
 }
 
-let { copy, linked, linkProblem, settleRefusal, onunlink }: Props = $props();
+let { copy, linked, offered, linkProblem, settleRefusal, onunlink }: Props = $props();
 
 let linking = $state(false);
 let failed = $state(false);
 
-const unlinked = $derived(PROVIDERS.filter(({ id }) => !linked.some(({ provider }) => provider === id)));
+const unlinked = $derived(
+	SIGN_IN_PROVIDERS.filter(({ id }) => offered.includes(id) && !linked.some(({ provider }) => provider === id)),
+);
 const problem = $derived(
 	linkProblem === 'taken' ? copy.providerTaken : linkProblem || failed ? copy.providerLinkFailed : null,
 );
 
-async function link(provider: ProviderId) {
+async function link(provider: SignInProviderId) {
 	if (linking) return;
 	linking = true;
 	failed = false;
@@ -52,11 +55,11 @@ async function link(provider: ProviderId) {
 			{#each linked as account (account.id)}
 				<li>
 					<span class="provider">
-						{providerName(account.provider)}
+						{signInProviderName(account.provider)}
 						<Badge variant="success">{m.account_badge_connected()}</Badge>
 					</span>
 					<Button size="sm" variant="outline" icon="i-lucide-unlink" onclick={() => onunlink(account)}>
-						{fillSignInCopy(copy.providerUnlink, { provider: providerName(account.provider) })}
+						{fillSignInCopy(copy.providerUnlink, { provider: signInProviderName(account.provider) })}
 					</Button>
 				</li>
 			{/each}

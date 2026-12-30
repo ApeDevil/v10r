@@ -33,7 +33,7 @@ async function withDocument(options: Partial<MemoryStorageOptions> = {}) {
 	return { ...context, ref, revision };
 }
 
-const READING_OPERATIONS = ['read-history', 'check-document'] as const satisfies StorageOperation[];
+const READING_OPERATIONS = ['read-history', 'find-moved', 'check-document'] as const satisfies StorageOperation[];
 const isWriting = (
 	operation: StorageOperation,
 ): operation is Exclude<StorageOperation, (typeof READING_OPERATIONS)[number]> =>
@@ -116,6 +116,8 @@ describe('failed saves', () => {
 			'adopt-document': () => storage.adoptDocument(ref.project, { id: newDocumentId(), path: 'added.md' }),
 			'forget-missing-document': () => storage.forgetMissingDocument({ ...ref, document: gone }),
 			'add-asset': () => storage.addAsset(ref.project, { id: newAssetId(), path: 'b.png' }, new Uint8Array(1)),
+			'move-asset': () => storage.moveAsset(ref.project, asset, 'c.png'),
+			'adopt-asset': () => storage.adoptAsset(ref.project, { id: newAssetId(), path: 'added.md' }),
 			'delete-asset': () => storage.deleteAsset(ref.project, asset),
 			'keep-recovery': () =>
 				storage.keepRecovery(ref.project, {
@@ -167,7 +169,7 @@ describe('the portable layout', () => {
 		const source = await withDocument();
 		const target = opened();
 		for (const [path, text] of source.files.contents()) if (path.startsWith('projects/')) target.files.put(path, text);
-		expect(accepted(await target.storage.projects())).toEqual([
+		expect(accepted(await target.storage.projects())).toMatchObject([
 			{ state: 'ready', id: source.ref.project, name: 'Private plans' },
 		]);
 		expect(accepted(await target.storage.readDocument(source.ref)).content).toBe('first');
@@ -192,7 +194,7 @@ describe('the portable layout', () => {
 			if (path.startsWith('projects/')) files.put(path.replace('Private plans', 'Private plans copy'), text);
 		const id = ref.project;
 		const folders = ['Private plans', 'Private plans copy'];
-		expect(accepted(await storage.projects())).toEqual([
+		expect(accepted(await storage.projects())).toMatchObject([
 			{ state: 'duplicate-project', id, name: 'Private plans', folders },
 		]);
 		expect(refusalOf(await storage.saveDocument(ref, 'second', revision))).toBe('duplicate-project');
@@ -209,7 +211,7 @@ describe('the portable layout', () => {
 		expect(refusalOf(await separate('elsewhere'))).toBe('missing');
 		accepted(await separate('Private plans copy'));
 		expect(refusalOf(await separate('Private plans'))).toBe('conflict');
-		expect(accepted(await storage.projects())).toEqual([
+		expect(accepted(await storage.projects())).toMatchObject([
 			{ state: 'ready', id: ref.project, name: 'Private plans' },
 			{ state: 'ready', id: copy, name: 'Mine copy' },
 		]);
@@ -261,7 +263,7 @@ describe('the portable layout', () => {
 	])('shows a project file it cannot use and leaves it alone: %s', async (text, summary) => {
 		const { storage, files, ref } = await withDocument();
 		files.put('projects/Other/project.json', text);
-		expect(accepted(await storage.projects())).toEqual([
+		expect(accepted(await storage.projects())).toMatchObject([
 			{ state: 'ready', id: ref.project, name: 'Private plans' },
 			summary,
 		]);
@@ -303,6 +305,47 @@ describe('changes made by other programs', () => {
 		accepted(await storage.adoptDocument(ref.project, { id: ref.document, path: 'renamed.md' }));
 		expect(accepted(await storage.readDocument(ref)).content).toBe('second');
 		expect(accepted(await storage.earlierRevisions(ref))).toHaveLength(1);
+	});
+
+	it('finds where a renamed document and a moved picture went, reading only files of the same size', async () => {
+		const { storage, files, ref, revision } = await withDocument();
+		const picture = { id: newAssetId(), path: 'a.png' };
+		accepted(await storage.saveDocument(ref, 'second', revision));
+		accepted(await storage.addAsset(ref.project, picture, new Uint8Array([1, 2])));
+		expect(accepted(await storage.findMoved(ref.project))).toEqual([]);
+		files.remove(`${FOLDER}/plan.md`);
+		files.remove(`${FOLDER}/a.png`);
+		expect(accepted(await storage.findMoved(ref.project))).toEqual([]);
+		files.put(`${FOLDER}/renamed.md`, 'second');
+		files.put(`${FOLDER}/other.md`, 'another text');
+		files.put(`${FOLDER}/images/a.png`, new Uint8Array([1, 2]));
+		const moved = accepted(await storage.findMoved(ref.project));
+		expect(moved).toEqual([
+			{ id: picture.id, kind: 'asset', from: 'a.png', to: 'images/a.png', sameContent: true },
+			{ id: ref.document, kind: 'document', from: 'plan.md', to: 'renamed.md', sameContent: true },
+		]);
+		accepted(await storage.adoptAsset(ref.project, { id: picture.id, path: 'images/a.png' }));
+		expect([...accepted(await storage.readAsset(ref.project, picture.id))]).toEqual([1, 2]);
+	});
+
+	it('moves an asset under its identity, lists one that was found, and forgets one whose file is gone', async () => {
+		const { storage, files, ref } = await withDocument();
+		const picture = { id: newAssetId(), path: 'a.png' };
+		const added = accepted(await storage.addAsset(ref.project, picture, new Uint8Array([1])));
+		expect(refusalOf(await storage.moveAsset(ref.project, picture.id, 'plan.md'))).toBe('path-taken');
+		expect(refusalOf(await storage.moveAsset(ref.project, picture.id, '../a.png'))).toBe('invalid-path');
+		const moved = accepted(await storage.moveAsset(ref.project, picture.id, 'images/A.png'));
+		expect(moved).toEqual({ ...added, path: 'images/A.png' });
+		expect(accepted(await storage.moveAsset(ref.project, picture.id, 'images/a.png')).path).toBe('images/a.png');
+		expect([...files.contents().keys()].filter((path) => path.endsWith('.png'))).toEqual([`${FOLDER}/images/a.png`]);
+		files.put(`${FOLDER}/found.jpg`, new Uint8Array([2, 3]));
+		const adopt = (id: typeof picture.id) => storage.adoptAsset(ref.project, { id, path: 'found.jpg' });
+		expect(refusalOf(await adopt(picture.id))).toBe('identity-taken');
+		expect(accepted(await adopt(newAssetId())).bytes).toBe(2);
+		files.remove(`${FOLDER}/images/a.png`);
+		accepted(await storage.deleteAsset(ref.project, picture.id));
+		const { assets, missing, unlisted } = accepted(await storage.openProject(ref.project));
+		expect([assets.map(({ path }) => path), missing, unlisted]).toEqual([['found.jpg'], [], []]);
 	});
 
 	it('adopts a file whose name is spelled in another Unicode form or ending, under a name that works', async () => {
@@ -367,21 +410,32 @@ it('keeps one earlier revision for saves close together, and every one that was 
 		let expected = revision;
 		const save = async (text: string, afterMs: number, keepReplaced = false) => {
 			vi.advanceTimersByTime(afterMs);
-			expected = accepted(await storage.saveDocument(ref, text, expected, { keepReplaced }));
+			expected = accepted(await storage.saveDocument(ref, `first ${text}`, expected, { keepReplaced }));
 		};
 		await save('a', 1000);
-		await save('b', 1000);
-		await save('c', 1000);
-		await save('d', 1000, true);
-		await save('e', 1000);
-		await save('f', 61_000);
+		await save('ab', 1000);
+		await save('abc', 1000);
+		await save('abcd', 1000, true);
+		await save('abcde', 1000);
+		await save('abcdef', 61_000);
 		await save('g', 1000);
 		const kept = accepted(await storage.earlierRevisions(ref));
 		const texts = await Promise.all(kept.map(async (one) => accepted(await storage.readRevision(ref, one.revision))));
-		expect(texts).toEqual(['f', 'e', 'c', 'first']);
+		expect(texts).toEqual(['first abcdef', 'first abcde', 'first abc', 'first']);
 	} finally {
 		vi.useRealTimers();
 	}
+});
+
+it('keeps a text that disappears at once however soon that is, and never an empty one', async () => {
+	const { storage, ref, revision } = await withDocument({ historyApartMs: 60_000 });
+	const long = 'words '.repeat(50);
+	let expected = revision;
+	for (const text of ['', long, `${long}more`, '', 'x'])
+		expected = accepted(await storage.saveDocument(ref, text, expected, { keepReplaced: text === 'x' }));
+	const kept = accepted(await storage.earlierRevisions(ref));
+	const texts = await Promise.all(kept.map(async (one) => accepted(await storage.readRevision(ref, one.revision))));
+	expect(texts).toEqual([`${long}more`, 'first']);
 });
 
 it('clears deleted documents after a month', async () => {
@@ -393,7 +447,7 @@ it('clears deleted documents after a month', async () => {
 		const next = { ...ref, document: newDocumentId() };
 		const created = accepted(await storage.createDocument(ref.project, { id: next.document, path: 'b.md' }, ''));
 		accepted(await storage.deleteDocument(next, created));
-		expect(accepted(await storage.deletedDocuments(ref.project)).map(({ path }) => path)).toEqual(['b.md']);
+		expect(accepted(await storage.deletedFiles(ref.project)).map(({ path }) => path)).toEqual(['b.md']);
 		expect([...files.contents().keys()].filter((path) => path.includes(ref.document))).toEqual([]);
 	} finally {
 		vi.useRealTimers();

@@ -193,6 +193,6 @@ const sendTest: SubmitFunction = () => {
 		copy={offer.words}
 		hasPasskey={(offer.holdings.passkeys ?? 0) > 0}
 		providers={offer.providers}
-		returnTo={OVERVIEW}
+		askedFrom={OVERVIEW}
 	/>
 {/if}

@@ -10,6 +10,7 @@ import { formatDate, getLocale } from '#lib/i18n/index.ts';
 import * as m from '#lib/paraglide/messages.js';
 import type { EarlierRevision } from '#lib/workspace/storage.ts';
 import type { LocalDocument } from './local-document.svelte.ts';
+import { endingOf, nameOf } from './project-tree.ts';
 
 interface Props {
 	document: LocalDocument;
@@ -29,6 +30,8 @@ untrack(() => document)
 	.then((found) => {
 		versions = found;
 	});
+
+const isStructured = $derived(['.csv', '.json'].includes(endingOf(document.path) ?? ''));
 
 const written = ({ writtenAt }: EarlierRevision) =>
 	formatDate(new Date(writtenAt), getLocale(), { dateStyle: 'medium', timeStyle: 'medium' });
@@ -81,7 +84,15 @@ async function restore(text: string) {
 					{#if text === null}
 						<p role="alert">{m.workspace_local_versions_unreadable()}</p>
 					{:else}
-						<pre data-testid="earlier-text">{text}</pre>
+						{#if isStructured}
+							{#await import('./StructuredPreview.svelte') then { default: StructuredPreview }}
+								{#key text}<StructuredPreview name={nameOf(document.path)} {text} />{/key}
+							{:catch}
+								<pre data-testid="earlier-text">{text}</pre>
+							{/await}
+						{:else}
+							<pre data-testid="earlier-text">{text}</pre>
+						{/if}
 						<Button size="sm" disabled={restoring} onclick={() => restore(text)}>{m.workspace_local_restore()}</Button>
 					{/if}
 					{#if notRestored}<p role="alert">{m.workspace_local_versions_not_restored()}</p>{/if}

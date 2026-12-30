@@ -103,12 +103,7 @@ const waits = (page: Page) =>
 	page.evaluate(async () => Boolean((await navigator.serviceWorker.getRegistration())?.waiting));
 
 const cell = (page: Page, column: number, line: number) =>
-	desk(page)
-		.getByRole('grid')
-		.locator('tbody tr')
-		.nth(line)
-		.locator('td')
-		.nth(column + 1);
+	desk(page).getByRole('grid').locator('tbody tr').nth(line).getByRole('gridcell').nth(column);
 
 async function edit(page: Page, name: string, typed: string) {
 	await text(page, name).click();

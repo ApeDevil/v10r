@@ -346,6 +346,12 @@ const showcaseDetails: Record<ShowcaseHref, ShowcaseDetails> = {
 		ariaLabel: m.showcase_voice_input_aria,
 		docs: [{ href: '/docs/blueprint/design/voice-input', label: 'Voice input' }],
 	},
+	'/showcases/tribe': {
+		icon: 'i-lucide-messages-square',
+		description: m.showcase_tribe_description,
+		ariaLabel: m.showcase_tribe_aria,
+		docs: [{ href: '/docs/blueprint/tribe/adoption', label: 'Tribe' }],
+	},
 	'/showcases/cycle': {
 		icon: 'i-lucide-orbit',
 		description: m.showcase_cycle_description,

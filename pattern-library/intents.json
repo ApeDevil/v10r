@@ -2025,5 +2025,25 @@
 		"Discord says cannot send messages to this user",
 		"show what a genuine alert looks like so phishing stands out",
 		"invite people to protect their account without nagging them"
+	],
+	"tribe": [
+		"let my readers rate each recipe and argue about it",
+		"people should be able to report a nasty post and it disappears until I looked",
+		"every product page gets its own little community",
+		"the author wants to know why their words vanished and object",
+		"tell followers about new posts without flooding them",
+		"one bully with ten fresh accounts must not silence others",
+		"Disqus, Giscus, Discourse, star reviews, thumbs, flagging",
+		"same comment section for articles, songs and events"
+	],
+	"age-gate": [
+		"children must not see the adult part of my site",
+		"the liquor shop needs proof that a buyer is eighteen",
+		"an I am over 18 button is not enough for our lawyer",
+		"show parents from which age a story is suitable",
+		"restricted things still turn up in the link preview",
+		"let visitors say that something is not for kids",
+		"FSK, PEGI, NSFW, Yoti, Ausweis, Jugendschutz",
+		"hide mature titles in the site search"
 	]
 }

@@ -241,6 +241,20 @@
 			"phrases": ["comments section", "blog comments", "user comments"]
 		},
 		{
+			"record": "tribe",
+			"phrases": [
+				"star ratings",
+				"user reviews",
+				"report content",
+				"community around an article",
+				"follow a discussion"
+			]
+		},
+		{
+			"record": "age-gate",
+			"phrases": ["age restriction", "age check", "adult content", "over 18 only"]
+		},
+		{
 			"record": "markdown-editor",
 			"also": ["markdown-pipeline"],
 			"phrases": ["text editor", "rich text editor", "markdown editor"]

@@ -3,8 +3,9 @@ import type { IndexerAnswer, IndexerRequest } from './document-indexer.worker.ts
 import type { DocumentId } from './identity.ts';
 
 export interface DocumentIndexer {
-	/** False when the document was left out because the index is full. */
+	/** Takes the place of what was indexed of this document. False when it was left out because the index is full. */
 	add(document: DocumentId, text: string): Promise<boolean>;
+	remove(document: DocumentId): Promise<void>;
 	search(query: string): Promise<DocumentId[]>;
 	/** Ends work in progress at once and forgets everything indexed. */
 	close(): void;
@@ -23,6 +24,7 @@ export function createDirectIndexer(maxWords: number): DocumentIndexer {
 	};
 	return {
 		add: async (document, text) => held().add(document, text),
+		remove: async (document) => held().remove(document),
 		search: async (query) => held().search(query),
 		close: () => {
 			index = null;
@@ -65,6 +67,7 @@ export function createWorkerIndexer(maxWords: number, start = startWorker): Docu
 
 	return {
 		add: (document, text) => ask({ add: document, text }),
+		remove: async (document) => void (await ask({ remove: document })),
 		search: (query) => ask({ search: query }),
 		close,
 	};

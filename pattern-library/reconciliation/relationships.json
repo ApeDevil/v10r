@@ -2862,6 +2862,89 @@
 			"why": "The same choice between device and service for work on documents, where every run asks again. New record, issue 644, December 2026."
 		},
 		{
+			"from": "tribe",
+			"to": "route-guards",
+			"before": "none",
+			"after": {
+				"type": "builds_on"
+			},
+			"why": "Every act needs a signed-in person and every ruling an administrator. A target's own guards satisfy it. New record, issue 656, December 2026."
+		},
+		{
+			"from": "tribe",
+			"to": "rate-limiting",
+			"before": "none",
+			"after": {
+				"type": "builds_on"
+			},
+			"why": "Each act is limited per person. The target's own limiter satisfies it. New record, issue 656, December 2026."
+		},
+		{
+			"from": "tribe",
+			"to": "age-gate",
+			"before": "none",
+			"after": {
+				"type": "composes",
+				"level": "conditional",
+				"when": "a seed can carry an age level, by its author or by votes"
+			},
+			"why": "The tribe asks the gate before it reads or writes anything about such a seed. New record, issue 656, December 2026."
+		},
+		{
+			"from": "tribe",
+			"to": "comments",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "The smaller choice: flat moderated comments under one app's articles, without votes, reports or notices. New record, issue 656, December 2026."
+		},
+		{
+			"from": "tribe",
+			"to": "audit-log",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "A person's ruling on a report is written there in the same transaction. New record, issue 656, December 2026."
+		},
+		{
+			"from": "tribe",
+			"to": "gdpr-data-rights",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "Account erasure and the privacy report include what a person gave to tribes. New record, issue 656, December 2026."
+		},
+		{
+			"from": "age-gate",
+			"to": "tribe",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "The first consumer: members vote on the level, and the drawer asks the gate. New record, issue 656, December 2026."
+		},
+		{
+			"from": "age-gate",
+			"to": "comments",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "Comments under restricted content are content too: ask the gate before you list them. New record, issue 656, December 2026."
+		},
+		{
+			"from": "age-gate",
+			"to": "route-guards",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "The same place in the request, another question: who someone is, not how old. New record, issue 656, December 2026."
+		},
+		{
 			"from": "account-setup",
 			"to": "passwordless-auth",
 			"before": "none",

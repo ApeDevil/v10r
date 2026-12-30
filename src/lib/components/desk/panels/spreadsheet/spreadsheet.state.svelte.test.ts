@@ -343,9 +343,9 @@ describe('what a person is told', () => {
 	it('shows a number for editing in the person’s language and stores the one form', () => {
 		const sheet = createSpreadsheetState(50, 26, 'values', cellNotation('de-DE'));
 		type(sheet, 'A1', '1,50');
-		type(sheet, 'A2', '=SUM(A1;2,5)');
+		type(sheet, 'A2', '=SUMME(A1;2,5)');
 		expect(sheet.toJSON()).toEqual({ A1: { v: '1.50' }, A2: { v: 4, f: '=SUM(A1,2.5)' } });
-		expect(sheet.activeCellRaw).toBe('=SUM(A1;2,5)');
+		expect(sheet.activeCellRaw).toBe('=SUMME(A1;2,5)');
 	});
 
 	it('hands only the filled part of a whole column to the assistant', () => {

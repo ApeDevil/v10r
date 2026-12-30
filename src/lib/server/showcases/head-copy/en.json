@@ -313,6 +313,10 @@
 		"use": "People would rather speak than type, or typing is hard for them.",
 		"first": "Press Check this browser, then Dictate."
 	},
+	"/showcases/tribe": {
+		"use": "People should talk about, rate and look after single things in your app.",
+		"first": "Press Tribe below the story."
+	},
 	"/showcases/cycle/form": {
 		"title": "A form on its way",
 		"see": "What happens between pressing a button in a form and seeing the answer.",
