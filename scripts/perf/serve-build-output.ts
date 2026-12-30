@@ -240,7 +240,7 @@ if (process.argv[1]?.endsWith('serve-build-output.ts')) {
 	createServer(async (req, res) => {
 		const headers = new Headers();
 		for (const [name, value] of Object.entries(req.headers)) if (value) headers.set(name, [value].flat().join(', '));
-		headers.set('x-forwarded-for', '127.0.0.1');
+		headers.set('x-forwarded-for', req.socket.remoteAddress?.replace(/^::ffff:/, '') ?? '127.0.0.1');
 		headers.set('x-forwarded-proto', 'http');
 		const chunks: Buffer[] = [];
 		for await (const chunk of req) chunks.push(chunk as Buffer);
