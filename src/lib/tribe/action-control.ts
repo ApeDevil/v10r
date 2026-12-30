@@ -9,6 +9,7 @@ export const SEED_CONTROL_ORDER: readonly SeedControlAction[] = ['rating', 'age'
 
 export interface SeedControlProps {
 	seed: TribeSeed;
+	actions: readonly TribeAction[];
 	opening: TribeOpening;
 	refresh: () => Promise<void>;
 }

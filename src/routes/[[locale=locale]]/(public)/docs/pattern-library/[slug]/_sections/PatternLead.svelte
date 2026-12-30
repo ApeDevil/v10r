@@ -1,7 +1,9 @@
 <script lang="ts">
 import { CopyBlock } from '#lib/components/composites/index.ts';
 import { Button } from '#lib/components/primitives/index.ts';
+import { TribeEntry } from '#lib/components/tribe/index.ts';
 import { localizeHref } from '#lib/i18n/index.ts';
+import { PATTERN_SEED_ACTIONS, PATTERN_SEED_TYPE } from '#lib/tribe/pattern-seed.ts';
 import plates from '../../../../showcases/showcase-plates.svg?no-inline';
 
 interface Link {
@@ -10,6 +12,7 @@ interface Link {
 }
 
 interface Props {
+	id: string;
 	plate: string;
 	live: string | null;
 	buildable: boolean;
@@ -31,7 +34,7 @@ interface Props {
 	>;
 }
 
-let { plate, live, buildable, use, copy }: Props = $props();
+let { id, plate, live, buildable, use, copy }: Props = $props();
 </script>
 
 {#snippet links(label: string, entries: Link[])}
@@ -50,8 +53,9 @@ let { plate, live, buildable, use, copy }: Props = $props();
 <div class="lead">
 	<div class="opening">
 		<svg viewBox="0 0 200 88" aria-hidden="true"><use href="{plates}#{plate}" /></svg>
-		<div>
+		<div class="ways-in">
 			{#if live}<Button href={localizeHref(live)} variant="primary" icon="i-lucide-play">{copy.seeLive}</Button>{/if}
+			<TribeEntry seed={{ type: PATTERN_SEED_TYPE, id }} actions={PATTERN_SEED_ACTIONS} />
 		</div>
 	</div>
 
@@ -104,6 +108,13 @@ let { plate, live, buildable, use, copy }: Props = $props();
 		display: grid;
 		gap: var(--spacing-5);
 		align-items: center;
+	}
+
+	.ways-in {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--spacing-3);
 	}
 
 	@media (min-width: 640px) {

@@ -49,6 +49,7 @@ describe('controls of the tribe actions', () => {
 				props: {
 					controls: shown,
 					seed: { type: 'pattern', id: 'comments' },
+					actions: [],
 					opening: { summary: null, viewer: null, discussion: null },
 					refresh: async () => {},
 				},

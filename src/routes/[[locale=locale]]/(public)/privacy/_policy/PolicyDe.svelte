@@ -233,8 +233,9 @@ const recipients = [
 	<p>
 		Wenn Sie ein Konto anlegen, werden Ihre E-Mail-Adresse, ein Passwort-Hash (nie das Passwort
 		selbst), Ihre Sitzungen (mit IP-Adresse und Browserkennung) und ein Protokoll sicherheitsrelevanter Ereignisse (Anmeldung,
-		Abmeldung, Passwortänderung) gespeichert. Bei Anmeldung über GitHub oder Google erhalten wir von
-		dem Anbieter Ihre Kontokennung, Ihren Namen und Ihre E-Mail-Adresse. Verknüpfen Sie für
+		Abmeldung, Passwortänderung) gespeichert. Bei Anmeldung über GitHub oder Google oder beim Verknüpfen eines
+		solchen Kontos erhalten wir von dem Anbieter Ihre Kontokennung, Ihren Namen und Ihre E-Mail-Adresse. Erstellen
+		Sie Wiederherstellungscodes, speichern wir von jedem unbenutzten Code nur einen Schlüssel-Hash. Verknüpfen Sie für
 		Benachrichtigungen ein Discord- oder Telegram-Konto, speichern wir dessen Kennung. Anmeldecodes,
 		Sicherheitshinweise und, nur wenn Sie sie einschalten, Zusammenfassungen Ihrer Benachrichtigungen werden per E-Mail
 		über Resend versendet. Sicherheitshinweise, etwa zu einem neuen Passkey oder einem entfernten Kanal, gehen auch an
@@ -242,6 +243,13 @@ const recipients = [
 		sie oder das Konto löschen. Nur mit Einwilligung in die Analyse (Abschnitt 5) werden die
 		aufgerufenen Konto- und Desk-Seiten und die dort ausgeführten Befehle unter Ihrem Konto als
 		Nutzungsstatistik erfasst.
+	</p>
+	<p>
+		Wenn Sie in einem Tribe mitmachen, der Gemeinschaft auf einer Pattern-Seite, speichern wir, was Sie schreiben, Ihre
+		Sterne und Kritiken, wo Sie beigetreten sind und was Sie verfolgen, Ihre Meldungen und Ihre Widersprüche. Beiträge
+		und Kritiken sind unter Ihrem Namen öffentlich, außer sie wurden ausgeblendet oder entfernt. Wen Sie gemeldet
+		haben, erfahren nur die Administratoren. Sie können einen Beitrag löschen, eine Bewertung zurückziehen und
+		jederzeit austreten. Mit dem Konto wird all das gelöscht; eine Meldung bleibt ohne Ihren Namen und Ihre Notiz offen.
 	</p>
 	<p class="basis">
 		Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO (Bereitstellung des Kontos), für das

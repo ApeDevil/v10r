@@ -45,6 +45,15 @@ export const SIGN_IN_CEREMONY_RATE_LIMIT_MAX = 30;
 /** Sign-in ceremony rate limit: window duration */
 export const SIGN_IN_CEREMONY_RATE_LIMIT_WINDOW = '60 s';
 
+/** Recovery codes handed out together; a new set replaces the old one. */
+export const ACCOUNT_RECOVERY_CODE_COUNT = 10;
+
+/** Per-IP recovery-code entries. */
+export const ACCOUNT_RECOVERY_LIMIT = { max: 5, window: '60 s' } as const;
+
+/** Per-account changes to its ways in: new recovery codes, removed passkeys, unlinked providers. */
+export const WAY_IN_CHANGE_LIMIT = { max: 10, window: '600 s' } as const;
+
 /** Issuer label shown in authenticator apps for TOTP enrollment */
 export const TWO_FACTOR_ISSUER = 'Velociraptor';
 

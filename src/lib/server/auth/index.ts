@@ -4,7 +4,7 @@ import { oauthProvider } from '@better-auth/oauth-provider';
 import { passkey } from '@better-auth/passkey';
 import { type BetterAuthPlugin, betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
-import { APIError, createAuthMiddleware, getSessionFromCtx, isAPIError } from 'better-auth/api';
+import { APIError, createAuthMiddleware, getOAuthState, getSessionFromCtx, isAPIError } from 'better-auth/api';
 import { emailOTP, jwt, magicLink, twoFactor } from 'better-auth/plugins';
 import { eq } from 'drizzle-orm';
 import { describeFailure } from '#lib/server/errors/index.ts';
@@ -25,7 +25,8 @@ import {
 import { db } from '../db';
 import { user as userTable } from '../db/schema/auth/_better-auth';
 import { touchPasskeyLastUsed } from '../db/user/mutations';
-import { countPasskeys } from '../db/user/queries';
+import { findAccountRecoveryCode, spendAccountRecoveryCode } from './account-recovery-codes';
+import { accountRecoverySessions } from './account-recovery-session';
 import { authorizationAlreadyCovers } from './application-authorizations';
 import {
 	EMAIL_OTP_EXPIRES_IN,
@@ -57,7 +58,8 @@ import {
 import { magicLinkTemplate, otpTemplate, sendAuthEmail } from './send-auth-email';
 import { singleUseTotp } from './single-use-totp';
 import { resolveSiteUrl } from './site-url';
-import { isStepUpFresh, recordAuthentication } from './step-up';
+import { recordAccountRecovery, recordAuthentication } from './step-up';
+import { wayInChangeStanding } from './ways-in';
 
 function requireEnv(name: string, value: string | undefined): string {
 	if (!value) throw new Error(`Missing required environment variable: ${name}`);
@@ -91,30 +93,27 @@ export const passkeysEnabled = VERCEL_ENV !== 'preview';
 /**
  * Step-up enforcement + factor-change side effects.
  *
- * These global hooks are the single un-skippable chokepoint for passkey/TOTP
- * mutations — authClient calls hit the plugin endpoints directly, so form
+ * These global hooks are the single un-skippable chokepoint for the passkey,
+ * TOTP and linking endpoints — authClient calls hit the plugin endpoints directly, so form
  * actions can't carry the audit/notify/revoke duties.
  *
  * twoFactor's challenge flow never triggers for this app's passwordless
  * sign-in methods (by upstream design); TOTP here is exclusively a step-up
  * factor for sensitive actions, stamped on successful verification.
  */
-/**
- * Paths that need a freshly proven factor, not merely a valid session.
- *
- * Passkey registration belongs here because a passkey is a full SIGN-IN method
- * in this app, not just a second factor: minting one from a stolen session
- * cookie converts temporary session theft into durable account access that
- * survives signing out everywhere. (It is notified and audited — see
- * factor-changes.ts — so the victim is not blind, but detection is not the
- * same as prevention.)
- */
+/** Endpoints that add a way into the account, or change or reveal the factor that vouches for adding one. */
 const STEP_UP_REQUIRED_PATHS = new Set([
+	'/two-factor/enable',
 	'/two-factor/get-totp-uri',
 	'/two-factor/disable',
 	'/two-factor/generate-backup-codes',
+	'/passkey/generate-register-options',
 	'/passkey/verify-registration',
+	'/link-social',
 ]);
+
+/** Library endpoints that would remove the last way in; `ways-in.ts` removes under the account's lock instead. */
+const UNGUARDED_REMOVAL_PATHS = ['/unlink-account', '/passkey/delete-passkey'];
 
 const issuanceControls = siteOAuthIssuanceControls(OAUTH_ISSUANCE_CONTROLS, BETTER_AUTH_SECRET);
 
@@ -192,22 +191,16 @@ const oauthIssuanceControlsPlugin = {
 } satisfies BetterAuthPlugin;
 
 const beforeHook = createAuthMiddleware(async (ctx) => {
-	// Disabling TOTP / rotating backup codes must be proven by a live factor,
-	// not just a session (upstream gates these on a password we don't have).
-	if (STEP_UP_REQUIRED_PATHS.has(ctx.path)) {
-		const session = ctx.context.session ?? (await getSessionFromCtx(ctx));
-		const user = session?.user as { id: string; twoFactorEnabled?: boolean | null } | undefined;
-		if (!user || !session) return;
+	if (!STEP_UP_REQUIRED_PATHS.has(ctx.path)) return;
+	const session = ctx.context.session ?? (await getSessionFromCtx(ctx));
+	if (!session) return;
 
-		// Step-up can only be demanded of someone who HAS a factor to prove.
-		// Requiring it to enrol a first passkey would lock every factorless user
-		// out of ever gaining one; requiring it for the second onwards is what
-		// stops a stolen session cookie from quietly minting durable access.
-		const hasFactor = user.twoFactorEnabled === true || (await countPasskeys(user.id)) > 0;
-
-		if (hasFactor && !(await isStepUpFresh(session.session.id))) {
-			throw new APIError('FORBIDDEN', { message: 'step_up_required', code: 'STEP_UP_REQUIRED' });
-		}
+	const standing = await wayInChangeStanding(session.user.id, session.session.id);
+	if (standing === 'needs-second-factor') {
+		throw new APIError('FORBIDDEN', { message: 'step_up_required', code: 'STEP_UP_REQUIRED' });
+	}
+	if (standing === 'needs-fresh-sign-in') {
+		throw new APIError('FORBIDDEN', { message: 'fresh_sign_in_required', code: 'FRESH_SIGN_IN_REQUIRED' });
 	}
 });
 
@@ -233,9 +226,6 @@ const afterHook = createAuthMiddleware(async (ctx) => {
 	switch (ctx.path) {
 		case '/passkey/verify-registration':
 			await factorChange('passkey.added');
-			break;
-		case '/passkey/delete-passkey':
-			await factorChange('passkey.removed', true);
 			break;
 		case '/passkey/update-passkey':
 			await factorChange('passkey.renamed');
@@ -311,7 +301,11 @@ export const auth = betterAuth({
 	 */
 	account: {
 		encryptOAuthTokens: true,
+		accountLinking: { disableImplicitLinking: true, allowDifferentEmails: true },
 	},
+
+	disabledPaths: UNGUARDED_REMOVAL_PATHS,
+	onAPIError: { errorURL: `${baseURL}/auth/recovery` },
 
 	/**
 	 * `banned` / `banReason` exist in Postgres but, without the admin plugin, are
@@ -326,6 +320,26 @@ export const auth = betterAuth({
 	},
 
 	databaseHooks: {
+		account: {
+			create: {
+				after: async (linked, ctx) => {
+					const link = ctx?.path === '/link-social' || (await getOAuthState().catch(() => null))?.link;
+					if (!link) return;
+					const [owner] = await db
+						.select({ email: userTable.email })
+						.from(userTable)
+						.where(eq(userTable.id, linked.userId));
+					if (!owner) return;
+					await onFactorChanged({
+						userId: linked.userId,
+						userEmail: owner.email,
+						action: 'provider.linked',
+						detail: { provider: linked.providerId },
+						ip: ctx?.headers?.get('x-client-ip') ?? null,
+					});
+				},
+			},
+		},
 		session: {
 			create: {
 				/**
@@ -505,6 +519,21 @@ export const auth = betterAuth({
 			},
 		}),
 		deviceSignInSessions({ find: findRedeemableDeviceSignIn, redeem: redeemDeviceSignIn }),
+		accountRecoverySessions({
+			find: findAccountRecoveryCode,
+			spend: spendAccountRecoveryCode,
+			secure: async ({ user, session, ip }) => {
+				await onFactorChanged({
+					userId: user.id,
+					userEmail: user.email,
+					action: 'recovery_code.used',
+					ip,
+					revokeSiblings: true,
+					currentSessionToken: session.token,
+				});
+				await recordAccountRecovery(session.id);
+			},
+		}),
 		cimd({
 			fetchClientMetadataResource,
 			metadataProfile: 'mcp-2026-07-28',

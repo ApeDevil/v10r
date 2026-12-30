@@ -121,17 +121,10 @@ describe('signing in with a provider', () => {
 });
 
 describe('an address that already has an account', () => {
-	it('is not taken over by a provider that did not verify it', async () => {
+	it.each([true, false])('is not entered by a provider sign-in (address verified there: %s)', async (verified) => {
 		await db.insert(user).values(makeUser({ id: `user-${github.id}`, email: github.email, emailVerified: true }));
-		github.emailVerified = false;
+		github.emailVerified = verified;
 		expect(signsIn(await signInWithGitHub())).toBe(false);
 		expect(await accountsOf(github.email)).toEqual([]);
-	});
-
-	it('is linked when both sides verified it', async () => {
-		await db.insert(user).values(makeUser({ id: `user-${github.id}`, email: github.email, emailVerified: true }));
-		expect(signsIn(await signInWithGitHub())).toBe(true);
-		const [linked] = await accountsOf(github.email);
-		expect(linked.account).toMatchObject({ userId: `user-${github.id}`, providerId: 'github' });
 	});
 });

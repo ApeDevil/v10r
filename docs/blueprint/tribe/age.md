@@ -54,7 +54,7 @@ or by votes, must be rendered per request, or its seed type leaves `age` switche
 | Points a raise needs | 40: ten established accounts, or forty new ones |
 
 A vote for 18+ also counts for every lower level, so the level becomes the highest one that reaches
-40 points. One person has one vote and can change or withdraw it. The numbers live in `raise-rule.ts`.
+40 points. One person has one vote and can change or withdraw it. The numbers live in `src/lib/tribe/raise-rule.ts`.
 
 A raise stays when votes are withdrawn or changed. Only an admin undoes it
 (`POST /api/admin/tribe/age`), with an explanation that is kept as an `age_undo` decision and in the

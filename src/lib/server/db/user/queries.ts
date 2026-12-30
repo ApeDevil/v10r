@@ -1,5 +1,5 @@
 import { getAuthenticatorName } from '@better-auth/passkey';
-import { desc, eq, sql } from 'drizzle-orm';
+import { asc, desc, eq, sql } from 'drizzle-orm';
 import { db } from '#lib/server/db/index.ts';
 import { account, session as sessionTable, user } from '#lib/server/db/schema/auth/_better-auth.ts';
 import { passkey } from '#lib/server/db/schema/auth/passkey.ts';
@@ -35,6 +35,15 @@ export async function getUserOAuthSummary(userId: string) {
 		})
 		.from(account)
 		.where(eq(account.userId, userId));
+}
+
+/** The provider accounts that can sign this user in, oldest first. */
+export async function listLinkedProviders(userId: string) {
+	return db
+		.select({ id: account.id, provider: account.providerId, linkedAt: account.createdAt })
+		.from(account)
+		.where(eq(account.userId, userId))
+		.orderBy(asc(account.createdAt), asc(account.id));
 }
 
 /**

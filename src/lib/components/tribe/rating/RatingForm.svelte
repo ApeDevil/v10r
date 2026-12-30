@@ -1,10 +1,10 @@
 <script lang="ts">
-import { apiFetch } from '#lib/api.ts';
 import { FormField } from '#lib/components/composites/form-field/index.ts';
 import { Button, RadioGroup, Textarea } from '#lib/components/primitives/index.ts';
 import * as m from '#lib/paraglide/messages.js';
 import { CRITIQUE_MAX_LENGTH, MAX_STARS, MIN_STARS, type PublicCritique } from '#lib/tribe/rating.ts';
 import type { TribeSeed } from '#lib/tribe/seed.ts';
+import { usedTribeFetch } from '../tribe-fetch.ts';
 
 interface Props {
 	seed: TribeSeed;
@@ -15,10 +15,11 @@ interface Props {
 }
 
 let { seed, stars, own, onchanged, oncancel }: Props = $props();
+const tribeFetch = usedTribeFetch();
 
 const choices = Array.from({ length: MAX_STARS - MIN_STARS + 1 }, (_, index) => {
 	const count = MIN_STARS + index;
-	return { value: String(count), label: m.tribe_rating_stars({ count }), icon: 'i-lucide-star' };
+	return { value: String(count), label: m.tribe_rating_stars({ stars: count, max: MAX_STARS }), icon: 'i-lucide-star' };
 });
 
 // svelte-ignore state_referenced_locally
@@ -33,7 +34,7 @@ const isTooLong = $derived(words.trim().length > CRITIQUE_MAX_LENGTH);
 
 async function failureText(response: Response): Promise<string> {
 	const answer = (await response.json().catch(() => null)) as { error?: { code?: string } } | null;
-	if (response.status === 429) return m.tribe_rating_too_many();
+	if (response.status === 429) return m.tribe_rate_limited();
 	if (response.status === 401) return m.tribe_rating_signed_out();
 	if (answer?.error?.code === 'critique_moderated') return m.tribe_rating_words_locked();
 	return m.tribe_rating_failed();
@@ -44,7 +45,7 @@ async function send(outcome: 'saved' | 'withdrawn', init: RequestInit) {
 	isSending = true;
 	failure = '';
 	try {
-		const response = await apiFetch('/api/tribe/rating', {
+		const response = await tribeFetch('/api/tribe/rating', {
 			...init,
 			headers: { 'Content-Type': 'application/json' },
 		});
@@ -102,7 +103,7 @@ function withdraw() {
 			</Button>
 		{/if}
 		<Button type="button" size="sm" variant="ghost" icon="i-lucide-x" disabled={isSending} onclick={oncancel}>
-			{m.tribe_rating_cancel()}
+			{m.tribe_cancel()}
 		</Button>
 	</div>
 </form>

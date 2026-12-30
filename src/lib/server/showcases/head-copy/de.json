@@ -313,6 +313,10 @@
 		"use": "Menschen möchten lieber sprechen als tippen, oder das Tippen fällt ihnen schwer.",
 		"first": "Drücken Sie auf „Diesen Browser prüfen“, dann auf „Diktieren“."
 	},
+	"/showcases/tribe": {
+		"use": "Menschen sollen über einzelne Dinge in Ihrer App sprechen, sie bewerten und darauf achtgeben.",
+		"first": "Drücken Sie unter der Geschichte auf Tribe."
+	},
 	"/showcases/cycle/form": {
 		"title": "Ein Formular unterwegs",
 		"see": "Was zwischen dem Knopfdruck in einem Formular und der Antwort geschieht.",
