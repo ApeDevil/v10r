@@ -19,6 +19,7 @@ SIDE = {"R": 1, "L": -1}
 # hinge and lower rim of the glasses in the resting head; where the tossed slab is when the pointer meets it
 CORNER = (-0.60, 0.67, 7.60), (-0.56, 0.57, 7.15)
 SLAB_AT = (-2.30, 0.0, 5.62)
+STRIKE_WAY = (-0.75, 0.65, -0.05)
 LATE = {"Body": 0.03, "Neck": 0.07, "Head": 0.10, "HandLead.R": 0.05, "HandLead.L": 0.05, "ElbowLead.R": 0.05, "ElbowLead.L": 0.05, "Pointer": 0.05}
 SLABS, FIRST_SLAB, SLAB_EVERY = 5, 0.6, 0.7
 CARRY_LOOP = 2 / 0.55
@@ -115,7 +116,7 @@ class Acting:
             if foot and (mb - ma).length > 0.05:
                 half = min(1, max(0, 2 * u - (0 if n.endswith("L") else 1))) if (keys[i][1].get("Foot.L", still)[0] - keys[i - 1][1].get("Foot.L", still)[0]).length > 0.05 and (keys[i][1].get("Foot.R", still)[0] - keys[i - 1][1].get("Foot.R", still)[0]).length > 0.05 else u
                 e = ease(half)
-                move = ma.lerp(mb, e) + self.up(n) * min(0.26, 0.10 + 0.25 * (mb - ma).length) * math.sin(math.pi * half)
+                move = ma.lerp(mb, e) + self.up(n) * min(0.20, 0.08 + 0.25 * (mb - ma).length) * math.sin(math.pi * half)
                 k = e
             turn = qa.slerp(qb, k) if 0 <= k <= 1 else beyond(qa, qb, k)
             c = min(1, max(0, k))
@@ -270,7 +271,7 @@ def made(rig):
     played("inspect_out", [(0, s["inspect"], ""), (0.42, out_of_pouch, ""), (0.8, s["holding"], ""), (1.0, s["holding"], "")], "hand")
 
     tossing = of("holding", {"HandLead.R": {**poses.WINDING_UP["HandLead.R"], "place": raised(poses.WINDING_UP, "R", -0.65)}, "HandLead.L": poses.wand((-1.30, -1.35, 5.30), (-0.20, 0.10, 0.95), poses.HOLDING_PALM), "Body": dict(turn=(1, 0, 1))})
-    hit = r(a.struck(poses.STRIKING, SLAB_AT, (-0.55, 0.82, 0.10), 0.5))
+    hit = r(a.struck(poses.STRIKING, SLAB_AT, STRIKE_WAY, 0.5))
     after_hit = of("flick", {"Head": dict(turn=(4, -4, 22), gape=6), "HandLead.L": {**poses.FLICKING["HandLead.L"], **wand((-1.12, -2.16, 5.40), (-0.42, -0.88, -0.10), poses.PALM_OVER)}})
     played("flick", [(0, s["holding"], ""), (0.15, tossing, ""), (0.33, s["windup"], "burst"), (0.38, s["windup"], ""), (0.51, hit, "gather"), (0.72, after_hit, "burst"), (1.1, s["flick"], ""), (1.4, s["flick"], "")], "hand", strike=0.56)
     played("flick_back", [(0, s["flick"], ""), (0.45, out_of_pouch, ""), (0.85, s["holding"], ""), (1.0, s["holding"], "")], "hand")

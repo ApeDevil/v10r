@@ -72,8 +72,11 @@ def neighbours():
 
 
 def unhidden(n):
-    g = solid[n].vertex_groups.get("sleeved")
-    return np.array([not g or not v.groups for v in solid[n].data.vertices])
+    """Which points of an arm bone belong inside the sleeve and are not masked there: the wrist looks out of the cuff."""
+    bone = rig.pose.bones[solid[n].parent_bone]
+    along = (placed(n, shape[n][0]) - np.array(bone.head)) @ np.array((bone.tail - bone.head).normalized()) / bone.length
+    masked = np.array([bool(v.groups) for v in solid[n].data.vertices]) if "sleeved" in solid[n].vertex_groups else False
+    return ~masked & (along < (0.8 if bone.name.startswith("Forearm") else 9))
 
 
 def cloth_tree(name):

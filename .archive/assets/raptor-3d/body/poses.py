@@ -178,7 +178,7 @@ WINDING_UP = {
     "Neck": dict(turn=(-2, 10, 0)),
     "Head": dict(turn=(2, 4, 26), gape=0),
     "HandLead.R": dict(ik=1, place=((-1.10, 1.25, 5.10), (-0.85, 0.10, 0.25), (-0.05, -0.10, 1.0)), **PALM_UP),
-    "HandLead.L": wand((-1.35, -0.62, 5.30), (0.0, 0.80, 0.60), PALM_OVER),
+    "HandLead.L": wand((-1.45, -0.95, 5.40), (-0.60, 0.50, 0.62), PALM_OVER),
     "ElbowLead.R": dict(move=(0.6, 0.8, 0.2)),
     "ElbowLead.L": dict(move=(0.2, -1.0, -0.6)),
     "Pointer": {**HELD, "extend": 0.3},
