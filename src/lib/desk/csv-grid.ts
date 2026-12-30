@@ -150,6 +150,8 @@ function csvGrid(rows: readonly CsvRow[], layout: CsvLayout, columnWidths: Colum
 					);
 				case 'width':
 					return csvGrid(rows, layout, withWidth(columnWidths, change.col, change.width));
+				default:
+					return this;
 			}
 		},
 		toText: () =>

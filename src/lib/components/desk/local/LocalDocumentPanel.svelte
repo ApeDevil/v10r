@@ -1,7 +1,7 @@
 <script lang="ts">
 import type { Component } from 'svelte';
 import type { MenuBarMenu } from '#lib/components/composites/menu-bar/types.ts';
-import { Button } from '#lib/components/primitives/index.ts';
+import { Button, IconButton } from '#lib/components/primitives/index.ts';
 import { byteText } from '#lib/i18n/byte-text.ts';
 import { getLocale } from '#lib/i18n/index.ts';
 import * as m from '#lib/paraglide/messages.js';
@@ -11,7 +11,7 @@ import { DOCUMENT_EDITORS, type DocumentEditorProps } from './document-editors.t
 import { shownName } from './document-kind.ts';
 import { movedText, refusalText, unreadableText } from './local-messages.ts';
 import { localWorkspaceSession } from './local-workspace-session.svelte.ts';
-import { endingOf, nameOf } from './project-tree.ts';
+import { baseNameOf, endingOf, folderOf, nameOf } from './project-tree.ts';
 import TextSource from './TextSource.svelte';
 
 interface Props {
@@ -40,6 +40,8 @@ let opensLarge = $state(false);
 let panel = $state<HTMLElement>();
 let TextDifference = $state.raw<typeof import('./TextDifference.svelte').default | null>(null);
 let StructuredDifference = $state.raw<typeof import('./StructuredDifference.svelte').default | null>(null);
+/** What became of a copy for another program, where there is something to say about it. */
+let copyNote = $state<string | null>(null);
 let EarlierVersions = $state.raw<typeof import('./EarlierVersions.svelte').default | null>(null);
 
 const name = $derived(document ? shownName(document.path, session.kinds.get(documentId)) : '');
@@ -74,6 +76,85 @@ const statusText = $derived.by(() => {
 	}
 });
 
+const isSheet = $derived(session.kinds.get(documentId) === 'sheet');
+
+/** Another program gets what is on the screen, stored or not. */
+async function copyOut(make: (path: string, content: string) => Promise<string | null>) {
+	const content = document?.text?.content;
+	if (!document || content === undefined) return;
+	copyNote = await make(document.path, content).catch(() => m.workspace_local_copy_failed());
+}
+
+const saveWorkbook = () =>
+	copyOut(async (path, content) => {
+		const { downloadWorkbook } = await import('./copies-elsewhere.ts');
+		const outcome = downloadWorkbook(path, content, baseNameOf(path));
+		if (outcome === 'failed') return m.workspace_local_copy_failed();
+		return outcome === 'without-chart' ? m.workspace_local_xlsx_chart() : null;
+	});
+
+const makeSpreadsheet = () =>
+	copyOut(async (path, content) => {
+		const { spreadsheetText } = await import('./copies-elsewhere.ts');
+		const text = spreadsheetText(path, content);
+		if (text === null) return m.workspace_local_copy_failed();
+		const created = await session.createDocument(folderOf(path), baseNameOf(path), text, '.json');
+		if (created) onopen(created);
+		return null;
+	});
+
+const copyPage = (way: 'downloadPage' | 'printPage') =>
+	copyOut(async (path, content) => {
+		if (!document) return null;
+		const drawn = document;
+		const pages = await import('./page-copy.ts');
+		await pages[way]({
+			title: baseNameOf(path),
+			content,
+			language: getLocale(),
+			pictureAt: (target) => session.linkedPicture(drawn, target),
+			readPicture: (picture) => session.readPicture(picture),
+		});
+		return null;
+	});
+
+const copyItems = $derived.by((): MenuBarMenu['items'] => {
+	if (!isSheet && ending !== '.csv' && ending !== '.md') return [];
+	const workbook = {
+		label: m.workspace_local_save_xlsx(),
+		command: 'Save a Copy as .xlsx',
+		icon: 'i-lucide-download',
+		onSelect: () => void saveWorkbook(),
+	};
+	if (isSheet) return [{ type: 'separator' }, workbook];
+	if (ending === '.csv')
+		return [
+			{ type: 'separator' },
+			workbook,
+			{
+				label: m.workspace_local_table_to_sheet(),
+				command: 'Make a Spreadsheet from This Table',
+				icon: 'i-lucide-table',
+				onSelect: () => void makeSpreadsheet(),
+			},
+		];
+	return [
+		{ type: 'separator' },
+		{
+			label: m.workspace_local_save_page(),
+			command: 'Save a Copy as a Web Page',
+			icon: 'i-lucide-download',
+			onSelect: () => void copyPage('downloadPage'),
+		},
+		{
+			label: m.workspace_local_print(),
+			command: 'Print or Save as PDF',
+			icon: 'i-lucide-printer',
+			onSelect: () => void copyPage('printPage'),
+		},
+	];
+});
+
 const menus = $derived<MenuBarMenu[]>([
 	{
 		label: m.desk_menu_file(),
@@ -92,6 +173,7 @@ const menus = $derived<MenuBarMenu[]>([
 				icon: 'i-lucide-history',
 				onSelect: () => (session.versionsOf = documentId),
 			},
+			...copyItems,
 		],
 	},
 ]);
@@ -250,6 +332,12 @@ $effect(() => panelMenus.register(panelId, { menuBar: menus }));
 				</div>
 			</div>
 		{/if}
+		{#if copyNote}
+			<div class="copy-note" role="status">
+				<p>{copyNote}</p>
+				<IconButton size="sm" icon="i-lucide-x" label={m.workspace_local_close_message()} title={m.workspace_local_close_message()} onclick={() => (copyNote = null)} />
+			</div>
+		{/if}
 		<div class="editor">
 			{#if isLarge}
 				<div class="notice">
@@ -323,6 +411,17 @@ $effect(() => panelMenus.register(panelId, { menuBar: menus }));
 		border-bottom: 1px solid var(--color-warning);
 	}
 
+	.copy-note {
+		display: flex;
+		flex: none;
+		align-items: center;
+		justify-content: space-between;
+		padding: var(--spacing-1) var(--spacing-3);
+		font-size: var(--text-fluid-sm);
+		border-bottom: 1px solid var(--color-border);
+	}
+
+	.copy-note p,
 	.notice p {
 		margin: 0;
 	}

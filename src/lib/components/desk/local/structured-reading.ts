@@ -1,6 +1,6 @@
 import { readCsvGrid } from '#lib/desk/csv-grid.ts';
 import type { GridDocument } from '#lib/desk/grid-document.ts';
-import { readSheetGrid, SHEET_FILE_FORMAT, SHEET_FILE_KIND } from '#lib/desk/sheet-file.ts';
+import { type NamedSheet, readSheets, SHEET_FILE_FORMAT, SHEET_FILE_KIND } from '#lib/desk/sheet-file.ts';
 import {
 	ATTRIBUTE_RECORD_FORMAT,
 	type AttributeRecord,
@@ -14,7 +14,8 @@ import { endingOf } from './project-tree.ts';
 
 export type TextReason = 'too-large' | 'broken' | 'no-fit' | 'newer-format';
 
-export type GridReading = { as: 'grid'; grid: GridDocument };
+/** `sheets` for a file that can hold several, the first of them being `grid`. */
+export type GridReading = { as: 'grid'; grid: GridDocument; sheets?: readonly NamedSheet[] };
 export type RecordReading = { as: 'record'; record: AttributeRecord };
 
 /** A document as the editor that fits it sees it, or why it is edited as text. */
@@ -45,8 +46,8 @@ function readJsonDocument(content: string): StructuredReading {
 	if (typeof value.format === 'number' && value.format > newest) return asText('newer-format');
 	if (!exact) return asText('no-fit');
 	if (isSheet) {
-		const grid = readSheetGrid(value);
-		return grid ? { as: 'grid', grid } : asText('no-fit');
+		const sheets = readSheets(value);
+		return sheets ? { as: 'grid', grid: sheets[0].grid, sheets } : asText('no-fit');
 	}
 	const read = parseAttributeRecord(value, { kinds: engine.kinds, limits: engine.limits });
 	return read.ok ? { as: 'record', record: read.record } : asText('no-fit');

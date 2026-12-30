@@ -3,6 +3,7 @@ import { flushSync, tick } from 'svelte';
 import { MediaQuery } from 'svelte/reactivity';
 import ContextMenu from '#lib/components/composites/context-menu/ContextMenu.svelte';
 import { isDay } from '#lib/desk/cell-literal.ts';
+import { readLook } from '#lib/desk/cell-look.ts';
 import { type CellValue, cellLabel } from '#lib/desk/formula.ts';
 import * as m from '#lib/paraglide/messages.js';
 import { allowedWidth, cellCommands, USUAL_COLUMN_WIDTH } from './sheet-commands.ts';
@@ -77,8 +78,8 @@ function startResizing(col: number, event: PointerEvent & { currentTarget: HTMLE
 /** The cell under a pointer event: its row and column headers come first in the table. */
 function cellAt(target: EventTarget | null) {
 	const cell = target instanceof Element ? target.closest<HTMLTableCellElement>('td[role="gridcell"]') : null;
-	const row = cell?.closest('tr')?.rowIndex;
-	return cell && row ? { col: cell.cellIndex - 1, row: row - 1 } : null;
+	const row = cell?.closest('tr')?.dataset.row;
+	return cell && row ? { col: cell.cellIndex - 1, row: Number(row) } : null;
 }
 
 const isTypingIn = (target: EventTarget | null) => target instanceof HTMLTextAreaElement;
@@ -238,15 +239,19 @@ function handleGridKeydown(event: KeyboardEvent) {
 	}
 }
 
-const shownIn = (cell: SpreadsheetCell) =>
-	cell.error ?? (sheet.reading === 'text' ? cell.raw : sheet.notation.show(cell.raw, cell.value));
+const shownIn = (cell: SpreadsheetCell, look: string) =>
+	cell.error ?? (sheet.reading === 'text' ? cell.raw : sheet.notation.show(cell.raw, cell.value, look));
+
+const shownRows = $derived(
+	Array.from({ length: sheet.rows }, (_, row) => row).filter((row) => !sheet.hiddenRows.has(row)),
+);
 
 /** What a screen reader says when the keyboard reaches a cell. */
 const spokenCell = $derived.by(() => {
 	const { col, row } = keyboardCell;
 	const cell = sheet.cells.get(`${col},${row}`);
 	const label = cellLabel(col, row);
-	return cell && !sheet.editing ? `${label} ${shownIn(cell)}` : label;
+	return cell && !sheet.editing ? `${label} ${shownIn(cell, sheet.lookAt(col, row))}` : label;
 });
 </script>
 
@@ -295,8 +300,8 @@ const spokenCell = $derived.by(() => {
 						</tr>
 					</thead>
 					<tbody>
-						{#each { length: sheet.rows } as _, r}
-							<tr>
+						{#each shownRows as r (r)}
+							<tr data-row={r} class:sheet-fixed-row={r === 0 && sheet.fixesFirstRow}>
 								<th
 									scope="row"
 									class="sheet-row-header"
@@ -307,6 +312,7 @@ const spokenCell = $derived.by(() => {
 									{@const isActive = sheet.isActiveCell(c, r)}
 									{@const inRange = sheet.isInSelection(c, r)}
 									{@const cell = sheet.cells.get(`${c},${r}`)}
+									{@const look = sheet.lookAt(c, r)}
 									{@const takesKeyboard = keyboardCell.col === c && keyboardCell.row === r}
 									<td
 										role="gridcell"
@@ -317,6 +323,7 @@ const spokenCell = $derived.by(() => {
 										class:sheet-in-range={inRange && !isActive}
 										class:sheet-num={cell && isAmount(cell.value)}
 										class:sheet-unbroken={cell && isAmount(cell.value) && !widthOf(c)}
+										class:sheet-bold={look !== '' && readLook(look).bold}
 										class:sheet-error={!!cell?.error}
 										class:sheet-incomplete={!!cell?.uncounted}
 										style:width={widthOf(c)}
@@ -326,7 +333,7 @@ const spokenCell = $derived.by(() => {
 										onclick={(e) => handleCellClick(c, r, e)}
 										ondblclick={(e) => handleCellDblClick(c, r, e)}
 									>
-										{#if cell && !(isActive && sheet.editing)}{shownIn(cell)}{/if}
+										{#if cell && !(isActive && sheet.editing)}{shownIn(cell, look)}{/if}
 										{#if takesKeyboard && awaitsText}
 											<textarea
 												bind:this={typingField}
@@ -450,6 +457,17 @@ const spokenCell = $derived.by(() => {
 		text-align: right;
 		font-family: monospace;
 		font-variant-numeric: tabular-nums;
+	}
+
+	.sheet-bold {
+		font-weight: 700;
+	}
+
+	.sheet-grid .sheet-fixed-row > * {
+		position: sticky;
+		top: 25px;
+		z-index: 1;
+		background: var(--surface-1);
 	}
 
 	.sheet-unbroken {

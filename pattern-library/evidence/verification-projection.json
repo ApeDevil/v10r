@@ -5,66 +5,84 @@
 	"summary": {
 		"maturity": {
 			"planned": 5,
-			"implemented": 6,
-			"demonstrated": 186,
+			"implemented": 13,
+			"demonstrated": 179,
 			"proven": 6
 		},
 		"health": {
 			"not-run": 5,
-			"stale": 16,
+			"stale": 37,
 			"unscoped": 9,
 			"unverified-showcase": 185
 		},
 		"invariants": {
-			"verified": 149,
-			"partial": 349,
-			"unverified": 64,
+			"verified": 146,
+			"partial": 340,
+			"unverified": 76,
 			"failing": 0
 		}
 	},
 	"records": {
 		"multi-client-core": {
-			"maturity": "demonstrated",
-			"reason": "shown working; 3 of 4 invariants not verified",
+			"maturity": "implemented",
+			"reason": "code exists; no applicable evidence with a stated scope",
 			"invariants": [
 				{
 					"invariant": "multi-client-core#domains-framework-free",
 					"inherited": false,
-					"status": "partial",
-					"by": [
-						"multi-client-core/architecture-gate-framework-free"
-					],
-					"gap": "Static import scan (static and dynamic specifiers) of src/lib/server: no @sveltejs/kit (any entry point) or $app/ import outside the adapter shapes (server/http/**, *.hook.ts, *.adapter.ts), with an empty ratchet and planted violations. $app/env variable reads are ratcheted separately (26 recorded) and the dev/building flags are allowed, so the literal 'nothing from $app/' is not asserted; a re-export through a non-domain module is not followed."
+					"status": "unverified",
+					"by": []
 				},
 				{
 					"invariant": "multi-client-core#tools-return-errors",
 					"inherited": false,
-					"status": "partial",
-					"by": [
-						"multi-client-core/multi-client-tool-adapter"
-					],
-					"gap": "Every manifest tool that calls a domain is run with that domain rejecting: all return { error } without the driver text. Tools that reach no domain are not run."
+					"status": "unverified",
+					"by": []
 				},
 				{
 					"invariant": "multi-client-core#manifest-fail-closed",
 					"inherited": false,
-					"status": "partial",
-					"by": [
-						"multi-client-core/profile-manifest-equivalence"
-					],
-					"gap": "Each profile, fully granted, mounts exactly the TOOL_MANIFEST tools of its surface (infrastructure tools set aside), so a tool absent from the manifest is not mounted; that AI tools get a narrower permission set than the human UI is not asserted."
+					"status": "unverified",
+					"by": []
 				},
 				{
 					"invariant": "multi-client-core#userid-by-closure",
 					"inherited": false,
-					"status": "verified",
-					"by": [
-						"multi-client-core/multi-client-tool-adapter",
-						"multi-client-core/signed-out-turn"
-					]
+					"status": "unverified",
+					"by": []
 				}
 			],
 			"health": [
+				{
+					"evidence": "multi-client-core/handle-chain-order",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
+				{
+					"evidence": "multi-client-core/csrf-transport-gate",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
+				{
+					"evidence": "multi-client-core/architecture-gate-framework-free",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
+				{
+					"evidence": "multi-client-core/profile-manifest-equivalence",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
+				{
+					"evidence": "multi-client-core/multi-client-tool-adapter",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
+				{
+					"evidence": "multi-client-core/signed-out-turn",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
 				{
 					"evidence": "multi-client-core/showcase-showcases-cycle-form",
 					"state": "unverified-showcase",
@@ -85,57 +103,45 @@
 				{
 					"evidence": "multi-client-core/handle-chain-order",
 					"kind": "unit-test",
-					"decision": "supports-claims",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [
-						"node"
-					],
+					"observed": [],
 					"unobserved": []
 				},
 				{
 					"evidence": "multi-client-core/csrf-transport-gate",
 					"kind": "unit-test",
-					"decision": "supports-claims",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [
-						"node"
-					],
+					"observed": [],
 					"unobserved": []
 				},
 				{
 					"evidence": "multi-client-core/architecture-gate-framework-free",
 					"kind": "unit-test",
-					"decision": "partially-verifies",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
 					"verifies": [],
-					"partial": [
-						"multi-client-core#domains-framework-free"
-					],
-					"observed": [
-						"node"
-					],
+					"partial": [],
+					"observed": [],
 					"unobserved": []
 				},
 				{
 					"evidence": "multi-client-core/profile-manifest-equivalence",
 					"kind": "unit-test",
-					"decision": "partially-verifies",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
 					"verifies": [],
-					"partial": [
-						"multi-client-core#manifest-fail-closed"
-					],
-					"observed": [
-						"node"
-					],
+					"partial": [],
+					"observed": [],
 					"unobserved": []
 				},
 				{
@@ -174,34 +180,23 @@
 				{
 					"evidence": "multi-client-core/multi-client-tool-adapter",
 					"kind": "unit-test",
-					"decision": "verifies",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
-					"verifies": [
-						"multi-client-core#userid-by-closure"
-					],
-					"partial": [
-						"multi-client-core#tools-return-errors"
-					],
-					"observed": [
-						"node"
-					],
+					"verifies": [],
+					"partial": [],
+					"observed": [],
 					"unobserved": []
 				},
 				{
 					"evidence": "multi-client-core/signed-out-turn",
 					"kind": "db-test",
-					"decision": "verifies",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
-					"verifies": [
-						"multi-client-core#userid-by-closure"
-					],
+					"verifies": [],
 					"partial": [],
-					"observed": [
-						"node",
-						"pglite"
-					],
+					"observed": [],
 					"unobserved": []
 				}
 			]
@@ -502,7 +497,13 @@
 			"maturity": "demonstrated",
 			"reason": "shown working by applicable evidence; it declares no invariant, so it cannot be proven",
 			"invariants": [],
-			"health": [],
+			"health": [
+				{
+					"evidence": "testing-infrastructure/naming-gate",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				}
+			],
 			"evidence": [
 				{
 					"evidence": "testing-infrastructure/architecture-gate",
@@ -520,14 +521,12 @@
 				{
 					"evidence": "testing-infrastructure/naming-gate",
 					"kind": "unit-test",
-					"decision": "supports-claims",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [
-						"node"
-					],
+					"observed": [],
 					"unobserved": []
 				},
 				{
@@ -2267,10 +2266,15 @@
 			]
 		},
 		"navigation-structure": {
-			"maturity": "demonstrated",
-			"reason": "shown working by applicable evidence; it declares no invariant, so it cannot be proven",
+			"maturity": "implemented",
+			"reason": "code exists; no applicable evidence with a stated scope",
 			"invariants": [],
 			"health": [
+				{
+					"evidence": "navigation-structure/nav-registry-complete",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
 				{
 					"evidence": "navigation-structure/showcase-showcases-shell-sidebar",
 					"state": "unverified-showcase",
@@ -2292,14 +2296,12 @@
 				{
 					"evidence": "navigation-structure/nav-registry-complete",
 					"kind": "unit-test",
-					"decision": "supports-claims",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [
-						"node"
-					],
+					"observed": [],
 					"unobserved": []
 				}
 			]
@@ -2769,10 +2771,20 @@
 			]
 		},
 		"command-palette": {
-			"maturity": "demonstrated",
-			"reason": "shown working by applicable evidence; it declares no invariant, so it cannot be proven",
+			"maturity": "implemented",
+			"reason": "code exists; no applicable evidence with a stated scope",
 			"invariants": [],
 			"health": [
+				{
+					"evidence": "command-palette/search-engine",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
+				{
+					"evidence": "command-palette/docs-lane",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
 				{
 					"evidence": "command-palette/showcase-search",
 					"state": "unverified-showcase",
@@ -2810,27 +2822,23 @@
 				{
 					"evidence": "command-palette/search-engine",
 					"kind": "unit-test",
-					"decision": "supports-claims",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [
-						"node"
-					],
+					"observed": [],
 					"unobserved": []
 				},
 				{
 					"evidence": "command-palette/docs-lane",
 					"kind": "unit-test",
-					"decision": "supports-claims",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [
-						"node"
-					],
+					"observed": [],
 					"unobserved": []
 				}
 			]
@@ -5028,24 +5036,20 @@
 			]
 		},
 		"translated-messages": {
-			"maturity": "demonstrated",
-			"reason": "shown working; 1 of 3 invariants not verified",
+			"maturity": "implemented",
+			"reason": "code exists; no applicable evidence with a stated scope",
 			"invariants": [
 				{
 					"invariant": "translated-messages#every-plural-form",
 					"inherited": false,
-					"status": "verified",
-					"by": [
-						"translated-messages/plural-forms"
-					]
+					"status": "unverified",
+					"by": []
 				},
 				{
 					"invariant": "translated-messages#no-foreign-syntax",
 					"inherited": false,
-					"status": "verified",
-					"by": [
-						"translated-messages/plural-forms"
-					]
+					"status": "unverified",
+					"by": []
 				},
 				{
 					"invariant": "translated-messages#locale-is-passed",
@@ -5055,6 +5059,11 @@
 				}
 			],
 			"health": [
+				{
+					"evidence": "translated-messages/plural-forms",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
 				{
 					"evidence": "translated-messages/showcase-showcases-i18n",
 					"state": "unverified-showcase",
@@ -5076,26 +5085,26 @@
 				{
 					"evidence": "translated-messages/plural-forms",
 					"kind": "unit-test",
-					"decision": "verifies",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
-					"verifies": [
-						"translated-messages#every-plural-form",
-						"translated-messages#no-foreign-syntax"
-					],
+					"verifies": [],
 					"partial": [],
-					"observed": [
-						"node"
-					],
+					"observed": [],
 					"unobserved": []
 				}
 			]
 		},
 		"locale-formatting": {
-			"maturity": "demonstrated",
-			"reason": "shown working by applicable evidence; it declares no invariant, so it cannot be proven",
+			"maturity": "implemented",
+			"reason": "code exists; no applicable evidence with a stated scope",
 			"invariants": [],
 			"health": [
+				{
+					"evidence": "locale-formatting/intl-formatting",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
 				{
 					"evidence": "locale-formatting/showcase-showcases-i18n",
 					"state": "unverified-showcase",
@@ -5117,14 +5126,12 @@
 				{
 					"evidence": "locale-formatting/intl-formatting",
 					"kind": "unit-test",
-					"decision": "supports-claims",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [
-						"node"
-					],
+					"observed": [],
 					"unobserved": []
 				}
 			]
@@ -5360,67 +5367,87 @@
 			]
 		},
 		"agent-experience": {
-			"maturity": "demonstrated",
-			"reason": "shown working; 6 of 6 invariants not verified",
+			"maturity": "implemented",
+			"reason": "code exists; no applicable evidence with a stated scope",
 			"invariants": [
 				{
 					"invariant": "agent-experience#surfaces-derived",
 					"inherited": false,
-					"status": "partial",
-					"by": [
-						"agent-experience/llms-txt"
-					],
-					"gap": "Covers llms.txt only, built from the docs manifest; the .md bodies, tool cards, README Pattern Index and /docs/pattern-library pages are not checked here, and \"not hand-maintained\" is not asserted."
+					"status": "unverified",
+					"by": []
 				},
 				{
 					"invariant": "agent-experience#errors-carry-recovery",
 					"inherited": false,
-					"status": "partial",
-					"by": [
-						"agent-experience/next-actions",
-						"agent-experience/error-diagnostics"
-					],
-					"gap": "Static regex scan of mcp/tools.ts fail( calls for an actions array only; the diag code is not asserted, the hosted errorResult and the query-layer QueryOutcome type requirement are not exercised, and \"a compile error\" is not demonstrated.; sampled hosted-registry errors carry a diag code and a bounded Next actions block naming only tools of that surface; that a new branch without them fails to compile is not demonstrated"
+					"status": "unverified",
+					"by": []
 				},
 				{
 					"invariant": "agent-experience#negotiation-303-vary",
 					"inherited": false,
-					"status": "partial",
-					"by": [
-						"agent-experience/docs-negotiation"
-					],
-					"gap": "the hook answers a clean URL with 303, Vary: Accept and no-store only on an explicit markdown preference; that each cacheable artifact lives at exactly one URL is not asserted"
+					"status": "unverified",
+					"by": []
 				},
 				{
 					"invariant": "agent-experience#text-only-bounded-echo",
 					"inherited": false,
-					"status": "partial",
-					"by": [
-						"agent-experience/text-only-tools"
-					],
-					"gap": "five stdio tool answers carry no structuredContent; the bound on quoted input and the hosted explorer App, which adds structuredContent on purpose, are not covered"
+					"status": "unverified",
+					"by": []
 				},
 				{
 					"invariant": "agent-experience#instruction-files-clean",
 					"inherited": false,
-					"status": "partial",
-					"by": [
-						"agent-experience/agent-instructions"
-					],
-					"gap": "Path checks cover only backticked tokens matching the listed prefixes, root files or bare dir/ tokens; un-backticked paths are not scanned, and the allowance-staleness test is vacuous today because ABSENT_ON_PURPOSE is empty."
+					"status": "unverified",
+					"by": []
 				},
 				{
 					"invariant": "agent-experience#fragments-resolve",
 					"inherited": false,
-					"status": "partial",
-					"by": [
-						"agent-experience/heading-anchors",
-						"agent-experience/registry-fragments"
-					],
-					"gap": "Pins headingAnchors output for one fixture; no listed test resolves the registry's #fragments against rendered pages.; every cited #fragment resolves to a heading in its file through the excerpt reader; the page renderer's own slugger is not the one exercised"
+					"status": "unverified",
+					"by": []
 				}
 			],
 			"health": [
+				{
+					"evidence": "agent-experience/llms-txt",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
+				{
+					"evidence": "agent-experience/next-actions",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
+				{
+					"evidence": "agent-experience/agent-instructions",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
+				{
+					"evidence": "agent-experience/heading-anchors",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
+				{
+					"evidence": "agent-experience/docs-negotiation",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
+				{
+					"evidence": "agent-experience/error-diagnostics",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
+				{
+					"evidence": "agent-experience/registry-fragments",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
+				{
+					"evidence": "agent-experience/text-only-tools",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
 				{
 					"evidence": "agent-experience/showcase-showcases-ax",
 					"state": "unverified-showcase",
@@ -5431,61 +5458,45 @@
 				{
 					"evidence": "agent-experience/llms-txt",
 					"kind": "unit-test",
-					"decision": "partially-verifies",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
 					"verifies": [],
-					"partial": [
-						"agent-experience#surfaces-derived"
-					],
-					"observed": [
-						"node"
-					],
+					"partial": [],
+					"observed": [],
 					"unobserved": []
 				},
 				{
 					"evidence": "agent-experience/next-actions",
 					"kind": "unit-test",
-					"decision": "partially-verifies",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
 					"verifies": [],
-					"partial": [
-						"agent-experience#errors-carry-recovery"
-					],
-					"observed": [
-						"node"
-					],
+					"partial": [],
+					"observed": [],
 					"unobserved": []
 				},
 				{
 					"evidence": "agent-experience/agent-instructions",
 					"kind": "unit-test",
-					"decision": "partially-verifies",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
 					"verifies": [],
-					"partial": [
-						"agent-experience#instruction-files-clean"
-					],
-					"observed": [
-						"node"
-					],
+					"partial": [],
+					"observed": [],
 					"unobserved": []
 				},
 				{
 					"evidence": "agent-experience/heading-anchors",
 					"kind": "unit-test",
-					"decision": "partially-verifies",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
 					"verifies": [],
-					"partial": [
-						"agent-experience#fragments-resolve"
-					],
-					"observed": [
-						"node"
-					],
+					"partial": [],
+					"observed": [],
 					"unobserved": []
 				},
 				{
@@ -5502,61 +5513,45 @@
 				{
 					"evidence": "agent-experience/docs-negotiation",
 					"kind": "unit-test",
-					"decision": "partially-verifies",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
 					"verifies": [],
-					"partial": [
-						"agent-experience#negotiation-303-vary"
-					],
-					"observed": [
-						"node"
-					],
+					"partial": [],
+					"observed": [],
 					"unobserved": []
 				},
 				{
 					"evidence": "agent-experience/error-diagnostics",
 					"kind": "unit-test",
-					"decision": "partially-verifies",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
 					"verifies": [],
-					"partial": [
-						"agent-experience#errors-carry-recovery"
-					],
-					"observed": [
-						"node"
-					],
+					"partial": [],
+					"observed": [],
 					"unobserved": []
 				},
 				{
 					"evidence": "agent-experience/registry-fragments",
 					"kind": "unit-test",
-					"decision": "partially-verifies",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
 					"verifies": [],
-					"partial": [
-						"agent-experience#fragments-resolve"
-					],
-					"observed": [
-						"node"
-					],
+					"partial": [],
+					"observed": [],
 					"unobserved": []
 				},
 				{
 					"evidence": "agent-experience/text-only-tools",
 					"kind": "unit-test",
-					"decision": "partially-verifies",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
 					"verifies": [],
-					"partial": [
-						"agent-experience#text-only-bounded-echo"
-					],
-					"observed": [
-						"bun"
-					],
+					"partial": [],
+					"observed": [],
 					"unobserved": []
 				}
 			]
@@ -13182,10 +13177,15 @@
 			]
 		},
 		"prerendered-docs-site": {
-			"maturity": "demonstrated",
-			"reason": "shown working by applicable evidence; it declares no invariant, so it cannot be proven",
+			"maturity": "implemented",
+			"reason": "code exists; no applicable evidence with a stated scope",
 			"invariants": [],
 			"health": [
+				{
+					"evidence": "prerendered-docs-site/published-docs",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
 				{
 					"evidence": "prerendered-docs-site/showcase-docs",
 					"state": "unverified-showcase",
@@ -13207,14 +13207,12 @@
 				{
 					"evidence": "prerendered-docs-site/published-docs",
 					"kind": "unit-test",
-					"decision": "supports-claims",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [
-						"node"
-					],
+					"observed": [],
 					"unobserved": []
 				}
 			]

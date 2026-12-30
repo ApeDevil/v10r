@@ -148,3 +148,9 @@ export function planFolderMove(tree: ProjectTree, from: string, to: string): Rea
 		),
 	};
 }
+
+/** The ending in the letters of the path. */
+export const writtenEnding = (path: string) => path.slice(path.length - (endingOf(path) ?? '').length);
+
+/** The name of a file without its ending. */
+export const baseNameOf = (path: string) => nameOf(path).slice(0, nameOf(path).length - writtenEnding(path).length);

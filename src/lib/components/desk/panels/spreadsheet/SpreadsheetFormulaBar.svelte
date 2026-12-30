@@ -3,7 +3,7 @@ import { tick } from 'svelte';
 import { DropdownMenu } from '#lib/components/composites/dropdown-menu/index.ts';
 import { Button, IconButton } from '#lib/components/primitives/index.ts';
 import * as m from '#lib/paraglide/messages.js';
-import { lineCommands } from './sheet-commands.ts';
+import { lineCommands, lookCommands } from './sheet-commands.ts';
 import { FUNCTION_HELP } from './sheet-functions.ts';
 import type { SpreadsheetState } from './spreadsheet.state.svelte';
 
@@ -81,6 +81,11 @@ function handleFormulaInput(event: Event) {
 		{/snippet}
 	</DropdownMenu>
 	{#if sheet.reading === 'values'}
+		<DropdownMenu items={lookCommands(sheet)} align="start">
+			{#snippet trigger({ props })}
+				<IconButton {...props} size="sm" icon="i-lucide-type" label={m.workspace_sheet_format()} title={m.workspace_sheet_format()} />
+			{/snippet}
+		</DropdownMenu>
 		<DropdownMenu items={functions} align="start">
 			{#snippet trigger({ props })}
 				<Button {...props} size="sm" variant="ghost" class="px-2" aria-label={`fx ${m.workspace_sheet_functions()}`} title={m.workspace_sheet_functions()}>
