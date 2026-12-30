@@ -76,5 +76,6 @@ Thirteen trunk vertebrae, exact lengths of single bones, joint ranges, colour an
 
 - `check.py` counts a joint as clean below 0.035 units of overlap, on a figure 8 units tall. Bones that are grown together at rest are listed and only their change counts.
 - It samples every sixth frame of the two scenes, not every pose the controls allow. Extreme poses can push bones through the cloth.
+- With the hood on, the jaw is clear up to 40 degrees in the relaxed stance. At 48 it touches the hood unless `Head` looks up by about 8.
 - The hands open the pouch only in `Relaxed`.
 - The walk is on the spot. To travel, move `Root` forwards by 2.07 units per cycle of 32 frames.
