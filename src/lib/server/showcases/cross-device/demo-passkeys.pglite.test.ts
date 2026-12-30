@@ -1,6 +1,9 @@
-import { createHash, generateKeyPairSync, type KeyObject, randomBytes, sign } from 'node:crypto';
-import { isoCBOR } from '@simplewebauthn/server/helpers';
 import { describe, expect, it, vi } from 'vitest';
+import {
+	assertionResponse,
+	newSoftwareAuthenticator,
+	registrationResponse,
+} from '#lib/server/auth/software-authenticator.fixtures.ts';
 
 /**
  * Passkey registration and sign-in for demo accounts, driven by a software authenticator that
@@ -21,104 +24,6 @@ const { MAX_PASSKEYS_PER_ACCOUNT } = await import('./config.ts');
 const SITE = new URL('https://www.v10r.dev');
 const RP = passkeys.demoRelyingParty(SITE);
 
-const b64url = (bytes: Uint8Array | Buffer) => Buffer.from(bytes).toString('base64url');
-const sha256 = (data: Uint8Array | string) => createHash('sha256').update(data).digest();
-
-interface SoftwareAuthenticator {
-	credentialId: Buffer;
-	privateKey: KeyObject;
-	cose: Uint8Array;
-	signCount: number;
-	userHandle: string | null;
-}
-
-function newAuthenticator(): SoftwareAuthenticator {
-	const { privateKey, publicKey } = generateKeyPairSync('ec', { namedCurve: 'P-256' });
-	const jwk = publicKey.export({ format: 'jwk' });
-	const cose = isoCBOR.encode(
-		new Map<number, number | Uint8Array>([
-			[1, 2],
-			[3, -7],
-			[-1, 1],
-			[-2, Buffer.from(jwk.x as string, 'base64url')],
-			[-3, Buffer.from(jwk.y as string, 'base64url')],
-		]),
-	);
-	return { credentialId: randomBytes(16), privateKey, cose, signCount: 0, userHandle: null };
-}
-
-function clientData(type: string, challenge: string, origin: string): Buffer {
-	return Buffer.from(JSON.stringify({ type, challenge, origin, crossOrigin: false }));
-}
-
-function register(
-	authenticator: SoftwareAuthenticator,
-	options: { challenge: string; user: { id: string } },
-	rpId: string,
-	origin = SITE.origin,
-	userVerified = true,
-) {
-	authenticator.userHandle = options.user.id;
-	const idLength = Buffer.alloc(2);
-	idLength.writeUInt16BE(authenticator.credentialId.length);
-	const authData = Buffer.concat([
-		sha256(rpId),
-		Buffer.from([userVerified ? 0x45 : 0x41]),
-		Buffer.alloc(4),
-		Buffer.alloc(16),
-		idLength,
-		authenticator.credentialId,
-		Buffer.from(authenticator.cose),
-	]);
-	const attestationObject = isoCBOR.encode(
-		new Map<string, unknown>([
-			['fmt', 'none'],
-			['attStmt', new Map()],
-			['authData', new Uint8Array(authData)],
-		]) as never,
-	);
-	return {
-		id: b64url(authenticator.credentialId),
-		rawId: b64url(authenticator.credentialId),
-		type: 'public-key' as const,
-		response: {
-			clientDataJSON: b64url(clientData('webauthn.create', options.challenge, origin)),
-			attestationObject: b64url(attestationObject),
-			transports: ['hybrid' as const, 'internal' as const],
-		},
-		clientExtensionResults: {},
-		authenticatorAttachment: 'cross-platform' as const,
-	};
-}
-
-function assert(
-	authenticator: SoftwareAuthenticator,
-	challenge: string,
-	rpId: string,
-	origin = SITE.origin,
-	userVerified = true,
-) {
-	authenticator.signCount += 1;
-	const counter = Buffer.alloc(4);
-	counter.writeUInt32BE(authenticator.signCount);
-	const authData = Buffer.concat([sha256(rpId), Buffer.from([userVerified ? 0x05 : 0x01]), counter]);
-	const clientDataJSON = clientData('webauthn.get', challenge, origin);
-	const signature = sign('sha256', Buffer.concat([authData, sha256(clientDataJSON)]), authenticator.privateKey);
-	return {
-		id: b64url(authenticator.credentialId),
-		rawId: b64url(authenticator.credentialId),
-		type: 'public-key' as const,
-		response: {
-			clientDataJSON: b64url(clientDataJSON),
-			authenticatorData: b64url(authData),
-			signature: b64url(signature),
-			userHandle: authenticator.userHandle ?? undefined,
-		},
-		clientExtensionResults: {},
-		authenticatorAttachment: 'cross-platform' as const,
-	};
-}
-
 async function accountWithPasskey() {
 	const started = await sessions.startDemoAccount('Chrome on Windows');
 	if (!started.ok) throw new Error('demo account refused');
@@ -126,11 +31,11 @@ async function accountWithPasskey() {
 	if (!session) throw new Error('session did not resolve');
 	const ceremony = await passkeys.beginPasskeyRegistration(session, 'phone', RP);
 	if (!ceremony.ok) throw new Error('registration refused');
-	const authenticator = newAuthenticator();
+	const authenticator = newSoftwareAuthenticator();
 	const finished = await passkeys.finishPasskeyRegistration(
 		session,
 		ceremony.challengeId,
-		register(authenticator, ceremony.options, RP.id),
+		registrationResponse(authenticator, ceremony.options, RP.id, SITE.origin),
 		RP,
 	);
 	expect(finished).toEqual({ ok: true });
@@ -163,7 +68,7 @@ describe('demo passkeys', () => {
 		const ceremony = await passkeys.beginPasskeySignIn('phone', RP);
 		const result = await passkeys.finishPasskeySignIn(
 			ceremony.challengeId,
-			assert(authenticator, ceremony.options.challenge, RP.id),
+			assertionResponse(authenticator, ceremony.options.challenge, RP.id, SITE.origin),
 			RP,
 			'Chrome on Windows',
 		);
@@ -179,7 +84,7 @@ describe('demo passkeys', () => {
 	it('uses a challenge once', async () => {
 		const { authenticator } = await accountWithPasskey();
 		const ceremony = await passkeys.beginPasskeySignIn(null, RP);
-		const response = assert(authenticator, ceremony.options.challenge, RP.id);
+		const response = assertionResponse(authenticator, ceremony.options.challenge, RP.id, SITE.origin);
 		expect((await passkeys.finishPasskeySignIn(ceremony.challengeId, response, RP, 'x')).ok).toBe(true);
 		expect(await passkeys.finishPasskeySignIn(ceremony.challengeId, response, RP, 'x')).toEqual({
 			ok: false,
@@ -193,7 +98,7 @@ describe('demo passkeys', () => {
 		expect(
 			await passkeys.finishPasskeySignIn(
 				wrongRp.challengeId,
-				assert(authenticator, wrongRp.options.challenge, 'www.v10r.dev'),
+				assertionResponse(authenticator, wrongRp.options.challenge, 'www.v10r.dev', SITE.origin),
 				RP,
 				'x',
 			),
@@ -202,7 +107,7 @@ describe('demo passkeys', () => {
 		expect(
 			await passkeys.finishPasskeySignIn(
 				wrongOrigin.challengeId,
-				assert(authenticator, wrongOrigin.options.challenge, RP.id, 'https://v10r-dev.example'),
+				assertionResponse(authenticator, wrongOrigin.options.challenge, RP.id, 'https://v10r-dev.example'),
 				RP,
 				'x',
 			),
@@ -211,11 +116,11 @@ describe('demo passkeys', () => {
 
 	it('refuses a passkey that is not a demo passkey', async () => {
 		const ceremony = await passkeys.beginPasskeySignIn(null, RP);
-		const stranger = newAuthenticator();
+		const stranger = newSoftwareAuthenticator();
 		expect(
 			await passkeys.finishPasskeySignIn(
 				ceremony.challengeId,
-				assert(stranger, ceremony.options.challenge, RP.id),
+				assertionResponse(stranger, ceremony.options.challenge, RP.id, SITE.origin),
 				RP,
 				'x',
 			),
@@ -233,7 +138,7 @@ describe('demo passkeys', () => {
 		const replay = await passkeys.finishPasskeyRegistration(
 			otherSession,
 			ceremony.challengeId,
-			register(newAuthenticator(), ceremony.options, RP.id),
+			registrationResponse(newSoftwareAuthenticator(), ceremony.options, RP.id, SITE.origin),
 			RP,
 		);
 		expect(replay).toEqual({ ok: false, reason: 'unavailable' });
@@ -255,7 +160,7 @@ describe('user verification', () => {
 		if (!session) throw new Error('setup failed');
 		const ceremony = await passkeys.beginPasskeyRegistration(session, 'phone', RP);
 		if (!ceremony.ok) throw new Error('setup failed');
-		const unverified = register(newAuthenticator(), ceremony.options, RP.id, SITE.origin, false);
+		const unverified = registrationResponse(newSoftwareAuthenticator(), ceremony.options, RP.id, SITE.origin, false);
 		expect(await passkeys.finishPasskeyRegistration(session, ceremony.challengeId, unverified, RP)).toEqual({
 			ok: false,
 			reason: 'not-verified',
@@ -267,7 +172,7 @@ describe('user verification', () => {
 		const { session, authenticator } = await accountWithPasskey();
 		const before = (await sessions.describeDemoAccount(session)).sessions.length;
 		const ceremony = await passkeys.beginPasskeySignIn('phone', RP);
-		const unverified = assert(authenticator, ceremony.options.challenge, RP.id, SITE.origin, false);
+		const unverified = assertionResponse(authenticator, ceremony.options.challenge, RP.id, SITE.origin, false);
 		expect(await passkeys.finishPasskeySignIn(ceremony.challengeId, unverified, RP, 'Chrome on Windows')).toEqual({
 			ok: false,
 			reason: 'not-verified',
@@ -295,7 +200,7 @@ describe('passkey capacity', () => {
 				passkeys.finishPasskeyRegistration(
 					session,
 					ceremony.challengeId,
-					register(newAuthenticator(), ceremony.options, RP.id),
+					registrationResponse(newSoftwareAuthenticator(), ceremony.options, RP.id, SITE.origin),
 					RP,
 				),
 			),

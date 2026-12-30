@@ -25,13 +25,21 @@ export type FactorChangeAction =
 	| 'passkey.renamed'
 	| '2fa.enabled'
 	| '2fa.disabled'
-	| '2fa.backup_codes_regenerated';
+	| '2fa.backup_codes_regenerated'
+	| 'recovery_codes.created'
+	| 'recovery_code.used'
+	| 'provider.linked'
+	| 'provider.unlinked';
 
 const NOTICE_KEYS: Partial<Record<FactorChangeAction, NotificationMessageKey>> = {
 	'passkey.added': 'notif_security_passkey_added',
 	'passkey.removed': 'notif_security_passkey_removed',
 	'2fa.enabled': 'notif_security_2fa_enabled',
 	'2fa.disabled': 'notif_security_2fa_disabled',
+	'recovery_codes.created': 'notif_security_recovery_codes_created',
+	'recovery_code.used': 'notif_security_recovery_code_used',
+	'provider.linked': 'notif_security_provider_linked',
+	'provider.unlinked': 'notif_security_provider_unlinked',
 };
 
 interface FactorChangeParams {

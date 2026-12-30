@@ -10,6 +10,7 @@ them from silently regressing.
 | [key-ring.md](key-ring.md) | Credentials at rest under a key ring · envelopes that name their key · rotation without losing a secret · the re-seal sweep |
 | [gate-tests.md](gate-tests.md) | The static-scan-as-gate pattern · each gate and what it prevents · honest limits · how to add one |
 | [cross-device-sign-in.md](cross-device-sign-in.md) | Phone passkey (hybrid) and desktop-approved QR session transfer · RFC 10027 threat assessment · evidence · two-device test procedure · adoption prerequisites |
+| [account-recovery.md](account-recovery.md) | Recovery codes, linked providers, which proof a change of the ways in needs · what a stolen session, code or inbox can do |
 
 ## The one-paragraph version
 

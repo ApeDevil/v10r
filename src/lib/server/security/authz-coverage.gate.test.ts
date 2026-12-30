@@ -216,6 +216,9 @@ const PUBLIC_SURFACES: Record<string, string> = {
 	'[[locale=locale]]/pair/[code]/+page.server.ts':
 		'Phone-side claim of a single-use admin pairing code — the phone has no session by definition, so the code itself is the credential (8^6 keyspace, 10-min TTL, 5-attempt cap, atomic claim). The POST action is IP-rate-limited before any DB round-trip; the load is read-only format validation.',
 
+	'[[locale=locale]]/auth/recovery/+page.server.ts':
+		'Sign-in with a recovery code: the person has no session by definition, and the 100-bit single-use code is the credential. IP-rate-limited before any DB round-trip; wrong, used, unknown and banned get one answer. The load names only the account of the session it is asked with.',
+
 	'[[locale=locale]]/(public)/feedback/+page.server.ts':
 		'Anonymous feedback submission — requiring a session would defeat the purpose. Rate-limited per /64, and it writes only to the feedback table. It reads locals.user solely to prefill the contact email for signed-in visitors, which is not a check.',
 

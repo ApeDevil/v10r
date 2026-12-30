@@ -1,17 +1,25 @@
 <script lang="ts">
+import { untrack } from 'svelte';
 import { authClient } from '#lib/auth-client.ts';
-import { Card, ConfirmDialog, DiagGrid, StepUpDialog } from '#lib/components/composites/index.ts';
+import { Alert, Card, ConfirmDialog, DiagGrid, StepUpDialog } from '#lib/components/composites/index.ts';
 import { Stack } from '#lib/components/layout/index.ts';
 import { Badge, Button, Input, Spinner } from '#lib/components/primitives/index.ts';
+import { fillSignInCopy } from '#lib/device-sign-in/device-sign-in-client.ts';
 import { formatDate } from '#lib/i18n/index.ts';
 import * as m from '#lib/paraglide/messages.js';
 import { getToast } from '#lib/state/toast.svelte.ts';
-import type { ActionResult } from '$app/forms';
+import type { ActionResult, SubmitFunction } from '$app/forms';
 import { enhance } from '$app/forms';
 import { refreshAll } from '$app/navigation';
 import { page } from '$app/state';
+import FreshSignInDialog from './_components/FreshSignInDialog.svelte';
+import LinkedProvidersCard from './_components/LinkedProvidersCard.svelte';
+import RecoveryCodesCard from './_components/RecoveryCodesCard.svelte';
+import { PROVIDERS, providerName } from './providers.ts';
 
-let { data } = $props();
+let { data, form } = $props();
+
+const copy = $derived(data.copy);
 
 const toast = getToast();
 
@@ -20,9 +28,10 @@ let newPasskeyName = $state('');
 let renamingId = $state<string | null>(null);
 let renameValue = $state('');
 let savingRename = $state(false);
-let deleteTarget = $state<{ id: string; label: string } | null>(null);
-let confirmDeleteOpen = $state(false);
-let deletingPasskey = $state(false);
+type WayIn = { action: 'removePasskey' | 'unlinkProvider'; id: string; label: string };
+let leaving = $state<WayIn | null>(null);
+let confirmRemovalOpen = $state(false);
+let removalForm = $state<HTMLFormElement | null>(null);
 
 function passkeyLabel(p: (typeof data.passkeys)[number]): string {
 	return p.name || p.authenticatorLabel || m.account_security_passkey_unnamed();
@@ -40,7 +49,8 @@ async function addPasskey() {
 	try {
 		const result = await authClient.passkey.addPasskey({ name: newPasskeyName.trim() || undefined });
 		if (result?.error) {
-			if (!isCeremonyCancel(result.error.message)) {
+			const refused = settleRefusalCode((result.error as { code?: string }).code, () => void addPasskey());
+			if (!refused && !isCeremonyCancel(result.error.message)) {
 				toast.error(result.error.message ?? m.account_security_passkey_add_failed());
 			}
 		} else {
@@ -76,26 +86,30 @@ async function saveRename() {
 	savingRename = false;
 }
 
-function requestDelete(p: (typeof data.passkeys)[number]) {
-	deleteTarget = { id: p.id, label: passkeyLabel(p) };
-	confirmDeleteOpen = true;
+function requestRemoval(way: WayIn) {
+	leaving = way;
+	confirmRemovalOpen = true;
 }
 
-async function deletePasskey() {
-	if (!deleteTarget || deletingPasskey) return;
-	deletingPasskey = true;
+const REMOVAL_PROBLEMS = $derived<Record<string, string>>({
+	'last-way-in': copy.lastWayIn,
+	'not-found': copy.wayInGone,
+	'too-many': copy.tooMany,
+});
 
-	const result = await authClient.passkey.deletePasskey({ id: deleteTarget.id });
-	if (result.error) {
-		toast.error(result.error.message ?? m.account_security_passkey_delete_failed());
-	} else {
-		toast.success(m.account_security_passkey_deleted());
+const removeWayIn: SubmitFunction = ({ formElement }) => {
+	const way = leaving;
+	return async ({ result }) => {
+		if (settleRefusal(result, formElement)) return;
+		if (result.type === 'success') {
+			toast.success(way?.action === 'unlinkProvider' ? copy.providerUnlinked : m.account_security_passkey_deleted());
+		} else {
+			const problem = result.type === 'failure' ? String(result.data?.problem) : '';
+			toast.error(REMOVAL_PROBLEMS[problem] ?? m.account_security_passkey_delete_failed());
+		}
 		await refreshAll();
-	}
-	deletingPasskey = false;
-	confirmDeleteOpen = false;
-	deleteTarget = null;
-}
+	};
+};
 
 type TotpFlow =
 	| { step: 'idle' }
@@ -109,17 +123,29 @@ let disabling = $state(false);
 let freshBackupCodes = $state<string[] | null>(null);
 
 let revoking = $state<string | null>(null);
-// Server actions 403 with stepUpRequired when TOTP is enrolled and the freshness
-// window has lapsed — the dialog verifies, then resubmits the original form.
-let pendingStepUpForm = $state<HTMLFormElement | null>(null);
+let freshSignInOpen = $state(untrack(() => !!form && 'freshSignInRequired' in form));
+/** What the refused action does once the person has proven themselves in the dialog it opened. */
+let retry = $state<(() => void) | null>(null);
 
-function interceptStepUp(result: ActionResult, formElement: HTMLFormElement): boolean {
-	if (result.type === 'failure' && (result.data as { stepUpRequired?: boolean } | undefined)?.stepUpRequired) {
-		pendingStepUpForm = formElement;
-		stepUpOpen = true;
-		return true;
-	}
-	return false;
+function settleRefusalCode(code: string | undefined, again: () => void): boolean {
+	if (code !== 'STEP_UP_REQUIRED' && code !== 'FRESH_SIGN_IN_REQUIRED') return false;
+	retry = again;
+	if (code === 'STEP_UP_REQUIRED') stepUpOpen = true;
+	else freshSignInOpen = true;
+	return true;
+}
+
+function settleRefusal(result: ActionResult, formElement: HTMLFormElement): boolean {
+	if (result.type !== 'failure') return false;
+	const { stepUpRequired, freshSignInRequired } = (result.data ?? {}) as Record<string, unknown>;
+	const code = stepUpRequired ? 'STEP_UP_REQUIRED' : freshSignInRequired ? 'FRESH_SIGN_IN_REQUIRED' : undefined;
+	return settleRefusalCode(code, () => formElement.requestSubmit());
+}
+
+function retryRefused() {
+	const again = retry;
+	retry = null;
+	again?.();
 }
 
 /**
@@ -160,8 +186,10 @@ async function startTotpEnable() {
 	// Better Auth 1.7: `method` defaults to "totp"; only that branch carries the URI and codes.
 	const result = await authClient.twoFactor.enable({ method: 'totp' });
 	if (result.error || !result.data || result.data.method !== 'totp') {
-		toast.error(result.error?.message ?? m.account_security_totp_enable_failed());
 		totpFlow = { step: 'idle' };
+		if (!settleRefusalCode(result.error?.code, () => void startTotpEnable())) {
+			toast.error(result.error?.message ?? m.account_security_totp_enable_failed());
+		}
 		return;
 	}
 
@@ -209,9 +237,8 @@ function requestStepUp(action: 'disable' | 'regenerate') {
 }
 
 async function onStepUpVerified() {
-	if (pendingStepUpForm) {
-		pendingStepUpForm.requestSubmit();
-		pendingStepUpForm = null;
+	if (retry) {
+		retryRefused();
 		return;
 	}
 
@@ -259,6 +286,9 @@ function formatPasskeyDate(iso: string | null): string {
 </script>
 
 <Stack gap="6">
+	{#if data.waysBesidesEmail <= 1}
+		<Alert variant="warning" description={data.waysBesidesEmail === 0 ? copy.onlyEmail : copy.onlyOneWay} />
+	{/if}
 	{#if data.passkeysEnabled}
 		<Card>
 			{#snippet header()}
@@ -314,7 +344,11 @@ function formatPasskeyDate(iso: string | null): string {
 									<Button size="sm" variant="outline" onclick={() => startRename(pk)}>
 										{m.account_security_passkey_rename()}
 									</Button>
-									<Button size="sm" variant="outline" onclick={() => requestDelete(pk)}>
+									<Button
+										size="sm"
+										variant="outline"
+										onclick={() => requestRemoval({ action: 'removePasskey', id: pk.id, label: passkeyLabel(pk) })}
+									>
 										<span class="i-lucide-trash-2 h-4 w-4"></span>
 										<span class="sr-only">{m.account_security_passkey_delete()}</span>
 									</Button>
@@ -334,7 +368,7 @@ function formatPasskeyDate(iso: string | null): string {
 					aria-label={m.account_security_passkey_name_placeholder()}
 					disabled={addingPasskey}
 				/>
-				<Button onclick={addPasskey} disabled={addingPasskey}>
+				<Button class="shrink-0" onclick={addPasskey} disabled={addingPasskey}>
 					{#if addingPasskey}<Spinner size="xs" class="mr-2" />{/if}
 					<span class="i-lucide-plus h-4 w-4 mr-1"></span>
 					{m.account_security_passkey_add()}
@@ -479,23 +513,21 @@ function formatPasskeyDate(iso: string | null): string {
 		</Stack>
 	</Card>
 
-	<Card>
-		{#snippet header()}
-			<h2 class="text-fluid-lg font-semibold">{m.account_heading_linked_accounts()}</h2>
-		{/snippet}
-		{#if data.providers.length > 0}
-			<ul class="providers">
-				{#each data.providers as provider (provider.provider)}
-					<li>
-						<span class="capitalize">{provider.provider}</span>
-						<Badge variant="success">{m.account_badge_connected()}</Badge>
-					</li>
-				{/each}
-			</ul>
-		{:else}
-			<p class="text-sm text-muted">{m.account_dashboard_no_linked_accounts()}</p>
-		{/if}
-	</Card>
+	<RecoveryCodesCard
+		{copy}
+		left={data.recoveryCodes.left}
+		createdOn={formatPasskeyDate(data.recoveryCodes.createdAt)}
+		postedCodes={form && 'recoveryCodes' in form ? (form.recoveryCodes ?? null) : null}
+		{settleRefusal}
+	/>
+
+	<LinkedProvidersCard
+		{copy}
+		linked={data.providers}
+		linkProblem={data.providerLinkProblem}
+		settleRefusal={settleRefusalCode}
+		onunlink={({ id, provider }) => requestRemoval({ action: 'unlinkProvider', id, label: providerName(provider) })}
+	/>
 
 	<Card>
 		{#snippet header()}
@@ -529,7 +561,7 @@ function formatPasskeyDate(iso: string | null): string {
 							use:enhance={({ formElement }) => {
 								revoking = sess.id;
 								return async ({ result, update }) => {
-									if (!interceptStepUp(result, formElement)) await update();
+									if (!settleRefusal(result, formElement)) await update();
 									revoking = null;
 								};
 							}}
@@ -549,19 +581,35 @@ function formatPasskeyDate(iso: string | null): string {
 	</Card>
 </Stack>
 
+<form method="POST" action="?/{leaving?.action ?? 'removePasskey'}" bind:this={removalForm} use:enhance={removeWayIn}>
+	<input type="hidden" name="id" value={leaving?.id ?? ''} />
+</form>
+
 <ConfirmDialog
-	bind:open={confirmDeleteOpen}
-	title={m.account_security_passkey_delete_title()}
-	description={data.passkeys.length <= 1
-		? m.account_security_passkey_delete_last_warning({ name: deleteTarget?.label ?? '' })
-		: m.account_security_passkey_delete_description({ name: deleteTarget?.label ?? '' })}
-	confirmLabel={m.account_security_passkey_delete()}
+	bind:open={confirmRemovalOpen}
+	title={leaving?.action === 'unlinkProvider'
+		? fillSignInCopy(copy.providerUnlinkTitle, { provider: leaving.label })
+		: m.account_security_passkey_delete_title()}
+	description={leaving?.action === 'unlinkProvider'
+		? fillSignInCopy(copy.providerUnlinkBody, { provider: leaving.label })
+		: m.account_security_passkey_delete_description({ name: leaving?.label ?? '' })}
+	confirmLabel={leaving?.action === 'unlinkProvider'
+		? fillSignInCopy(copy.providerUnlink, { provider: leaving.label })
+		: m.account_security_passkey_delete()}
 	destructive
-	onconfirm={deletePasskey}
-	oncancel={() => {
-		confirmDeleteOpen = false;
-		deleteTarget = null;
+	onconfirm={() => {
+		confirmRemovalOpen = false;
+		removalForm?.requestSubmit();
 	}}
+	oncancel={() => (confirmRemovalOpen = false)}
+/>
+
+<FreshSignInDialog
+	bind:open={freshSignInOpen}
+	{copy}
+	hasPasskey={data.passkeys.length > 0}
+	providers={PROVIDERS.map(({ id }) => id).filter((id) => data.providers.some(({ provider }) => provider === id))}
+	onproven={retryRefused}
 />
 
 <StepUpDialog
@@ -569,25 +617,11 @@ function formatPasskeyDate(iso: string | null): string {
 	onverified={onStepUpVerified}
 	oncancel={() => {
 		stepUpAction = null;
-		pendingStepUpForm = null;
+		retry = null;
 	}}
 />
 
 <style>
-	.providers {
-		list-style: none;
-		margin: 0;
-		padding: 0;
-	}
-
-	.providers li {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: var(--spacing-3);
-		min-height: 2.75rem;
-	}
-
 	.session-row {
 		display: flex;
 		justify-content: space-between;
