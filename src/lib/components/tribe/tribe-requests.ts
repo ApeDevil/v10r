@@ -1,7 +1,7 @@
-import { apiFetch } from '#lib/api.ts';
 import type { PublicTribePost, TribePostPage } from '#lib/tribe/discussion.ts';
 import type { TribeOpening } from '#lib/tribe/opening.ts';
 import type { TribeSeed } from '#lib/tribe/seed.ts';
+import type { TribeFetch } from './tribe-fetch.ts';
 
 export type TribeRefusalReason =
 	| 'age_restricted'
@@ -32,17 +32,6 @@ async function refusalReason(response: Response): Promise<TribeRefusalReason> {
 	return REASON_BY_CODE[answer?.error?.code] ?? 'unavailable';
 }
 
-async function send(path: string, init?: RequestInit): Promise<Response> {
-	let response: Response;
-	try {
-		response = await apiFetch(`/api/tribe${path}`, init);
-	} catch {
-		throw new TribeRequestError('unavailable');
-	}
-	if (!response.ok) throw new TribeRequestError(await refusalReason(response));
-	return response;
-}
-
 async function dataOf<T>(response: Response): Promise<T> {
 	try {
 		return (await response.json()).data;
@@ -59,28 +48,38 @@ const jsonBody = (method: string, payload: object): RequestInit => ({
 
 const seedQuery = ({ type, id }: TribeSeed) => new URLSearchParams({ type, id });
 
-export async function requestOpening(seed: TribeSeed): Promise<TribeOpening> {
-	return dataOf(await send(`?${seedQuery(seed)}`));
-}
+export function tribeRequests(tribeFetch: TribeFetch) {
+	async function send(path: string, init?: RequestInit): Promise<Response> {
+		let response: Response;
+		try {
+			response = await tribeFetch(`/api/tribe${path}`, init);
+		} catch {
+			throw new TribeRequestError('unavailable');
+		}
+		if (!response.ok) throw new TribeRequestError(await refusalReason(response));
+		return response;
+	}
 
-export async function requestPosts(seed: TribeSeed, cursor: string): Promise<TribePostPage> {
-	const query = seedQuery(seed);
-	query.set('cursor', cursor);
-	return dataOf(await send(`/posts?${query}`));
-}
-
-export async function requestNewPost(seed: TribeSeed, body: string, clientNonce: string): Promise<PublicTribePost> {
-	return dataOf(await send('/posts', jsonBody('POST', { seed, body, clientNonce })));
-}
-
-export async function requestPostEdit(id: string, body: string): Promise<PublicTribePost> {
-	return dataOf(await send(`/posts/${id}`, jsonBody('PATCH', { body })));
-}
-
-export async function requestPostDeletion(id: string): Promise<void> {
-	await send(`/posts/${id}`, { method: 'DELETE' });
-}
-
-export async function requestMembership(seed: TribeSeed, isMember: boolean): Promise<void> {
-	await send('/membership', jsonBody(isMember ? 'POST' : 'DELETE', { seed }));
+	return {
+		async opening(seed: TribeSeed): Promise<TribeOpening> {
+			return dataOf(await send(`?${seedQuery(seed)}`));
+		},
+		async posts(seed: TribeSeed, cursor: string): Promise<TribePostPage> {
+			const query = seedQuery(seed);
+			query.set('cursor', cursor);
+			return dataOf(await send(`/posts?${query}`));
+		},
+		async newPost(seed: TribeSeed, body: string, clientNonce: string): Promise<PublicTribePost> {
+			return dataOf(await send('/posts', jsonBody('POST', { seed, body, clientNonce })));
+		},
+		async postEdit(id: string, body: string): Promise<PublicTribePost> {
+			return dataOf(await send(`/posts/${id}`, jsonBody('PATCH', { body })));
+		},
+		async postDeletion(id: string): Promise<void> {
+			await send(`/posts/${id}`, { method: 'DELETE' });
+		},
+		async membership(seed: TribeSeed, isMember: boolean): Promise<void> {
+			await send('/membership', jsonBody(isMember ? 'POST' : 'DELETE', { seed }));
+		},
+	};
 }

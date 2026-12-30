@@ -67,7 +67,7 @@ A person can do all of this without support: create, open, reconnect and forget 
 |---|---|
 | Page or browser ended during a save | `checkDocument` names it; the stored text or the last save is offered, never put back unasked |
 | Another program changed the document | A conflict with both texts; the person chooses |
-| Document deleted by mistake | `deletedDocuments`, `undeleteDocument` for 30 days, with its earlier versions |
+| File deleted by mistake | `deletedFiles`, `undeleteDocument`, `undeleteAsset` for 30 days, a document with its earlier versions |
 | Project folder copied in a file manager | Both have one identity, so neither is opened by chance; `separateProject` gives the copy its own |
 | Document or `project.json` damaged | `restoreDocument`, `restoreProject`; the damaged file is kept |
 | Access withdrawn, folder moved or replaced | `access-lost`, nothing written; reconnect and compare the identity |

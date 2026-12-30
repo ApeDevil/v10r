@@ -1,10 +1,10 @@
 <script lang="ts">
-import { apiFetch } from '#lib/api.ts';
 import { FormField } from '#lib/components/composites/index.ts';
 import { Button, Dialog, Spinner, Textarea } from '#lib/components/primitives/index.ts';
 import * as m from '#lib/paraglide/messages.js';
 import { reportReasonLabel } from '#lib/tribe/report-reason-label.ts';
 import { APPEAL_MAX_LENGTH, type AuthorDecisionNotice, type TribeContentTarget } from '#lib/tribe/reporting.ts';
+import { usedTribeFetch } from '../tribe-fetch.ts';
 
 interface Props {
 	open: boolean;
@@ -14,6 +14,7 @@ interface Props {
 }
 
 let { open = $bindable(), target, title, refresh }: Props = $props();
+const tribeFetch = usedTribeFetch();
 
 let notice = $state<AuthorDecisionNotice | null>(null);
 let appeal = $state('');
@@ -32,20 +33,20 @@ const problemOf = (status: number) =>
 		? m.errors_rate_limited()
 		: status === 404 || status === 409
 			? m.tribe_reporting_gone()
-			: m.tribe_reporting_failed();
+			: m.tribe_failed();
 
 async function load() {
 	notice = null;
 	problem = null;
 	try {
-		const response = await fetch(`/api/tribe/decisions?${new URLSearchParams({ ...target })}`);
+		const response = await tribeFetch(`/api/tribe/decisions?${new URLSearchParams({ ...target })}`);
 		if (response.ok) notice = ((await response.json()) as { data: AuthorDecisionNotice }).data;
 		else {
 			problem = problemOf(response.status);
 			isOutdated = response.status === 404;
 		}
 	} catch {
-		problem = m.tribe_reporting_failed();
+		problem = m.tribe_failed();
 	}
 }
 
@@ -59,7 +60,7 @@ async function send(event: SubmitEvent) {
 	sending = true;
 	problem = null;
 	try {
-		const response = await apiFetch('/api/tribe/appeals', {
+		const response = await tribeFetch('/api/tribe/appeals', {
 			method: 'POST',
 			headers: { 'Content-Type': 'application/json' },
 			body: JSON.stringify({ decisionId: notice.decisionId, appeal }),
@@ -73,7 +74,7 @@ async function send(event: SubmitEvent) {
 			problem = problemOf(response.status);
 		}
 	} catch {
-		problem = m.tribe_reporting_failed();
+		problem = m.tribe_failed();
 	} finally {
 		sending = false;
 	}

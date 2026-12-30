@@ -173,6 +173,14 @@ describe('renderDocument — a file that may come from anybody', () => {
 		expect(render('![](cat.png)')).toContain('<span data-picture>cat.png</span>');
 	});
 
+	it('names a picture of the project without an address, and lets a file name none itself', () => {
+		const linkedPicture = (target: string) => (target === 'img/cat.png' ? 'the-cat' : null);
+		const draw = (source: string) => renderDocument(source, () => null, linkedPicture);
+		expect(draw('![A cat](img/cat.png)')).toContain('<img alt="A cat" data-asset="the-cat" />');
+		expect(draw('![A cat](https://pictures.example/img/cat.png)')).toContain('<span data-picture>A cat</span>');
+		expect(draw('<img data-asset="other" src="x.png" onerror="x()">')).toContain('<span data-picture>x.png</span>');
+	});
+
 	it.each([
 		'<iframe src="https://remote.example"></iframe>',
 		'<video src="https://remote.example/v" poster="https://remote.example/p"></video>',

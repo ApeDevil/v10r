@@ -15,15 +15,17 @@ import {
 	reconnectWorkspace,
 } from '#lib/workspace/folder-connection.ts';
 import { type RememberedFolder, rememberedFolders, rememberFolder } from '#lib/workspace/remembered-folders.ts';
+import BetaNote from './BetaNote.svelte';
 import type { OfflineReadiness } from './offline-readiness.svelte.ts';
 
 interface Props {
 	offline: OfflineReadiness;
 	onsetup: (start: 'create' | 'open') => void;
 	onbackup: () => void;
+	onoffline: () => void;
 }
 
-let { offline, onsetup, onbackup }: Props = $props();
+let { offline, onsetup, onbackup, onoffline }: Props = $props();
 
 const session = localWorkspaceSession();
 const folders = canWorkInFolder();
@@ -56,6 +58,7 @@ async function goOn({ folder, workspace }: RememberedFolder) {
 </script>
 
 <div class="start">
+	<BetaNote />
 	<h2>{folders ? m.workspace_setup_title() : m.workspace_local_tab_heading()}</h2>
 	{#if folders}
 		{#if last}
@@ -82,7 +85,7 @@ async function goOn({ folder, workspace }: RememberedFolder) {
 		<p class="note">
 			<span role="status">{offline.text ?? ''}</span>
 			{#if offline.canPrepare}
-				<Button size="sm" variant="ghost" onclick={offline.prepare}>{m.workspace_offline_prepare()}</Button>
+				<Button size="sm" variant="ghost" onclick={onoffline}>{m.workspace_offline_prepare()}</Button>
 			{/if}
 		</p>
 	{/if}

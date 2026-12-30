@@ -1,5 +1,5 @@
-import { expect, it } from 'vitest';
-import { shownText, typedInto } from './typed-text.ts';
+import { describe, expect, it } from 'vitest';
+import { placeAfterChange, shownText, typedInto } from './typed-text.ts';
 
 const type = (stored: string, change: (shown: string) => string) => typedInto(stored, change(shownText(stored)));
 
@@ -38,4 +38,16 @@ it('shows again exactly what was typed, wherever one character goes in or out', 
 			shown.slice(0, at) + shown.slice(at + 1),
 		])
 			expect(shownText(typedInto(stored, typed))).toBe(typed);
+});
+
+describe('the cursor after another program changed the text', () => {
+	it.each([
+		['one two', 'one two three', 7, 7],
+		['one two', 'zero one two', 4, 9],
+		['one two three', 'one three', 13, 9],
+		['one two three', 'one 2 three', 5, 4],
+		['aaa', 'aa', 3, 2],
+	])('from %j to %j goes from %i to %i', (before, after, place, then) => {
+		expect(placeAfterChange(before, after, place)).toBe(then);
+	});
 });

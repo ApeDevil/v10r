@@ -144,22 +144,22 @@ const parseMarkdown = (source: string) =>
 /** The document a relative link leads to, as the value of `data-document`; null leaves only the link's text. */
 export type LinkedDocument = (target: string) => string | null;
 
-/** A picture would be fetched as soon as it is drawn, so its description stands in for it. */
-const PICTURE_IN_WORDS: sanitizeHtml.Transformer = (_tagName, { alt, src }) => ({
-	tagName: 'span',
-	attribs: { 'data-picture': '' },
-	text: alt || src || '',
-});
+/** The picture of the project at a relative address, as the value of `data-asset`; null leaves only its description. */
+export type LinkedPicture = (target: string) => string | null;
 
 const WORDS_ONLY: sanitizeHtml.Transformer = () => ({ tagName: 'span', attribs: {} });
 
-function documentOptions(linkedDocument: LinkedDocument): sanitizeHtml.IOptions {
+/** The sign of a checkbox, on or off. */
+export const taskSign = (isDone: boolean) => (isDone ? '☑' : '☐');
+
+function documentOptions(linkedDocument: LinkedDocument, linkedPicture: LinkedPicture): sanitizeHtml.IOptions {
 	return {
 		...UNTRUSTED_OPTIONS,
-		allowedTags: [...ALLOWED_TAGS, 'button'],
+		allowedTags: [...ALLOWED_TAGS, 'button', 'img'],
 		allowedAttributes: {
 			a: ['href', 'target', 'rel'],
-			button: ['type', 'data-document'],
+			button: ['type', 'data-document', 'data-task', 'role', 'aria-checked'],
+			img: ['alt', 'data-asset'],
 			span: ['data-picture'],
 			ol: ['start'],
 			th: ['align'],
@@ -177,22 +177,36 @@ function documentOptions(linkedDocument: LinkedDocument): sanitizeHtml.IOptions 
 					: { tagName: 'button', attribs: { type: 'button', 'data-document': linked } };
 			},
 			button: WORDS_ONLY,
-			img: PICTURE_IN_WORDS,
-			input: (_tagName, attribs) => ({
-				tagName: 'span',
-				attribs: {},
-				text: attribs.type !== 'checkbox' ? '' : 'checked' in attribs ? '☑' : '☐',
-			}),
+			img: (_tagName, { alt = '', src = '' }): sanitizeHtml.Tag => {
+				const linked = absoluteUrl(src) ? null : linkedPicture(src);
+				return linked === null
+					? { tagName: 'span', attribs: { 'data-picture': '' }, text: alt || src }
+					: { tagName: 'img', attribs: { alt, 'data-asset': linked } };
+			},
+			input: (_tagName, attribs): sanitizeHtml.Tag => {
+				if (attribs.type !== 'checkbox') return { tagName: 'span', attribs: {}, text: '' };
+				const isDone = 'checked' in attribs;
+				return {
+					tagName: 'button',
+					attribs: { type: 'button', role: 'checkbox', 'aria-checked': String(isDone), 'data-task': '' },
+					text: taskSign(isDone),
+				};
+			},
 		},
 	};
 }
 
 /**
  * A person's own document, which may come from anybody. Showing it asks no server for anything, also not when the
- * pointer rests on a link: only links to other sites stay links, and they wait for a click.
+ * pointer rests on a link: only links to other sites stay links, and they wait for a click. An `img` names a
+ * picture of the project and has no address, because the reader has to be given the file by whoever draws this. A
+ * checkbox is a button with `data-task`, and does nothing unless whoever draws this makes it.
  */
-export const renderDocument = (source: string, linkedDocument: LinkedDocument): string =>
-	sanitizeHtml(parseMarkdown(source), documentOptions(linkedDocument));
+export const renderDocument = (
+	source: string,
+	linkedDocument: LinkedDocument,
+	linkedPicture: LinkedPicture = () => null,
+): string => sanitizeHtml(parseMarkdown(source), documentOptions(linkedDocument, linkedPicture));
 
 /** Parse markdown to sanitized HTML. Sync, safe for chat rendering. SSR-compatible. */
 export function renderMarkdown(source: string, options: RenderMarkdownOptions = {}): string {

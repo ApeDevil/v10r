@@ -1,9 +1,9 @@
 <script lang="ts">
-import { apiFetch } from '#lib/api.ts';
 import { Button } from '#lib/components/primitives/button/index.ts';
 import * as m from '#lib/paraglide/messages.js';
 import { getToast } from '#lib/state/toast.svelte.ts';
 import type { TribeSeed } from '#lib/tribe/seed.ts';
+import { usedTribeFetch } from '../tribe-fetch.ts';
 
 interface Props {
 	seed: TribeSeed;
@@ -14,6 +14,7 @@ interface Props {
 }
 
 let { seed, isFollowing, canFollow = true, seedTitle, onchanged }: Props = $props();
+const tribeFetch = usedTribeFetch();
 
 const toast = getToast();
 let following = $derived(isFollowing);
@@ -27,7 +28,7 @@ const name = $derived.by(() => {
 
 async function save(wanted: boolean): Promise<boolean> {
 	try {
-		const answer = await apiFetch('/api/tribe/follow', {
+		const answer = await tribeFetch('/api/tribe/follow', {
 			method: 'PUT',
 			headers: { 'Content-Type': 'application/json' },
 			body: JSON.stringify({ seed, isFollowing: wanted }),

@@ -15,7 +15,7 @@ import * as m from '#lib/paraglide/messages.js';
 import { type CreatedBackup, createBackup } from '#lib/workspace/create-backup.ts';
 import { newProjectId, type ProjectId } from '#lib/workspace/identity.ts';
 import type { JobProgress } from '#lib/workspace/index-project.ts';
-import { type ImportedDocuments, importDocuments } from '#lib/workspace/loose-documents.ts';
+import { type ImportedFiles, importFiles } from '#lib/workspace/loose-files.ts';
 import {
 	type BackedUpProject,
 	type Backup,
@@ -23,6 +23,7 @@ import {
 	openBackup,
 	restoreFromBackup,
 } from '#lib/workspace/open-backup.ts';
+import { PICTURE_ENDINGS } from '#lib/workspace/pictures.ts';
 import { DOCUMENT_ENDINGS } from '#lib/workspace/portable-path.ts';
 import { backupFileName, startDownload } from '#lib/workspace/start-download.ts';
 import type { StorageRefusalReason } from '#lib/workspace/storage.ts';
@@ -53,7 +54,7 @@ type Step =
 	| { name: 'start' }
 	| { name: 'started'; fileName: string; backup: CreatedBackup }
 	| { name: 'found'; backup: Backup }
-	| { name: 'files'; outcome: ImportedDocuments };
+	| { name: 'files'; outcome: ImportedFiles };
 type Problem = BackupProblem | StorageRefusalReason | 'unknown';
 
 const PROBLEM_TEXT: Partial<Record<Problem, () => string>> = {
@@ -183,7 +184,13 @@ async function openFiles(files: File[]) {
 	const project = newProjectId();
 	const outcome = await run(m.workspace_backup_working_adding(), async () => {
 		const created = await tab.storage.createProject({ id: project, name: m.workspace_backup_files_project() });
-		return created.status === 'done' ? importDocuments(tab.storage, project, files) : created;
+		return created.status === 'done'
+			? importFiles(
+					tab.storage,
+					project,
+					files.map((file) => ({ file, path: file.name })),
+				)
+			: created;
 	});
 	if (!outcome) return;
 	if ('status' in outcome) {
@@ -249,7 +256,7 @@ const dated = (at: Date) => formatDate(at, locale, { dateStyle: 'medium', timeSt
 					<p>{m.workspace_backup_files_text()}</p>
 					<FileInput
 						label={m.workspace_backup_files()}
-						accept={DOCUMENT_ENDINGS.join(',')}
+						accept={[...DOCUMENT_ENDINGS, ...PICTURE_ENDINGS].join(',')}
 						multiple
 						disabled={work !== null}
 						onchange={(event) => openFiles(takeFiles(event))}

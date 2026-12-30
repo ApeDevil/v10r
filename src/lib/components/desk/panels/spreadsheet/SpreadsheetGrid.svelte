@@ -1,11 +1,14 @@
 <script lang="ts">
+import { flushSync, tick } from 'svelte';
 import { MediaQuery } from 'svelte/reactivity';
 import ContextMenu from '#lib/components/composites/context-menu/ContextMenu.svelte';
 import { isDay } from '#lib/desk/cell-literal.ts';
-import type { CellValue } from '#lib/desk/formula.ts';
+import { readLook } from '#lib/desk/cell-look.ts';
+import { type CellValue, cellLabel } from '#lib/desk/formula.ts';
+import * as m from '#lib/paraglide/messages.js';
 import { allowedWidth, cellCommands, USUAL_COLUMN_WIDTH } from './sheet-commands.ts';
 import { remarkText } from './sheet-remarks.ts';
-import type { SpreadsheetState } from './spreadsheet.state.svelte';
+import type { SpreadsheetCell, SpreadsheetState } from './spreadsheet.state.svelte';
 
 interface Props {
 	sheet: SpreadsheetState;
@@ -17,18 +20,31 @@ let { sheet }: Props = $props();
 // cell enters edit mode instead.
 const coarsePointer = new MediaQuery('(pointer: coarse)', false);
 
-let gridEl: HTMLDivElement;
-let editInput: HTMLTextAreaElement | undefined = $state();
+let gridEl: HTMLTableElement;
+let typingField: HTMLTextAreaElement | undefined = $state();
 
-$effect(() => {
+/** The one cell that takes the keyboard: the active one, or the first while none is. */
+const keyboardCell = $derived(sheet.activeCell ?? { col: 0, row: 0 });
+/** A selected cell is a text field in waiting, except where a text field would open the keyboard of a phone. */
+const awaitsText = $derived(sheet.editing || !coarsePointer.current);
+
+const keyboardHolder = () => (awaitsText ? typingField : gridEl.querySelector<HTMLElement>('td[tabindex="0"]'));
+
+async function takeFocus() {
+	await tick();
+	keyboardHolder()?.focus();
+}
+
+$effect.pre(() => {
+	void keyboardCell;
+	void awaitsText;
 	// An edit started in the formula bar keeps its focus there.
-	if (sheet.editing && gridEl.contains(document.activeElement)) editInput?.focus();
+	if (gridEl?.contains(document.activeElement)) void takeFocus();
 });
 
 $effect(() => {
-	const grid = gridEl;
 	// A menu gives the focus back to its button while it closes, so the grid takes it afterwards.
-	sheet.onTakeFocus(() => setTimeout(() => grid.focus()));
+	sheet.onTakeFocus(() => setTimeout(takeFocus));
 	return () => sheet.onTakeFocus(undefined);
 });
 
@@ -61,23 +77,44 @@ function startResizing(col: number, event: PointerEvent & { currentTarget: HTMLE
 
 /** The cell under a pointer event: its row and column headers come first in the table. */
 function cellAt(target: EventTarget | null) {
-	const cell = target instanceof Element ? target.closest('td') : null;
-	const row = cell?.closest('tr')?.rowIndex;
-	return cell && row && cell.cellIndex > 0 ? { col: cell.cellIndex - 1, row: row - 1 } : null;
+	const cell = target instanceof Element ? target.closest<HTMLTableCellElement>('td[role="gridcell"]') : null;
+	const row = cell?.closest('tr')?.dataset.row;
+	return cell && row ? { col: cell.cellIndex - 1, row: Number(row) } : null;
 }
 
 const isTypingIn = (target: EventTarget | null) => target instanceof HTMLTextAreaElement;
 
+let pressPointed = false;
+
+/** Puts the cell into the formula being typed, here or in the formula bar. */
+function pointAt({ col, row }: { col: number; row: number }, extend: boolean): boolean {
+	const field = document.activeElement;
+	if (!sheet.editing || !(field instanceof HTMLTextAreaElement)) return false;
+	const behind = sheet.pointAt(col, row, { start: field.selectionStart, end: field.selectionEnd }, extend);
+	if (behind === null) return false;
+	void tick().then(() => field.setSelectionRange(behind, behind));
+	return true;
+}
+
 function handlePress(event: MouseEvent) {
+	pressPointed = false;
 	const cell = cellAt(event.target);
-	if (cell && event.button === 0 && !coarsePointer.current && !isTypingIn(event.target)) {
+	if (!cell || event.button !== 0 || isTypingIn(event.target)) return;
+	if (pointAt(cell, event.shiftKey)) {
+		pressPointed = true;
+		event.preventDefault();
+	} else if (!coarsePointer.current) {
+		event.preventDefault();
 		sheet.select(cell.col, cell.row, event.shiftKey);
+		void takeFocus();
 	}
 }
 
 function handleDrag(event: PointerEvent) {
-	if (event.buttons !== 1 || event.pointerType !== 'mouse' || sheet.editing || dragged) return;
+	if (event.buttons !== 1 || event.pointerType !== 'mouse' || dragged) return;
 	const cell = cellAt(event.target);
+	if (cell && pressPointed && !sheet.isPointedAt(cell.col, cell.row)) pointAt(cell, true);
+	if (sheet.editing) return;
 	const { activeCell, selectionRange } = sheet;
 	if (!cell || !activeCell) return;
 	const end = selectionRange ? { col: selectionRange.endCol, row: selectionRange.endRow } : activeCell;
@@ -91,9 +128,26 @@ function handleMenu(event: MouseEvent) {
 }
 
 function handleCellClick(col: number, row: number, event: MouseEvent) {
-	if (!coarsePointer.current || isTypingIn(event.target)) return;
-	if (!event.shiftKey && !sheet.editing && sheet.isActiveCell(col, row)) sheet.startEditing();
+	if (!coarsePointer.current || pressPointed || isTypingIn(event.target)) return;
+	if (!event.shiftKey && !sheet.editing && sheet.isActiveCell(col, row)) void startEditing();
 	else sheet.select(col, row, event.shiftKey);
+	void takeFocus();
+}
+
+/** The first character arrives like every other, so each keyboard and each input method works. */
+function handleTyping(event: Event & { currentTarget: HTMLTextAreaElement }) {
+	const { value } = event.currentTarget;
+	if (!sheet.activeCell) sheet.select(0, 0);
+	if (!sheet.editing) sheet.startEditing();
+	sheet.editValue = value;
+}
+
+/** An editor that opens with text starts behind its last character. */
+async function startEditing() {
+	sheet.startEditing();
+	await tick();
+	typingField?.focus();
+	typingField?.setSelectionRange(typingField.value.length, typingField.value.length);
 }
 
 function handleCopy(event: ClipboardEvent, cut = false) {
@@ -121,9 +175,10 @@ function handleCommandKey(event: KeyboardEvent): boolean {
 	return true;
 }
 
-function handleCellDblClick(col: number, row: number) {
+function handleCellDblClick(col: number, row: number, event: MouseEvent) {
+	if (sheet.isPointing || isTypingIn(event.target)) return;
 	sheet.select(col, row);
-	sheet.startEditing();
+	void startEditing();
 }
 
 const ARROWS: Record<string, [number, number]> = {
@@ -134,12 +189,13 @@ const ARROWS: Record<string, [number, number]> = {
 };
 
 function handleGridKeydown(event: KeyboardEvent) {
+	if (event.isComposing) return;
 	if (sheet.editing) {
 		if (event.key === 'Enter' && event.shiftKey && sheet.reading === 'text') return;
 		if (event.key === 'Enter') sheet.moveSelection(0, 1);
 		else if (event.key === 'Escape') sheet.cancelEdit();
 		else if (event.key !== 'Tab') return;
-		gridEl.focus();
+		if (event.key !== 'Tab') event.preventDefault();
 		if (event.key !== 'Tab') return;
 	}
 
@@ -155,7 +211,7 @@ function handleGridKeydown(event: KeyboardEvent) {
 		case 'Enter':
 		case 'F2':
 			event.preventDefault();
-			sheet.startEditing();
+			void startEditing();
 			break;
 		case 'Delete':
 		case 'Backspace':
@@ -172,39 +228,57 @@ function handleGridKeydown(event: KeyboardEvent) {
 			break;
 		}
 		default:
-			// Start editing on printable character. The key becomes the draft here, so the
-			// browser must not also insert it: the edit input mounts and takes focus before
-			// this keydown's default action runs, which would type the character twice.
-			if (event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) {
-				event.preventDefault();
-				sheet.startEditing();
-				sheet.editValue = event.key;
+			// With the field in place before the key's own action, the browser puts the character into it.
+			if (event.key.length === 1 && !event.ctrlKey && !event.metaKey && !isTypingIn(event.target)) {
+				flushSync(() => {
+					sheet.startEditing();
+					sheet.editValue = '';
+				});
+				typingField?.focus();
 			}
 	}
 }
+
+const shownIn = (cell: SpreadsheetCell, look: string) =>
+	cell.error ?? (sheet.reading === 'text' ? cell.raw : sheet.notation.show(cell.raw, cell.value, look));
+
+const shownRows = $derived(
+	Array.from({ length: sheet.rows }, (_, row) => row).filter((row) => !sheet.hiddenRows.has(row)),
+);
+
+/** What a screen reader says when the keyboard reaches a cell. */
+const spokenCell = $derived.by(() => {
+	const { col, row } = keyboardCell;
+	const cell = sheet.cells.get(`${col},${row}`);
+	const label = cellLabel(col, row);
+	return cell && !sheet.editing ? `${label} ${shownIn(cell, sheet.lookAt(col, row))}` : label;
+});
 </script>
 
 <ContextMenu items={cellCommands(sheet)}>
 	{#snippet trigger({ props })}
 		<div {...props} class="sheet-grid-area">
-			<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-			<div
-				class="sheet-grid-wrap"
-				role="grid"
-				tabindex="0"
-				bind:this={gridEl}
-				onkeydown={handleGridKeydown}
-				onmousedown={handlePress}
-				onpointermove={handleDrag}
-				oncontextmenu={handleMenu}
-				oncopy={(event) => handleCopy(event)}
-				oncut={(event) => handleCopy(event, true)}
-				onpaste={handlePaste}
-			>
-				<table class="sheet-grid">
+			<div class="sheet-grid-wrap">
+				<table
+					class="sheet-grid"
+					role="grid"
+					tabindex="-1"
+					aria-label={m.workspace_sheet_name()}
+					aria-multiselectable="true"
+					aria-readonly={sheet.readonly}
+					bind:this={gridEl}
+					onfocusin={() => { if (!sheet.activeCell) sheet.select(0, 0); }}
+					onkeydown={handleGridKeydown}
+					onmousedown={handlePress}
+					onpointermove={handleDrag}
+					oncontextmenu={handleMenu}
+					oncopy={(event) => handleCopy(event)}
+					oncut={(event) => handleCopy(event, true)}
+					onpaste={handlePaste}
+				>
 					<thead>
 						<tr>
-							<th class="sheet-row-header"></th>
+							<td class="sheet-row-header"></td>
 							{#each { length: sheet.cols } as _, c}
 								<th
 									scope="col"
@@ -226,43 +300,53 @@ function handleGridKeydown(event: KeyboardEvent) {
 						</tr>
 					</thead>
 					<tbody>
-						{#each { length: sheet.rows } as _, r}
-							<tr>
-								<td
+						{#each shownRows as r (r)}
+							<tr data-row={r} class:sheet-fixed-row={r === 0 && sheet.fixesFirstRow}>
+								<th
+									scope="row"
 									class="sheet-row-header"
 									class:sheet-row-selected={sheet.activeCell?.row === r}
 									onclick={(event) => sheet.selectLine('row', r, event.shiftKey)}
-								>{r + 1}</td>
+								>{r + 1}</th>
 								{#each { length: sheet.cols } as _, c}
 									{@const isActive = sheet.isActiveCell(c, r)}
 									{@const inRange = sheet.isInSelection(c, r)}
 									{@const cell = sheet.cells.get(`${c},${r}`)}
+									{@const look = sheet.lookAt(c, r)}
+									{@const takesKeyboard = keyboardCell.col === c && keyboardCell.row === r}
 									<td
+										role="gridcell"
+										aria-selected={isActive || inRange}
+										tabindex={takesKeyboard && !awaitsText ? 0 : undefined}
 										class:sheet-selected={isActive}
+										class:sheet-pointed={sheet.isPointedAt(c, r)}
 										class:sheet-in-range={inRange && !isActive}
 										class:sheet-num={cell && isAmount(cell.value)}
 										class:sheet-unbroken={cell && isAmount(cell.value) && !widthOf(c)}
+										class:sheet-bold={look !== '' && readLook(look).bold}
 										class:sheet-error={!!cell?.error}
 										class:sheet-incomplete={!!cell?.uncounted}
 										style:width={widthOf(c)}
 										style:min-width={widthOf(c)}
 										style:max-width={widthOf(c)}
-										title={cell && remarkText(cell)}
+										title={cell && remarkText(cell, sheet.notation)}
 										onclick={(e) => handleCellClick(c, r, e)}
-										ondblclick={() => handleCellDblClick(c, r)}
+										ondblclick={(e) => handleCellDblClick(c, r, e)}
 									>
-										{#if isActive && sheet.editing}
+										{#if cell && !(isActive && sheet.editing)}{shownIn(cell, look)}{/if}
+										{#if takesKeyboard && awaitsText}
 											<textarea
-												bind:this={editInput}
+												bind:this={typingField}
 												class="sheet-edit-input"
+												class:sheet-waiting={!sheet.editing}
 												autocomplete="off"
 												rows="1"
-												bind:value={sheet.editValue}
-												aria-label={sheet.activeCellLabel}
+												value={sheet.editing ? sheet.editValue : ''}
+												readonly={sheet.readonly}
+												aria-label={spokenCell}
+												oninput={handleTyping}
 												onblur={() => sheet.commitEdit()}
 											></textarea>
-										{:else if cell}
-											{cell.error ?? (sheet.reading === 'text' ? cell.raw : sheet.notation.show(cell.raw, cell.value))}
 										{/if}
 									</td>
 								{/each}
@@ -284,7 +368,6 @@ function handleGridKeydown(event: KeyboardEvent) {
 	.sheet-grid-wrap {
 		height: 100%;
 		overflow: auto;
-		outline: none;
 	}
 
 	.sheet-grid {
@@ -292,6 +375,7 @@ function handleGridKeydown(event: KeyboardEvent) {
 		font-size: 12px;
 		table-layout: fixed;
 		user-select: none;
+		outline: none;
 	}
 
 	.sheet-resize {
@@ -321,7 +405,7 @@ function handleGridKeydown(event: KeyboardEvent) {
 		min-width: 80px;
 	}
 
-	.sheet-grid thead th {
+	.sheet-grid thead tr > * {
 		position: sticky;
 		top: 0;
 		z-index: 1;
@@ -364,7 +448,7 @@ function handleGridKeydown(event: KeyboardEvent) {
 		overflow-wrap: anywhere;
 	}
 
-	.sheet-grid td.sheet-row-header {
+	.sheet-grid .sheet-row-header {
 		padding: 4px;
 		cursor: default;
 	}
@@ -375,6 +459,17 @@ function handleGridKeydown(event: KeyboardEvent) {
 		font-variant-numeric: tabular-nums;
 	}
 
+	.sheet-bold {
+		font-weight: 700;
+	}
+
+	.sheet-grid .sheet-fixed-row > * {
+		position: sticky;
+		top: 25px;
+		z-index: 1;
+		background: var(--surface-1);
+	}
+
 	.sheet-unbroken {
 		white-space: nowrap;
 	}
@@ -383,6 +478,12 @@ function handleGridKeydown(event: KeyboardEvent) {
 		outline: 2px solid var(--color-primary);
 		outline-offset: -2px;
 		background: color-mix(in srgb, var(--color-primary) 8%, transparent);
+	}
+
+	.sheet-pointed {
+		outline: 1px dashed var(--color-primary);
+		outline-offset: -1px;
+		background: color-mix(in srgb, var(--color-primary) 10%, transparent);
 	}
 
 	.sheet-in-range {
@@ -411,6 +512,12 @@ function handleGridKeydown(event: KeyboardEvent) {
 		white-space: pre;
 		overflow: hidden;
 		user-select: text;
+		scroll-margin: 28px 0 0 36px;
+	}
+
+	.sheet-waiting {
+		opacity: 0;
+		pointer-events: none;
 	}
 
 	/* Touch: 44px rows / 96px columns for real tap targets (headers stay
@@ -423,7 +530,7 @@ function handleGridKeydown(event: KeyboardEvent) {
 			min-width: 96px;
 		}
 
-		.sheet-grid tbody td {
+		.sheet-grid tbody tr {
 			height: 44px;
 		}
 

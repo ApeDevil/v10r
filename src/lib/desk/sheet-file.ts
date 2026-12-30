@@ -11,12 +11,14 @@ import {
 } from './formula.ts';
 import { formulaAfterLines, movedLine } from './formula-references.ts';
 import { type ColumnWidths, type GridDocument, type LineChange, MAX_SHEET_COLUMNS } from './grid-document.ts';
+import { areaOf, CHART_KINDS, chartAfterLines, type SheetChart } from './sheet-chart.ts';
 import { type PersistedCell, persistedCell, rawText, type SpreadsheetCells } from './spreadsheet-cells.ts';
 
 export const SHEET_FILE_KIND = 'desk-sheet';
-export const SHEET_FILE_FORMAT = 1;
+export const SHEET_FILE_FORMAT = 2;
+export const MOST_SHEETS = 20;
 
-const BOUNDS: JsonBounds = { depth: 12, entries: 5 * MAX_SHEET_ROWS * MAX_SHEET_COLUMNS, stringLength: 100_000 };
+const BOUNDS: JsonBounds = { depth: 12, entries: 20 * MAX_SHEET_ROWS * MAX_SHEET_COLUMNS, stringLength: 100_000 };
 
 const cell = v.strictObject({
 	v: v.nullable(v.union([v.string(), v.pipe(v.number(), v.finite())])),
@@ -29,12 +31,39 @@ const isLabel = (label: string) => {
 	return ref !== null && cellLabel(ref.col, ref.row) === label;
 };
 
-const sheetFile = v.strictObject({
-	kind: v.literal(SHEET_FILE_KIND),
-	format: v.literal(SHEET_FILE_FORMAT),
+const sheetEntries = {
 	cells: v.record(v.pipe(v.string(), v.check(isLabel)), cell),
 	columnMeta: v.optional(v.unknown()),
+};
+
+const oneSheet = v.strictObject({ kind: v.literal(SHEET_FILE_KIND), format: v.literal(1), ...sheetEntries });
+
+const severalSheets = v.strictObject({
+	kind: v.literal(SHEET_FILE_KIND),
+	format: v.literal(SHEET_FILE_FORMAT),
+	sheets: v.pipe(
+		v.array(
+			v.strictObject({
+				name: v.string(),
+				...sheetEntries,
+				fixedRows: v.optional(v.literal(1)),
+				chart: v.optional(
+					v.strictObject({
+						kind: v.picklist(CHART_KINDS),
+						range: v.pipe(
+							v.string(),
+							v.check((range) => areaOf(range) !== null),
+						),
+					}),
+				),
+			}),
+		),
+		v.minLength(1),
+		v.maxLength(MOST_SHEETS),
+	),
 });
+
+const sheetFile = v.variant('format', [oneSheet, severalSheets]);
 
 function derivedCells(cells: SpreadsheetCells): [string, PersistedCell][] {
 	const resolve = createGridResolver((col, row) => {
@@ -102,46 +131,113 @@ function cellsAfterLines(cells: SpreadsheetCells, lines: LineChange): Spreadshee
 	);
 }
 
-function sheetGrid(cells: SpreadsheetCells, opened: SpreadsheetCells, columnMeta?: JsonValue): GridDocument {
-	return {
+interface SheetContent {
+	cells: SpreadsheetCells;
+	/** The cells as they were read. One that returns to its old text gets its old form back. */
+	opened: SpreadsheetCells;
+	columnMeta?: JsonValue;
+	fixesFirstRow: boolean;
+	chart?: SheetChart;
+}
+
+const CONTENTS = new WeakMap<GridDocument, SheetContent>();
+
+function sheetGrid(content: SheetContent): GridDocument {
+	const { cells, opened, columnMeta, fixesFirstRow, chart } = content;
+	const grid: GridDocument = {
 		cells,
 		reading: 'values',
 		columnWidths: storedWidths(columnMeta),
+		fixesFirstRow,
+		chart,
 		with(change) {
 			if (change.kind === 'width')
-				return sheetGrid(cells, opened, withStoredWidth(columnMeta, change.col, change.width));
+				return sheetGrid({ ...content, columnMeta: withStoredWidth(columnMeta, change.col, change.width) });
+			if (change.kind === 'first-row') return sheetGrid({ ...content, fixesFirstRow: change.fixed });
+			if (change.kind === 'chart') return sheetGrid({ ...content, chart: change.chart });
 			if (change.kind === 'lines') {
-				return sheetGrid(
-					cellsAfterLines(cells, change.lines),
-					cellsAfterLines(opened, change.lines),
-					columnMetaAfterLines(columnMeta, change.lines),
-				);
+				return sheetGrid({
+					cells: cellsAfterLines(cells, change.lines),
+					opened: cellsAfterLines(opened, change.lines),
+					columnMeta: columnMetaAfterLines(columnMeta, change.lines),
+					fixesFirstRow,
+					chart: chartAfterLines(chart, change.lines),
+				});
 			}
 			const next = { ...cells };
-			for (const { col, row, raw } of change.edits) {
+			for (const { col, row, raw, look } of change.edits) {
 				const label = cellLabel(col, row);
 				const first = opened[label];
-				if (raw === '') delete next[label];
-				else if (first && rawText(first) === raw) next[label] = first;
-				else
-					next[label] = persistedCell(raw, raw.startsWith('=') ? null : parseLiteral(raw), (next[label] ?? first)?.t);
+				const t = look === undefined ? (raw === '' ? undefined : (next[label] ?? first)?.t) : look || undefined;
+				if (raw === '' && t === undefined) delete next[label];
+				else if (first && rawText(first) === raw && (look === undefined || t === first.t)) next[label] = first;
+				else next[label] = persistedCell(raw, raw.startsWith('=') || raw === '' ? null : parseLiteral(raw), t);
 			}
-			return sheetGrid(next, opened, columnMeta);
+			return sheetGrid({ ...content, cells: next });
 		},
 		toText() {
-			const lines = derivedCells(cells).map(([label, cell]) => `\t\t${JSON.stringify(label)}: ${JSON.stringify(cell)}`);
-			const meta = columnMeta === undefined ? '' : `,\n\t"columnMeta": ${JSON.stringify(columnMeta)}`;
-			const body = lines.length > 0 ? `{\n${lines.join(',\n')}\n\t}` : '{}';
-			return `{\n\t"kind": "${SHEET_FILE_KIND}",\n\t"format": ${SHEET_FILE_FORMAT},\n\t"cells": ${body}${meta}\n}\n`;
+			return sheetsText([{ name: '', grid }]);
 		},
 	};
+	CONTENTS.set(grid, content);
+	return grid;
 }
 
+/** One sheet of a file. Only a file with several, or with one that a person named, stores a name. */
+export interface NamedSheet {
+	name: string;
+	grid: GridDocument;
+}
+
+function entriesText({ cells, columnMeta }: SheetContent, indent: string): string {
+	const lines = derivedCells(cells).map(
+		([label, cell]) => `${indent}\t${JSON.stringify(label)}: ${JSON.stringify(cell)}`,
+	);
+	const body = lines.length > 0 ? `{\n${lines.join(',\n')}\n${indent}}` : '{}';
+	const meta = columnMeta === undefined ? '' : `,\n${indent}"columnMeta": ${JSON.stringify(columnMeta)}`;
+	return `${indent}"cells": ${body}${meta}`;
+}
+
+function contentOf(grid: GridDocument): SheetContent {
+	const content = CONTENTS.get(grid);
+	if (!content) throw new Error('This grid is no sheet.');
+	return content;
+}
+
+/** The file of these sheets, in the first format for as long as that can hold them. */
+export function sheetsText(sheets: readonly NamedSheet[]): string {
+	const head = (format: number) => `{\n\t"kind": "${SHEET_FILE_KIND}",\n\t"format": ${format},\n`;
+	const [first, second] = sheets;
+	if (!second && !first.name && !first.grid.fixesFirstRow && !first.grid.chart)
+		return `${head(1)}${entriesText(contentOf(first.grid), '\t')}\n}\n`;
+	const written = sheets.map(({ name, grid }) => {
+		const { fixesFirstRow, chart } = grid;
+		return [
+			`\t\t\t"name": ${JSON.stringify(name)}`,
+			entriesText(contentOf(grid), '\t\t\t'),
+			...(fixesFirstRow ? ['\t\t\t"fixedRows": 1'] : []),
+			...(chart ? [`\t\t\t"chart": ${JSON.stringify(chart)}`] : []),
+		].join(',\n');
+	});
+	return `${head(SHEET_FILE_FORMAT)}\t"sheets": [\n${written.map((sheet) => `\t\t{\n${sheet}\n\t\t}`).join(',\n')}\n\t]\n}\n`;
+}
+
+export const emptySheet = (): GridDocument => sheetGrid({ cells: {}, opened: {}, fixesFirstRow: false });
+
 /** Null for anything that is not exactly this format: writing it back would lose what was not understood. */
-export function readSheetGrid(value: unknown): GridDocument | null {
+export function readSheets(value: unknown): NamedSheet[] | null {
 	const plain = copyBoundedJson(value, BOUNDS);
 	const read = plain.ok && v.safeParse(sheetFile, plain.value);
 	if (!read || !read.success) return null;
-	const { cells, columnMeta } = read.output;
-	return sheetGrid(cells, cells, columnMeta as JsonValue | undefined);
+	const stored = read.output.format === 1 ? [{ name: '', ...read.output }] : read.output.sheets;
+	return stored.map(({ name, cells, columnMeta, ...more }) => ({
+		name,
+		grid: sheetGrid({
+			cells,
+			opened: cells,
+			columnMeta: columnMeta as JsonValue | undefined,
+			fixesFirstRow: 'fixedRows' in more && more.fixedRows === 1,
+			chart: 'chart' in more ? more.chart : undefined,
+		}),
+	}));
 }

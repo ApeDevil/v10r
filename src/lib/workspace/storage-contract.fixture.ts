@@ -131,8 +131,8 @@ export function describeWorkspaceStorage(name: string, open: () => Promise<Stora
 			if (!supports(storage, 'keep-deleted') || !supports(storage, 'read-history')) return skip();
 			const second = accepted(await storage.saveDocument(ref, 'second', revision));
 			accepted(await storage.deleteDocument(ref, second));
-			expect(accepted(await storage.deletedDocuments(project))).toEqual([
-				{ id: ref.document, path: 'notes/plan.md', deletedAt: expect.any(Number) },
+			expect(accepted(await storage.deletedFiles(project))).toEqual([
+				{ kind: 'document', id: ref.document, path: 'notes/plan.md', deletedAt: expect.any(Number) },
 			]);
 			accepted(await storage.createDocument(project, { id: newDocumentId(), path: 'notes/plan.md' }, 'new'));
 			expect(refusalOf(await storage.undeleteDocument(ref, 'notes/plan.md'))).toBe('path-taken');
@@ -140,7 +140,7 @@ export function describeWorkspaceStorage(name: string, open: () => Promise<Stora
 			expect(accepted(await storage.readDocument(ref)).content).toBe('second');
 			const [earlier] = accepted(await storage.earlierRevisions(ref));
 			expect(accepted(await storage.readRevision(ref, earlier.revision))).toBe('first');
-			expect(accepted(await storage.deletedDocuments(project))).toEqual([]);
+			expect(accepted(await storage.deletedFiles(project))).toEqual([]);
 			expect(accepted(await storage.openProject(project)).unlisted).toEqual([]);
 		});
 
@@ -206,6 +206,23 @@ export function describeWorkspaceStorage(name: string, open: () => Promise<Stora
 			expect(accepted(await storage.openProject(project)).assets).toEqual([entry]);
 		});
 
+		it('brings a deleted picture back beside what took its place', async ({ skip }) => {
+			const { storage, project } = await withDocument();
+			if (!supports(storage, 'keep-deleted') || !supports(storage, 'delete-asset')) return skip();
+			const [id, other] = [newAssetId(), newAssetId()];
+			accepted(await storage.addAsset(project, { id, path: 'chart.png' }, new Uint8Array([1, 2])));
+			accepted(await storage.deleteAsset(project, id));
+			expect(refusalOf(await storage.readAsset(project, id))).toBe('missing');
+			expect(accepted(await storage.deletedFiles(project))).toEqual([
+				{ kind: 'asset', id, path: 'chart.png', deletedAt: expect.any(Number) },
+			]);
+			accepted(await storage.addAsset(project, { id: other, path: 'chart.png' }, new Uint8Array([3])));
+			expect(refusalOf(await storage.undeleteAsset(project, id, 'chart.png'))).toBe('path-taken');
+			accepted(await storage.undeleteAsset(project, id, 'chart 2.png'));
+			expect([...accepted(await storage.readAsset(project, id))]).toEqual([1, 2]);
+			expect(accepted(await storage.deletedFiles(project))).toEqual([]);
+		});
+
 		it('measures the files of a project without changing it', async () => {
 			const { storage, project, ref, revision } = await withDocument('Grüße');
 			const before = accepted(await storage.openProject(project));
@@ -226,7 +243,7 @@ export function describeWorkspaceStorage(name: string, open: () => Promise<Stora
 			accepted(await storage.createDocument(other, { id: ref.document, path: 'notes/plan.md' }, 'copy'));
 			expect(accepted(await storage.readDocument(ref)).content).toBe('first');
 			expect(refusalOf(await storage.createProject({ id: other, name: 'Again' }))).toBe('identity-taken');
-			expect(accepted(await storage.projects())).toEqual([
+			expect(accepted(await storage.projects())).toMatchObject([
 				{ state: 'ready', id: ref.project, name: 'Research' },
 				{ state: 'ready', id: other, name: 'Research' },
 			]);
@@ -325,10 +342,13 @@ export function describeWorkspaceStorage(name: string, open: () => Promise<Stora
 				'move-document': () => storage.moveDocument(ref, 'c.md'),
 				'separate-project': () => storage.separateProject(project, 'Research', { id: newProjectId(), name: 'Other' }),
 				'delete-document': () => storage.deleteDocument(ref, revision),
-				'keep-deleted': () => storage.deletedDocuments(project),
+				'keep-deleted': () => storage.deletedFiles(project),
 				'adopt-document': () => storage.adoptDocument(project, { id: newDocumentId(), path: 'd.md' }),
 				'forget-missing-document': () => storage.forgetMissingDocument(ref),
 				'add-asset': () => storage.addAsset(project, { id: newAssetId(), path: 'e.png' }, new Uint8Array(1)),
+				'find-moved': () => storage.findMoved(project),
+				'move-asset': () => storage.moveAsset(project, newAssetId(), 'f.png'),
+				'adopt-asset': () => storage.adoptAsset(project, { id: newAssetId(), path: 'e.png' }),
 				'delete-asset': () => storage.deleteAsset(project, newAssetId()),
 				'read-history': () => storage.earlierRevisions(ref),
 				'keep-recovery': () => storage.recoveryCopies(project),

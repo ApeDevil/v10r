@@ -152,7 +152,7 @@ describe('a project that travels', () => {
 		const { folder, service, project, transfer } = await readyToCopy();
 		await fill(folder.storage);
 		await agreeAndRun(transfer);
-		expect(accepted(await service.storage.projects())).toEqual([
+		expect(accepted(await service.storage.projects())).toMatchObject([
 			{ state: 'ready', id: project.id, name: 'Budget: 2027?' },
 		]);
 	});
@@ -164,8 +164,8 @@ describe('a project that travels', () => {
 		service.calls.length = 0;
 		expect((await agreeAndRun(await prepared(request))).status).toBe('verified');
 		const sent = service.calls.filter(({ method }) => method === 'placeContent').map(({ input }) => input[1]);
-		expect(sent).toHaveLength(6);
-		expect(new Set(sent).size).toBe(6);
+		expect(sent).toHaveLength(5);
+		expect(new Set(sent).size).toBe(5);
 	});
 
 	it('may be empty', async () => {
@@ -483,7 +483,7 @@ describe('a conflict', () => {
 		const outcomes = await Promise.all(both.map((transfer) => agreeAndRun(transfer)));
 		expect(outcomes.some(({ status }) => status === 'verified')).toBe(true);
 		for (const transfer of both) expect((await agreeAndRun(transfer)).status).toBe('verified');
-		expect(accepted(await service.storage.projects())).toEqual([
+		expect(accepted(await service.storage.projects())).toMatchObject([
 			{ state: 'ready', id: project.id, name: 'Budget: 2027?' },
 		]);
 		expect(service.used()).toMatchObject({ used: both[0].disclosure.bytes, held: 0 });

@@ -1,9 +1,9 @@
 <script lang="ts">
 import * as m from '#lib/paraglide/messages.js';
 import type { DocumentEditorProps } from './document-editors.ts';
-import TextSource from './TextSource.svelte';
+import WrittenText from './WrittenText.svelte';
 
-let { content, readonly, label, onedit, documentAt, onopen, previewing }: DocumentEditorProps = $props();
+let { previewing, ...editing }: DocumentEditorProps = $props();
 
 let DocumentPreview = $state.raw<typeof import('./DocumentPreview.svelte').default | null>(null);
 let unloadable = $state(false);
@@ -28,14 +28,14 @@ $effect(() => {
 
 <div class="markdown-editor">
 	<div class="views" class:previewing>
-		<TextSource {content} {readonly} {label} {onedit} />
+		<WrittenText marks {previewing} {...editing} />
 		{#if previewing}
 			<section aria-label={m.showcase_desk_guest_notes_preview()}>
 				{#if unloadable}
 					{@render unavailable()}
 				{:else if DocumentPreview}
 					<svelte:boundary failed={unavailable}>
-						<DocumentPreview {content} {documentAt} {onopen} />
+						<DocumentPreview {...editing} />
 					</svelte:boundary>
 				{/if}
 			</section>
