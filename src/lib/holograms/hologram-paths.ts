@@ -72,12 +72,17 @@ export function sketchedArrow(
 ): StrokeLine[] {
 	const shaft = handDrawn(arcPath(from, to, rise), head * 0.09, seed);
 	const before = shaft[shaft.length - 5];
-	const heading = Math.atan2(to[1] - before[1], to[0] - before[0]);
-	const barb = (side: number): HologramPoint => [
-		to[0] - Math.cos(heading + side * 0.62) * head,
-		to[1] - Math.sin(heading + side * 0.62) * head,
-		to[2],
-	];
+	const level = Math.hypot(to[0] - before[0], to[2] - before[2]) * (to[0] < before[0] ? -1 : 1);
+	const heading = Math.atan2(to[1] - before[1], level);
+	const slope = level === 0 ? 0 : (to[2] - before[2]) / level;
+	const barb = (side: number): HologramPoint => {
+		const back = -Math.cos(heading + side * 0.62) * head;
+		return [
+			to[0] + (back * (to[0] - before[0])) / (level || 1),
+			to[1] - Math.sin(heading + side * 0.62) * head,
+			to[2] + back * slope,
+		];
+	};
 	return [
 		{ path: shaft, span: [0, 0.7] },
 		{ path: handDrawn([barb(1), to, barb(-1)], head * 0.05, seed + 3, 14), span: [0.74, 1] },
@@ -191,3 +196,9 @@ export function dashedRing(radius: number, center: HologramPoint = [0, 0, 0]): S
 	});
 	return [{ path, dashed: true }];
 }
+
+export const circle = (radius: number, steps = 40): HologramPoint[] =>
+	Array.from({ length: steps + 1 }, (_, i): HologramPoint => {
+		const angle = (i / steps) * Math.PI * 2;
+		return [Math.cos(angle) * radius, Math.sin(angle) * radius, 0];
+	});

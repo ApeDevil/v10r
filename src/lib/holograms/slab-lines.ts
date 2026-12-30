@@ -6,9 +6,20 @@ const BACK_SPAN = [0.45, 0.95] as const;
 
 type Slab = Extract<HologramShape, { kind: 'slab' }>;
 
-function slabLines({ size: [w, h, d], radius }: Slab): StrokeLine[] {
-	const front = roundedOutline(w, h, radius, d / 2);
-	const back = roundedOutline(w, h, radius, -d / 2);
+const BEVEL_SHARE = 0.75;
+const LINE_INSET = 0.3;
+
+export const bevelOf = ({ size, radius }: Slab) => Math.min(radius * BEVEL_SHARE, size[2] * 0.45);
+
+function slabLines(shape: Slab): StrokeLine[] {
+	const {
+		size: [w, h, depth],
+		radius,
+	} = shape;
+	const inward = bevelOf(shape) * LINE_INSET;
+	const d = depth - inward * 2;
+	const front = roundedOutline(w - inward * 2, h - inward * 2, radius - inward, d / 2);
+	const back = roundedOutline(w - inward * 2, h - inward * 2, radius - inward, -d / 2);
 	const inset = radius * 0.3;
 	const corners: HologramPoint[] = [
 		[-w / 2 + inset, h / 2 - inset, 0],

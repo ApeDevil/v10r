@@ -3,7 +3,7 @@ export type HologramPoint = readonly [x: number, y: number, z: number];
 export type HologramTone = 'cyan' | 'gold' | 'light' | 'ivory';
 
 export type LabelLook = 'name' | 'title' | 'remark';
-export type LabelIcon = 'chart' | 'map' | 'sheet' | 'note' | 'search' | 'dots' | 'check' | 'lights';
+export type LabelIcon = 'chart' | 'map' | 'sheet' | 'note' | 'search' | 'dots' | 'check' | 'lights' | 'reopen';
 
 export interface StrokeLine {
 	path: readonly HologramPoint[];
@@ -12,13 +12,15 @@ export interface StrokeLine {
 	faint?: boolean;
 	/** World units; the shape's usual width when absent. */
 	width?: number;
+	/** Fades towards its beginning, like something that passed quickly. */
+	streak?: boolean;
 	/** The part of the hologram's drawing during which this line appears, 0 to 1. */
 	span?: readonly [from: number, to: number];
 }
 
 export type HologramShape =
 	| { kind: 'group' }
-	| { kind: 'slab'; size: HologramPoint; radius: number; lattice?: boolean }
+	| { kind: 'slab'; size: HologramPoint; radius: number; lattice?: boolean; lit?: boolean }
 	| { kind: 'lines'; lines: readonly StrokeLine[] }
 	| { kind: 'stroke'; lines: readonly StrokeLine[] }
 	| { kind: 'label'; text: string; height: number; maxWidth: number; look: LabelLook; align?: 'left' | 'center' }
@@ -31,14 +33,19 @@ export interface Hologram {
 	at: HologramPoint;
 	/** Radians about the vertical axis. */
 	turn?: number;
+	/** Radians about its own depth axis. */
+	tilt?: number;
 	scale?: number;
 	tone?: HologramTone;
 	shape: HologramShape;
 }
 
+export type Pace = 'smooth' | 'steady' | 'fall' | 'spring' | 'whip';
+
 interface Timed {
 	at: number;
 	for: number;
+	pace?: Pace;
 }
 
 export type Gesture = Timed &
@@ -49,18 +56,50 @@ export type Gesture = Timed &
 		| { do: 'glow'; targets: readonly string[]; level: number }
 		| { do: 'fade'; targets: readonly string[]; to: number }
 		| { do: 'move'; target: string; to: HologramPoint; arc?: number; carriedAt?: HologramPoint }
-		| { do: 'turn'; target: string; to: number }
-		| { do: 'resize'; target: string; to: number }
-		| { do: 'stretch'; target: string; from: number; to: number }
+		| { do: 'turn' | 'tilt' | 'resize'; target: string; to: number }
+		| { do: 'stretch'; target: string; from: number; to: number; pulledAt?: readonly [x: number, z: number] }
+		| { do: 'ride'; target: string; socket: string; offset: HologramPoint; upright?: boolean; to: 0 | 1 }
+		| { do: 'sway'; targets: readonly string[]; by: number }
+		| { do: 'look'; to: HologramPoint | 'viewer' }
 		| { do: 'erase'; targets: readonly string[] }
 		| { do: 'sweep'; from: HologramPoint; to: HologramPoint }
 	);
+
+/** A movement of the figure, by the name it has in the figure's file. */
+export interface Act {
+	clip: string;
+	at: number;
+	/** Seconds in which it takes over from the movement before. */
+	blend?: number;
+	/** Seconds into the movement at which it begins. */
+	from?: number;
+}
+
+export interface CameraPose {
+	eye: HologramPoint;
+	look: HologramPoint;
+	/** Height of the picture in degrees. */
+	lens: number;
+}
+
+/** One take: a cut to a camera, where the figure stands in it, and how the camera moves on. */
+export interface Shot {
+	at: number;
+	camera: CameraPose;
+	moves?: readonly (Timed & { to: CameraPose })[];
+	figure: { at: HologramPoint; turn: number };
+	/** Holograms that stay sharp while everything else falls out of focus. */
+	sharp?: readonly string[];
+	/** Holograms that each lens of the figure's glasses shows, as seen from the front. */
+	lenses?: readonly [left: string, right: string];
+}
 
 export interface Beat {
 	id: string;
 	start: number;
 	end: number;
 	caption: string;
+	still?: number;
 }
 
 /** An explanation as plain data: what appears, what happens to it, and what is said meanwhile. */
@@ -69,6 +108,8 @@ export interface HologramTalk {
 	title: string;
 	holograms: readonly Hologram[];
 	gestures: readonly Gesture[];
+	acts: readonly Act[];
+	shots: readonly Shot[];
 	beats: readonly Beat[];
 	seconds: number;
 }
@@ -79,6 +120,10 @@ export interface BeatPlan {
 	caption: string;
 	/** Times inside a plan count from the start of its beat. */
 	gestures: readonly Gesture[];
+	acts?: readonly Act[];
+	shots?: readonly Shot[];
+	/** Seconds into the beat of the picture that stands for it. */
+	still?: number;
 }
 
 export function talkOf(
@@ -89,14 +134,24 @@ export function talkOf(
 ): HologramTalk {
 	const beats: Beat[] = [];
 	const gestures: Gesture[] = [];
+	const acts: Act[] = [];
+	const shots: Shot[] = [];
 	let start = 0;
 	for (const plan of plans) {
-		beats.push({ id: plan.id, start, end: start + plan.seconds, caption: plan.caption });
+		const { id: beat, seconds, caption, still } = plan;
+		beats.push({ id: beat, start, end: start + seconds, caption, ...(still ? { still: start + still } : {}) });
 		for (const gesture of plan.gestures) gestures.push({ ...gesture, at: gesture.at + start });
+		for (const act of plan.acts ?? []) acts.push({ ...act, at: act.at + start });
+		for (const shot of plan.shots ?? [])
+			shots.push({
+				...shot,
+				at: shot.at + start,
+				moves: shot.moves?.map((move) => ({ ...move, at: move.at + shot.at + start })),
+			});
 		start += plan.seconds;
 	}
 	gestures.sort((a, b) => a.at - b.at);
-	return { id, title, holograms, gestures, beats, seconds: start };
+	return { id, title, holograms, gestures, acts, shots, beats, seconds: start };
 }
 
 export const beatAt = (talk: HologramTalk, seconds: number): number => {
@@ -108,7 +163,8 @@ const CLEARING = new Set<Gesture['do']>(['erase', 'store']);
 
 /** The moment that shows a beat's result, for a reader who wants no motion. */
 export function stillOf(talk: HologramTalk, beat: number): number {
-	const { start, end } = talk.beats[beat];
+	const { start, end, still } = talk.beats[beat];
+	if (still !== undefined) return still;
 	const clearing = talk.gestures.filter((g) => g.at >= start && g.at < end && CLEARING.has(g.do));
 	return Math.max(start, Math.min(end, ...clearing.map((g) => g.at)) - 0.02);
 }

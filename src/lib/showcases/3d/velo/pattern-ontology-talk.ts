@@ -12,8 +12,10 @@ import {
 	type Hologram,
 	type HologramPoint,
 	type HologramTalk,
+	type Shot,
 	talkOf,
 } from '#lib/holograms/hologram-talk.ts';
+import { storePointer, takePointer } from '#lib/holograms/velo-acts.ts';
 import type { Composition } from './adaptive-feature-supply-talk.ts';
 
 export const ONTOLOGY_BEATS = ['question', 'record', 'parts', 'whole', 'relations', 'follow', 'clear'] as const;
@@ -69,6 +71,19 @@ const ARRANGEMENTS: Record<Composition, Arrangement> = {
 		},
 		ring: [0.32, 0.78, -0.2],
 		remark: [0.24, 0.32, 0.02],
+	},
+};
+
+const ONE_TAKE: Record<Composition, Shot> = {
+	wide: {
+		at: 0,
+		camera: { eye: [-0.06, 1.17, 3.06], look: [-0.06, 1.17, 0], lens: 24 },
+		figure: { at: [-0.71, 0, 0.06], turn: 0.95 },
+	},
+	tall: {
+		at: 0,
+		camera: { eye: [0, 1.28, 4.9], look: [0, 1.28, 0], lens: 24 },
+		figure: { at: [-0.34, 0, 0.04], turn: 0.8 },
 	},
 };
 
@@ -159,12 +174,14 @@ const quiet = (target: string, at: number, seconds: number): Gesture => ({
 
 function beatPlans(words: OntologyTalkWords, plan: Arrangement): BeatPlan[] {
 	const { design, quarantine } = plan.links;
+	const [taken, stored] = [takePointer(0.4), storePointer(2.85)];
 	const beats: Record<OntologyBeat, Omit<BeatPlan, 'id' | 'caption'>> = {
 		question: {
 			seconds: 3.6,
+			acts: [{ clip: 'idle', at: 0 }, ...taken.acts],
 			gestures: [
 				{ do: 'fade', targets: [SIGNAL], to: 0, at: 0, for: 0.001 },
-				{ do: 'retrieve', at: 0.5, for: 2.4 },
+				...taken.gestures,
 				quiet('title.frame', 1.6, 1.6),
 				quiet('title', 2.1, 1.1),
 			],
@@ -245,7 +262,8 @@ function beatPlans(words: OntologyTalkWords, plan: Arrangement): BeatPlan[] {
 			],
 		},
 		clear: {
-			seconds: 5.4,
+			seconds: 5.6,
+			acts: stored.acts,
 			gestures: [
 				{
 					do: 'erase',
@@ -261,7 +279,7 @@ function beatPlans(words: OntologyTalkWords, plan: Arrangement): BeatPlan[] {
 				{ do: 'sweep', from: quarantine.to, to: plan.record, at: 0.7, for: 1.4 },
 				{ do: 'erase', targets: [RECORD, 'ring'], at: 1.6, for: 1.2 },
 				{ do: 'erase', targets: ['title', 'title.frame'], at: 1.9, for: 1.2 },
-				{ do: 'store', at: 2.85, for: 2.4 },
+				...stored.gestures,
 			],
 		},
 	};
@@ -270,5 +288,9 @@ function beatPlans(words: OntologyTalkWords, plan: Arrangement): BeatPlan[] {
 
 export function patternOntologyTalk(words: OntologyTalkWords, composition: Composition): HologramTalk {
 	const plan = ARRANGEMENTS[composition];
-	return talkOf('pattern-ontology', words.title, holograms(words, plan), beatPlans(words, plan));
+	const [first, ...others] = beatPlans(words, plan);
+	return talkOf('pattern-ontology', words.title, holograms(words, plan), [
+		{ ...first, shots: [ONE_TAKE[composition]] },
+		...others,
+	]);
 }

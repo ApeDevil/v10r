@@ -17,7 +17,7 @@ import { browser } from '$app/env';
 import { PlaybackClock } from '../explainers/playback-clock.state.svelte.ts';
 import { webglAvailable } from '../glyphs/glyph-render-backend.ts';
 import { HOLOGRAM_STAGE_COLORS, HOLOGRAM_TONES } from './hologram-palette.ts';
-import type { StageView, TalkStage } from './talk-stage.ts';
+import type { TalkStage } from './talk-stage.ts';
 
 interface PlayerWords {
 	play: string;
@@ -35,7 +35,6 @@ interface PlayerWords {
 
 interface Props {
 	talk: HologramTalk;
-	view: StageView;
 	/** Where the figure's GLB is, or the file itself. */
 	figure: string | ArrayBuffer;
 	words: PlayerWords;
@@ -46,7 +45,7 @@ interface Props {
 	onready?: (stage: TalkStage) => void;
 }
 
-let { talk, view, figure, words, poster, choices, onready }: Props = $props();
+let { talk, figure, words, poster, choices, onready }: Props = $props();
 
 const PICTURES_PER_SECOND = 60;
 const DRAG_TO_RADIANS = 0.004;
@@ -89,7 +88,7 @@ $effect(() => {
 $effect(() => () => untrack(() => stage)?.dispose());
 
 $effect(() => {
-	stage?.setTalk(talk, view);
+	stage?.setTalk(talk);
 });
 
 $effect(() => {
@@ -99,7 +98,6 @@ $effect(() => {
 $effect(() => {
 	void size;
 	void talk;
-	void view;
 	stage?.draw(seconds);
 	if (!playing) {
 		watch.pause();

@@ -8,11 +8,11 @@ export const HOLOGRAM_TONES: Record<HologramTone, string> = {
 };
 
 export const HOLOGRAM_STAGE_COLORS = {
-	backdropEdge: '#070d1a',
-	backdropMiddle: '#14243c',
+	backdropEdge: '#060b16',
+	backdropMiddle: '#122036',
 	glass: '#0b5f74',
 	keyLight: '#fff1de',
-	rimLight: '#ffa65a',
+	rimLight: '#ffa04c',
 	coolLight: '#7fb6ff',
 	hologramLight: '#3fdcff',
 } as const;

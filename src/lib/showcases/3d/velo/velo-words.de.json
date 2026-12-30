@@ -21,26 +21,44 @@
 		"request": "Anfrage",
 		"copy": "Kopie",
 		"original": "Original",
-		"remark": "{feature} erst bei Bedarf laden",
-		"features": { "charts": "Charts", "maps": "Karten", "sheet": "Tabelle", "notes": "Notizen", "search": "Suche" },
+		"loaded": "Schon geladen.",
+		"features": {
+			"charts": "Charts",
+			"maps": "Karten",
+			"sheet": "Tabelle",
+			"notes": "Notizen",
+			"search": "Suche"
+		},
 		"captions": {
-			"question": "Wann kommt eine Funktion in deinen Browser? Velo zeichnet es dir auf.",
-			"places": "Ein Server speichert die Dateien der App. Dein Browser führt sie aus.",
-			"modules": "Jede Funktion ist ein eigenes Modul auf dem Server. Der Browser bekommt zuerst nur die Namen, damit du siehst, was es gibt.",
-			"request": "Du öffnest „{feature}“. Der Code dafür ist noch nicht da, also fragt der Browser danach.",
-			"match": "Der Server sucht genau das passende Modul heraus.",
-			"transfer": "Er schickt eine Kopie. Das Original bleibt auf dem Server, bereit für alle anderen.",
-			"available": "Jetzt läuft „{feature}“ in deinem Browser. Bis du die Seite neu lädst, kostet erneutes Öffnen keinen Download.",
-			"saving": "Vier von fünf Modulen wurden nie übertragen. Das lohnt sich bei großen Funktionen, die wenige öffnen. Kleine schickt man oft besser gleich mit.",
-			"clear": "Alles zeigen, nur Geöffnetes schicken. Das ist Adaptive Feature Supply."
+			"overload": "Alle Funktionen auf einmal zu senden, ist eine schwere Last.",
+			"question": "Braucht dein Browser das alles sofort?",
+			"rethink": "Du brauchst nur die eine Funktion, die du gerade benutzen willst.",
+			"server": "Alle Funktionen bleiben auf dem Server, jede als eigenes Modul.",
+			"browser": "Dein Browser bekommt am Anfang nur ihre Namen. So siehst du, was es gibt.",
+			"request": "Du öffnest „{feature}“. Der Code ist noch nicht da, also fragt der Browser beim Server danach.",
+			"copy": "Der Server schickt eine Kopie. Das Original bleibt dort, für alle anderen.",
+			"flight": "Nur dieses eine Modul geht auf die Reise.",
+			"run": "Jetzt läuft „{feature}“ in deinem Browser.",
+			"reopen": "Öffnest du es noch einmal, wird nichts mehr heruntergeladen. Es bleibt geladen, bis du die Seite neu lädst.",
+			"clear": "Das lohnt sich bei großen Funktionen, die nur wenige öffnen. Kleine schickt man besser gleich mit."
 		}
 	},
 	"ontology": {
 		"title": "Pattern Ontology",
 		"record": "Feature Supply",
-		"parts": { "rules": "Regeln", "code": "Code", "proof": "Belege" },
-		"neighbours": { "design": "Cost-Efficient Design", "quarantine": "Dependency Quarantine" },
-		"links": { "design": "beurteilt nach", "quarantine": "engeres Werkzeug" },
+		"parts": {
+			"rules": "Regeln",
+			"code": "Code",
+			"proof": "Belege"
+		},
+		"neighbours": {
+			"design": "Cost-Efficient Design",
+			"quarantine": "Dependency Quarantine"
+		},
+		"links": {
+			"design": "beurteilt nach",
+			"quarantine": "engeres Werkzeug"
+		},
 		"remark": "Den Verbindungen folgen",
 		"captions": {
 			"question": "Was weiß Velociraptor über ein Pattern?",

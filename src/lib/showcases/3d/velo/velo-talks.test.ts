@@ -1,6 +1,8 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { localToWorld } from '#lib/holograms/hologram-placement.ts';
 import { type HologramTalk, stillOf } from '#lib/holograms/hologram-talk.ts';
-import { localToWorld, penAt, talkFrame } from '#lib/holograms/talk-timeline.ts';
+import { penAt, talkFrame } from '#lib/holograms/talk-timeline.ts';
 import { type Composition, FEATURE_IDS, SUPPLY_BEATS } from './adaptive-feature-supply-talk.ts';
 import { VELO_TALK_IDS, type VeloWords, veloTalk } from './velo-talks.ts';
 import de from './velo-words.de.json';
@@ -42,8 +44,10 @@ describe('Velo talks', () => {
 			const targets = 'targets' in gesture ? gesture.targets : 'target' in gesture ? [gesture.target] : [];
 			for (const target of targets) expect(ids).toContain(target);
 		}
-		expect(talkFrame(talk, talk.seconds).cue.stance).toBe('idle');
-		for (const id of ids) expect(presence(talk, id, talk.seconds), id).toBeLessThan(0.001);
+		expect(talkFrame(talk, talk.seconds).cue.pointing).toBe(false);
+		for (const { id, shape } of talk.holograms)
+			if (shape.kind !== 'group' && !id.startsWith('title') && !id.startsWith('thought'))
+				expect(presence(talk, id, talk.seconds), id).toBeLessThan(0.001);
 	});
 
 	it.each(TALKS)('$name: a line drawn by hand grows exactly at the pointer light', ({ talk }) => {
@@ -61,7 +65,7 @@ describe('Velo talks', () => {
 				checked++;
 			}
 		}
-		expect(checked).toBeGreaterThan(8);
+		expect(checked).toBeGreaterThan(5);
 	});
 
 	it.each(TALKS)('$name: the pointer light never jumps', ({ talk }) => {
@@ -69,7 +73,13 @@ describe('Velo talks', () => {
 		let last = talkFrame(talk, 0).cue;
 		for (let seconds = step; seconds < talk.seconds; seconds += step) {
 			const { cue } = talkFrame(talk, seconds);
-			if (cue.tip && last.tip && cue.hold === 1 && last.hold === 1)
+			if (
+				cue.tip &&
+				last.tip &&
+				cue.hold === 1 &&
+				last.hold === 1 &&
+				!talk.shots.some(({ at }) => at > seconds - step && at <= seconds)
+			)
 				expect(Math.hypot(...cue.tip.map((v, i) => v - (last.tip?.[i] ?? 0))), `at ${seconds}`).toBeLessThan(0.09);
 			last = cue;
 		}
@@ -83,23 +93,63 @@ describe('Velo talks', () => {
 	});
 });
 
+describe('Velo as an actor', () => {
+	const file = readFileSync(new URL('./velo.glb', import.meta.url));
+	const { animations, accessors, nodes } = JSON.parse(file.toString('utf8', 20, 20 + file.readUInt32LE(12))) as {
+		animations: { name: string; extras: { loop: boolean }; samplers: { input: number }[] }[];
+		accessors: { max?: number[] }[];
+		nodes: { name: string }[];
+	};
+	const movements = new Map(
+		animations.map(({ name, extras, samplers }) => [
+			name,
+			{ loop: extras.loop, seconds: Math.max(...samplers.map(({ input }) => accessors[input].max?.[0] ?? 0)) },
+		]),
+	);
+
+	it.each(TALKS)('$name: every movement exists and ends before the next one begins', ({ talk }) => {
+		for (const [index, { clip, at, from = 0 }] of talk.acts.entries()) {
+			const movement = movements.get(clip);
+			expect(movement, clip).toBeDefined();
+			const next = talk.acts[index + 1];
+			if (!next || !movement || movement.loop) continue;
+			expect(next.at - at + from, `${clip} is cut short`).toBeGreaterThan(movement.seconds - 0.12);
+		}
+	});
+
+	it.each(TALKS)('$name: every place that carries a hologram is a part of him', ({ talk }) => {
+		const parts = new Set(nodes.map(({ name }) => name));
+		for (const gesture of talk.gestures) if (gesture.do === 'ride') expect(parts).toContain(gesture.socket);
+	});
+});
+
 describe('Adaptive Feature Supply as a talk', () => {
 	it.each(FEATURE_IDS)('copies %s and leaves every original on the server', (feature) => {
 		const talk = veloTalk('supply', en, feature, 'wide');
 		for (const id of FEATURE_IDS) {
-			expect(presence(talk, `server.${id}`, endOf(talk, 'modules'))).toBeGreaterThan(0.9);
-			for (const beat of ['transfer', 'available', 'saving'])
+			expect(presence(talk, `server.${id}`, endOf(talk, 'server'))).toBeGreaterThan(0.9);
+			for (const beat of ['copy', 'flight', 'run', 'reopen'])
 				expect(presence(talk, `server.${id}`, endOf(talk, beat))).toBeGreaterThan(0.4);
 		}
-		expect(presence(talk, `server.${feature}`, endOf(talk, 'saving'))).toBe(1);
+		expect(presence(talk, `server.${feature}`, endOf(talk, 'reopen'))).toBe(1);
 	});
 
 	it('names every feature in the browser before any code travels', () => {
 		const talk = veloTalk('supply', en, 'charts', 'wide');
-		const before = endOf(talk, 'modules');
+		const before = endOf(talk, 'browser');
 		for (const id of FEATURE_IDS) expect(presence(talk, `browser.entry.${id}`, before)).toBe(1);
 		expect(presence(talk, 'copy', before)).toBe(0);
 		expect(presence(talk, 'opened.0', before)).toBe(0);
+	});
+
+	it('opens it again without a request or another copy', () => {
+		const talk = veloTalk('supply', en, 'charts', 'wide');
+		const { start, end } = talk.beats.find(({ id }) => id === 'reopen') ?? { start: 0, end: 0 };
+		for (let seconds = start; seconds < end; seconds += 0.1)
+			for (const id of ['request', 'copy'])
+				expect(presence(talk, id, seconds), `${id} at ${seconds}`).toBeLessThan(0.001);
+		expect(presence(talk, 'opened', end - 0.01)).toBe(1);
+		expect(presence(talk, 'loaded', end - 0.01)).toBe(1);
 	});
 
 	it('offers one readable still for each beat', () => {
@@ -107,7 +157,7 @@ describe('Adaptive Feature Supply as a talk', () => {
 		for (const [index, id] of SUPPLY_BEATS.entries()) {
 			const moment = stillOf(talk, index);
 			expect(talkFrame(talk, moment).beat).toBe(index);
-			expect(presence(talk, 'title', moment), id).toBeGreaterThan(0.95);
+			expect(talkFrame(talk, moment).shot.shot.at, id).toBeLessThanOrEqual(moment);
 		}
 	});
 

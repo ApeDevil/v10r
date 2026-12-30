@@ -45,7 +45,6 @@ const naming = (words: SupplyTalkWords, feature: FeatureId): SupplyTalkWords => 
 	const named = (text: string) => text.replaceAll('{feature}', words.features[feature]);
 	return {
 		...words,
-		remark: named(words.remark),
 		captions: Object.fromEntries(
 			Object.entries(words.captions).map(([beat, text]) => [beat, named(text)]),
 		) as SupplyTalkWords['captions'],

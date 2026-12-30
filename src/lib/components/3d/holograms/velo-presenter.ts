@@ -13,17 +13,17 @@ import {
 	Vector3,
 } from 'three';
 import { GLTFLoader, type GLTFLoaderPlugin, type GLTFParser } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { eased, type PresenterCue } from '#lib/holograms/talk-timeline.ts';
+import type { HologramFrame } from '#lib/holograms/hologram-placement.ts';
+import { eased } from '#lib/holograms/pace.ts';
+import type { PresenterCue } from '#lib/holograms/talk-timeline.ts';
 import { keepHand, type PointingArm, reachTarget, turnInWorld } from './pointer-reach.ts';
 
-const CLIPS = {
-	idle: 'idle',
-	retrieve: 'pointer_retrieve',
-	hold: 'pointer_hold',
-	point: 'pointer_point',
-	store: 'pointer_store',
-} as const;
-type Clip = keyof typeof CLIPS;
+/** The movements in which Velo leads the pointer; the others keep his head and arms as they were animated. */
+const LED = new Set(['pointer_hold', 'lunge_hold']);
+const RELAXED = new Set(['idle', 'carry_build', 'carry', 'present', 'question', 'resolve']);
+const HOLD = 'pointer_hold';
+const GRIP = 'pointer_point';
+const FEET = ['toes_L', 'toes_R'] as const;
 
 const UP = new Vector3(0, 1, 0);
 const AHEAD = new Vector3(0, 0, 1);
@@ -38,9 +38,11 @@ const LOOKING: readonly (readonly [joint: string, share: number])[] = [
 ];
 const LEANING = ['spine_04', 'spine_06', 'chest'] as const;
 const FURTHEST_LOOK = 1.05;
+const FURTHEST_NOD = 0.8;
+const TURNS_HEAD = 0.8;
+const NODS_HEAD = 0.4;
 const FURTHEST_LEAN = 0.28;
 const SETTLE = 0.35;
-const FADE = 0.16;
 const LINING_LIGHT = 0.08;
 const RELAXED_LENGTH = 0.45;
 const POINTER_GLOW = 1.4;
@@ -71,7 +73,7 @@ export class VeloPresenter {
 	readonly #joints = new Map<string, Object3D>();
 	readonly #animated: { object: Object3D; position: Vector3; quaternion: Quaternion }[] = [];
 	readonly #mixer: AnimationMixer;
-	readonly #actions = new Map<Clip, AnimationAction>();
+	readonly #actions = new Map<string, AnimationAction>();
 	readonly #arm: PointingArm;
 	readonly #tip = new Vector3();
 	readonly #snout: Vector3;
@@ -93,16 +95,14 @@ export class VeloPresenter {
 		this.#snout = AHEAD.clone().applyQuaternion(this.#joint('head').getWorldQuaternion(new Quaternion()).invert());
 		this.lens = figure.getObjectByName('lens') as Mesh | undefined;
 		this.#mixer = new AnimationMixer(figure);
-		for (const [stance, name] of Object.entries(CLIPS) as [Clip, string][]) {
-			const clip = clips.find((c) => c.name === name);
-			if (!clip) throw new Error(`The figure has no movement "${name}"`);
+		for (const clip of clips) {
 			const action = this.#mixer.clipAction(clip);
-			if (stance !== 'idle' && stance !== 'hold') {
+			if (!clip.userData.loop) {
 				action.setLoop(LoopOnce, 1);
 				action.clampWhenFinished = true;
 			}
 			action.play();
-			this.#actions.set(stance, action);
+			this.#actions.set(clip.name, action);
 		}
 		figure.traverse((object) => {
 			this.#animated.push({ object, position: object.position.clone(), quaternion: object.quaternion.clone() });
@@ -143,23 +143,40 @@ export class VeloPresenter {
 		return new Box3().setFromObject(this.lens ?? this.object).getCenter(new Vector3());
 	}
 
-	#play(weights: Partial<Record<Clip, number>>, cue: PresenterCue, seconds: number) {
+	get feet(): Vector3[] {
+		return FEET.map((name) => this.#joint(name).getWorldPosition(new Vector3()));
+	}
+
+	/** Where a prop rests on the figure in its present pose. */
+	socket(name: string): HologramFrame {
+		const { elements: e } = this.#joint(name).matrixWorld;
+		return {
+			x: [e[0], e[1], e[2]],
+			y: [e[4], e[5], e[6]],
+			z: [e[8], e[9], e[10]],
+			origin: [e[12], e[13], e[14]],
+		};
+	}
+
+	#play({ acts, hold }: PresenterCue) {
 		for (const { object, position, quaternion } of this.#animated) {
 			object.position.copy(position);
 			object.quaternion.copy(quaternion);
 		}
-		const moments: Record<Clip, (duration: number) => number> = {
-			idle: (duration) => seconds % duration,
-			hold: (duration) => cue.aloft % duration,
-			point: (duration) => duration,
-			retrieve: (duration) => cue.progress * duration,
-			store: (duration) => cue.progress * duration,
-		};
-		for (const [clip, action] of this.#actions) {
+		for (const action of this.#actions.values()) action.setEffectiveWeight(0);
+		const show = (clip: string, seconds: number, share: number) => {
+			const action = this.#actions.get(clip);
+			if (!action) throw new Error(`The figure has no movement "${clip}"`);
+			const { duration, userData } = action.getClip();
 			action.enabled = true;
 			action.paused = false;
-			action.setEffectiveWeight(weights[clip] ?? 0);
-			action.time = moments[clip](action.getClip().duration);
+			action.setEffectiveWeight(share);
+			action.time = userData.loop ? seconds % duration : Math.min(seconds, duration);
+		};
+		for (const { clip, seconds, share } of acts) {
+			const gripped = clip === HOLD ? hold : 0;
+			show(clip, seconds, share * (1 - gripped));
+			if (gripped > 0) show(GRIP, Number.POSITIVE_INFINITY, share * gripped);
 		}
 		this.#mixer.update(0);
 		for (const { object, position, quaternion } of this.#animated) {
@@ -169,23 +186,13 @@ export class VeloPresenter {
 	}
 
 	pose(cue: PresenterCue, seconds: number, viewer: Vector3) {
-		const pocketed = cue.stance === 'idle';
-		this.#joint('pointer').visible = !pocketed;
-		this.#joint('pointer_stored').visible = pocketed;
-		if (cue.stance === 'idle') this.#play({ idle: 1 }, cue, seconds);
-		else if (cue.stance === 'retrieve') {
-			const begun = eased(cue.progress / FADE);
-			this.#play({ idle: 1 - begun, retrieve: begun }, cue, seconds);
-		} else if (cue.stance === 'store') {
-			const begun = eased(cue.progress / FADE);
-			const ending = eased((cue.progress - 1 + FADE) / FADE);
-			this.#play({ hold: 1 - begun, store: begun - ending, idle: ending }, cue, seconds);
-			this.#shorten(1 - begun);
-		} else {
-			const pointing = cue.hold * eased(cue.aloft / SETTLE);
-			this.#play({ hold: 1 - pointing, point: pointing }, cue, seconds);
-			this.#shorten(eased(cue.aloft / SETTLE));
-		}
+		this.#joint('pointer').visible = cue.pointing;
+		this.#joint('pointer_stored').visible = !cue.pointing;
+		this.#play(cue);
+		const shareOf = (clips: ReadonlySet<string>) =>
+			cue.acts.reduce((sum, { clip, share }) => sum + (clips.has(clip) ? share : 0), 0);
+		const led = shareOf(LED);
+		if (cue.pointing) this.#shorten(led * eased(cue.aloft / SETTLE));
 		this.object.updateMatrixWorld(true);
 
 		this.missing = 0;
@@ -194,7 +201,7 @@ export class VeloPresenter {
 			this.#lean(target, cue.hold);
 			this.#reach(target, cue.hold);
 		}
-		this.#look(target, cue.hold, viewer, seconds);
+		this.#look(target, cue, viewer, seconds, Math.max(led, shareOf(RELAXED), cue.hold));
 	}
 
 	#shorten(amount: number) {
@@ -236,31 +243,30 @@ export class VeloPresenter {
 		this.object.updateMatrixWorld(true);
 	}
 
-	#look(target: Vector3 | undefined, amount: number, viewer: Vector3, seconds: number) {
+	#look(target: Vector3 | undefined, { gaze, hold }: PresenterCue, viewer: Vector3, seconds: number, share: number) {
+		if (share <= 0) return;
 		const head = this.#joint('head').getWorldPosition(new Vector3());
+		const bodily = this.object.rotation.y;
 		const aim = (at: Vector3) => {
 			const way = at.clone().sub(head);
-			return [wrapped(Math.atan2(way.x, way.z) - this.object.rotation.y), Math.atan2(way.y, Math.hypot(way.x, way.z))];
+			return [
+				limited(wrapped(Math.atan2(way.x, way.z) - bodily), FURTHEST_LOOK),
+				limited(Math.atan2(way.y, Math.hypot(way.x, way.z)), FURTHEST_NOD),
+			];
 		};
-		const [viewerYaw, viewerPitch] = aim(viewer);
-		const [yaw, pitch] = target ? aim(target) : [viewerYaw, viewerPitch];
-		const settled = eased(amount);
+		const placeOf = (at: PresenterCue['gaze']['to']) => (at === 'viewer' ? viewer : new Vector3(...at));
+		const mixed = ([a, b]: number[], [c, d]: number[], t: number) => [a + (c - a) * t, b + (d - b) * t];
+		const free = mixed(aim(placeOf(gaze.from)), aim(placeOf(gaze.to)), gaze.share);
+		const [yaw, pitch] = target ? mixed(free, aim(target), eased(hold)) : free;
 		const facing = this.#snout.clone().applyQuaternion(this.#joint('head').getWorldQuaternion(new Quaternion()));
-		const faced = wrapped(Math.atan2(facing.x, facing.z) - this.object.rotation.y);
-		const turn =
-			limited(viewerYaw * 0.75 + (yaw * 0.6 - viewerYaw * 0.75) * settled, FURTHEST_LOOK) +
-			Math.sin(seconds * 0.7) * 0.02 -
-			faced;
-		const nod =
-			limited(viewerPitch * 0.4 + (pitch * 0.3 - viewerPitch * 0.4) * settled, 0.35) + Math.sin(seconds * 1.1) * 0.012;
-		const across = new Vector3(
-			Math.cos(this.object.rotation.y + faced + turn),
-			0,
-			-Math.sin(this.object.rotation.y + faced + turn),
-		);
-		for (const [joint, share] of LOOKING) {
-			turnInWorld(this.#joint(joint), UP, turn * share);
-			turnInWorld(this.#joint(joint), across, -nod * share);
+		const faced = wrapped(Math.atan2(facing.x, facing.z) - bodily);
+		const turn = (yaw * TURNS_HEAD + Math.sin(seconds * 0.7) * 0.02 - faced) * share;
+		const nod = (pitch * NODS_HEAD + Math.sin(seconds * 1.1) * 0.012) * share;
+		const heading = bodily + faced + turn;
+		const across = new Vector3(Math.cos(heading), 0, -Math.sin(heading));
+		for (const [joint, part] of LOOKING) {
+			turnInWorld(this.#joint(joint), UP, turn * part);
+			turnInWorld(this.#joint(joint), across, -nod * part);
 		}
 	}
 

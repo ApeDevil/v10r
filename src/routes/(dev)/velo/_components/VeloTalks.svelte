@@ -3,7 +3,6 @@ import HologramTalkPlayer from '#lib/components/3d/holograms/HologramTalkPlayer.
 import type { TalkStage } from '#lib/components/3d/holograms/talk-stage.ts';
 import { ToggleGroup } from '#lib/components/primitives/toggle-group/index.ts';
 import { FEATURE_IDS, type FeatureId } from '#lib/showcases/3d/velo/adaptive-feature-supply-talk.ts';
-import { VELO_STAGE_VIEWS } from '#lib/showcases/3d/velo/velo-stage-views.ts';
 import { VELO_TALK_IDS, type VeloTalkId, type VeloWords, veloTalk } from '#lib/showcases/3d/velo/velo-talks.ts';
 
 interface Props {
@@ -34,7 +33,7 @@ function choose(next: string) {
 function explain(next: string) {
 	if (!next || next === explained) return;
 	explained = next as VeloTalkId;
-	player?.showBeat('question');
+	player?.showBeat(next === 'supply' ? 'overload' : 'question');
 }
 </script>
 
@@ -43,7 +42,6 @@ function explain(next: string) {
 		<HologramTalkPlayer
 			bind:this={player}
 			{talk}
-			view={VELO_STAGE_VIEWS[composition]}
 			{figure}
 			words={words.player}
 			poster={posters[composition]}

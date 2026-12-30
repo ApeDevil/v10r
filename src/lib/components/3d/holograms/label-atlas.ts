@@ -64,6 +64,17 @@ const ICONS: Record<LabelIcon, (ink: Ink) => void> = {
 	lights: (ink) => {
 		for (const x of [-0.33, 0, 0.33]) ring(ink, x, 0, 0.12, true);
 	},
+	reopen: (ink) => {
+		ink.beginPath();
+		ink.arc(0, 0.02, 0.3, -Math.PI * 0.32, Math.PI * 1.28);
+		ink.stroke();
+		ink.beginPath();
+		ink.moveTo(-0.36, -0.42);
+		ink.lineTo(-0.02, -0.3);
+		ink.lineTo(-0.28, -0.04);
+		ink.closePath();
+		ink.fill();
+	},
 	check: (ink) => line(ink, [-0.34, 0.02], [-0.08, 0.28], [0.36, -0.26]),
 };
 

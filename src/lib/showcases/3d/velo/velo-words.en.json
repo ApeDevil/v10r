@@ -21,26 +21,44 @@
 		"request": "Request",
 		"copy": "Copy",
 		"original": "Original",
-		"remark": "Load {feature} on demand",
-		"features": { "charts": "Charts", "maps": "Maps", "sheet": "Sheet", "notes": "Notes", "search": "Search" },
+		"loaded": "Already loaded.",
+		"features": {
+			"charts": "Charts",
+			"maps": "Maps",
+			"sheet": "Sheet",
+			"notes": "Notes",
+			"search": "Search"
+		},
 		"captions": {
-			"question": "When does a feature reach your browser? Velo draws it for you.",
-			"places": "A server stores the files of the app. Your browser runs them.",
-			"modules": "Every feature is its own module on the server. At first the browser gets only their names, so you can see what there is.",
-			"request": "You open “{feature}”. Its code is not here yet, so the browser asks for it.",
-			"match": "The server looks up the one module that matches.",
-			"transfer": "It sends a copy. The original stays on the server, ready for everyone else.",
-			"available": "Now “{feature}” runs in your browser. Until you reload the page, opening it again downloads nothing.",
-			"saving": "Four of five modules never travelled. That pays off for large features that few people open. Small ones are often better sent right away.",
-			"clear": "Show everything, send what is opened. That is Adaptive Feature Supply."
+			"overload": "Sending every feature at once is a heavy load.",
+			"question": "Does your browser need all of that right away?",
+			"rethink": "You only need the one feature you are about to use.",
+			"server": "All features stay on the server, each one as its own module.",
+			"browser": "At first your browser gets only their names. So you see what there is.",
+			"request": "You open “{feature}”. Its code is not here yet, so the browser asks the server for it.",
+			"copy": "The server sends a copy. The original stays there for everyone else.",
+			"flight": "Only this one module travels.",
+			"run": "Now “{feature}” runs in your browser.",
+			"reopen": "Open it again, and nothing is downloaded. It stays loaded until you reload the page.",
+			"clear": "This pays off for large features that few people open. Small ones are better sent right away."
 		}
 	},
 	"ontology": {
 		"title": "Pattern Ontology",
 		"record": "Feature Supply",
-		"parts": { "rules": "Rules", "code": "Code", "proof": "Evidence" },
-		"neighbours": { "design": "Cost-Efficient Design", "quarantine": "Dependency Quarantine" },
-		"links": { "design": "judged by", "quarantine": "narrower tool" },
+		"parts": {
+			"rules": "Rules",
+			"code": "Code",
+			"proof": "Evidence"
+		},
+		"neighbours": {
+			"design": "Cost-Efficient Design",
+			"quarantine": "Dependency Quarantine"
+		},
+		"links": {
+			"design": "judged by",
+			"quarantine": "narrower tool"
+		},
 		"remark": "Follow the links",
 		"captions": {
 			"question": "What does Velociraptor know about a pattern?",
