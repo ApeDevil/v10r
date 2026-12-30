@@ -10,17 +10,16 @@
 			"proven": 6
 		},
 		"health": {
-			"failed": 1,
 			"not-run": 5,
-			"stale": 27,
+			"stale": 16,
 			"unscoped": 9,
 			"unverified-showcase": 185
 		},
 		"invariants": {
-			"verified": 142,
-			"partial": 353,
-			"unverified": 66,
-			"failing": 1
+			"verified": 149,
+			"partial": 349,
+			"unverified": 64,
+			"failing": 0
 		}
 	},
 	"records": {
@@ -22252,186 +22251,156 @@
 		},
 		"portable-workspace": {
 			"maturity": "demonstrated",
-			"reason": "shown working; 9 of 10 invariants not verified",
+			"reason": "shown working; 2 of 10 invariants not verified",
 			"invariants": [
 				{
 					"invariant": "portable-workspace#saved-means-confirmed",
 					"inherited": false,
-					"status": "partial",
+					"status": "verified",
 					"by": [
-						"portable-workspace/desk-local-browser"
-					],
-					"gap": "The Desk's status line."
+						"portable-workspace/document-status"
+					]
 				},
 				{
 					"invariant": "portable-workspace#no-silent-overwrite",
 					"inherited": false,
-					"status": "partial",
+					"status": "verified",
 					"by": [
+						"portable-workspace/contract-in-memory",
+						"portable-workspace/document-status",
 						"portable-workspace/desk-local-browser"
-					],
-					"gap": "The question for one document."
+					]
 				},
 				{
 					"invariant": "portable-workspace#interrupted-save-recoverable",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"portable-workspace/folder-interruptions"
+					],
+					"gap": "A pretend disk that stops after every change; a killed Chrome was tried by hand on Linux, and no power loss."
 				},
 				{
 					"invariant": "portable-workspace#ordinary-files",
 					"inherited": false,
-					"status": "partial",
+					"status": "verified",
 					"by": [
-						"portable-workspace/contract-outside-the-desk"
-					],
-					"gap": "Read back from a real disk with Node."
+						"portable-workspace/contract-outside-the-desk",
+						"portable-workspace/backup-round-trip"
+					]
 				},
 				{
 					"invariant": "portable-workspace#untrusted-files",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "verified",
+					"by": [
+						"portable-workspace/manifest-reading",
+						"portable-workspace/path-rules",
+						"portable-workspace/backup-round-trip"
+					]
 				},
 				{
 					"invariant": "portable-workspace#foreign-files-untouched",
 					"inherited": false,
-					"status": "partial",
+					"status": "verified",
 					"by": [
+						"portable-workspace/contract-in-memory",
+						"portable-workspace/contract-in-folder",
+						"portable-workspace/folder-connecting",
 						"portable-workspace/contract-outside-the-desk"
-					],
-					"gap": "A folder with other files is refused."
+					]
 				},
 				{
 					"invariant": "portable-workspace#identity-before-writing",
 					"inherited": false,
-					"status": "partial",
+					"status": "verified",
 					"by": [
-						"portable-workspace/contract-outside-the-desk",
-						"portable-workspace/setup-dialog-browser"
-					],
-					"gap": "A folder that is gone is refused and not made again.; A deleted folder is noticed after a reload."
+						"portable-workspace/contract-in-folder",
+						"portable-workspace/folder-connecting",
+						"portable-workspace/contract-outside-the-desk"
+					]
 				},
 				{
 					"invariant": "portable-workspace#copy-compared-before-switch",
 					"inherited": false,
-					"status": "failing",
+					"status": "partial",
 					"by": [
+						"portable-workspace/project-copy",
+						"portable-workspace/transfer-browser",
 						"portable-workspace/controls-browser"
-					]
+					],
+					"gap": "The service is a stand-in in memory; no real one was tried.; A round trip and a page closed while it copies, in Chromium.; A copy into another folder, and the switch that has to be asked for, in Chromium."
 				},
 				{
 					"invariant": "portable-workspace#codes-not-content",
 					"inherited": false,
-					"status": "partial",
+					"status": "verified",
 					"by": [
+						"portable-workspace/contract-in-memory",
 						"portable-workspace/desk-local-browser"
-					],
-					"gap": "Requests and browser storage of one page in Chromium, with a folder in the browser's private storage."
+					]
 				},
 				{
 					"invariant": "portable-workspace#one-contract-every-place",
 					"inherited": false,
 					"status": "verified",
 					"by": [
+						"portable-workspace/contract-in-memory",
+						"portable-workspace/contract-in-folder",
 						"portable-workspace/contract-outside-the-desk"
 					]
 				}
 			],
-			"health": [
-				{
-					"evidence": "portable-workspace/contract-in-memory",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "portable-workspace/contract-in-folder",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "portable-workspace/contract-on-service",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "portable-workspace/folder-interruptions",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "portable-workspace/folder-connecting",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "portable-workspace/document-status",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "portable-workspace/manifest-reading",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "portable-workspace/path-rules",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "portable-workspace/backup-round-trip",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "portable-workspace/tab-only",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "portable-workspace/project-copy",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "portable-workspace/controls-browser",
-					"state": "failed",
-					"detail": "fits a phone in ru: Error: locator.click: Timeout 1000ms exceeded."
-				}
-			],
+			"health": [],
 			"evidence": [
 				{
 					"evidence": "portable-workspace/contract-in-memory",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "verifies",
+					"counts": true,
 					"result": "passed",
-					"verifies": [],
+					"verifies": [
+						"portable-workspace#no-silent-overwrite",
+						"portable-workspace#foreign-files-untouched",
+						"portable-workspace#codes-not-content",
+						"portable-workspace#one-contract-every-place"
+					],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "portable-workspace/contract-in-folder",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "verifies",
+					"counts": true,
 					"result": "passed",
-					"verifies": [],
+					"verifies": [
+						"portable-workspace#foreign-files-untouched",
+						"portable-workspace#identity-before-writing",
+						"portable-workspace#one-contract-every-place"
+					],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "portable-workspace/contract-on-service",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"portable-workspace#one-contract-every-place"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
@@ -22441,13 +22410,12 @@
 					"counts": true,
 					"result": "passed",
 					"verifies": [
-						"portable-workspace#one-contract-every-place"
-					],
-					"partial": [
 						"portable-workspace#ordinary-files",
 						"portable-workspace#foreign-files-untouched",
-						"portable-workspace#identity-before-writing"
+						"portable-workspace#identity-before-writing",
+						"portable-workspace#one-contract-every-place"
 					],
+					"partial": [],
 					"observed": [
 						"node"
 					],
@@ -22456,102 +22424,139 @@
 				{
 					"evidence": "portable-workspace/folder-interruptions",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
-					"result": "passed",
-					"verifies": [],
-					"partial": [],
-					"observed": [],
-					"unobserved": []
-				},
-				{
-					"evidence": "portable-workspace/folder-connecting",
-					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
-					"result": "passed",
-					"verifies": [],
-					"partial": [],
-					"observed": [],
-					"unobserved": []
-				},
-				{
-					"evidence": "portable-workspace/document-status",
-					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
-					"result": "passed",
-					"verifies": [],
-					"partial": [],
-					"observed": [],
-					"unobserved": []
-				},
-				{
-					"evidence": "portable-workspace/manifest-reading",
-					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
-					"result": "passed",
-					"verifies": [],
-					"partial": [],
-					"observed": [],
-					"unobserved": []
-				},
-				{
-					"evidence": "portable-workspace/path-rules",
-					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
-					"result": "passed",
-					"verifies": [],
-					"partial": [],
-					"observed": [],
-					"unobserved": []
-				},
-				{
-					"evidence": "portable-workspace/backup-round-trip",
-					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
-					"result": "passed",
-					"verifies": [],
-					"partial": [],
-					"observed": [],
-					"unobserved": []
-				},
-				{
-					"evidence": "portable-workspace/tab-only",
-					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
-					"result": "passed",
-					"verifies": [],
-					"partial": [],
-					"observed": [],
-					"unobserved": []
-				},
-				{
-					"evidence": "portable-workspace/project-copy",
-					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
-					"result": "passed",
-					"verifies": [],
-					"partial": [],
-					"observed": [],
-					"unobserved": []
-				},
-				{
-					"evidence": "portable-workspace/desk-local-browser",
-					"kind": "browser-test",
 					"decision": "partially-verifies",
 					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [
+						"portable-workspace#no-silent-overwrite",
+						"portable-workspace#interrupted-save-recoverable"
+					],
+					"observed": [
+						"node"
+					],
+					"unobserved": []
+				},
+				{
+					"evidence": "portable-workspace/folder-connecting",
+					"kind": "unit-test",
+					"decision": "verifies",
+					"counts": true,
+					"result": "passed",
+					"verifies": [
+						"portable-workspace#foreign-files-untouched",
+						"portable-workspace#identity-before-writing"
+					],
+					"partial": [],
+					"observed": [
+						"node"
+					],
+					"unobserved": []
+				},
+				{
+					"evidence": "portable-workspace/document-status",
+					"kind": "unit-test",
+					"decision": "verifies",
+					"counts": true,
+					"result": "passed",
+					"verifies": [
 						"portable-workspace#saved-means-confirmed",
+						"portable-workspace#no-silent-overwrite"
+					],
+					"partial": [],
+					"observed": [
+						"node"
+					],
+					"unobserved": []
+				},
+				{
+					"evidence": "portable-workspace/manifest-reading",
+					"kind": "unit-test",
+					"decision": "verifies",
+					"counts": true,
+					"result": "passed",
+					"verifies": [
+						"portable-workspace#untrusted-files"
+					],
+					"partial": [],
+					"observed": [
+						"node"
+					],
+					"unobserved": []
+				},
+				{
+					"evidence": "portable-workspace/path-rules",
+					"kind": "unit-test",
+					"decision": "verifies",
+					"counts": true,
+					"result": "passed",
+					"verifies": [
+						"portable-workspace#untrusted-files"
+					],
+					"partial": [],
+					"observed": [
+						"node"
+					],
+					"unobserved": []
+				},
+				{
+					"evidence": "portable-workspace/backup-round-trip",
+					"kind": "unit-test",
+					"decision": "verifies",
+					"counts": true,
+					"result": "passed",
+					"verifies": [
+						"portable-workspace#ordinary-files",
+						"portable-workspace#untrusted-files"
+					],
+					"partial": [],
+					"observed": [
+						"node"
+					],
+					"unobserved": []
+				},
+				{
+					"evidence": "portable-workspace/tab-only",
+					"kind": "unit-test",
+					"decision": "partially-verifies",
+					"counts": true,
+					"result": "passed",
+					"verifies": [],
+					"partial": [
+						"portable-workspace#saved-means-confirmed"
+					],
+					"observed": [
+						"node"
+					],
+					"unobserved": []
+				},
+				{
+					"evidence": "portable-workspace/project-copy",
+					"kind": "unit-test",
+					"decision": "partially-verifies",
+					"counts": true,
+					"result": "passed",
+					"verifies": [],
+					"partial": [
+						"portable-workspace#copy-compared-before-switch"
+					],
+					"observed": [
+						"node"
+					],
+					"unobserved": []
+				},
+				{
+					"evidence": "portable-workspace/desk-local-browser",
+					"kind": "browser-test",
+					"decision": "verifies",
+					"counts": true,
+					"result": "passed",
+					"verifies": [
 						"portable-workspace#no-silent-overwrite",
 						"portable-workspace#codes-not-content"
+					],
+					"partial": [
+						"portable-workspace#saved-means-confirmed"
 					],
 					"observed": [
 						"browser",
@@ -22592,11 +22597,13 @@
 				{
 					"evidence": "portable-workspace/transfer-browser",
 					"kind": "browser-test",
-					"decision": "unscoped",
+					"decision": "partially-verifies",
 					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
+					"partial": [
+						"portable-workspace#copy-compared-before-switch"
+					],
 					"observed": [
 						"browser",
 						"chromium"
@@ -22606,12 +22613,17 @@
 				{
 					"evidence": "portable-workspace/controls-browser",
 					"kind": "browser-test",
-					"decision": "failed",
-					"counts": false,
-					"result": "failed",
+					"decision": "partially-verifies",
+					"counts": true,
+					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"portable-workspace#copy-compared-before-switch"
+					],
+					"observed": [
+						"browser",
+						"chromium"
+					],
 					"unobserved": []
 				},
 				{
@@ -22622,7 +22634,7 @@
 					"result": "none",
 					"via": {
 						"evidence": "portable-workspace/desk-local-browser",
-						"decision": "partially-verifies"
+						"decision": "verifies"
 					},
 					"verifies": [],
 					"partial": [],
