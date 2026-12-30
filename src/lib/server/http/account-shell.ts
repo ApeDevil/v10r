@@ -1,5 +1,6 @@
 import { tc } from '#lib/i18n/translate.ts';
 import { getActiveAnnouncements, type ResolvedAnnouncement } from '#lib/server/admin/index.ts';
+import { shownAddress } from '../shown-address.ts';
 import { isAdmin } from './guards.ts';
 import { transcriptionOffered } from './transcription.ts';
 
@@ -51,7 +52,7 @@ export function renderedAccount(
 	return {
 		session: {
 			expiresAt: session.expiresAt,
-			user: { id: user.id, email: user.email, name: user.name, image: user.image ?? null },
+			user: { id: user.id, email: shownAddress(user.email), name: user.name, image: user.image ?? null },
 			transcriptionOffered: transcriptionOffered(),
 		},
 		isAdmin: isAdmin(user),

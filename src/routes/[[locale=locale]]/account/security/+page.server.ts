@@ -6,7 +6,7 @@ import * as m from '#lib/paraglide/messages.js';
 import { accountRecoveryCodeSummary, replaceAccountRecoveryCodes } from '#lib/server/auth/account-recovery-codes.ts';
 import { WAY_IN_CHANGE_LIMIT } from '#lib/server/auth/config.ts';
 import { type FactorChangeAction, onFactorChanged } from '#lib/server/auth/factor-changes.ts';
-import { passkeysEnabled } from '#lib/server/auth/index.ts';
+import { offeredSignInProviders, passkeysEnabled } from '#lib/server/auth/index.ts';
 import { requireStepUp } from '#lib/server/auth/step-up.ts';
 import {
 	removePasskey,
@@ -15,7 +15,13 @@ import {
 	wayInChangeStanding,
 	waysBesidesEmail,
 } from '#lib/server/auth/ways-in.ts';
-import { getUserSessions, listLinkedProviders, listPasskeyDtos, revokeSession } from '#lib/server/db/user/index.ts';
+import {
+	getUserSessions,
+	isPlaceholderAddress,
+	listLinkedProviders,
+	listPasskeyDtos,
+	revokeSession,
+} from '#lib/server/db/user/index.ts';
 import { getClientIp } from '#lib/server/http/client-ip.ts';
 import { readCommandFields } from '#lib/server/http/command-form.ts';
 import { createLimiter } from '#lib/server/http/rate-limit.ts';
@@ -99,8 +105,9 @@ export const load: PageServerLoad = async ({ locals, url, setHeaders }) => {
 		title: m.nav_security(),
 		passkeysEnabled,
 		twoFactorEnabled: !!locals.user.twoFactorEnabled,
-		copy: waysInCopy(locals.locale),
+		copy: waysInCopy(locals.locale, !isPlaceholderAddress(locals.user.email)),
 		providers: providers.map(({ id, provider }) => ({ id, provider })),
+		offeredSignInProviders,
 		providerLinkProblem: providerLinkProblem(url.searchParams.get('error')),
 		recoveryCodes: { left: recoveryCodes.left, createdAt: recoveryCodes.createdAt?.toISOString() ?? null },
 		waysBesidesEmail: waysBesidesEmail({

@@ -3,11 +3,13 @@ import { eq } from 'drizzle-orm';
 import { fail, message, superValidate } from 'sveltekit-superforms';
 import { valibot } from 'sveltekit-superforms/adapters';
 import { localizeHref } from '#lib/i18n/index.ts';
+import * as m from '#lib/paraglide/messages.js';
 import { notificationSettingsSchema } from '#lib/schemas/app/notification-settings.ts';
 import { db } from '#lib/server/db/index.ts';
 import { getOrCreateSettings, updateSettings } from '#lib/server/db/notifications/mutations.ts';
 import { userDiscordAccounts } from '#lib/server/db/schema/notifications/discord.ts';
 import { userTelegramAccounts } from '#lib/server/db/schema/notifications/telegram.ts';
+import { isPlaceholderAddress } from '#lib/server/db/user/placeholder-address.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ locals, url }) => {
@@ -42,6 +44,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		form,
 		telegram: telegramAccount,
 		discord: discordAccount,
+		noEmailAddress: isPlaceholderAddress(locals.user.email) ? m.account_notifications_email_none() : null,
 		successMessage: url.searchParams.get('success'),
 		errorMessage: url.searchParams.get('error'),
 	};

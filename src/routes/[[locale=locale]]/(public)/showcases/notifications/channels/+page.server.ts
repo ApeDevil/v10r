@@ -8,6 +8,7 @@ import {
 	SSE_HEARTBEAT_MS,
 	SSE_MAX_PER_USER,
 } from '#lib/server/notifications/config.ts';
+import { shownAddress } from '#lib/server/shown-address.ts';
 import { DISCORD_BOT_TOKEN, RESEND_API_KEY, TELEGRAM_BOT_TOKEN } from '$app/env/private';
 import type { PageServerLoad } from './$types';
 
@@ -40,7 +41,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 			.limit(1);
 
 		userChannels = {
-			email: locals.user.email,
+			email: shownAddress(locals.user.email),
 			telegram: tg ? { active: tg.isActive, username: tg.telegramUsername } : null,
 			discord: dc ? { active: dc.isActive, username: dc.discordUsername } : null,
 		};

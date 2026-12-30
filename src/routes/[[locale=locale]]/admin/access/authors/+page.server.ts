@@ -6,6 +6,7 @@ import { user } from '#lib/server/db/schema/auth/_better-auth.ts';
 import { post } from '#lib/server/db/schema/blog/post.ts';
 import { commandFields, readCommandFields } from '#lib/server/http/command-form.ts';
 import { requireAdmin } from '#lib/server/http/guards.ts';
+import { withShownAddress } from '#lib/server/shown-address.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ url, locals }) => {
@@ -40,7 +41,11 @@ export const load: PageServerLoad = async ({ url, locals }) => {
 			.limit(20);
 	}
 
-	return { authors, searchResults, query: q ?? '' };
+	return {
+		authors: withShownAddress(authors, 'email'),
+		searchResults: withShownAddress(searchResults, 'email'),
+		query: q ?? '',
+	};
 };
 
 export const actions: Actions = {

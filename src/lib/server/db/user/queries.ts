@@ -3,6 +3,7 @@ import { asc, desc, eq, sql } from 'drizzle-orm';
 import { db } from '#lib/server/db/index.ts';
 import { account, session as sessionTable, user } from '#lib/server/db/schema/auth/_better-auth.ts';
 import { passkey } from '#lib/server/db/schema/auth/passkey.ts';
+import { realAddress } from './placeholder-address';
 
 export async function getUserSessions(userId: string) {
 	return db
@@ -76,6 +77,12 @@ export async function listPasskeyDtos(userId: string) {
 export async function countPasskeys(userId: string): Promise<number> {
 	const rows = await db.select({ count: sql<number>`count(*)::int` }).from(passkey).where(eq(passkey.userId, userId));
 	return rows[0]?.count ?? 0;
+}
+
+/** Where mail for this account goes; `null` when it has no real address or does not exist. */
+export async function getEmailAddress(userId: string): Promise<string | null> {
+	const [row] = await db.select({ email: user.email }).from(user).where(eq(user.id, userId)).limit(1);
+	return row ? realAddress(row.email) : null;
 }
 
 /** Fetch core user profile fields for data export. */
