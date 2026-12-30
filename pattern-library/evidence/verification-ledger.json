@@ -2803,19 +2803,17 @@
 			"record": "agent-skills",
 			"kind": "unit-test",
 			"lane": "vitest",
-			"result": "failed",
+			"result": "passed",
 			"counts": {
-				"passed": 0,
-				"failed": 1,
+				"passed": 1,
+				"failed": 0,
 				"expectedFailures": 0,
 				"unexpectedPasses": 0,
 				"skipped": 0,
 				"missing": 0
 			},
 			"missing": [],
-			"failures": [
-				"committed skills/ tree > matches the registry (run bun run skills:build) and is spec-valid: v10r-foundations/SKILL.md: expected '---\\nname: v10r-foundations\\ndescript…' to be '---\\nname: v10r-foundations\\ndescript…' // Object.is equality"
-			],
+			"failures": [],
 			"covers": [
 				{
 					"invariant": "skills-generated-gated"
@@ -2836,7 +2834,7 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-30T18:31:20.349Z",
+			"executedAt": "2026-12-30T18:42:31.244Z",
 			"contentIdentity": "4ef464159bb74e6f64cf9159f7162360",
 			"packages": {},
 			"invariantDigests": {
@@ -2847,7 +2845,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "d285d69e-4b44-42b7-a941-34bbae144c8b"
+			"run": "9d81b2fc-93a3-468d-ac9d-f4a73290b2c3"
 		},
 		{
 			"evidence": "agent-skills/renderer",
@@ -24682,25 +24680,17 @@
 			"record": "pattern-index",
 			"kind": "unit-test",
 			"lane": "vitest",
-			"result": "failed",
+			"result": "passed",
 			"counts": {
-				"passed": 821,
-				"failed": 7,
+				"passed": 828,
+				"failed": 0,
 				"expectedFailures": 0,
 				"unexpectedPasses": 0,
 				"skipped": 0,
 				"missing": 0
 			},
 			"missing": [],
-			"failures": [
-				"multi-client-core reads the same on every surface > maturity and health: expected '---\\ntitle: \"Multi-client core\"\\ndesc…' to contain '**Maturity (derived):** implemented (…'",
-				"testing-infrastructure reads the same on every surface > maturity and health: expected '---\\ntitle: \"Testing infrastructure\"\\…' to contain '**Maturity (derived):** demonstrated …'",
-				"command-palette reads the same on every surface > maturity and health: expected '---\\ntitle: \"Quick search command pal…' to contain '**Maturity (derived):** implemented (…'",
-				"component-system reads the same on every surface > maturity and health: expected '---\\ntitle: \"Component-first UI syste…' to contain '**Maturity (derived):** demonstrated …'",
-				"explosive-discovery reads the same on every surface > maturity and health: expected '---\\ntitle: \"Explosive Discovery — ne…' to contain '**Maturity (derived):** demonstrated …'",
-				"tribe reads the same on every surface > maturity and health: expected '---\\ntitle: \"Tribe\"\\ndescription: \"Gi…' to contain '**Maturity (derived):** demonstrated …'",
-				"desk-workspace reads the same on every surface > maturity and health: expected '---\\ntitle: \"Desk workspace\"\\ndescrip…' to contain '**Maturity (derived):** demonstrated …'"
-			],
+			"failures": [],
 			"covers": [
 				{
 					"invariant": "stale-index-blocked",
@@ -24718,7 +24708,7 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-30T18:31:20.349Z",
+			"executedAt": "2026-12-30T18:42:31.244Z",
 			"contentIdentity": "f75f9cd18d8d4bb574689adf08c598bf",
 			"packages": {},
 			"invariantDigests": {
@@ -24728,32 +24718,24 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "d285d69e-4b44-42b7-a941-34bbae144c8b"
+			"run": "9d81b2fc-93a3-468d-ac9d-f4a73290b2c3"
 		},
 		{
 			"evidence": "pattern-index/surface-consistency",
 			"record": "pattern-index",
 			"kind": "unit-test",
 			"lane": "vitest",
-			"result": "failed",
+			"result": "passed",
 			"counts": {
-				"passed": 821,
-				"failed": 7,
+				"passed": 828,
+				"failed": 0,
 				"expectedFailures": 0,
 				"unexpectedPasses": 0,
 				"skipped": 0,
 				"missing": 0
 			},
 			"missing": [],
-			"failures": [
-				"multi-client-core reads the same on every surface > maturity and health: expected '---\\ntitle: \"Multi-client core\"\\ndesc…' to contain '**Maturity (derived):** implemented (…'",
-				"testing-infrastructure reads the same on every surface > maturity and health: expected '---\\ntitle: \"Testing infrastructure\"\\…' to contain '**Maturity (derived):** demonstrated …'",
-				"command-palette reads the same on every surface > maturity and health: expected '---\\ntitle: \"Quick search command pal…' to contain '**Maturity (derived):** implemented (…'",
-				"component-system reads the same on every surface > maturity and health: expected '---\\ntitle: \"Component-first UI syste…' to contain '**Maturity (derived):** demonstrated …'",
-				"explosive-discovery reads the same on every surface > maturity and health: expected '---\\ntitle: \"Explosive Discovery — ne…' to contain '**Maturity (derived):** demonstrated …'",
-				"tribe reads the same on every surface > maturity and health: expected '---\\ntitle: \"Tribe\"\\ndescription: \"Gi…' to contain '**Maturity (derived):** demonstrated …'",
-				"desk-workspace reads the same on every surface > maturity and health: expected '---\\ntitle: \"Desk workspace\"\\ndescrip…' to contain '**Maturity (derived):** demonstrated …'"
-			],
+			"failures": [],
 			"covers": [
 				{
 					"invariant": "surfaces-agree",
@@ -24771,7 +24753,7 @@
 					"node"
 				]
 			},
-			"executedAt": "2026-12-30T18:31:20.349Z",
+			"executedAt": "2026-12-30T18:42:31.244Z",
 			"contentIdentity": "e87868c81bf71d4d2ef2a9753c91a5d2",
 			"packages": {},
 			"invariantDigests": {
@@ -24781,7 +24763,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "d285d69e-4b44-42b7-a941-34bbae144c8b"
+			"run": "9d81b2fc-93a3-468d-ac9d-f4a73290b2c3"
 		},
 		{
 			"evidence": "pattern-mcp/stdio-tools-and-security",
