@@ -102,6 +102,7 @@ Thirteen trunk vertebrae, exact lengths of single bones, joint ranges, colour an
 
 - `check.py` counts a joint as clean below 0.035 units of overlap, on a figure 8 units tall. Bones that are grown together at rest are listed and only their change counts.
 - It samples every sixth frame of `Performance` and `RigTest` and every third or twelfth of `Pointer` and every fifth of the acting clips, not every pose the controls allow. Extreme poses can push bones through the cloth.
+- Its line `bone out of its clothes` also counts the deep fold of a sharply bent elbow, where no bone is to be seen; look at the frames it names.
 - With the hood on, the jaw is clear up to 28 degrees with a level head and 32 when `Head` looks up by 6; `explaining` uses 24. Wider than that it touches the hood.
 - The pouch opens for a hand only in `Relaxed`, `Hold`, `Point`, `Touch`, `Present` and `Resolve`. The upper halves of the forearm bones and the upper arm bones are masked while he wears the hoodie (modifier `Sleeved`). Cloth is settled per pose and blended, not simulated while he moves.
 - Bones that clothes always cover (ribs, shoulder girdle, most of the back) are left out of the browser version.

@@ -371,6 +371,32 @@ def tucked(rig, parts, keys):
         print(f"{shape}: waist tucked in by up to {push.max():.2f}", flush=True)
 
 
+def out_of_the_legs(rig, parts, keys):
+    """Pulls back to the hip what a raised thigh carries of the hoodie into the leg of the shorts, where the opening would show it."""
+    over, under = parts["Hoodie"], parts["Shorts"]
+    body = over["weights"][:, [n.startswith(("UpperArm", "Forearm")) for n in garments.BONES]].sum(1) < 0.3
+    f, g = np.array(over["faces"]), np.array(under["faces"])
+    for shape, pose in {"Neutral": poses.NEUTRAL, **SHAPES}.items():
+        poses.apply(rig, poses.resolved(rig, pose))
+        m = skinning(rig, garments.BONES)
+        now = posed(over["points"] + keys["Hoodie"][shape], over["weights"], m)
+        legs = posed(under["points"] + keys["Shorts"][shape], under["weights"], m)
+        n, tree = outward(legs, g), cKDTree(legs)
+        back = np.zeros_like(now)
+        for side in "RL":
+            thigh = rig.pose.bones[f"Thigh.{side}"]
+            hip, way = np.array(rig.matrix_world @ thigh.head), np.array(thigh.tail - thigh.head)
+            along = (now - hip) @ way / (way @ way)
+            d, i = tree.query(now)
+            inside = cloth.smoothstep(-0.02, 0.06, -((now - legs[i]) * n[i]).sum(1)) * (np.linalg.norm(now - hip - along[:, None] * way, axis=1) < 0.9)
+            far = np.where(body & (along > 0.45), (along - 0.45) * inside, 0)
+            back -= (far * 0.9)[:, None] * way
+        for _ in range(3):
+            back = cloth.relaxed(back, f, 0.5)
+        keys["Hoodie"][shape] = unposed(now + back, over["weights"], m) - over["points"]
+        print(f"{shape}: hoodie pulled out of the legs by up to {np.linalg.norm(back, axis=1).max():.2f}", flush=True)
+
+
 def carried(parts, name, host, d):
     """Movement of a big cloth read at the points of a part that lies on it."""
     dist, i = cKDTree(parts[host]["points"]).query(parts[name]["points"], k=4)
@@ -431,6 +457,7 @@ if __name__ == "__main__":
     over_the_bones(rig, parts, keys)
     round_the_neck(rig, parts, keys)
     tucked(rig, parts, keys)
+    out_of_the_legs(rig, parts, keys)
     pouch = {shape: room_in_pouch(rig, parts, keys, shape) for shape in ("Neutral", *SHAPES)}
     poses.apply(rig, poses.resolved(rig, poses.NEUTRAL))
     for name, p in parts.items():
