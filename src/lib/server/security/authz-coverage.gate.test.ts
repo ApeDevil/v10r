@@ -148,6 +148,14 @@ const PUBLIC_ENDPOINTS: Record<string, string> = {
 		'GET only. Streamable HTTP makes the SSE channel optional and this one is unconditionally 405 — no auth, no tool metadata, no body — so bearer guessing has no path outside the rate-limited POST. The POST is bearer-guarded.',
 	'mcp/private/+server.ts':
 		'GET only. Same 405-without-body contract as mcp/admin: no auth, no tool metadata, so bearer guessing has no path outside the rate-limited POST, which is guarded by MCP_PRIVATE_TOKEN.',
+	'tribe/critiques/+server.ts':
+		"GET only. One bounded page of visible critiques about a seed that a registered seed type admits; limited per address in process memory before any query. Reads locals.user?.id solely to add the caller's own critique, also when it is hidden; no account id is returned.",
+	'tribe/+server.ts':
+		'What a tribe shows when opened: stored counts and one page of posts, for a seed the app admits. Anyone may read; a session adds only its own membership, follow, stars and vote. The words of a hidden or removed post reach nobody but their author. Never writes; read-limited per client and instance.',
+	'tribe/counts/+server.ts':
+		'Member and post counts of at most 50 seeds, the same for every reader and CDN-cacheable. No names, no words, no session read; never writes; read-limited per client and instance.',
+	'tribe/posts/+server.ts':
+		'GET only; the POST is session-guarded. One page of posts of an admitted seed, with the author’s display name and no account id. The words of a hidden or removed post reach nobody but their author. Never writes; read-limited per client and instance.',
 	'blog/posts/[id]/comments/+server.ts':
 		"GET only; the POST is session-guarded. Lists non-deleted, status='visible' comments, and reads locals.user?.id solely to surface the caller's own pending ones. It does not verify the post is published, so visible comments on a draft are readable by post id — narrow, but real.",
 };
@@ -559,6 +567,7 @@ const ROLE_EXCEPTIONS: Record<string, Role> = {
 	[`${LOCALE_ROOT}/(public)/showcases/db/graph/model/+page.server.ts ?/reseed`]: 'admin',
 	[`${LOCALE_ROOT}/(public)/showcases/db/graph/traversal/+page.server.ts ?/repl`]: 'admin',
 	'api/blog/posts/[id]/comments/+server.ts POST': 'signed-in',
+	'api/tribe/posts/+server.ts POST': 'signed-in',
 	'api/blog/comments/[id]/+server.ts PATCH': 'signed-in',
 	'api/blog/comments/[id]/+server.ts DELETE': 'signed-in',
 	'api/blog/comments/[id]/hide/+server.ts POST': 'admin',

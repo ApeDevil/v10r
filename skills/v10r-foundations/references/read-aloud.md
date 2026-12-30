@@ -114,6 +114,7 @@ _What each check covers and its current result (generated ledger)._
 - [Static delivery](static-delivery.md) — Narrated pages stay prerendered files: the controls are in the response, decided in the build and hidden until script runs, and reading sends no request but the page's own narration script.
 - [Data Computation Efficiency](data-computation-efficiency.md) — Eligibility is computed once, at the cheapest stage that knows the text: while the pipeline renders the document in the build, never by scanning the page in every browser.
 - [Data Movement Efficiency](data-movement-efficiency.md) — Nothing crosses a boundary to narrate: no speech endpoint or network voice, and the bytes the controls add to each page are measured against the HTML ceilings.
+- [Voice input](voice-input.md) — The sibling that listens instead of speaking. Both follow the same audio rules, and each stops the other.
 
 **Applies (principles to review the work against)**
 
@@ -123,6 +124,10 @@ _What each check covers and its current result (generated ledger)._
 
 - [Multi-client core](multi-client-core.md) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs).
 - [Component-first UI system](component-system.md) — UI records are built from the layered component system (component-first).
+
+**Referenced by**
+
+- [Voice input](voice-input.md)
 
 
 ---

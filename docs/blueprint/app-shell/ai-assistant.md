@@ -115,20 +115,8 @@ src/lib/
 ## Voice input
 
 The microphone in `ChatInput.svelte` turns speech into text in the message field on every chat
-surface; the person edits and sends it. Nothing about audio loads or starts before the press.
-`#lib/voice-input/` is framework-free: a further path is one more `TranscriptionPath` and its words
-in `VoiceInput.svelte`.
-
-| Path | Audio goes | Starts |
-|---|---|---|
-| `on-device` | nowhere (`processLocally = true`) | on the press, once the language is there |
-| `browser-service` | to the browser's maker | after an agreement kept in this browser, which can be withdrawn |
-| `site-service` | through this site to Cloudflare | after the same agreement; absent until configured (`src/lib/server/transcription/README.md`) |
-
-- No path starts because another failed.
-- `available()` says `downloadable` until this site has called `install()` once, even for a language
-  the device already has.
-- The online path ends at a pause: Chrome for Android repeats words in a continuous session.
+surface; the person edits and sends it. The paths, the rules and what browsers can do are in
+[Voice input](../design/voice-input.md).
 
 ---
 

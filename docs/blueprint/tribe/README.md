@@ -5,9 +5,8 @@ draft: true
 # Tribe
 
 A small community around one thing in an app: a pattern, an article, a recipe. This document is
-the contract that the pieces of program #648 build on. The tables, types and input schemas exist;
-the entry point and its drawer do too. The endpoints and the behaviour of the actions come with their
-own pieces.
+the contract that the pieces of program #648 build on. The tables, types, input schemas, entry point,
+drawer, discussion, age levels, following and reporting exist; ratings do not yet.
 
 | Owner of the fact | Where |
 |---|---|
@@ -15,14 +14,16 @@ own pieces.
 | Shapes both sides read | `src/lib/tribe/`, one file per action |
 | Input of every endpoint | `src/lib/schemas/tribe/`, one file per action |
 | Opening, joining, erasing, seed types | `src/lib/server/tribe/` |
+| Reading, posting, membership | `src/lib/server/tribe/discussion/` |
 | Words | [naming.md](../../naming.md) |
 
 ## Seeds
 
 A tribe seed is a type and an id, nothing else. Tribe never reads the app's own tables. The app
 registers each type in `registered-seed-types.ts`: which actions are on, and how to `describe`
-seeds (title, address, author, the author's age level). Every write calls
-`registeredSeedTypes.admit(seed, action, locale)` first. It refuses an unknown type (400), an
+seeds (title, address, author, the author's age level). Every write that adds something calls
+`registeredSeedTypes.admit(seed, action, locale)` first; deleting one's own post and leaving do not,
+so a person can withdraw from a seed that is gone. It refuses an unknown type (400), an
 action that is off (403) and a seed that does not exist (404), so nobody can open a tribe about
 nothing. One seed has one tribe in all languages.
 
@@ -52,7 +53,42 @@ nothing. One seed has one tribe in all languages.
 | `PublicTribePost.body` | hidden or removed, and the reader is not its author |
 | `JoinedTribe.link` | the seed is gone, or its age level withholds it |
 
+## Discussion
+
+- The first post opens the tribe, adds its author as first member and counts itself, in one
+  transaction. Joining adds nothing to a seed without a tribe: it is refused (`tribe_not_open`).
+- A repeated `clientNonce` answers the first post again (200 instead of 201). It does not rejoin an
+  author who left, and it does not bring back a post that was deleted.
+- Posts come newest first. The cursor carries the creation time in microseconds and the id; a
+  JavaScript date would lose the microseconds and skip posts.
+- A hidden or removed post stays in the list with its status and without its words, except for its
+  author.
+- An author can edit for `TRIBE_POST_EDIT_WINDOW_MS`, while the post is visible: afterwards people
+  have answered it, or moderation has to judge what was reported.
+- Reading, posting, editing and joining pass the age gate. Deleting one's own post and leaving do not.
+  Counts stay open: they are numbers, the same for everyone.
+- Leaving keeps the person's posts, rating and vote.
+
+What one request costs at most, whatever the size of the tribe:
+
+| Request | Database | Limit |
+|---|---|---|
+| Opening | 3 statements, 21 posts | 120 a minute per client, 1,200 per instance, shared by all reads |
+| Page of posts | 2 statements, 21 posts | same |
+| Counts | 1 statement, 50 tribes; one CDN copy for everyone, 60 s | same, only past the CDN |
+| New post | 1 statement, 1 transaction | 5 a minute, 30 an hour per person |
+| Edit, delete, join, leave | 1 transaction and 1 statement, or 4 statements | 20 a minute per person, together |
+
+After the answer, an opening by a signed-in person adds two updates that mostly match nothing, and a
+new post adds the notices below.
+
+`describe` comes on top and is the app's own cost. The read limits count in process memory, so
+reading spends nothing of the Redis allowance.
+
 ## Endpoints
+
+A seed in a query is `type` and `id`; counts repeat `id`. A refusal answers
+`{ error: { code } }` with the kind of the error as its code.
 
 Planned addresses. Each piece builds its own and declares its cost and rate limit.
 
@@ -114,6 +150,28 @@ deletion, joining and leaving.
 A `403` with the code `age_restricted` empties the drawer down to a short explanation. A refused post
 keeps its words, and a repeated one keeps its `clientNonce`. After its own act a control calls
 `refresh`, which reads again as many pages as the reader had open.
+
+## Ratings
+
+`src/lib/server/tribe/rating/` changes a rating and the tribe's `rating_count` and `rating_total` in
+one transaction, under the row lock of rule 2. The average is `averageStars` of those two numbers, so
+a read never touches the rating rows. `rating-totals.postgres.test.ts` runs ratings, changes,
+withdrawals and an account erasure at once and compares the totals with the rows; a control without
+the lock drifts.
+
+| Request | Effect |
+|---|---|
+| `PUT` | The whole rating as sent: without a critique, a stored one is cleared. Sending the same again writes nothing |
+| `PUT` for a hidden or removed critique | The stars change and count, the words and their state stay; other words are refused (409 `critique_moderated`) |
+| `DELETE` | Deletes the rating with its critique, its reports and decisions. The person stays a member. Nothing to withdraw is not an error |
+
+Only a first critique moves `last_activity_at`; stars alone do not. The critique list is newest first,
+one keyset page at a time, and holds visible critiques. A signed-in reader finds their own in front of
+the first page, also when it is hidden or removed.
+
+Rating and the critique list ask `admitTribeReader` first ([age.md](age.md)). Withdrawing asks neither
+the gate nor the seed type, so a person can take their rating back after a seed was withheld,
+switched off or removed.
 
 ## News and notices
 
@@ -178,6 +236,8 @@ post and rating rows refuse a plain delete of the account, because that would le
 ## Known limits
 
 - An author who deletes a reported post takes its words with them. The report stays.
+- Withdrawing a rating takes the reports and decisions about its critique with it, because they point
+  at the row; the person can then write a new critique.
 - My tribes sorts one person's own memberships in memory; the index finds them by person.
 - A follower gets one notice until the next visit (`notice_sent_at`), not one per post.
 - One post notifies at most 100 followers (`NOTICES_PER_POST`); the others hear of the next one.
