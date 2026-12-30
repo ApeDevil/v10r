@@ -15,7 +15,7 @@ const LONG_AGO = new Date('2026-01-01T00:00:00Z');
 const { sendNotification, closeDatabase } = vi.hoisted(() => {
 	process.env.ADMIN_USER_ID = 'keeper-1';
 	return {
-		sendNotification: vi.fn(async (_notice: { userId: string; messageKey: string }) => {}),
+		sendNotification: vi.fn(async (_notice: { userId: string; messageKey: string; actionUrl?: string }) => {}),
 		closeDatabase: { run: async () => {} },
 	};
 });
