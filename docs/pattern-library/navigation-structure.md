@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation._
 
 **Kind:** pattern — build it in the target project
 
-**Category:** App Shell & Navigation · **Tier:** light · **Maturity (derived):** implemented (health: 1 stale · 1 unverified-showcase) · **Risk:** low — structural pattern, no external services
+**Category:** App Shell & Navigation · **Tier:** light · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · **Risk:** low — structural pattern, no external services
 
 Nav items whose main click always navigates, while subpages or section anchors are revealed progressively: a hover flyout on desktop, a chevron on mobile.
 
@@ -38,7 +38,7 @@ Nav items whose main click always navigates, while subpages or section anchors a
 
 _What each check covers and its current result (generated ledger)._
 
-- unit-test `src/lib/nav/routes.gate.test.ts` (1 selected test group) — stale · claims: Every account and admin page is reachable from the navigation registry ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/nav/routes.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/nav/routes.gate.test.ts))
+- unit-test `src/lib/nav/routes.gate.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: Every account and admin page is reachable from the navigation registry ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/nav/routes.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/nav/routes.gate.test.ts))
 
 ## Proof
 
