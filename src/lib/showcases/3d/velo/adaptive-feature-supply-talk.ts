@@ -496,7 +496,7 @@ function beatPlans(words: SupplyTalkWords, feature: FeatureId, plan: Arrangement
 				{ do: 'erase', targets: [BROWSER, 'remark', 'remark.line', 'remark.marks'], at: 0.9, for: 1.2 },
 				{ do: 'erase', targets: [RACK, 'ring'], at: 1.6, for: 1.2 },
 				{ do: 'erase', targets: ['floor', 'title', 'title.frame'], at: 2, for: 1.2 },
-				{ do: 'store', at: 2.7, for: 2.4 },
+				{ do: 'store', at: 2.95, for: 2.4 },
 			],
 		},
 	};

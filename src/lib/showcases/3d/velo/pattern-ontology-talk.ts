@@ -261,7 +261,7 @@ function beatPlans(words: OntologyTalkWords, plan: Arrangement): BeatPlan[] {
 				{ do: 'sweep', from: quarantine.to, to: plan.record, at: 0.7, for: 1.4 },
 				{ do: 'erase', targets: [RECORD, 'ring'], at: 1.6, for: 1.2 },
 				{ do: 'erase', targets: ['title', 'title.frame'], at: 1.9, for: 1.2 },
-				{ do: 'store', at: 2.6, for: 2.4 },
+				{ do: 'store', at: 2.85, for: 2.4 },
 			],
 		},
 	};
