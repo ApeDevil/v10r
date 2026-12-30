@@ -7,43 +7,82 @@ A hand given as `place` is put where it says, with the arm following: position, 
 import math
 import bpy
 from mathutils import Euler, Matrix, Vector
+import pointer
 from plan import unit
 
-POCKET = dict(curl_I=14, curl_II=12, curl_III=12, spread_I=-6, spread_III=-8)
 EASY = dict(curl_I=10, curl_II=12, curl_III=14)
+TAIL = {"Tail.1": dict(turn=(2, 0, -22)), "Tail.2": dict(turn=(2, 0, -30)), "Tail.3": dict(turn=(-14, 0, -16)), "Tail.4": dict(turn=(-30, 0, -4))}
+
+
+GRIP = dict(grip_I=1, grip_II=1, grip_III=1)
+
+
+def wand(at, way, palm, **more):
+    """The left hand holding the pointer: wrist, direction of the pointer, direction of the palm."""
+    a, u, n = math.radians(pointer.HOLD_ANGLE), Vector(unit(way)), Vector(palm)
+    n = (n - u * n.dot(u)).normalized()
+    return dict(ik=1, **GRIP, place=(at, tuple(math.cos(a) * u - math.sin(a) * n.cross(u)), tuple(n)), **more)
+
+
+IN_POUCH = {s: ((-0.80, k * 0.64, 4.46), (-0.10, -k * 0.76, -0.62), (0.97, -k * 0.18, 0.05)) for s, k in (("R", 1), ("L", -1))}
+STORED, HELD = dict(pocketed=1, extend=0), dict(pocketed=0, extend=1, light=1)
 
 NEUTRAL = {}
+STANCE = {
+    "Hips": dict(move=(0, -0.20, -0.09), turn=(0, -5, 5)),
+    "Foot.L": dict(move=(0.06, 0.12, 0), turn=(0, 0, 14)),
+    "Foot.R": dict(move=(-0.34, -0.04, 0), turn=(0, 0, -22)),
+    "Heel.R": dict(turn=(-29, 0, 0)),
+    "KneeLead.R": dict(move=(0, 0.75, 0)),
+    "KneeLead.L": dict(move=(0, -0.15, 0)),
+    **TAIL,
+}
 RELAXED = {
+    **STANCE,
     "Root": dict(Relaxed=1),
-    "Hips": dict(move=(0, -0.07, -0.05), turn=(0, -4, 3)),
-    "Body": dict(turn=(2, 5, -5)),
-    "Neck": dict(turn=(-4, -6, 2)),
-    "Head": dict(turn=(-3, 5, -14), gape=0),
-    "HandLead.R": dict(ik=1, place=((-0.76, 0.80, 4.56), (-0.10, -0.72, -0.69), (0.97, -0.20, 0.0)), **POCKET),
-    "HandLead.L": dict(ik=1, place=((-0.76, -0.80, 4.56), (-0.10, 0.72, -0.69), (0.97, 0.20, 0.0)), **POCKET),
-    "ElbowLead.R": dict(move=(0, 0.9, 0.1)),
-    "ElbowLead.L": dict(move=(0, -0.9, 0.1)),
-    "Foot.R": dict(move=(-0.50, 0.12, 0), turn=(0, 0, -16)),
-    "Heel.R": dict(turn=(-22, 0, 0)),
-    "Foot.L": dict(move=(0.04, -0.02, 0), turn=(0, 0, 8)),
-    "KneeLead.R": dict(move=(0, 0.35, 0)),
-    "Tail.1": dict(turn=(0, 0, -24)), "Tail.2": dict(turn=(2, 0, -30)), "Tail.3": dict(turn=(-14, 0, -16)), "Tail.4": dict(turn=(-30, 0, -4)),
+    "Body": dict(turn=(2, 5, -8)),
+    "Neck": dict(turn=(-4, -5, 0)),
+    "Head": dict(turn=(5, 9, -20), gape=0),
+    "HandLead.R": dict(ik=1, **GRIP, place=IN_POUCH["R"]),
+    "HandLead.L": dict(ik=1, grip_I=0.8, grip_II=0.6, grip_III=1, place=IN_POUCH["L"]),
+    "ElbowLead.R": dict(move=(0, 1.1, 0.1)),
+    "ElbowLead.L": dict(move=(0, -1.1, 0.1)),
+}
+HOLDING_PALM = (-0.62, 0.72, 0.30)
+HOLDING = {
+    **RELAXED,
+    "Root": dict(Hold=1),
+    "Head": dict(turn=(4, 7, -8), gape=0),
+    "HandLead.L": wand((-0.92, -1.52, 5.28), (-0.12, -0.50, 0.86), HOLDING_PALM),
+    "ElbowLead.L": dict(move=(0, -0.6, -1.2)),
+    "Pointer": {**HELD, "extend": 0.75},
+}
+POINTING = {
+    **RELAXED,
+    "Root": dict(Point=1),
+    "Body": dict(turn=(-2, 14, -5)),
+    "Neck": dict(turn=(-4, 6, 0)),
+    "Head": dict(turn=(2, 4, 16), gape=0),
+    "HandLead.L": wand((-1.02, -1.42, 5.02), (-0.60, -0.80, 0.06), (0.35, 0.10, 0.93)),
+    "ElbowLead.L": dict(move=(0, -0.9, -0.8)),
+    "Pointer": HELD,
 }
 EXPLAINING = {
     "Root": dict(Explaining=1),
-    "Hips": dict(move=(0, -0.05, -0.04), turn=(0, 3, 3)),
-    "Body": dict(turn=(3, -6, -4)),
-    "Neck": dict(turn=(2, 8, 0)),
-    "Head": dict(turn=(1, 6, 24), gape=16),
-    "HandLead.R": dict(ik=1, place=((-0.72, 1.62, 5.35), (-0.30, 0.90, 0.22), (-0.72, -0.10, 0.68)), curl_I=-4, curl_II=2, curl_III=6, spread_I=-8, spread_III=6),
-    "HandLead.L": dict(ik=1, place=((-0.40, -1.22, 3.98), (-0.42, 0.10, -0.90), (0.35, 0.94, 0.0)), curl_I=8, curl_II=10, curl_III=12),
-    "ElbowLead.R": dict(move=(-0.2, 0.7, -1.0)),
-    "ElbowLead.L": dict(move=(0, -1.6, 0.2)),
-    "Foot.R": dict(move=(-0.38, 0.12, 0), turn=(0, 0, -14)),
-    "Heel.R": dict(turn=(-10, 0, 0)),
-    "Foot.L": dict(move=(0.03, -0.03, 0), turn=(0, 0, 10)),
-    "KneeLead.R": dict(move=(0, 0.3, 0)),
-    "Tail.1": dict(turn=(2, 0, -22)), "Tail.2": dict(turn=(2, 0, -30)), "Tail.3": dict(turn=(-16, 0, -18)), "Tail.4": dict(turn=(-34, 0, -6)),
+    "Hips": dict(move=(0, -0.16, -0.08), turn=(0, 4, 4)),
+    "Body": dict(turn=(4, -6, -6)),
+    "Neck": dict(turn=(4, 6, 0)),
+    "Head": dict(turn=(6, 9, 26), gape=24),
+    "HandLead.R": dict(ik=1, place=((-0.66, 1.72, 5.72), (-0.34, 0.92, 0.08), (-0.36, -0.10, 0.92)), curl_I=0, curl_II=4, curl_III=8, spread_I=10, spread_III=-8),
+    "HandLead.L": dict(ik=1, place=((-0.52, -1.20, 4.10), (-0.46, 0.34, -0.80), (0.50, 0.86, 0.06)), curl_I=6, curl_II=8, curl_III=8, spread_I=8, spread_III=-6),
+    "ElbowLead.R": dict(move=(0.2, 0.2, -1.6)),
+    "ElbowLead.L": dict(move=(0.3, -1.6, 0.6)),
+    "Foot.R": dict(move=(-0.40, 0.10, 0), turn=(0, 0, -24)),
+    "Heel.R": dict(turn=(-18, 0, 0)),
+    "Foot.L": dict(move=(0.05, 0.02, 0), turn=(0, 0, 16)),
+    "KneeLead.R": dict(move=(0, 0.6, 0)),
+    "KneeLead.L": dict(move=(0, -0.15, 0)),
+    **TAIL,
 }
 STRIDE, STAND = 1.20, 0.58
 
@@ -89,14 +128,16 @@ def walking(phase):
     return out
 
 
-POSES = {"neutral": NEUTRAL, "relaxed": RELAXED, "walking": walking(0.02), "explaining": EXPLAINING}
+POSES = {"neutral": NEUTRAL, "relaxed": RELAXED, "holding": HOLDING, "pointing": POINTING, "walking": walking(0.02), "explaining": EXPLAINING}
+SHAPES = {"Relaxed": RELAXED, "Hold": HOLDING, "Point": POINTING, "Explaining": EXPLAINING, **{f"Walk.{k}": walking(k / 4) for k in range(4)}}
+IN_THE_POUCH = {"Relaxed": ("R", "L", "Pointer"), "Hold": ("R",), "Point": ("R",), "Neutral": ("Pointer",), "Explaining": ("Pointer",), **{f"Walk.{k}": ("Pointer",) for k in range(4)}}
 
 
 def resolved(rig, pose):
     """Turns a pose into plain channel values: bone -> (location, rotation as quaternion, properties)."""
     out = {}
     for p in rig.pose.bones:
-        spec = pose.get(p.name, {})
+        spec = pose.get(p.name, STORED if p.name == "Pointer" else {})
         rest = p.bone.matrix_local.to_3x3()
         move, spin = Vector((0, 0, 0)), Euler([math.radians(a) for a in spec.get("turn", (0, 0, 0))], "XYZ").to_quaternion()
         if "move" in spec:

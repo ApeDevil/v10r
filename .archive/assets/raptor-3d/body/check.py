@@ -1,6 +1,7 @@
 """Measures the whole figure in motion: body/check.py <velo.blend> [first/of].
 
-Bones against their neighbours and against each other, joints that open, bones that break through the clothes, feet on the ground.
+Bones and pointer against their neighbours and against each other, joints that open, anything that breaks through the clothes, feet on the ground,
+and how far the light of the pointer is from the line it draws.
 Depths are in units; the figure is about 8 units tall. `first/of` checks one share of the frames so that several can run side by side.
 """
 import itertools
@@ -15,6 +16,7 @@ from scipy.spatial import cKDTree
 sys.path[:0] = [str(pathlib.Path(__file__).parents[1])]
 import motion  # noqa: E402
 import poses  # noqa: E402
+import telling  # noqa: E402
 from plan import DORSAL, FINGERS, NECK, TAIL, TOES  # noqa: E402
 
 bpy.ops.wm.open_mainfile(filepath=sys.argv[1])
@@ -42,7 +44,8 @@ for c in data.collections["Sunglasses"].children:
     for o in c.objects:
         if o.name.split(".")[1] in ("Frame", "Arm", "Temple") or "Lens" in o.name:
             head[o.name] = o
-solid = {**bones, **head}
+stick = {o.name: o for o in data.collections["Pointer"].objects}
+solid = {**bones, **head, **stick}
 shape = {n: (corners(o), [tuple(p.vertices) for p in o.data.polygons]) for n, o in solid.items()}
 slim = {n: v[:: max(1, len(v) // 500)] for n, (v, f) in shape.items()}
 
@@ -112,7 +115,7 @@ def cut_between(a, b, v, lo, hi, tree):
 joints = neighbours()
 joined = set(map(frozenset, joints))
 relatives = lambda a, b: frozenset((a, b)) in joined
-worst = {k: {} for k in ("joint cuts", "joint opens", "bones cross", "through cloth", "ground")}
+worst = {k: {} for k in ("joint cuts", "joint opens", "bones cross", "through cloth", "ground", "tip off the line")}
 
 
 def note(kind, who, value, where):
@@ -134,9 +137,11 @@ gaps, touching = rest_state()
 if share == 0:
     print(f"neutral: {len(joints)} joints, widest gap {max(gaps.values()):.3f}; bones grown together at rest: {', '.join(f'{a} & {b} {d:.3f}' for (a, b), d in touching.items() if d > 0.005) or 'none'}")
 
-WEAR = {"Performance": True, "RigTest": False}
-SLEEVES = ("Humerus", "Ulna", "Radius", "Scapula", "Rib", "Sternum", "Furcula", "Dorsal", "Cervical", "Femur", "Ilium", "Sacrum", "Caudal", "Tibia", "Carpus", "Metacarpal", "Finger")
 frames = [("Performance", s, f) for f, s in motion.performance(rig) if f % 6 == 2] + [("RigTest", s, f) for f, s in motion.rig_test(rig) if f % 6 == 4]
+story, marks = telling.story(rig)
+marks = dict(marks)
+line = dict(enumerate(telling.stroke()[0], marks["draw"] + telling.DRAW_IN))
+frames += [("Pointer", s, f) for f, s in story if (f % 3 == 1 if f < marks["hold"] or f >= marks["store"] and f % 2 else f % 12 == 5)]
 for name, state, f in frames[share::of]:
     where = f"{name} {f}"
     poses.apply(rig, state)
@@ -147,7 +152,7 @@ for name, state, f in frames[share::of]:
     for a, b in joints:
         note("joint opens", f"{a} & {b}", cKDTree(v[a]).query(v[b])[0].min() - gaps[a, b], where)
     for a, b in itertools.combinations(shape, 2):
-        if a in head and b in head or (lo[a] > hi[b]).any() or (lo[b] > hi[a]).any():
+        if a in head and b in head or a in stick and b in stick or (lo[a] > hi[b]).any() or (lo[b] > hi[a]).any():
             continue
         if not tree(a).overlap(tree(b)):
             continue
@@ -157,7 +162,10 @@ for name, state, f in frames[share::of]:
         print(f, {n: round(float(v[n][:, 2].min()), 2) for n in v if n.startswith("Toe") and n.split(".")[2] in "34"})
     sole = min(v[n][:, 2].min() for n in v if n.startswith("Toe"))
     note("ground", "below the floor", max(0, -sole), where)
-    if name == "Performance":
+    if name == "Pointer" and f in line:
+        tip = np.array(rig.pose.bones["PointerTip"].matrix.translation)
+        note("tip off the line", "light", float(np.linalg.norm(tip - line[f])), where)
+    if name != "RigTest":
         note("ground", "both feet off the floor", max(0, sole - 0.03), where)
         for c in ("Hoodie", "Hoodie.Hood", "Hoodie.Pouch", "Shorts"):
             cv, ct = cloth_tree(c)
@@ -174,7 +182,7 @@ for name, state, f in frames[share::of]:
                         out = max(out, d if (Vector(p) - at).dot(normal) > 0 else 0)
                     note("through cloth", f"{c} & {n}", out, where)
 
-limits = {"joint cuts": 0.035, "joint opens": 0.05, "bones cross": 0.035, "through cloth": 0.035, "ground": 0.04}
+limits = {"joint cuts": 0.035, "joint opens": 0.05, "bones cross": 0.035, "through cloth": 0.035, "ground": 0.04, "tip off the line": 0.002}
 for kind, found in worst.items():
     rows = sorted(((k, *x) for k, x in found.items() if x[0] > limits[kind]), key=lambda r: -r[1])
     print(f"{'ok  ' if not rows else 'LOOK'} {kind}: {len(rows)} over {limits[kind]}, worst within {max([x[0] for x in found.values()] or [0]):.3f}")

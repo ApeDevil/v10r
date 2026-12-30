@@ -12,3 +12,4 @@ mkdir -p "$3"
 for part in 0 1 2 3; do
 	"$1" check.py "$3/velo.blend" "$part/4"
 done
+"$1" web.py "$3/velo.blend" "$3/velo.glb"

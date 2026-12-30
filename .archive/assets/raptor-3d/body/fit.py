@@ -19,7 +19,7 @@ import garments  # noqa: E402
 from rig import hang  # noqa: E402
 import poses  # noqa: E402
 
-SHAPES = {"Relaxed": poses.RELAXED, "Explaining": poses.EXPLAINING, **{f"Walk.{k}": poses.walking(k / 4) for k in range(4)}}
+SHAPES = poses.SHAPES
 
 
 def skinning(rig, names):
@@ -127,25 +127,27 @@ def finer(d, f):
     return garments.subdivided(d, f)[0]
 
 
-def hands_in(rig, parts, keys):
-    """Opens room between belly and pouch for the hands of the relaxed pose."""
-    poses.apply(rig, poses.resolved(rig, poses.RELAXED))
+def room_in_pouch(rig, parts, keys, shape):
+    """Opens room between belly and pouch for whatever is in it: hands, pointer or both."""
+    held = poses.IN_THE_POUCH[shape]
+    poses.apply(rig, poses.resolved(rig, SHAPES.get(shape, poses.NEUTRAL)))
     m = skinning(rig, garments.BONES)
     front, pouch = parts["Hoodie"], parts["Hoodie.Pouch"]
-    body = front["points"] + keys["Hoodie"]["Relaxed"]
+    body = front["points"] + keys["Hoodie"][shape]
     near = cKDTree(posed(body, front["weights"], m))
     p = []
     for o in bpy.data.objects:
-        if o.name.split(".")[0] in ("Finger", "Metacarpal", "Carpus"):
+        kind = o.name.split(".")
+        if kind[0] in ("Finger", "Metacarpal", "Carpus") and kind[-1] in held or kind[0] == "Pointer" in held and kind[1] != "Section":
             v = np.array([o.matrix_world @ x.co for x in o.data.vertices])
             p.append(np.concatenate([v] + [np.array([o.matrix_world @ q.center for q in o.data.polygons])]))
     p = np.concatenate(p)
     i = near.query(p)[1]
     p = unposed(p, front["weights"][i], m)
-    step, y0, z0, shape = 0.02, -1.2, 3.4, (121, 101)
-    low, high = np.full(shape, 9.0), np.full(shape, -9.0)
+    step, y0, z0, size = 0.02, -1.2, 3.4, (121, 101)
+    low, high = np.full(size, 9.0), np.full(size, -9.0)
     j = np.round((p[:, 1:] - (y0, z0)) / step).astype(int)
-    ok = (j >= 0).all(1) & (j < shape).all(1)
+    ok = (j >= 0).all(1) & (j < size).all(1)
     np.minimum.at(low, tuple(j[ok].T), p[ok, 0])
     np.maximum.at(high, tuple(j[ok].T), p[ok, 0])
     low, high = minimum_filter(low, 5), maximum_filter(high, 5)
@@ -158,24 +160,24 @@ def hands_in(rig, parts, keys):
     def field(points, facing, limit, sign, gap):
         """How far a sheet has to go along x at every place of the grid."""
         at = np.round((points[:, 1:] - (y0, z0)) / step).astype(int)
-        inside = (at >= 0).all(1) & (at < shape).all(1) & facing
-        sheet = np.full(shape, -9.0)
+        inside = (at >= 0).all(1) & (at < size).all(1) & facing
+        sheet = np.full(size, -9.0)
         np.maximum.at(sheet, tuple(at[inside].T), points[inside, 0] * -sign)
         sheet = maximum_filter(sheet, 5)
         here = np.abs(limit) < 5
         need = np.where(here & (sheet > -5), np.maximum(0, limit * sign + gap + sheet), 0)
-        return np.minimum(soft(need), 0.40), at, inside
+        return np.minimum(soft(need), 0.55), at, inside
 
     move, at, inside = field(body, body[:, 0] < -0.25, high, 1, 0.030)
     keep = cloth.smoothstep(3.70, 3.86, body[:, 2]) * inside
     d = np.zeros_like(body)
     d[inside, 0] = move[tuple(at[inside].T)]
-    keys["Hoodie"]["Relaxed"] = keys["Hoodie"]["Relaxed"] + d * keep[:, None]
-    base = pouch["points"] + carried(parts, "Hoodie.Pouch", "Hoodie", keys["Hoodie"]["Relaxed"] - d * keep[:, None])
+    base = pouch["points"] + carried(parts, "Hoodie.Pouch", "Hoodie", keys["Hoodie"][shape])
+    keys["Hoodie"][shape] = keys["Hoodie"][shape] + d * keep[:, None]
     move, at, inside = field(base, np.ones(len(base), bool), low, -1, 0.040)
     d = np.zeros_like(base)
     d[inside, 0] = -move[tuple(at[inside].T)]
-    print(f"pouch opens by {-d[:, 0].min():.2f}", flush=True)
+    print(f"{shape}: pouch opens by {-d[:, 0].min():.2f}", flush=True)
     return base + d - pouch["points"]
 
 
@@ -309,15 +311,14 @@ def carried(parts, name, host, d):
 def movement(parts, keys, pouch, name, shape):
     if name in keys:
         return keys[name][shape]
-    if name == "Hoodie.Pouch" and shape == "Relaxed":
-        return pouch
+    if name == "Hoodie.Pouch":
+        return pouch[shape]
     d = carried(parts, name, parts[name]["garment"], keys[parts[name]["garment"]][shape])
     if name == "Hoodie.Thread":
         away = lambda host: cKDTree(parts[host]["points"]).query(parts[name]["points"])
         d = np.where((away("Hoodie.Hood")[0] < 0.03)[:, None], carried(parts, name, "Hoodie.Hood", keys["Hoodie.Hood"][shape]), d)
-        if shape == "Relaxed":
-            on, i = away("Hoodie.Pouch")
-            d = np.where((on < 0.03)[:, None], pouch[i], d)
+        on, i = away("Hoodie.Pouch")
+        d = np.where((on < 0.03)[:, None], pouch[shape][i], d)
     return d
 
 
@@ -353,7 +354,7 @@ if __name__ == "__main__":
     over_the_bones(rig, parts, keys)
     round_the_neck(rig, parts, keys)
     tucked(rig, parts, keys)
-    pouch = hands_in(rig, parts, keys)
+    pouch = {shape: room_in_pouch(rig, parts, keys, shape) for shape in ("Neutral", *SHAPES)}
     poses.apply(rig, poses.resolved(rig, poses.NEUTRAL))
     for name, p in parts.items():
         o = bpy.data.objects[name]

@@ -97,11 +97,32 @@ def body_ivory():
     return m
 
 
+def hollows(m):
+    """Deepens the eye sockets and the openings of the skull, so that no lit wall behind the glasses reads as an eye."""
+    t = m.node_tree
+    b = next(n for n in t.nodes if n.type == "BSDF_PRINCIPLED")
+    colour = b.inputs["Base Color"].links[0].from_socket
+    open_sky = node(t, "ShaderNodeAmbientOcclusion", {"Distance": 0.9}, samples=8, only_local=True)
+    t.links.new(mix(t, "MULTIPLY", 1.0, colour, ramp(t, open_sky.outputs["AO"], [(0.38, (0.05, 0.035, 0.022)), (0.80, (1, 1, 1))])), b.inputs["Base Color"])
+
+
 def dress():
     ivory = body_ivory()
+    hollows(bpy.data.materials["IvoryBone"])
     for c in bpy.data.collections["Skeleton"].children:
         for o in c.objects:
             o.data.materials.append(ivory)
+    tip, t, b = material("PointerLight")
+    glow = node(t, "ShaderNodeAttribute", attribute_type="OBJECT", attribute_name="light")
+    b.inputs["Base Color"].default_value = (0.02, 0.32, 0.36, 1)
+    b.inputs["Emission Color"].default_value = (0.0, 0.62, 0.95, 1)
+    t.links.new(math_node(t, "ADD", 0.9, math_node(t, "MULTIPLY", glow.outputs["Fac"], 4.5)), b.inputs["Emission Strength"])
+    metal = {
+        "Graphite": plain("Graphite", (0.016, 0.016, 0.018), 0.58)[0], "GraphiteRing": plain("GraphiteRing", (0.010, 0.010, 0.011), 0.32)[0],
+        "PointerSteel": plain("PointerSteel", (0.62, 0.62, 0.64), 0.24, 1.0)[0], "PointerLight": tip,
+    }
+    for o in bpy.data.collections["Pointer"].objects:
+        o.data.materials.append(metal[o["pointer"]])
     kinds = {
         "Fleece": fleece(), "Knit": knit(), "Twill": twill(),
         "Cord": fleece("Cord", (0.050, 0.050, 0.055), (0.085, 0.085, 0.092)),

@@ -12,7 +12,7 @@ from scipy.interpolate import PchipInterpolator
 from skimage.measure import marching_cubes
 
 sys.path[:0] = [str(pathlib.Path(__file__).parents[1])]
-from plan import DORSAL, FINGERS, NECK, TAIL, TOES, Frame, frames  # noqa: E402
+from plan import BROADER, DORSAL, FINGERS, NECK, TAIL, TOES, Frame, frames  # noqa: E402
 from solid import cut, grain, join, meet  # noqa: E402
 
 GAP = 0.014
@@ -325,11 +325,11 @@ class Seen:
 
 
 def scapula(q):
-    w = q.p
-    d = tube(w, [(0.08, 0.60, 5.66, 0.075), (0.24, 0.55, 5.50, 0.05), (0.38, 0.47, 5.16, 0.055), (0.42, 0.40, 4.78, 0.075)], (1, 0.55, 1))
-    d = join(d, ell(w, (0.0, 0.56, 5.66), (0.13, 0.10, 0.15)), 0.06)
-    d = join(d, tube(w, [(-0.02, 0.54, 5.62, 0.075), (-0.22, 0.42, 5.50, 0.075), (-0.36, 0.26, 5.36, 0.06)], (1, 0.7, 1)), 0.06)
-    d = join(d, tube(w, [(0.04, 0.57, 5.72, 0.045), (-0.06, 0.59, 5.76, 0.04)]), 0.04)
+    w, b = q.p, BROADER
+    d = tube(w, [(0.08, 0.60 + b, 5.64, 0.075), (0.24, 0.55 + b * 0.75, 5.50, 0.05), (0.38, 0.47 + b * 0.45, 5.16, 0.055), (0.42, 0.40 + b * 0.35, 4.78, 0.075)], (1, 0.55, 1))
+    d = join(d, ell(w, (0.0, 0.56 + b, 5.64), (0.13, 0.10, 0.15)), 0.06)
+    d = join(d, tube(w, [(-0.02, 0.54 + b, 5.60, 0.075), (-0.22, 0.42 + b * 0.7, 5.50, 0.075), (-0.36, 0.26 + b * 0.2, 5.36, 0.06)], (1, 0.7, 1)), 0.06)
+    d = join(d, tube(w, [(0.04, 0.57 + b, 5.70, 0.045), (-0.06, 0.59 + b, 5.74, 0.04)]), 0.04)
     d = cut(d, ell(q.seen_from(F["UpperArm"]), (0, 0, 0), (0.115 + GAP,) * 3), 0.01)
     return cut(d, humerus(Seen(q.seen_from(F["UpperArm"]))) - GAP * 1.5, 0.01)
 
@@ -337,7 +337,7 @@ def scapula(q):
 def furcula(q):
     p = q.p * np.float32([1, 1, 1])
     p = np.stack([p[..., 0], np.abs(p[..., 1]), p[..., 2]], -1)
-    return tube(p, [(-0.40, 0.0, 5.44, 0.045), (-0.36, 0.10, 5.52, 0.040), (-0.24, 0.30, 5.68, 0.034), (-0.13, 0.50, 5.76, 0.030)])
+    return tube(p, [(-0.40, 0.0, 5.44, 0.045), (-0.36, 0.10, 5.52, 0.040), (-0.24, 0.30 + BROADER * 0.5, 5.67, 0.034), (-0.13, 0.50 + BROADER * 0.95, 5.74, 0.030)])
 
 
 def sternum(q):
@@ -351,7 +351,7 @@ def rib_line(i):
     f = F[f"Dorsal.{i:02d}"]
     top = f.world((0.19, f.length * 0.45, 0.10))
     t = (i - 1) / (DORSAL - 1)
-    wide = 0.36 + 0.21 * np.sin(np.pi * (0.12 + 0.72 * t)) - 0.10 * max(0, t - 0.8) / 0.2
+    wide = 0.375 + 0.225 * np.sin(np.pi * (0.12 + 0.72 * t)) - 0.10 * max(0, t - 0.8) / 0.2
     front = -0.43 + 0.06 * max(0, t - 0.5) * 2
     reach = 1.0 if i >= 5 else (0.40, 0.50, 0.62, 0.78)[i - 1]
     back = top[0]
@@ -420,8 +420,8 @@ def parts():
                 0.0095 * (0.45 + 0.55 * s) if kind == "Caudal" else 0.009, int(quads * (0.5 + 0.5 * s)), False)
     add("Sacrum", F["Sacrum"], sacrum_at, (-0.36, -0.2, -0.2), (0.36, 0.85, 0.36), 0.01, 2200, False)
     add("Ilium", WORLD, ilium, (-0.32, 0.0, 2.86), (0.72, 0.50, 4.08), 0.0105, 3000, True)
-    add("Scapula", WORLD, scapula, (-0.5, 0.12, 4.6), (0.65, 0.78, 5.95), 0.0105, 2400, True)
-    add("Furcula", WORLD, furcula, (-0.5, -0.6, 5.3), (0.0, 0.6, 5.95), 0.009, 1200, False)
+    add("Scapula", WORLD, scapula, (-0.5, 0.12, 4.6), (0.65, 0.78 + BROADER, 5.95), 0.0105, 2400, True)
+    add("Furcula", WORLD, furcula, (-0.5, -0.6 - BROADER, 5.3), (0.0, 0.6 + BROADER, 5.95), 0.009, 1200, False)
     add("Sternum", WORLD, sternum, (-0.66, -0.26, 4.5), (-0.3, 0.26, 5.4), 0.008, 1400, False)
     for i in range(1, DORSAL + 1):
         p = np.array(rib_line(i))

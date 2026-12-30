@@ -276,7 +276,7 @@ def hoodie_folds(v, n):
     low = 1 - smoothstep(3.9, 4.7, z)
     swag = z + 0.34 * np.abs(v[:, 1]) + 0.05 * np.sin(3 * phi)
     d += body * (0.030 * low + 0.012) * billow(np.stack([swag / 0.24, 2.0 * np.cos(phi), 2.0 * np.sin(phi)], 1), 2)
-    pull = np.exp(-(((np.abs(v[:, 1]) - 0.72) / 0.22) ** 2 + ((z - 5.05) / 0.42) ** 2))
+    pull = np.exp(-(((np.abs(v[:, 1]) - 0.88) / 0.24) ** 2 + ((z - 5.05) / 0.42) ** 2))
     d += (1 - arm) * pull * 0.034 * billow(np.stack([(z + 0.9 * np.abs(v[:, 1])) / 0.20, 1.4 * v[:, 0], np.sign(v[:, 1])], 1), 4)
     d += body * 0.016 * low * billow(np.stack([phi * 3.2, z / 0.45, 0 * z], 1), 5)
     tight = np.exp(-(((z - BAND) / 0.028) ** 2)) * (1 - arm) + arm * np.exp(-(((cuff - CUFF_TOP) / 0.028) ** 2))
@@ -327,18 +327,18 @@ def body_axis(z):
     return np.array([0.0, 0.0, z])
 
 
-def front_point(s, y, z, wide=0.97):
+def front_point(s, y, z, wide=1.0):
     """Where the cloth is, seen from inside the body towards the front at that side and height."""
     a = np.arcsin(np.clip(y / wide, -0.99, 0.99))
     return s.ray(body_axis(z), (-np.cos(a), np.sin(a), 0))
 
 
-POUCH_LOW, POUCH_BEND, POUCH_TOP = 3.79, 4.08, 4.76
+POUCH_LOW, POUCH_BEND, POUCH_TOP = 3.80, 4.06, 4.80
 
 
 def pouch_half(z):
     t = np.clip((z - POUCH_BEND) / (POUCH_TOP - POUCH_BEND), 0, 1)
-    return 0.80 - 0.31 * (t ** 0.85) - 0.03 * np.sin(np.pi * t)
+    return 0.87 - 0.31 * (t ** 0.85) - 0.03 * np.sin(np.pi * t)
 
 
 def make_pouch(s):
@@ -387,9 +387,9 @@ def make_hood(s, raw):
     knots = np.radians([0, 40, 90, 135, 180])
     from scipy.interpolate import PchipInterpolator
     along = lambda *k: PchipInterpolator(knots, k)(a)
-    rim_r, rim_z = rad + along(-0.03, 0.0, -0.03, 0.05, 0.14), 6.03 + 0.56 * np.clip(a / np.radians(85), 0, 1) ** 0.72 + along(0, 0, 0.0, 0.05, 0.07)
-    far_r, far_z = rad + along(0.10, 0.15, 0.20, 0.32, 0.43), along(5.97, 6.15, 6.26, 6.26, 6.22)
-    low_r, low_z = rad + along(0.09, 0.15, 0.24, 0.40, 0.36), along(5.80, 5.84, 5.86, 5.70, 5.34)
+    rim_r, rim_z = rad + along(-0.03, 0.0, -0.03, 0.05, 0.14), 5.98 + 0.40 * np.clip(a / np.radians(85), 0, 1) ** 0.72 + along(0, 0, 0.0, 0.03, 0.05)
+    far_r, far_z = rad + along(0.10, 0.15, 0.20, 0.32, 0.43), along(5.93, 6.05, 6.12, 6.13, 6.10)
+    low_r, low_z = rad + along(0.09, 0.15, 0.24, 0.40, 0.36), along(5.78, 5.80, 5.81, 5.66, 5.30)
     foot_r, foot_z = rad + along(0.00, 0.02, 0.04, 0.10, 0.12), along(5.72, 5.76, 5.80, 5.60, 5.32)
     thick = 0.055
     rows = [
@@ -503,7 +503,7 @@ def make_print(s):
     import bmesh
     bpy.ops.wm.read_factory_settings(use_empty=True)
     c = bpy.data.curves.new("mark", "FONT")
-    c.body, c.font, c.size, c.resolution_u, c.align_x, c.align_y = "v10r", bpy.data.fonts.load(FONT), 0.195, 6, "CENTER", "CENTER"
+    c.body, c.font, c.size, c.resolution_u, c.align_x, c.align_y = "v10r", bpy.data.fonts.load(FONT), 0.215, 6, "CENTER", "CENTER"
     o = bpy.data.objects.new("mark", c)
     bpy.context.scene.collection.objects.link(o)
     bpy.context.view_layer.update()

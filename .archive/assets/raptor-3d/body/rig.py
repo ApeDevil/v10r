@@ -11,10 +11,14 @@ import numpy as np
 from mathutils import Matrix, Vector
 
 sys.path[:0] = [str(pathlib.Path(__file__).parents[1])]
-from plan import ARM, DORSAL, FINGERS, HEAD_AT, LEG, NECK, TAIL, TOES, Frame, frames  # noqa: E402
+import pointer  # noqa: E402
+import poses  # noqa: E402
+from plan import ARM, DORSAL, FINGERS, HEAD_AT, HEAD_JOINT, HEAD_SIZE, LEG, NECK, TAIL, TOES, Frame, frames  # noqa: E402
 
 F = frames()
 SIDES = (("R", 1), ("L", -1))
+# spread, roll, then a bend per bone; from pointer.py
+CLOSED = {"I": (-13.0, -40.8, 15.2, 63.7), "II": (10.5, 4.3, 3.9, 77.6, 73.6), "III": (-26.0, 4.4, 46.5, 42.1, 41.2, 45.6)}
 FLEXIBLE = 6
 HEAD_PIVOT = F[f"Cervical.{NECK:02d}"].to
 CHEST = F[f"Dorsal.{FLEXIBLE + 1:02d}"].at
@@ -27,6 +31,13 @@ def mirrored(frame, s):
     m = np.array([1, -1, 1])
     f = Frame(frame.at * m, frame.to * m, frame.axes[2] * m)
     return f
+
+
+def in_hand(hand, angle, lift=0.0):
+    """Frame of the pointer in the left hand."""
+    way, place = pointer.lean(angle) * (-1, 1, 1), np.array(pointer.PALM_AT) * (-1, 1, 1) + (0, 0, lift)
+    at = hand.world(place)
+    return Frame(at, at + 0.4 * (way @ hand.axes), hand.axes[2])
 
 
 class Builder:
@@ -97,6 +108,14 @@ def build(scene):
             for i in range(1, len(d["bones"]) + 1):
                 b.segment(f"Finger.{n}.{i}.{side}", g(f"Finger.{n}.{i}"), last)
                 last = f"Finger.{n}.{i}.{side}"
+        if side == "L":
+            f = in_hand(h, pointer.HOLD_ANGLE)
+            b.segment("Pointer", f, "Hand.L")
+            last, at = "Pointer", f.at + pointer.TOP * f.axes[1]
+            for i in range(1, len(pointer.SECTIONS) + 1):
+                b.bone(f"Pointer.{i}", at, at + 0.2 * f.axes[1], f.axes[2], last)
+                last = f"Pointer.{i}"
+            b.bone("PointerTip", at + 0.012 * f.axes[1], at + 0.112 * f.axes[1], f.axes[2], last)
         b.segment(f"Thigh.{side}", g("Thigh"), "Hips")
         b.segment(f"Shin.{side}", g("Shin"), f"Thigh.{side}", connect=True)
         b.segment(f"Instep.{side}", g("Instep"), f"Shin.{side}", connect=True)
@@ -179,7 +198,7 @@ def wire(b):
     c.target, c.subtarget, c.owner_space, c.target_space, c.mix_mode, c.influence = o, "Head", "LOCAL", "LOCAL", "REPLACE", 0.60
     prop(pose["Head"], "gape", 0, 0, 48, "Jaw opening in degrees")
     prop(pose["Head"], "sparkle", 0, 0, 1, "Runs a glint across the lenses")
-    for shape in ("Relaxed", "Explaining", "Walk.0", "Walk.1", "Walk.2", "Walk.3"):
+    for shape in poses.SHAPES:
         prop(pose["Root"], shape, 0, 0, 1, "Cloth settled for this pose")
     first = (1, 8, 15, 21, TAIL + 1)
     for k in range(4):
@@ -192,6 +211,7 @@ def wire(b):
         for n in FINGERS:
             prop(lead, f"curl_{n}", 0, -40, 80, f"Bends finger {n}, degrees per joint")
             prop(lead, f"spread_{n}", 0, -30, 30, f"Moves finger {n} sideways")
+            prop(lead, f"grip_{n}", 0, 0, 1, f"Closes finger {n} around the pointer")
         ik = pose[f"Forearm.{side}"].constraints.new("IK")
         ik.target, ik.subtarget, ik.pole_target, ik.pole_subtarget, ik.chain_count = o, lead.name, o, f"ElbowLead.{side}", 2
         ik.use_stretch = False
@@ -203,9 +223,12 @@ def wire(b):
             for i in range(1, len(d["bones"]) + 1):
                 p = pose[f"Finger.{n}.{i}.{side}"]
                 gain = (0.9, 1.1, 0.9, 0.8)[i - 1]
-                drive(p, "rotation_euler", 0, f"c*{math.radians(gain):.5f}", c=(o, f'pose.bones["{lead.name}"]["curl_{n}"]'))
+                g = o, f'pose.bones["{lead.name}"]["grip_{n}"]'
+                held = [math.radians(a) for a in CLOSED[n]]
+                drive(p, "rotation_euler", 0, f"c*{math.radians(gain):.5f}+g*{held[i + 1]:.5f}", c=(o, f'pose.bones["{lead.name}"]["curl_{n}"]'), g=g)
                 if i == 1:
-                    drive(p, "rotation_euler", 2, f"c*{math.radians(s):.5f}", c=(o, f'pose.bones["{lead.name}"]["spread_{n}"]'))
+                    drive(p, "rotation_euler", 1, f"g*{held[1] * s:.5f}", g=g)
+                    drive(p, "rotation_euler", 2, f"c*{math.radians(s):.5f}+g*{held[0] * s:.5f}", c=(o, f'pose.bones["{lead.name}"]["spread_{n}"]'), g=g)
         foot = pose[f"Foot.{side}"]
         prop(foot, "toes", 0, -30, 40, "Bends the two standing toes at the knuckle, degrees")
         prop(foot, "sickle", 0, -40, 40, "Lowers (+) or lifts (-) the sickle claw")
@@ -217,6 +240,51 @@ def wire(b):
             drive(pose[f"Toe.{n}.1.{side}"], "rotation_euler", 0, f"-t*{math.radians(1):.5f}", t=(o, f'pose.bones["{foot.name}"]["toes"]'))
         for i in (1, 2, 3):
             drive(pose[f"Toe.II.{i}.{side}"], "rotation_euler", 0, f"-t*{math.radians((0.3, 1, 0.6)[i - 1]):.5f}", t=(o, f'pose.bones["{foot.name}"]["sickle"]'))
+    stick = pose["Pointer"]
+    prop(stick, "pocketed", 1, 0, 1, "1: the pointer rests in the pouch. 0: it is in the left hand")
+    prop(stick, "extend", 0, 0, 1, "Slides the sections out")
+    prop(stick, "light", 0, 0, 1, "Brightness of the tip")
+    reads = dict(e=(o, 'pose.bones["Pointer"]["extend"]'))
+    n = len(pointer.SECTIONS)
+    for i in range(1, n + 1):
+        drive(pose[f"Pointer.{i}"], "location", 1, f"{pointer.TRAVEL}*min(1,max(0,e*{n}-{i - 1}))", **reads)
+
+
+def pocket(o):
+    """Marks the place in the pouch where the relaxed left hand holds the pointer."""
+    poses.apply(o, poses.resolved(o, poses.RELAXED))
+    hand = o.pose.bones["Hand.L"]
+    turned = np.array(hand.matrix)
+    here = Frame(turned[:3, 3], turned[:3, 3] + turned[:3, 1], turned[:3, 2])
+    f = in_hand(here, pointer.POCKET_ANGLE, pointer.POCKET_LIFT)
+    place = np.eye(4)
+    place[:3, :3], place[:3, 3] = f.axes.T, f.at
+    waist = o.pose.bones["Dorsal.03"]
+    rest = waist.bone.matrix_local @ waist.matrix.inverted() @ Matrix(place)
+    poses.apply(o, poses.resolved(o, poses.NEUTRAL))
+    bpy.context.view_layer.objects.active = o
+    bpy.ops.object.mode_set(mode="EDIT")
+    b = o.data.edit_bones.new("PointerPocket")
+    b.head, b.tail, b.parent = (0, 0, 0), (0, 0.4, 0), o.data.edit_bones["Dorsal.03"]
+    b.matrix, b.use_deform = rest, False
+    bpy.ops.object.mode_set(mode="OBJECT")
+    c = o.pose.bones["Pointer"].constraints.new("COPY_TRANSFORMS")
+    c.target, c.subtarget = o, "PointerPocket"
+    drive(c, "influence", None, "p", p=(o, 'pose.bones["Pointer"]["pocketed"]'))
+    o.data.collections["Bones"].assign(o.data.bones["PointerPocket"])
+
+
+def add_pointer(rig):
+    home = collection("Pointer")
+    for name, (bone, kind, v, f) in pointer.solids().items():
+        o = mesh_object(name, v, f, home)
+        o.matrix_world = rig.matrix_world @ rig.data.bones[bone].matrix_local
+        o["pointer"] = kind
+        bpy.context.view_layer.update()
+        hang(o, rig, bone)
+        if kind == "PointerLight":
+            o["light"] = 0.0
+            drive(o, '["light"]', None, "v", v=(rig, 'pose.bones["Pointer"]["light"]'))
 
 
 def poles(o):
@@ -275,7 +343,7 @@ def dress_controls(b):
     leads = dict(b.controls)
     for p in b.o.pose.bones:
         lead = leads.get(p.name)
-        direct = p.name.startswith(("UpperArm", "Forearm", "Hand.", "Chest"))
+        direct = p.name.startswith(("UpperArm", "Forearm", "Hand.", "Chest")) or p.name == "Pointer"
         groups["Controls" if lead or direct else "Bones"].assign(p.bone)
         if lead:
             p.custom_shape = bpy.data.objects["Shape." + lead[0]]
@@ -382,7 +450,7 @@ def add_clothes(rig, folder):
 
 def join_head(rig):
     raptor, head = bpy.data.objects["Raptor"], bpy.data.objects["Head"]
-    raptor.location = HEAD_AT
+    raptor.location, raptor.scale = HEAD_PIVOT + HEAD_SIZE * (HEAD_AT - HEAD_JOINT), (HEAD_SIZE,) * 3
     bpy.context.view_layer.update()
     hang(raptor, rig, "Skull")
     for k in ("gape", "sparkle"):
@@ -395,6 +463,8 @@ if __name__ == "__main__":
     rig = build(bpy.context.scene)
     poles(rig)
     join_head(rig)
+    pocket(rig)
+    add_pointer(rig)
     n = add_bones(rig, folder)
     add_clothes(rig, folder)
     import wardrobe

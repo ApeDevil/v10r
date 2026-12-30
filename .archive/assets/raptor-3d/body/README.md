@@ -1,6 +1,6 @@
 # Velo's body, clothes and rig (program #624, goal #634)
 
-One full figure built on the selected head (`4a61e7e016e7bd70920d8e0fa0ffcf73942f7679`, the folder above). Branch-only, like the head: the site and `logo-hero.svg` are unchanged. The head, its teeth and its sunglasses are used as they are.
+One full figure built on the selected head (`4a61e7e016e7bd70920d8e0fa0ffcf73942f7679`, the folder above). Branch-only, like the head: the site and `logo-hero.svg` are unchanged. The head, its teeth and its sunglasses keep their shape; the head is worn 7 % larger and its hollows are shaded darker. The proportions follow the V5 modelling notes of 30 December 2026.
 
 ## Build
 
@@ -9,7 +9,9 @@ Same Python as the head. It needs `raptor.blend` from the head's `run.sh`, and I
 ```bash
 body/run.sh "$PWD/bl/bin/python" /tmp/raptor/raptor.blend /tmp/velo        # writes velo.blend and checks it
 bl/bin/python body/render.py /tmp/velo/velo.blend /tmp/velo pose-relaxed,portrait
-bl/bin/python body/render.py /tmp/velo/velo.blend /tmp/velo film:1:301 --size 576 640 --samples 12 --quick
+bl/bin/python body/render.py /tmp/velo/velo.blend /tmp/velo film:1:265 --size 576 640 --samples 12 --quick
+bl/bin/python body/render.py /tmp/velo/velo.blend /tmp/velo pointer:1:453 --size 960 640 --samples 12 --quick
+bl/bin/python body/web.py /tmp/velo/velo.blend /tmp/velo/velo.glb           # light version for a browser
 ```
 
 | File | What it holds |
@@ -20,10 +22,13 @@ bl/bin/python body/render.py /tmp/velo/velo.blend /tmp/velo film:1:301 --size 57
 | `garments.py` | Folds, ribbing, seams, stitches, pouch, hood, cords, mark, pockets, tail opening |
 | `wardrobe.py` | Materials of the clothes and of the body's bone |
 | `rig.py` | Armature, controls, bones and clothes attached to them |
-| `poses.py`, `motion.py` | Poses and the walk as numbers; the two scenes on the timeline |
+| `pointer.py` | The telescopic pointer: measures, mesh, and a solver that closes the fingers around it |
+| `poses.py`, `motion.py` | Poses and the walk as numbers; the three scenes on the timeline |
+| `telling.py` | Everything Velo does with the pointer, as short clips that chain, and the line he draws |
 | `fit.py` | Cloth settled in every pose, stored as shape keys; pouch, hood and waist kept clear |
-| `check.py` | Joints, gaps, crossings, cloth and floor measured through both scenes |
+| `check.py` | Joints, gaps, crossings, cloth and floor and pointer measured through all scenes |
 | `render.py` | Stills, turntable, films |
+| `web.py`, `glb.py` | Browser version: fewer triangles, baked pictures, clips, one glTF file that needs no decoder |
 
 ## Using the rig
 
@@ -38,13 +43,25 @@ Select `VeloRig` and enter Pose Mode. The bone collection `Controls` is what you
 | `Foot`, `Heel`, `KneeLead` | Place a foot, roll the heel up, aim the knee. `toes` bends the standing toes, `sickle` moves the claw |
 | `UpperArm`, `Forearm`, `Hand` | Turn the arm directly while `ik` on `HandLead` is 0 |
 | `HandLead`, `ElbowLead` | With `ik` at 1 the arm follows the hand. `curl_I` to `curl_III` and `spread_I`, `spread_III` move the fingers |
+| `HandLead` `grip_I` to `grip_III` | Close a finger around the pointer |
+| `Pointer` | `pocketed` 1 keeps it in the pouch, 0 puts it into the left hand; `extend` slides the sections out, `light` brightens the tip |
 | `Drawstring` | Swings a cord |
 
-`Root` also carries `Relaxed`, `Explaining` and `Walk.0` to `Walk.3`. They blend in the cloth settled for that pose; a new pose works at 0 and can borrow the nearest one.
+`Root` also carries `Relaxed`, `Hold`, `Point`, `Explaining` and `Walk.0` to `Walk.3`. They blend in the cloth settled for that pose; a new pose works at 0 and can borrow the nearest one.
 
-Actions: `Performance` (neutral, relaxed, walk on the spot, explaining; markers on the timeline) and `RigTest` (each control in turn). The collection `Clothes` hides or removes everything worn; the skeleton underneath is complete. `Sunglasses` comes off the same way.
+Actions: `Pointer` (stored, retrieve, hold, point, draw, lower, store; markers on the timeline), `Performance` (a look round, walk on the spot, explaining) and `RigTest` (each control in turn). The collection `Clothes` hides or removes everything worn; the skeleton underneath is complete. `Sunglasses` comes off the same way.
 
-For a comic version, `plan.py`, the controls and the two actions carry over; bone shapes and materials can be replaced one object at a time.
+For a comic version, `plan.py`, the controls and the three actions carry over; bone shapes and materials can be replaced one object at a time.
+
+## The pointer
+
+Held in the pouch it points backwards along the arm, so the hand draws it out and lets it swing forward while the sections slide out. `SWING` in `telling.py` lists the angle, the lift off the palm and every finger for that swing; it was laid out so that no finger cuts into the grip on the way. To put the light on a place in space, `Clips.at_tip` solves the wrist from the place and the direction; the arm follows.
+
+## Browser version
+
+`web.py` writes one `velo.glb`: metres-like units with the top of the head at 1.7, Y up, facing +Z, 24 frames a second. Joints are named in snake_case (`hand_L`, `spine_01`); `+Y` runs along a bone. The pointer is not skinned: `pointer` with `pointer_section_1` to `_4` and `pointer_tip` sits under `hand_L`, `pointer_stored` in the pouch. Show one of the two; `extras.pointer` of each clip says which. `extras` of the root node lists arm lengths, travel of a section and the reach. The hoodie and shorts carry the morphs `relaxed`, `hold`, `point`, `explain`, `walk`, which the clips drive.
+
+Clips: `idle`, `pointer_retrieve`, `pointer_hold`, `pointer_point`, `pointer_draw`, `pointer_lower`, `pointer_store`, `explain_open_palm`, `walk`. The last frame of one is the first of the next in the order idle, retrieve, hold, point, draw, lower, store, idle.
 
 ## Evidence
 
@@ -75,7 +92,8 @@ Thirteen trunk vertebrae, exact lengths of single bones, joint ranges, colour an
 ## Limits
 
 - `check.py` counts a joint as clean below 0.035 units of overlap, on a figure 8 units tall. Bones that are grown together at rest are listed and only their change counts.
-- It samples every sixth frame of the two scenes, not every pose the controls allow. Extreme poses can push bones through the cloth.
-- With the hood on, the jaw is clear up to 40 degrees in the relaxed stance. At 48 it touches the hood unless `Head` looks up by about 8.
-- The hands open the pouch only in `Relaxed`.
+- It samples every sixth frame of `Performance` and `RigTest` and every third or twelfth of `Pointer`, not every pose the controls allow. Extreme poses can push bones through the cloth.
+- With the hood on, the jaw is clear up to 28 degrees with a level head and 32 when `Head` looks up by 6; `explaining` uses 24. Wider than that it touches the hood.
+- The pouch opens for the hands only in `Relaxed`, `Hold` and `Point`. Cloth is settled per pose and blended, not simulated while he moves.
+- Bones that clothes always cover (ribs, shoulder girdle, most of the back) are left out of the browser version.
 - The walk is on the spot. To travel, move `Root` forwards by 2.07 units per cycle of 32 frames.

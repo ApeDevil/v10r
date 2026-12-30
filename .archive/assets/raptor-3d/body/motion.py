@@ -1,6 +1,7 @@
-"""Writes Velo's two scenes into the timeline: motion.py <velo.blend> <out.blend>.
+"""Writes Velo's three scenes into the timeline: motion.py <velo.blend> <out.blend>.
 
-`Performance` wears the clothes: neutral, hands into the pouch, a walk, an explanation. `RigTest` drives every control on its own.
+`Performance` wears the clothes: a look round, a walk, an explanation. `RigTest` drives every control on its own.
+`Pointer` is the demonstration of the telescopic pointer from telling.py.
 Each scene is an action on the rig with a marker per part; pick it in the Action Editor.
 """
 import math
@@ -10,35 +11,13 @@ import bpy
 
 sys.path[:0] = [str(pathlib.Path(__file__).parents[1])]
 import poses  # noqa: E402
+import telling  # noqa: E402
+from telling import FPS, ease, merged  # noqa: E402
 
-FPS = 24
 STEP_TIME = 32
-WALK = (104, 202)
-PERFORMANCE_END = 300
+WALK = (52, 166)
+PERFORMANCE_END = 264
 RIG_TEST_END = 216
-
-
-def ease(t):
-    t = min(1, max(0, t))
-    return t * t * (3 - 2 * t)
-
-
-def merged(*parts):
-    out = {}
-    for part in parts:
-        for bone, spec in part.items():
-            out[bone] = out.get(bone, {}) | spec
-    return out
-
-
-def beside_the_pouch():
-    """Relaxed, but with both hands drawn out sideways: the way in and out of the pouch."""
-    out = {k: dict(v) for k, v in poses.RELAXED.items()}
-    out["Root"] = dict(Relaxed=1)
-    for side, s in (("R", 1), ("L", -1)):
-        at, way, palm = poses.RELAXED[f"HandLead.{side}"]["place"]
-        out[f"HandLead.{side}"]["place"] = ((at[0] - 0.20, at[1] + s * 0.72, at[2] + 0.24), way, palm)
-    return out
 
 
 def talking(frame, since):
@@ -49,34 +28,27 @@ def talking(frame, since):
     at, way, palm = poses.EXPLAINING["HandLead.R"]["place"]
     beat = fade * math.sin(2 * math.pi * 0.85 * t)
     return merged(poses.EXPLAINING, {
-        "Head": dict(turn=(1 + 3 * beat, 6 - 2 * beat, 24 - 6 * fade * math.sin(1.7 * t)), gape=gape * fade + 16 * (1 - fade)),
+        "Head": dict(turn=(6 + 3 * beat, 9 - 2 * beat, 26 - 6 * fade * math.sin(1.7 * t)), gape=gape * fade + 16 * (1 - fade)),
         "HandLead.R": dict(place=((at[0] - 0.05 * beat, at[1] + 0.06 * beat, at[2] + 0.10 * beat), way, palm)),
         "Tail.3": dict(turn=(-16 + 5 * beat, 0, -18)),
         "Tail.4": dict(turn=(-34 + 8 * beat, 0, -6)),
     })
 
 
-def looking_round(frame, since, until):
-    k = math.sin(math.pi * min(1, max(0, (frame - since) / (until - since))))
-    return merged(poses.RELAXED, {"Head": dict(turn=(-3 + 4 * k, 5 - 6 * k, -14 + 30 * k)), "Neck": dict(turn=(-4 + 2 * k, -6 + 10 * k, 2))})
+def looking_round(frame):
+    k, w = math.sin(math.pi * min(1, max(0, (frame - 6) / 40))), math.sin(math.pi * min(1, max(0, (frame - 20) / 26)))
+    return {"Head": dict(turn=(2 * k, 3 * k, 26 * k - 34 * w)), "Neck": dict(turn=(0, 8 * k - 10 * w, 0)), "Body": dict(turn=(0, 4 * k - 5 * w, 0)), "Tail.4": dict(turn=(0, 0, 10 * k - 16 * w))}
 
 
 def performance(rig):
     """(frame, state) for every frame of the dressed scene."""
     state = lambda pose: poses.resolved(rig, pose)
-    neutral, out = state(poses.NEUTRAL), state(beside_the_pouch())
     walk = lambda f: state(poses.walking((f - WALK[0]) / STEP_TIME))
     for f in range(1, PERFORMANCE_END + 1):
-        if f < 30:
-            yield f, poses.blend(neutral, out, ease((f - 8) / 22))
-        elif f < 44:
-            yield f, poses.blend(out, state(poses.RELAXED), ease((f - 30) / 14))
-        elif f < 84:
-            yield f, state(looking_round(f, 48, 82))
-        elif f < 98:
-            yield f, poses.blend(state(poses.RELAXED), out, ease((f - 84) / 14))
-        elif f < 116:
-            yield f, poses.blend(out, walk(f), ease((f - 98) / 18))
+        if f < WALK[0]:
+            yield f, state(looking_round(f))
+        elif f < WALK[0] + 18:
+            yield f, poses.blend(state(poses.NEUTRAL), walk(f), ease((f - WALK[0]) / 18))
         elif f < WALK[1] - 18:
             yield f, walk(f)
         elif f < WALK[1]:
@@ -113,7 +85,7 @@ def rig_pose(f):
     for side, s in (("R", 1), ("L", -1)):
         out[f"UpperArm.{side}"] = dict(turn=(46 * arms, 0, -s * 14 * arms))
         out[f"Forearm.{side}"] = dict(turn=(52 * arms, 0, 0))
-        out[f"HandLead.{side}"] = dict(ik=0, curl_I=34 * grip - 8 * arms, curl_II=38 * grip - 8 * arms, curl_III=38 * grip - 8 * arms, spread_I=-10 * arms * (1 - grip), spread_III=10 * arms * (1 - grip))
+        out[f"HandLead.{side}"] = dict(ik=0, curl_I=34 * grip - 8 * arms, curl_II=38 * grip - 8 * arms, curl_III=38 * grip - 8 * arms, spread_I=10 * arms * (1 - grip), spread_III=-10 * arms * (1 - grip))
         out[f"Foot.{side}"] = dict(sickle=30 * claw * s)
     return out
 
@@ -139,8 +111,10 @@ if __name__ == "__main__":
     scene.render.fps = FPS
     write(rig, "RigTest", rig_test(rig))
     write(rig, "Performance", performance(rig))
-    scene.frame_start, scene.frame_end = 1, PERFORMANCE_END
-    for f, name in ((1, "neutral"), (44, "relaxed"), (116, "walking"), (WALK[1], "explaining")):
+    states, marks = telling.story(rig)
+    write(rig, "Pointer", states)
+    scene.frame_start, scene.frame_end = 1, states[-1][0]
+    for name, f in marks:
         scene.timeline_markers.new(name, frame=f)
     scene.frame_set(1)
     bpy.ops.wm.save_as_mainfile(filepath=target, compress=True)
