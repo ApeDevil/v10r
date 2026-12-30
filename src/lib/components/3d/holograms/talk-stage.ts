@@ -128,6 +128,7 @@ export class TalkStage {
 		this.#renderer = renderer;
 		this.#fontFamily = fontFamily;
 		renderer.toneMapping = ACESFilmicToneMapping;
+		renderer.info.autoReset = false;
 		renderer.toneMappingExposure = 1.05;
 		renderer.shadowMap.enabled = true;
 		renderer.shadowMap.type = PCFShadowMap;
@@ -314,6 +315,7 @@ export class TalkStage {
 		const [talk, batch, presenter] = [this.#talk, this.#batch, this.#presenter];
 		if (!talk || !batch) return undefined;
 		const frame = talkFrame(talk, seconds);
+		this.#renderer.info.reset();
 		this.#cutTo(frame.shot.shot);
 		this.#film(frame.shot, seconds);
 		presenter?.pose(frame.cue, seconds, this.#camera.position);
