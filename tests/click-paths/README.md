@@ -5,7 +5,7 @@ A script does each main task of a feature in a real browser, on the real backend
 its budget fails. It uses no AI and no outside service.
 
 ```bash
-bun run world:start --build         # once; the dev server works too, without the timing
+bun run world:start --build         # once; the dev server is too slow for it
 bun run test:clicks                 # everything, about a minute
 bun run test:clicks -g appeal       # one task, all three ways
 ```
@@ -29,7 +29,7 @@ does not reach.
 
 ## Time to usable
 
-On the production build, first visits measure from the start of loading until the control shows, until it
+First visits measure from the start of loading until the control shows, until it
 answers a press, and until the field takes text. The phone is slowed down like Lighthouse's: a quarter of the
 processor and slow 4G. The numbers are printed, not judged. "Presses that came too early" hit a control that
 was visible before the page had started. They compare two builds on one machine; they are not what visitors

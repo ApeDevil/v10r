@@ -1,8 +1,13 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { defineConfig, devices } from '@playwright/test';
-import { SITE_ORIGIN } from '../../scripts/local-world/world-places.ts';
+import { SITE_ORIGIN, worldPlaces } from '../../scripts/local-world/world-places.ts';
 
 const PREINSTALLED = '/opt/pw-browsers/chromium';
+
+/** The dev server compiles each page on its first visit, so nothing answers in time there. */
+const { runningSite } = worldPlaces();
+if (!existsSync(runningSite) || !readFileSync(runningSite, 'utf8').startsWith('build '))
+	throw new Error('First start it: bun run world:start --build');
 
 export default defineConfig({
 	testDir: '.',

@@ -1,6 +1,4 @@
-import { readFileSync } from 'node:fs';
 import { expect, type Page, test } from '@playwright/test';
-import { worldPlaces } from '../../scripts/local-world/world-places.ts';
 import { FEATURES } from './features.ts';
 import type { Way } from './person.ts';
 import { Stage } from './stage.ts';
@@ -10,7 +8,6 @@ const VISITS = 3;
 /** Lighthouse's middle-class phone on slow 4G. */
 const SLOW_PHONE = { slowdown: 4, latency: 150, bytesPerSecond: (1.6 * 1024 * 1024) / 8 };
 
-const isBuild = () => readFileSync(worldPlaces().runningSite, 'utf8').startsWith('build');
 const median = (numbers: number[]) => numbers.toSorted((a, b) => a - b)[Math.floor(numbers.length / 2)];
 const sinceNavigation = (page: Page) => page.evaluate(() => performance.now());
 
@@ -49,7 +46,6 @@ test.describe.configure({ mode: 'serial' });
 for (const { name, firstUse: use } of FEATURES) {
 	for (const way of ['desktop', 'phone'] satisfies Way[]) {
 		test(`${name}, ${way}: time to usable`, async ({ browser }) => {
-			test.skip(!isBuild(), 'only the production build has a time that means something: world:start --build');
 			const stage = new Stage(browser, way);
 			const visits: Awaited<ReturnType<typeof firstUse>>[] = [];
 			for (const { page } of await stage.people(VISITS)) {
