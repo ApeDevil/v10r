@@ -81,6 +81,8 @@ bun run scripts/trends/import-edition.ts <draft.json>
 It writes `editions/<date>.json` or says why not. Importing the same edition again writes nothing. The same findings
 under a later date are refused as a repetition, even with fresh `read` dates.
 
+A scheduled Claude task prepares editions this way once a week: [weekly-research.md](./weekly-research.md).
+
 ## Sources
 
 | Standing | Who is speaking |
