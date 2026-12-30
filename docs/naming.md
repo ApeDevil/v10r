@@ -453,6 +453,9 @@ For *translation* vocabulary (en/de/ru term lock, voice per locale) see
 | Getting a notice when a tribe has news | tribe **follow** (`tribe.follow`); not the turn inspector's `follow` | `subscribe`, `watch` |
 | What a page places on a seed to open its tribe | a **tribe entry** (`TribeEntry`), which opens the **tribe drawer** (`TribeDrawer`) | `widget`, `launcher`, `panel` (the Desk's) |
 | Everything one tribe shows when it is opened | a **tribe opening** (`TribeOpening`) | `snapshot`, `bootstrap` |
+| What is known about a technology v10r may use one day, at one date | a **trend assessment** (`TrendAssessment`, `#lib/trends/`), published in a dated **trend edition** (`TrendEdition`) | `trend` alone (a chart's direction over time), `radar`, `signal` |
+| Whether a trend assessment asks for a decision | its **trend readiness** (`trendReadiness`: `worth-a-decision`, `watch`), computed from four **readiness criteria** (`READINESS_CRITERIA`), each `met`, `unmet` or `unknown` | `score`, `verdict`, `recommendation`; `maturity` (how finished the technology is, one field of the assessment) |
+| Who is speaking in a trend source | its **standing** (`primary`, `independent`, `relayed`) | `trust`, `quality`, `tier` |
 
 Two of these deserve their reasoning spelled out, because the losing name looked fine:
 
