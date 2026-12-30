@@ -101,6 +101,11 @@ export const navItems: NavItem[] = [
 		]),
 	},
 	{
+		href: '/trends',
+		label: m.nav_trends,
+		icon: 'i-lucide-telescope',
+	},
+	{
 		href: '/docs',
 		label: m.nav_docs,
 		icon: 'i-lucide-book-open',
