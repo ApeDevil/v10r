@@ -84,4 +84,5 @@ day: the run reports what it found beyond it, and the next run takes it up.
 ## Landing an edition
 
 When ApeDevil accepts the edition in the thread, the `ship` skill squashes the branch onto `main` and runs the full gate.
-The public site shows it after his next deploy.
+An edition changes `src/`, so `bun run patterns:evidence` has to record a full test run of the final tree first. The
+public site shows the edition after his next deploy.
