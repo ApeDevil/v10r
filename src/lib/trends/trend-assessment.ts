@@ -50,6 +50,7 @@ const AssessmentShapeSchema = v.strictObject({
 	limitations: v.pipe(v.array(TextSchema), v.minLength(1)),
 	forecast: v.pipe(
 		v.strictObject({
+			id: IdSchema,
 			statement: TextSchema,
 			earliest: DateSchema,
 			latest: DateSchema,
@@ -66,6 +67,13 @@ const AssessmentShapeSchema = v.strictObject({
 		'favorable-effort': CriterionFindingSchema,
 	} satisfies Record<ReadinessCriterion, typeof CriterionFindingSchema>),
 	sources: v.pipe(v.array(TrendSourceSchema), v.minLength(1)),
+	reassessment: v.optional(
+		v.strictObject({
+			cause: v.picklist(['development', 'correction']),
+			explanation: TextSchema,
+			sources: v.array(IdSchema),
+		}),
+	),
 });
 
 const TrendAssessmentSchema = v.pipe(
@@ -76,17 +84,62 @@ const TrendAssessmentSchema = v.pipe(
 	}),
 );
 
+const outcomeFields = {
+	forecast: IdSchema,
+	basis: TextSchema,
+	sources: v.array(TrendSourceSchema),
+};
+
+const ForecastOutcomeSchema = v.pipe(
+	v.variant('result', [
+		v.strictObject({ result: v.literal('happened'), happenedOn: DateSchema, ...outcomeFields }),
+		v.strictObject({ result: v.literal('did-not-happen'), ...outcomeFields }),
+		v.strictObject({ result: v.literal('unresolved'), evidenceNeeded: TextSchema, ...outcomeFields }),
+	]),
+	v.rawCheck(({ dataset, addIssue }) => {
+		if (!dataset.typed) return;
+		for (const message of outcomeProblems(dataset.value)) addIssue({ message });
+	}),
+);
+
 export const TrendEditionSchema = v.pipe(
-	v.strictObject({ date: DateSchema, assessments: v.pipe(v.array(TrendAssessmentSchema), v.minLength(1)) }),
+	v.strictObject({
+		date: DateSchema,
+		assessments: v.array(TrendAssessmentSchema),
+		forecastOutcomes: v.array(ForecastOutcomeSchema),
+	}),
+	v.check(
+		({ assessments, forecastOutcomes }) => assessments.length + forecastOutcomes.length > 0,
+		'an edition without an assessment or an outcome says nothing',
+	),
 	v.check(({ assessments }) => allDistinct(assessments.map(({ id }) => id)), 'an assessment id appears twice'),
 	v.check(
-		({ date, assessments }) => assessments.every(({ sources }) => sources.every(({ read }) => read <= date)),
+		({ assessments }) => allDistinct(assessments.map(({ forecast }) => forecast.id)),
+		'a forecast id appears twice',
+	),
+	v.check(
+		({ forecastOutcomes }) => allDistinct(forecastOutcomes.map(({ forecast }) => forecast)),
+		'a forecast has two outcomes',
+	),
+	v.check(
+		({ date, assessments, forecastOutcomes }) =>
+			[...assessments, ...forecastOutcomes].every(({ sources }) => sources.every(({ read }) => read <= date)),
 		'a source was read after the edition date',
+	),
+	v.check(
+		({ date, assessments }) => assessments.every(({ forecast }) => forecast.latest >= date),
+		'a forecast was already over on the edition date',
+	),
+	v.check(
+		({ date, forecastOutcomes }) =>
+			forecastOutcomes.every((outcome) => outcome.result !== 'happened' || outcome.happenedOn <= date),
+		'an outcome happened after the edition date',
 	),
 );
 
 export type TrendSource = v.InferOutput<typeof TrendSourceSchema>;
 export type TrendAssessment = v.InferOutput<typeof TrendAssessmentSchema>;
+export type ForecastOutcome = v.InferOutput<typeof ForecastOutcomeSchema>;
 export type TrendEdition = v.InferOutput<typeof TrendEditionSchema>;
 
 export interface OpenCriterion {
@@ -109,28 +162,45 @@ export function trendReadiness({ criteria }: Pick<TrendAssessment, 'criteria'>):
 }
 
 function evidenceProblems(assessment: v.InferOutput<typeof AssessmentShapeSchema>): string[] {
-	const { attention, maturity, availability, hype, forecast, criteria, sources } = assessment;
+	const { attention, maturity, availability, hype, forecast, criteria, sources, reassessment } = assessment;
 	const standingOf = new Map(sources.map(({ id, standing }) => [id, standing]));
 	const standingsBehind = (criterion: ReadinessCriterion) =>
 		criteria[criterion].sources.map((id) => standingOf.get(id));
-	const claims = [attention, maturity, availability, hype, forecast, ...Object.values(criteria)];
+	const claims = [
+		...[attention, maturity, availability, hype, forecast, ...Object.values(criteria)],
+		...(reassessment ? [reassessment] : []),
+	];
 	const cited = new Set(claims.flatMap((claim) => claim.sources));
 	const usableNow = criteria['usable-now'].status === 'met';
 	const independentlyShown = criteria['independent-evidence'].status === 'met';
 
 	return [
-		...(allDistinct(sources.map(({ id }) => id)) ? [] : ['a source id appears twice']),
+		...sourceProblems(sources),
 		...[...cited].filter((id) => !standingOf.has(id)).map((id) => `cites the unlisted source "${id}"`),
 		...sources.filter(({ id }) => !cited.has(id)).map(({ id }) => `lists the source "${id}" and never cites it`),
-		...sources
-			.filter(({ published, read }) => published !== null && published > read)
-			.map(({ id }) => `read the source "${id}" before it was published`),
 		...(sources.some(({ standing }) => standing === 'primary') ? [] : ['has no primary source']),
 		...(usableNow && availability.level === 'none' ? ['is called usable now while nothing is available'] : []),
 		...(usableNow && standingsBehind('usable-now').length === 0 ? ['is called usable now without a source'] : []),
 		...(independentlyShown && !standingsBehind('independent-evidence').includes('independent')
 			? ['claims independent evidence without an independent source']
 			: []),
+	];
+}
+
+function outcomeProblems({ result, sources }: v.InferInput<typeof ForecastOutcomeSchema>): string[] {
+	const shown = sources.some(({ standing }) => standing !== 'relayed');
+	return [
+		...sourceProblems(sources),
+		...(result === 'unresolved' || shown ? [] : ['settles a forecast without a primary or independent source']),
+	];
+}
+
+function sourceProblems(sources: TrendSource[]): string[] {
+	return [
+		...(allDistinct(sources.map(({ id }) => id)) ? [] : ['a source id appears twice']),
+		...sources
+			.filter(({ published, read }) => published !== null && published > read)
+			.map(({ id }) => `read the source "${id}" before it was published`),
 	];
 }
 

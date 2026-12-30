@@ -1,8 +1,9 @@
 # Trend assessments
 
 What v10r knows about technologies it may use one day, kept as dated **editions** of sourced **trend assessments**.
-`trend-assessment.ts` owns the format and the rule; `editions/<date>.json` holds the content. A new edition is a
-content-only change: `trend-assessment.test.ts` reads every file in the folder and refuses one that breaks the format.
+`trend-assessment.ts` owns the format and the readiness rule, `trend-history.ts` how editions follow one another, and
+`editions/<date>.json` holds the content. A new edition is a content-only change: `trend-assessment.test.ts` reads
+every file in the folder and refuses one that breaks the format or contradicts the editions before it.
 
 ## The rule
 
@@ -34,6 +35,51 @@ more: no trial, no dependency and no issue follows from it.
 | `limitations` | What would v10r run into? |
 
 `forecast` is a statement that a later reader can check as true or false, with calendar dates rather than "soon".
+
+## Editions over time
+
+An edition holds only what is new on its date: assessments made or revisited, and outcomes of forecasts. A trend it does
+not mention keeps its latest assessment. With nothing new there is no edition.
+
+| Kept stable | By |
+|---|---|
+| a trend | the assessment `id` |
+| a forecast | `forecast.id`, unique across all trends. Its statement never changes; a new statement gets a new id, and the old forecast stays on record |
+| what was known on a day | `trendHistory(editions, asOf)`, which ignores every later edition |
+
+A published edition is never edited, because a forecast rewritten after the fact cannot be compared with anything.
+The import refuses to replace one; an edit by hand is visible only in the Git diff, so look for it there.
+
+A revisited assessment carries a `reassessment`: what is different, why, and from which sources. Its `cause` is
+`development` when the world changed and `correction` when the earlier assessment was wrong. The changed levels, criteria
+and forecast dates, and whether the threshold to `worth-a-decision` was `reached` or `lost`, are computed from the two
+assessments.
+
+### Forecasts and outcomes
+
+`forecastOutcomes` records what became of a forecast from an earlier edition. The status is computed, always against the
+**first** window, so moving a deadline cannot turn a miss into a hit; the moved dates appear as `restatements`.
+
+| Status | When |
+|---|---|
+| `pending` | the first deadline has not passed and nothing is recorded |
+| `unresolved` | the first deadline has passed and no outcome is recorded, or the record says it cannot be told yet |
+| `as-predicted` | it happened inside the window |
+| `early`, `late` | it happened before or after the window |
+| `already-true` | it had happened before the forecast was made, so the forecast predicted nothing |
+| `missed` | it had not happened by the deadline |
+
+`happened` and `did-not-happen` need a primary or independent source. A forecast can only be given up after its first
+deadline. An outcome recorded by mistake is taken back by a later one; both stay on record.
+
+### Adding an edition
+
+```bash
+bun run scripts/trends/import-edition.ts <draft.json>
+```
+
+It writes `editions/<date>.json` or says why not. Importing the same edition again writes nothing. The same findings
+under a later date are refused as a repetition, even with fresh `read` dates.
 
 ## Sources
 
