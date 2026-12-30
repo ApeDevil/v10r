@@ -24,7 +24,11 @@ vi.mock('./send-auth-email', () => ({
 	sendAuthEmail: vi.fn(async () => {}),
 	otpTemplate: (code: string) => mail.codes.push(code),
 	magicLinkTemplate: (url: string) => url,
-	factorChangeTemplate: (label: string) => mail.notices.push(label),
+}));
+vi.mock('#lib/server/notifications/index.ts', () => ({
+	sendNotification: async ({ messageKey }: { messageKey: string }) => {
+		mail.notices.push(messageKey);
+	},
 }));
 
 const github = { id: 5000, email: '' };
@@ -175,7 +179,7 @@ describe('linking a provider', () => {
 		const userId = await browser.signIn(email);
 		await throughGithub(browser, '/link-social');
 		expect(await linkedTo(userId)).toMatchObject([{ providerId: 'github', accountId: String(github.id) }]);
-		expect(mail.notices).toEqual([expect.stringContaining('was linked')]);
+		expect(mail.notices).toEqual(['notif_security_provider_linked']);
 		const recorded = await db
 			.select()
 			.from(adminAuditLog)

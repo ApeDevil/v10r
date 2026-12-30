@@ -238,7 +238,7 @@ Route areas under `src/routes/[[locale=locale]]/` and the parallel `src/routes/a
 | `db/` | 135 | Drizzle client + schema + all read/write query files |
 | `ai/` | 35 | Provider registry, orchestrator, tools, errors, budget |
 | `retrieval/` | 18 | Three-tier retrieval pipeline (tiers/, ingest/) |
-| `notifications/` | 17 | Send, stream (SSE), route, outbox, channel providers |
+| `notifications/` | 20 | Send, stream (SSE), route, outbox, channel providers |
 | `blog/` | 16 | Posts, comments, tags, assets, feed |
 | `jobs/` | 25 | Runner, scheduler, delivery-scheduler (both muted in dev), 20 registered jobs with a `cadence` |
 | `store/` | 12 | R2 object storage — uploads, presigned URLs, per-namespace budgets |
@@ -315,7 +315,7 @@ The architecture gate (`src/lib/architecture.gate.test.ts`) holds every rule bel
 |---|---|
 | Domain modules import no framework surface | 0 |
 | Domain modules read no environment variable | 25 |
-| Cross-domain imports resolve to the target barrel | 41 |
+| Cross-domain imports resolve to the target barrel | 37 |
 | `db/` imports no sibling domain | 0 |
 | No domain sits in an import cycle | 2 |
 | Components import downward only | 3 |
@@ -494,7 +494,7 @@ Nine end-to-end flows have been traced through the system:
 2. **Multi-client core** (notifications) — same `getNotifications` / `markAsRead` called from UI, REST, AI tool, and job
 3. **AI chat + tool-calling** — `orchestrateChat` in `ai/chat-orchestrator.ts`; provider resolution → `streamText` → tool loop → persistence
 4. **RAG retrieval** — `retrieve` in `retrieval/index.ts` fans out across `tiers/` (tier-1 `searchContextual` = pgvector + BM25 fused via reciprocal-rank fusion, tier-2 `searchParentChild`, tier-3 `searchGraph` — Postgres seeds → Neo4j expand → Postgres hydrate)
-5. **Notification delivery** — `sendNotification()` → DB insert + SSE push + web push (both synchronous) + channel routing (async via outbox: Telegram / Discord / email). The outbox drain is a claim-based queue worker: rows are taken with an atomic `FOR UPDATE SKIP LOCKED` claim, terminal writes are fenced on `attempts`, and a lapsed lease is reclaimed inside the same drain. See [blueprint/architecture/workers.md](./blueprint/architecture/workers.md)
+5. **Notification delivery** — `sendNotification()` → DB insert + SSE push, then after the response channel routing: Telegram / Discord / email rows in the outbox, claimed and sent at once, with web push beside them. Email of an account on a digest waits for it. The outbox drain is a claim-based queue worker: rows are taken with an atomic `FOR UPDATE SKIP LOCKED` claim, terminal writes are fenced on `attempts`, and a lapsed lease is reclaimed inside the same drain. See [blueprint/architecture/workers.md](./blueprint/architecture/workers.md)
 6. **Background jobs** — `runJob()` + scheduler (`setInterval`, persistent container) vs the daily `/api/cron/due` sweep (serverless, one Neon wake for everything due); same runner, different trigger
 7. **Visual identity** — `loadStyle` in hooks resolves cookie → custom palette DB lookup (`CP_` ids only) → `generateRandomStyle` fallback; Paraglide `transformPageChunk` injects palette CSS into every HTML response. There is no site-wide brand override: every visitor's style is their own
 8. **Auth + session + grants + analytics** — `authHandler` (Better Auth) → `sessionPopulate` (locals.user/session/grants) → `analyticsCollector` (consent-tiered, fire-and-forget). Factor mutations (passkey/TOTP) route through two global Better Auth hooks in `auth/index.ts`: a `before` step-up gate and an `after` chokepoint that audits, revokes sibling sessions, emails, and stamps step-up freshness. Passkeys are a phishing-resistant first factor; TOTP is a step-up factor only (passwordless sign-ins are never challenged). See [blueprint/auth.md](./blueprint/auth.md#passkeys--step-up-totp)
@@ -510,7 +510,7 @@ These gaps make the blueprint-to-code mapping imperfect. They are recorded here,
 
 2. **Daily token budget is enforced.** Every model call reserves its estimate against the account and site budgets before it runs and settles to the reported usage after (`ai/budget.ts`); a chat turn does this per step through its `prepareStep` (`ai/step-admission.ts`). The shared `guardAiRequest` (`ai/guard.ts`) adds a cheap early refusal (`checkUserBudget`) before `orchestrateChat`.
 
-3. **`notification-delivery` drains on every platform.** It is registered in the jobs registry (`jobs/index.ts`) and due daily inside the `/api/cron/due` sweep (Vercel Hobby rejects sub-daily crons at deploy time) — on Vercel that sweep is what drains pending Telegram / Discord / email deliveries. On persistent platforms the 15-second `delivery-scheduler` `setInterval` still owns it; the cron never fires there. Web push bypasses the outbox entirely — it is partitioned out before `createDeliveries` runs and sent synchronously inside `sendNotification()`, alongside in-app SSE. (It previously had no serverless trigger and was absent from the registry, so deliveries queued as `pending` and never drained on Vercel.)
+3. **`notification-delivery` drains on every platform.** It is registered in the jobs registry (`jobs/index.ts`) and due daily inside the `/api/cron/due` sweep (Vercel Hobby rejects sub-daily crons at deploy time) — on Vercel that sweep retries what the request that queued a message could not deliver after its response. On persistent platforms the 15-second `delivery-scheduler` `setInterval` still owns it; the cron never fires there. Web push bypasses the outbox entirely — it is partitioned out before `createDeliveries` runs and sent once, beside the outbox rows, without a retry.
 
 4. **Per-surface chat routes, one orchestrator.** Three thin routes — `/api/ai/chatbot`, `/api/ai/deskbot`, `/api/ai/showcase/rag` — set an explicit `surface` and share one entry guard (`guardAiRequest`), then call the single `orchestrateChat` (routing, retrieval, tools, persistence). They replace the former single `/api/ai/chat`; the bare `/api/ai/chat/stream` is also gone. See [blueprint/ai/surfaces.md](./blueprint/ai/surfaces.md).
 

@@ -22,7 +22,11 @@ vi.mock('#lib/server/auth/send-auth-email.ts', () => ({
 	sendAuthEmail: vi.fn(async () => {}),
 	otpTemplate: (code: string) => mail.codes.push(code),
 	magicLinkTemplate: (url: string) => url,
-	factorChangeTemplate: (label: string) => mail.notices.push(label),
+}));
+vi.mock('#lib/server/notifications/index.ts', () => ({
+	sendNotification: async ({ messageKey }: { messageKey: string }) => {
+		mail.notices.push(messageKey);
+	},
 }));
 
 const { auth } = await import('#lib/server/auth/index.ts');

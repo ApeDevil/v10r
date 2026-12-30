@@ -22,7 +22,11 @@ vi.mock('#lib/server/auth/send-auth-email.ts', () => ({
 	sendAuthEmail: vi.fn(async () => {}),
 	otpTemplate: (code: string) => mail.codes.push(code),
 	magicLinkTemplate: (url: string) => mail.links.push(url),
-	factorChangeTemplate: (label: string) => mail.notices.push(label),
+}));
+vi.mock('#lib/server/notifications/index.ts', () => ({
+	sendNotification: async ({ messageKey }: { messageKey: string }) => {
+		mail.notices.push(messageKey);
+	},
 }));
 
 const { auth } = await import('#lib/server/auth/index.ts');
@@ -130,7 +134,7 @@ describe('getting back in without email', () => {
 		await locked.enter(codes[0]);
 		expect(await elsewhere.signedInAs()).toBeNull();
 		expect(await locked.signedInAs()).not.toBeNull();
-		expect(mail.notices).toEqual([expect.stringContaining('recovery code was used')]);
+		expect(mail.notices).toEqual(['notif_security_recovery_code_used']);
 	});
 
 	it('reads a code typed in small letters, without dashes, with O and l for 0 and 1', async () => {

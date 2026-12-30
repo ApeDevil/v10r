@@ -1,11 +1,20 @@
 import { type DocEntry, type DocSection, type DocsManifest, STACK_LAYER_ORDER } from '#lib/docs/types.ts';
 import { deriveTitle, docsRoute, isBlocked, parseFrontmatter } from './doc-filter';
 
-const rawModules = import.meta.glob(['/docs/**/*.md', '!/docs/afs/**', '!/docs/naming.md'], {
-	query: '?raw',
-	import: 'default',
-	eager: true,
-}) as Record<string, string>;
+const rawModules = import.meta.glob(
+	[
+		'/docs/**/*.md',
+		'!/docs/afs/**',
+		'!/docs/blueprint/tribe/**',
+		'!/docs/blueprint/payments/{design-review,stripe-sandbox}.md',
+		'!/docs/naming.md',
+	],
+	{
+		query: '?raw',
+		import: 'default',
+		eager: true,
+	},
+) as Record<string, string>;
 
 function deriveDescription(body: string): string {
 	const lines = body.split('\n');

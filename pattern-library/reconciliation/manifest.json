@@ -5697,7 +5697,13 @@
 			"kind": "pattern",
 			"reason": "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10).",
 			"transferred": {},
-			"dropped": [],
+			"dropped": [
+				{
+					"field": "summary",
+					"value": "Passwordless login (magic link + OTP) and OAuth forms built directly on the Better Auth client instead of Superforms, since Better Auth already handles rate limiting and token validation.",
+					"reason": "The record's sentence changed with the behaviour on 2026-12-29 (#660): OAuth and passkey lead, an emailed code is the fallback and the login page offers no magic link; the Better Auth client rationale is kept."
+				}
+			],
 			"relationships": [],
 			"record": {
 				"id": "forms-auth-forms",
@@ -10188,7 +10194,18 @@
 			"kind": "pattern",
 			"reason": "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10).",
 			"transferred": {},
-			"dropped": [],
+			"dropped": [
+				{
+					"field": "needs",
+					"value": "scheduler",
+					"reason": "The record's sentence changed with the behaviour on 2026-12-29 (#660): the request itself delivers after its response, so the scheduled sweep only retries."
+				},
+				{
+					"field": "summary",
+					"value": "sendNotification() writes an in-app record, evaluates the settings matrix per channel, then queues outbox rows delivered by an in-process worker on containers or a cron sweep on Vercel.",
+					"reason": "The record's sentence changed with the behaviour on 2026-12-29 (#660): the first delivery follows the response on every host; the worker and the sweep retry."
+				}
+			],
 			"relationships": [],
 			"record": {
 				"id": "notifications-router-outbox",
@@ -10806,6 +10823,11 @@
 			"reason": "The id carried its taxonomy location (the category prefix) or a product name instead of naming the concept; an identifier names the concept, not where it is filed (D-10).",
 			"transferred": {},
 			"dropped": [
+				{
+					"field": "summary",
+					"value": "Web push uses one Declarative Web Push JSON payload carrying no PII (brand title, generic body, same-origin navigate path) so real content only loads after tap-through session auth, delivered synchronously and bypassing the outbox.",
+					"reason": "The record's sentence changed with the behaviour on 2026-12-29 (#660): a push is sent once beside the outbox, after the response, not synchronously."
+				},
 				{
 					"field": "code",
 					"value": "src/lib/server/notifications/channels",

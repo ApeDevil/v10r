@@ -2815,6 +2815,51 @@
 				"type": "references"
 			},
 			"why": "Documents that stay in a folder of the person: this Desk's Local mode. New record, issue 614, December 2026."
+		},
+		{
+			"from": "read-aloud",
+			"to": "voice-input",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "The sibling that listens instead of speaking. Both follow the same audio rules, and each stops the other. New record, issue 644, December 2026."
+		},
+		{
+			"from": "voice-input",
+			"to": "read-aloud",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "The sibling that speaks instead of listening. Both follow the same audio rules, and each stops the other. New record, issue 644, December 2026."
+		},
+		{
+			"from": "voice-input",
+			"to": "rate-limiting",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "The caps per person and for the site on the free-tier path; here they refuse when they cannot count. New record, issue 644, December 2026."
+		},
+		{
+			"from": "voice-input",
+			"to": "resource-consumption-contract",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "The free-tier path's bounds are declared beside the code and held by a gate. New record, issue 644, December 2026."
+		},
+		{
+			"from": "voice-input",
+			"to": "consented-remote-run",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "The same choice between device and service for work on documents, where every run asks again. New record, issue 644, December 2026."
 		}
 	]
 }

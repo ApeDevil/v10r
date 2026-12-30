@@ -1,11 +1,12 @@
 /**
- * Notification digest — batched delivery for users who opted out of instant sends.
+ * Notification digest — one email for everything that happened in the window.
  *
  * WHY THIS IS NOT THE OUTBOX WORKER: the outbox drains rows that already exist.
- * A digest has none to drain — instant enqueue is SUPPRESSED for digest users
- * (see `routeExternal`), so this job is what turns a window of notifications
- * into deliveries in the first place. It writes into the same outbox afterwards,
- * so retry, backoff and dead-lettering all still apply unchanged.
+ * A digest has none to drain — `routeExternal` schedules no email for digest users,
+ * so this job is what turns a window of notifications into an email in the first
+ * place. It writes into the same outbox afterwards, so retry, backoff and
+ * dead-lettering all still apply unchanged. Telegram, Discord and push never wait
+ * for it: they left with the event.
  *
  * SCHEDULING REALITY: Vercel Hobby rejects sub-daily crons, so `weekly` cannot
  * have its own schedule — it is a code-level gate inside the same daily run
@@ -25,11 +26,8 @@ import { getNotificationsSince } from '#lib/server/db/notifications/queries.ts';
 import { userPreferences } from '#lib/server/db/schema/personalization/user-preferences.ts';
 import { describeFailure } from '#lib/server/errors/index.ts';
 import { createDigestDelivery } from './outbox';
-import { DIGEST_BODY_LIMITS, renderDigest } from './render-message';
-import { channelsForSettings } from './router';
-
-/** Digest covers every outbox channel; push is instant and has no outbox row. */
-export type DigestChannel = 'email' | 'telegram' | 'discord';
+import { renderDigest } from './render-message';
+import { typesInDigest } from './router';
 
 /** Cap on notifications pulled per user per digest — the renderer trims further. */
 const MAX_ITEMS_PER_DIGEST = 200;
@@ -60,25 +58,18 @@ export async function runDigest(frequency: 'daily' | 'weekly', now: Date = new D
 
 	for (const { userId, previousDigestAt } of claimed) {
 		try {
-			// Never sent before → look back exactly one window, not all time.
-			const since = previousDigestAt ?? cutoff;
-			const items = await getNotificationsSince(userId, since, MAX_ITEMS_PER_DIGEST);
-			if (items.length === 0) {
-				empty++;
-				continue;
-			}
-
 			const settings = await getOrCreateSettings(userId);
-			if (!settings) {
+			const types = settings ? typesInDigest(settings) : [];
+			if (types.length === 0) {
 				empty++;
 				continue;
 			}
 
-			// Reuse the ordinary routing rules, so per-type toggles, the global mute
-			// and `digestFrequency: 'never'` all still apply. The digest routes as
-			// `system` — it is a summary, not any one of the events inside it.
-			const channels = channelsForSettings(settings, 'system').filter((c): c is DigestChannel => c !== 'push');
-			if (channels.length === 0) {
+			// Email switched on again after months reports the last two windows, not the months between.
+			const oldest = new Date(now.getTime() - 2 * WINDOW_MS[frequency]);
+			const since = previousDigestAt ? new Date(Math.max(previousDigestAt.getTime(), oldest.getTime())) : cutoff;
+			const items = await getNotificationsSince(userId, since, MAX_ITEMS_PER_DIGEST, types);
+			if (items.length === 0) {
 				empty++;
 				continue;
 			}
@@ -96,12 +87,7 @@ export async function runDigest(frequency: 'daily' | 'weekly', now: Date = new D
 				continue;
 			}
 
-			// One rendered body per channel: the budgets differ by an order of
-			// magnitude, so a Telegram-sized digest would needlessly truncate email.
-			for (const channel of channels) {
-				const { body } = renderDigest(items, locale, DIGEST_BODY_LIMITS[channel]);
-				await createDigestDelivery(carrier.id, channel, body);
-			}
+			await createDigestDelivery(carrier.id, 'email', renderDigest(items, locale).body);
 			sent++;
 		} catch (err) {
 			// One user's failure must not abort the run. They were already claimed,

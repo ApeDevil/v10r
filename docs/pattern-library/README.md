@@ -2,7 +2,7 @@
 
 > Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
-One page per pattern record — 200 patterns (107 deep cards / 93 index rows) across 29 categories. Each page points to the docs that explain the pattern, the code that implements it, and the showcase that proves it; **bold** entries are deep-tier cards with invariants and emulation notes.
+One page per pattern record — 201 patterns (108 deep cards / 93 index rows) across 29 categories. Each page points to the docs that explain the pattern, the code that implements it, and the showcase that proves it; **bold** entries are deep-tier cards with invariants and emulation notes.
 
 This README is the GitHub navigation hub; in-app, this directory is the Pattern Library docs section — the catalog lives at `/docs/pattern-library` and every page below at `/docs/pattern-library/<id>`.
 
@@ -55,6 +55,7 @@ This README is the GitHub navigation hub; in-app, this directory is the Pattern 
 - [**Explosive Discovery — nested depth for dense menus and pages**](./explosive-discovery.md)
 - [**Latent Cards — actions that rest neutral and wake on intent**](./latent-cards.md)
 - [**Read aloud**](./read-aloud.md)
+- [**Voice input**](./voice-input.md)
 - [Design tokens](./design-tokens.md)
 - [Tonal elevation engine](./tonal-elevation.md)
 - [Fluid responsive styling](./fluid-styling.md)

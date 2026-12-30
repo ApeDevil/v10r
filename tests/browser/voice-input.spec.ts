@@ -1,4 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
+import { listening, type MockedSupport, mockRecognition, recognitions, refuse, say } from './mocked-recognition.ts';
 
 /**
  * The microphone of the chat composer, on a production build: `docs/blueprint/testing/strategy.md`.
@@ -8,59 +9,8 @@ import { expect, type Page, test } from '@playwright/test';
 
 test.use({ serviceWorkers: 'block' });
 
-interface MockOptions {
-	local: 'available' | 'downloadable' | 'unavailable';
-	remote: 'available' | 'unavailable';
-}
-
-interface MockedWindow {
-	recognitions: Array<{ processLocally: boolean; lang: string; stopped: boolean; aborted: boolean }>;
-	say: (...results: string[]) => void;
-	refuse: (error: string) => void;
-}
-
-async function openChat(page: Page, options: MockOptions, { signedIn = true, locale = '' } = {}) {
-	await page.addInitScript((given) => {
-		const mocked = window as unknown as Record<string, unknown>;
-		const recognitions: Array<Record<string, unknown>> = [];
-		const status = { ...given };
-		class Recognition {
-			lang = '';
-			stopped = false;
-			aborted = false;
-			onresult?: (event: unknown) => void;
-			onerror?: (event: unknown) => void;
-			onend?: () => void;
-			start() {
-				recognitions.push(this as unknown as Record<string, unknown>);
-			}
-			stop() {
-				this.stopped = true;
-				setTimeout(() => this.onend?.(), 50);
-			}
-			abort() {
-				this.aborted = true;
-			}
-			static async available({ processLocally }: { processLocally: boolean }) {
-				return processLocally ? status.local : status.remote;
-			}
-			static async install() {
-				status.local = 'available';
-				return true;
-			}
-		}
-		Object.assign(Recognition.prototype, { processLocally: false });
-		const latest = () => recognitions.at(-1) as unknown as Recognition;
-		Object.assign(mocked, {
-			SpeechRecognition: Recognition,
-			recognitions,
-			say: (...results: string[]) => latest().onresult?.({ results: results.map((transcript) => [{ transcript }]) }),
-			refuse: (error: string) => {
-				latest().onerror?.({ error });
-				latest().onend?.();
-			},
-		});
-	}, options);
+async function openChat(page: Page, options: MockedSupport, { signedIn = true, locale = '' } = {}) {
+	await mockRecognition(page, options);
 	await page.route('**/api/ai/**', (route) => route.fulfill({ json: { data: { items: [] } } }));
 	await page.route('**/api/account/shell**', (route) =>
 		route.fulfill({
@@ -87,19 +37,6 @@ async function openChat(page: Page, options: MockOptions, { signedIn = true, loc
 	await expect(chat).toBeVisible();
 	return chat;
 }
-
-const recognitions = (page: Page) =>
-	page.evaluate(() =>
-		(window as unknown as MockedWindow).recognitions.map(({ processLocally, lang, stopped, aborted }) => ({
-			processLocally,
-			lang,
-			stopped,
-			aborted,
-		})),
-	);
-const listening = (page: Page) => expect.poll(async () => (await recognitions(page)).length).toBeGreaterThan(0);
-const say = (page: Page, ...results: string[]) =>
-	page.evaluate((heard) => (window as unknown as MockedWindow).say(...heard), results);
 
 test('the page lets this site itself ask for the microphone', async ({ page }) => {
 	const response = await page.goto('/impressum');
@@ -181,7 +118,7 @@ test('a refused microphone is explained and typing goes on', async ({ page }) =>
 	const chat = await openChat(page, { local: 'available', remote: 'available' });
 	await chat.getByRole('button', { name: 'Dictate a message' }).click();
 	await listening(page);
-	await page.evaluate(() => (window as unknown as MockedWindow).refuse('not-allowed'));
+	await refuse(page, 'not-allowed');
 	await expect(chat.getByText('The browser blocked the microphone.')).toBeVisible();
 	await chat.getByRole('textbox').fill('typed');
 	await expect(chat.getByRole('textbox')).toHaveValue('typed');

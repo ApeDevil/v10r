@@ -24,61 +24,7 @@ There is no `telegram/callback` route — Telegram links via `/api/notifications
 
 ## Page Layout
 
-```
-┌─────────────────────────────────────────────────────────────────┐
-│ Notification Settings                                            │
-├─────────────────────────────────────────────────────────────────┤
-│                                                                  │
-│ ┌─────────────────────────────────────────────────────────────┐ │
-│ │ Connected Channels                                          │ │
-│ │                                                             │ │
-│ │ ┌─────────────────────────────────────────────────────────┐│ │
-│ │ │ ✉️  Email                          Connected             ││ │
-│ │ │ user@example.com                                        ││ │
-│ │ │                                    (Cannot disconnect)  ││ │
-│ │ └─────────────────────────────────────────────────────────┘│ │
-│ │                                                             │ │
-│ │ ┌─────────────────────────────────────────────────────────┐│ │
-│ │ │ 📱 Telegram                        [Connect]             ││ │
-│ │ │ Not connected                                           ││ │
-│ │ └─────────────────────────────────────────────────────────┘│ │
-│ │                                                             │ │
-│ │ ┌─────────────────────────────────────────────────────────┐│ │
-│ │ │ 💬 Discord                         [Connect]             ││ │
-│ │ │ Not connected                                           ││ │
-│ │ │ ⚠️ Requires joining our server for DMs                  ││ │
-│ │ └─────────────────────────────────────────────────────────┘│ │
-│ └─────────────────────────────────────────────────────────────┘ │
-│                                                                  │
-│ ┌─────────────────────────────────────────────────────────────┐ │
-│ │ Notification Settings                                       │ │
-│ │                                                             │ │
-│ │                     Email   Telegram   Discord              │ │
-│ │                                                             │ │
-│ │ Mentions             ✓        ○          ○                 │ │
-│ │ Comments             ✓        ○          ○                 │ │
-│ │ Security alerts      ✓*       ○          ○                 │ │
-│ │ System updates       ✓        ○          ○                 │ │
-│ │                                                             │ │
-│ │ * Required - cannot be disabled                            │ │
-│ │ ○ Connect channel to enable                                │ │
-│ │                                                             │ │
-│ │ [Save Settings]                                             │ │
-│ └─────────────────────────────────────────────────────────────┘ │
-│                                                                  │
-│ ┌─────────────────────────────────────────────────────────────┐ │
-│ │ Push (this device)                              [Enable]   │ │
-│ └─────────────────────────────────────────────────────────────┘ │
-│                                                                  │
-│ ┌─────────────────────────────────────────────────────────────┐ │
-│ │ Email Frequency                                             │ │
-│ │                                                             │ │
-│ │ ○ Real-time                                                 │ │
-│ │ ● Daily digest                                              │ │
-│ │ ○ Weekly digest                                             │ │
-│ └─────────────────────────────────────────────────────────────┘ │
-└─────────────────────────────────────────────────────────────────┘
-```
+One card per channel, the free ones first: in the app, push, Telegram, Discord, email. Each card says in one sentence what the channel does and what it never does. Below them: how email arrives, quiet hours, one save button.
 
 ---
 
@@ -124,55 +70,18 @@ There is no `telegram/callback` route — Telegram links via `/api/notifications
 
 ## Settings Matrix
 
-### Data Structure
+| Type | Email | Telegram | Discord | Push |
+|------|:-----:|:--------:|:-------:|:----:|
+| `mention` | off | off | off | on |
+| `comment` | off | off | off | on |
+| `follow` | off | off | off | on |
+| `system` | off | off | off | on |
+| `success` | off | — | — | — |
+| `security` | always | always | always | always |
 
-```typescript
-// NotificationType config (static)
-{
-  id: 'mention',
-  name: 'Mentions',
-  description: 'When someone @mentions you',
-  supportedChannels: ['email', 'telegram', 'discord', 'push'],
-  required: false
-}
+The table shows the defaults of a new account (`notification-settings.ts`); a row that exists keeps its values. `on` for push still means only the devices that allowed it. Telegram and Discord start silent after linking, except for security notices, until the user picks types.
 
-// Security type (cannot disable email)
-{
-  id: 'security',
-  name: 'Security alerts',
-  description: 'New device logins, security events',
-  supportedChannels: ['email', 'telegram', 'discord', 'push'],
-  required: true,  // Cannot disable email
-  requiredChannels: ['email']
-}
-```
-
-### Matrix Cell States
-
-| State | Visual | Interaction |
-|-------|--------|-------------|
-| **Enabled** | ✓ (checked) | Click to disable |
-| **Disabled** | ☐ (unchecked) | Click to enable |
-| **Unavailable** | ○ (greyed out) | Click shows "Connect {channel}" tooltip |
-| **Required** | ✓* (locked) | Cannot click, shows "Required" tooltip |
-| **Not supported** | — (dash) | Channel doesn't support this type |
-
-### Notification Types
-
-There are 6 notification types: `mention`, `comment`, `system`, `success`, `security`, `follow`. Email has a per-type toggle for all 6. Telegram, Discord, and Push only have toggles for `mention`, `comment`, `system`, `security` (no `success`/`follow` columns), per `notification-settings.ts`.
-
-### Form Schema
-
-```
-notification_settings:
-  # Email: all 6 types
-  email:    mention, comment, system, success, security, follow
-  # Telegram / Discord / Push: 4 types only
-  telegram: mention, comment, system, security
-  discord:  mention, comment, system, security
-  push:     mention, comment, system, security
-  # security email is forced true (cannot be disabled)
-```
+Security has no switch: the card says "Security notices always come here". The `*_security` columns are stored but no longer read.
 
 ---
 
@@ -206,7 +115,7 @@ Push doesn't fit the Channel × Type matrix above — it isn't one account-wide 
 
 | State | Card shows |
 |-------|------------|
-| Subscribed | 4 switches (mention/comment/system/security) + "Disable on this device" |
+| Subscribed | 4 switches (mention/comment/follow/system) + "Disable on this device" |
 | Not subscribed | "Enable push" button (must be a user gesture — browsers reject permission requests from page load) |
 | Permission denied | Recovery hint: how to re-enable notifications in browser settings |
 | iOS, not installed | Install guidance — iOS only exposes `PushManager` inside the installed home-screen app, never in Safari tabs |
@@ -226,6 +135,7 @@ The page server defines a single `default` action that saves the settings matrix
 **Connection endpoints (not form actions):**
 - Telegram connect: `POST /api/notifications/telegram/connect`
 - Discord connect: `GET /api/notifications/discord/authorize` (redirect)
+- Disconnect: `DELETE /api/notifications/channels/{telegram|discord}`
 
 ---
 
@@ -238,28 +148,6 @@ The page server defines a single `default` action that saves the settings matrix
 | Checkboxes | 44×44px (WCAG, Apple HIG) |
 | Buttons | 44×44px min height |
 | Card tap areas | Full card width |
-
-### Responsive Matrix
-
-On mobile (<768px), matrix transforms to stacked cards:
-
-```
-┌─────────────────────────────────────────┐
-│ Mentions                                │
-│                                         │
-│ Email      [✓]                          │
-│ Telegram   [○] Connect to enable        │
-│ Discord    [○] Connect to enable        │
-└─────────────────────────────────────────┘
-
-┌─────────────────────────────────────────┐
-│ Security alerts                         │
-│                                         │
-│ Email      [✓] Required                 │
-│ Telegram   [○] Connect to enable        │
-│ Discord    [○] Connect to enable        │
-└─────────────────────────────────────────┘
-```
 
 ### OAuth on Mobile
 
@@ -276,9 +164,7 @@ Use `window.location.href` instead of `window.open()` for Discord OAuth:
 | Element | Label |
 |---------|-------|
 | Channel card | "Telegram: Connected as @username" |
-| Matrix checkbox | "Send mentions via Telegram" |
-| Required checkbox | "Security alerts via Email (required)" |
-| Disabled checkbox | "Connect Telegram to enable" |
+| Disconnect button | "Disconnect Telegram" |
 
 ### Keyboard Navigation
 
@@ -286,13 +172,12 @@ Use `window.location.href` instead of `window.open()` for Discord OAuth:
 |-----|--------|
 | Tab | Move between cards and controls |
 | Space/Enter | Toggle checkbox, activate button |
-| Escape | Close confirmation dialogs |
 
 ### Screen Reader Announcements
 
 - After successful connection: "Telegram connected successfully"
 - After settings save: "Notification settings saved"
-- After disconnect: "Telegram disconnected"
+- After disconnect: "Telegram was told and is now disconnected."
 
 ---
 
@@ -322,7 +207,8 @@ The whole matrix is saved with one button; a toggle changes nothing until then.
 | OAuth cancelled | URL param → Toast: "Discord connection cancelled" |
 | OAuth error | URL param → Toast: "Discord connection failed" |
 | Settings save failed | Toast: "Failed to save settings" + revert |
-| Channel already linked | Toast: "This Telegram account is already linked" |
+| Discord account linked elsewhere, or another one linked here | URL param → Toast |
+| Telegram chat linked elsewhere, or another one linked here | The bot answers in the chat |
 
 ---
 

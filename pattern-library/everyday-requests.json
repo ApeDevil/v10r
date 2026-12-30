@@ -578,6 +578,10 @@
 			"phrases": ["text to speech", "listen to article", "read page aloud"]
 		},
 		{
+			"record": "voice-input",
+			"phrases": ["voice input", "microphone button", "dictate text", "dictation"]
+		},
+		{
 			"record": "image-metadata-reader",
 			"phrases": ["photo metadata", "exif", "exif data"]
 		},

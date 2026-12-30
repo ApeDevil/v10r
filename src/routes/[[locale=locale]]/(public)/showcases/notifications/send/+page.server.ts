@@ -1,14 +1,14 @@
 import { fail, redirect } from '@sveltejs/kit';
 import { localizeHref } from '#lib/i18n/index.ts';
 import { createLimiter } from '#lib/server/http/rate-limit.ts';
-import { sendNotification } from '#lib/server/notifications/index.ts';
+import { type NotificationMessageKey, sendNotification } from '#lib/server/notifications/index.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 /**
  * Each preset uses a stable `notif_*` key; render at viewer/delivery time
  * via `renderNotification` (`#lib/server/notifications/render-message.ts`).
  */
-const PRESETS: Record<string, string> = {
+const PRESETS: Record<string, NotificationMessageKey> = {
 	mention: 'notif_mention',
 	comment: 'notif_comment',
 	system: 'notif_system',

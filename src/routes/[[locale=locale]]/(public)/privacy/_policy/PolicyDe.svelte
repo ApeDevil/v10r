@@ -98,7 +98,10 @@ const recipients = [
 		role: 'Dateispeicher (R2) für Dateien angemeldeter Nutzer; Umwandlung von Aufnahmen in Text (Workers AI), nur nach Ihrer Zustimmung',
 	},
 	{ name: 'Neo4j Inc., USA', role: 'Graphdatenbank (Aura) für Showcase-Daten' },
-	{ name: 'Resend Inc., USA', role: 'Versand von E-Mails (Anmeldelinks, Benachrichtigungen)' },
+	{
+		name: 'Resend Inc., USA',
+		role: 'Versand von E-Mails (Anmeldecodes, Sicherheitshinweise, von Ihnen eingeschaltete Zusammenfassungen)',
+	},
 	{
 		name: 'Discord Inc., USA; Telegram FZ-LLC, VAE',
 		role: 'Zustellung von Benachrichtigungen, nur wenn Sie das verknüpfen',
@@ -233,8 +236,10 @@ const recipients = [
 		Abmeldung, Passwortänderung) gespeichert. Bei Anmeldung über GitHub oder Google oder beim Verknüpfen eines
 		solchen Kontos erhalten wir von dem Anbieter Ihre Kontokennung, Ihren Namen und Ihre E-Mail-Adresse. Erstellen
 		Sie Wiederherstellungscodes, speichern wir von jedem unbenutzten Code nur einen Schlüssel-Hash. Verknüpfen Sie für
-		Benachrichtigungen ein Discord- oder Telegram-Konto, speichern wir dessen Kennung. Anmeldelinks und Benachrichtigungen
-		werden über Resend versendet. Inhalte, die Sie im Konto anlegen, bleiben gespeichert, bis Sie
+		Benachrichtigungen ein Discord- oder Telegram-Konto, speichern wir dessen Kennung. Anmeldecodes,
+		Sicherheitshinweise und, nur wenn Sie sie einschalten, Zusammenfassungen Ihrer Benachrichtigungen werden per E-Mail
+		über Resend versendet. Sicherheitshinweise, etwa zu einem neuen Passkey oder einem entfernten Kanal, gehen auch an
+		jeden Kanal, den Sie verknüpft haben. Inhalte, die Sie im Konto anlegen, bleiben gespeichert, bis Sie
 		sie oder das Konto löschen. Nur mit Einwilligung in die Analyse (Abschnitt 5) werden die
 		aufgerufenen Konto- und Desk-Seiten und die dort ausgeführten Befehle unter Ihrem Konto als
 		Nutzungsstatistik erfasst.
@@ -277,7 +282,7 @@ const recipients = [
 		{retention.aiTurns} Tagen gelöscht.
 	</p>
 	<p>
-		Spracheingabe: Wenn Sie im Chat auf das Mikrofon drücken, fragt Ihr Browser nach dem Zugriff auf das Mikrofon und
+		Spracheingabe: Wenn Sie im Chat oder im Showcase „Spracheingabe“ auf das Mikrofon drücken, fragt Ihr Browser nach dem Zugriff auf das Mikrofon und
 		wandelt Ihre Sprache in Text um. Kann der Browser das auf Ihrem Gerät, bleibt der Ton dort; eventuell lädt er
 		zuvor ein Sprachpaket von seinem Hersteller. Andernfalls sendet Ihr Browser den Ton, und zwar nur nachdem Sie im
 		Hinweis zugestimmt haben, an seinen eigenen Online-Dienst, den sein Hersteller betreibt (zum Beispiel Google bei
@@ -291,7 +296,7 @@ const recipients = [
 	</p>
 	<p class="basis">
 		Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO (Bereitstellung der von Ihnen gewünschten Eingabe); für einen
-		Online-Dienst Ihre im Hinweis erteilte Einwilligung (Art. 6 Abs. 1 lit. a DSGVO). Sie widerrufen sie im Chat unter
+		Online-Dienst Ihre im Hinweis erteilte Einwilligung (Art. 6 Abs. 1 lit. a DSGVO). Sie widerrufen sie an beiden Stellen unter
 		„Einstellungen der Spracheingabe“ mit Wirkung für die Zukunft.
 	</p>
 	{#if PROVISIONING_STAGE === 'public'}

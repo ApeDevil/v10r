@@ -5665,6 +5665,10 @@
 				{
 					"id": "data-movement-efficiency",
 					"why": "Nothing crosses a boundary to narrate: no speech endpoint or network voice, and the bytes the controls add to each page are measured against the HTML ceilings."
+				},
+				{
+					"id": "voice-input",
+					"why": "The sibling that listens instead of speaking. Both follow the same audio rules, and each stops the other."
 				}
 			],
 			"docs": [
@@ -6105,6 +6109,467 @@
 				"Record the voice's lineage, licenses and corresponding source before choosing it; a voice fine-tuned from another of unclear terms is not a candidate."
 			],
 			"risk": "low for installed voices — frontend only, public and read-only; no text or audio leaves the device, and the page reads unchanged without it. Medium for a provisioned voice — third-party sources receive the reader's IP and request data after agreement, the hosted runtime is about 3 MB on the wire per browser and version, and its public release waits on legal readings and cost safeguards"
+		},
+		{
+			"id": "voice-input",
+			"kind": "pattern",
+			"tier": "deep",
+			"category": "ui",
+			"title": "Voice input",
+			"short_title": "Voice Input",
+			"summary": "A microphone button turns speech into editable text in a field. The browser recognizes speech on the device where it can. Its own online service, and an optional path through the site to a free-tier speech model with hard daily caps, start only after the person agreed to a notice that names the recipient. No path stands in for another, and the text is never sent by itself.",
+			"when_to_use": "Use when people write sentences into a field, such as a chat, a note or a comment, and speaking would help them. The first two paths need no server, key or package. Add the free-tier path only for signed-in people whose browsers have no recognition.",
+			"avoid_when": [
+				"Every browser must be able to dictate: recognition is missing on some, and the free-tier path is capped",
+				"People expect a hands-free conversation, voice commands or the transcription of recorded files",
+				"The text must be exact without anyone reading it again"
+			],
+			"alternatives": [
+				{
+					"approach": "Leave it to the microphone key of the device's keyboard",
+					"prefer_when": "most people write on phones, whose keyboards already dictate"
+				},
+				{
+					"approach": "A paid speech-to-text service behind an endpoint",
+					"prefer_when": "every browser must work the same and sending the voice away is accepted and paid for"
+				},
+				{
+					"approach": "A speech model that runs inside the page",
+					"prefer_when": "nothing may leave the device on any browser and a download of many megabytes is acceptable"
+				}
+			],
+			"needs": [
+				{
+					"need": "external-api",
+					"level": "conditional",
+					"when": "the free-tier path is adopted: a speech model on a plan that refuses past its allowance"
+				},
+				{
+					"need": "key-value-store",
+					"level": "conditional",
+					"when": "the free-tier path is adopted: its use is counted across all instances before each call"
+				}
+			],
+			"capabilities": [
+				"voice input",
+				"dictation",
+				"on-device speech recognition",
+				"speech path choice",
+				"agreement before audio leaves the device",
+				"capped free-tier transcription",
+				"one audio activity at a time"
+			],
+			"keywords": [
+				"speech to text",
+				"stt",
+				"speech recognition",
+				"web speech api",
+				"SpeechRecognition",
+				"processLocally",
+				"microphone",
+				"dictate",
+				"whisper",
+				"workers ai",
+				"voice typing",
+				"diktieren",
+				"spracheingabe",
+				"transcription",
+				"getUserMedia"
+			],
+			"builds_on": [],
+			"composes": [],
+			"specializes": null,
+			"references": [
+				{
+					"id": "read-aloud",
+					"why": "The sibling that speaks instead of listening. Both follow the same audio rules, and each stops the other."
+				},
+				{
+					"id": "rate-limiting",
+					"why": "The caps per person and for the site on the free-tier path; here they refuse when they cannot count."
+				},
+				{
+					"id": "resource-consumption-contract",
+					"why": "The free-tier path's bounds are declared beside the code and held by a gate."
+				},
+				{
+					"id": "consented-remote-run",
+					"why": "The same choice between device and service for work on documents, where every run asks again."
+				}
+			],
+			"docs": [
+				{
+					"path": "docs/blueprint/design/voice-input.md",
+					"note": "The three paths, the shared audio rules, browser limits with dates, cost, adoption in two steps, and what was not tested"
+				}
+			],
+			"code": [
+				{
+					"path": "src/lib/voice-input/voice-input.ts",
+					"kind": "file",
+					"note": "createVoiceInput: the states from press to text"
+				},
+				{
+					"path": "src/lib/voice-input/path-choice.ts",
+					"kind": "file",
+					"note": "What the paths offer, and which may start without asking"
+				},
+				{
+					"path": "src/lib/voice-input/transcription-path.ts",
+					"kind": "file",
+					"note": "The contract a path fulfils"
+				},
+				{
+					"path": "src/lib/voice-input/browser-recognition.ts",
+					"kind": "file",
+					"note": "The two paths of the browser"
+				},
+				{
+					"path": "src/lib/voice-input/dictation-text.ts",
+					"kind": "file",
+					"note": "Joins heard words to typed ones at the cursor"
+				},
+				{
+					"path": "src/lib/voice-input/dictation-language.ts",
+					"kind": "file"
+				},
+				{
+					"path": "src/lib/voice-input/voice-input-preference.ts",
+					"kind": "file",
+					"note": "The agreement and the language, kept in this browser"
+				},
+				{
+					"path": "src/lib/audio-activity.ts",
+					"kind": "file",
+					"note": "claimAudio: one audio activity per page"
+				},
+				{
+					"path": "src/lib/components/composites/chatbot/VoiceInput.svelte",
+					"kind": "file",
+					"note": "The notices, offers and states; loaded on the first press"
+				},
+				{
+					"path": "src/lib/voice-input/site-service.ts",
+					"kind": "file",
+					"note": "Optional: records at most a minute and sends it to the site"
+				},
+				{
+					"path": "src/lib/voice-input/recording-limits.ts",
+					"kind": "file",
+					"note": "Optional: uncompressed, so size proves length"
+				},
+				{
+					"path": "src/lib/server/transcription/README.md",
+					"kind": "file",
+					"note": "Optional: the provider's terms with dates, why it cannot bill, setup"
+				},
+				{
+					"path": "src/lib/server/transcription/transcription-service.ts",
+					"kind": "file",
+					"note": "Optional: count first, call once, never retry"
+				},
+				{
+					"path": "src/lib/server/transcription/bounds.ts",
+					"kind": "file",
+					"note": "Optional: every bound in one place"
+				},
+				{
+					"path": "src/routes/api/transcription/+server.ts",
+					"kind": "file",
+					"note": "Optional: signed in only"
+				},
+				{
+					"path": "src/routes/[[locale=locale]]/(public)/showcases/voice-input/+page.svelte",
+					"kind": "file",
+					"note": "The showcase"
+				}
+			],
+			"invariants": [
+				{
+					"key": "person-starts-and-sends",
+					"text": "The microphone opens only on a person's press. Heard words join the typed ones in the field, stay editable and are never sent by themselves."
+				},
+				{
+					"key": "no-silent-path-change",
+					"text": "Audio leaves the device only on a path whose notice, naming the recipient, the person agreed to. A path that fails or is missing never starts another."
+				},
+				{
+					"key": "agreement-stays-here",
+					"text": "The agreement and the spoken language are kept in this browser only, and after a withdrawal the next press asks again."
+				},
+				{
+					"key": "one-audio-activity",
+					"text": "One audio activity runs at a time: starting the microphone stops a reading, and starting a reading stops the microphone."
+				},
+				{
+					"key": "microphone-released",
+					"text": "Typing, cancelling or minimizing closes the microphone. Results that arrive later change nothing, and a stop ends even when the browser never confirms it."
+				},
+				{
+					"key": "typing-without-it",
+					"text": "Missing recognition, a refused permission or a used-up limit is said in plain words, and typing goes on as before."
+				},
+				{
+					"key": "server-free-core",
+					"text": "The two paths of the browser need no server, key, package or framework, and work without the files of the free-tier path."
+				},
+				{
+					"key": "site-path-bounded",
+					"text": "On the free-tier path, length, size, rate, use per person and use of the whole site are bounded and counted before the provider is called. A full day stays under half of the free allowance, what cannot be counted is refused, and nothing is retried."
+				},
+				{
+					"key": "audio-not-kept",
+					"text": "The site holds a recording for the one call only. Audio, transcript and credentials are neither stored nor logged."
+				}
+			],
+			"evidence": [
+				{
+					"id": "path-and-dictation",
+					"kind": "unit-test",
+					"path": "src/lib/voice-input/voice-input.test.ts",
+					"covers": [
+						{
+							"invariant": "no-silent-path-change",
+							"partial": "The order of paths, refusal, a failed download and a failed recognition, on a pretend browser."
+						},
+						{
+							"invariant": "agreement-stays-here",
+							"partial": "Remembered and withdrawn; where it is kept is in stored-choice."
+						},
+						{
+							"invariant": "one-audio-activity",
+							"partial": "The shared claim, both ways, without a page."
+						},
+						{
+							"invariant": "microphone-released",
+							"partial": "Cancelling, late results and a stop that is never confirmed, on a pretend browser."
+						},
+						{
+							"invariant": "typing-without-it",
+							"partial": "No path, or one that never answers, ends in an offer that can be closed."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "stored-choice",
+					"kind": "unit-test",
+					"path": "src/lib/voice-input/voice-input-preference.test.ts",
+					"covers": [
+						{
+							"invariant": "agreement-stays-here",
+							"partial": "Reading and writing the browser's storage, and working without it."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "joined-text",
+					"kind": "unit-test",
+					"path": "src/lib/voice-input/dictation-text.test.ts",
+					"covers": [
+						{
+							"invariant": "person-starts-and-sends",
+							"partial": "How heard words join typed ones at the cursor."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "core-imports",
+					"kind": "unit-test",
+					"path": "src/lib/voice-input/server-free-core.test.ts",
+					"covers": [
+						{
+							"invariant": "server-free-core",
+							"partial": "What the files import and that they name no request; not an adoption in another project."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "recording-path",
+					"kind": "unit-test",
+					"path": "src/lib/voice-input/site-service.test.ts",
+					"covers": [
+						{
+							"invariant": "no-silent-path-change",
+							"partial": "The path through the site waits for an agreement."
+						},
+						{
+							"invariant": "site-path-bounded",
+							"partial": "The minute and the size on the browser's side."
+						},
+						{
+							"invariant": "microphone-released",
+							"partial": "An abandoned recording or upload, with a pretend recorder."
+						},
+						{
+							"invariant": "typing-without-it",
+							"partial": "Every refusal of the endpoint has its own failure."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "transcription-bounds",
+					"kind": "unit-test",
+					"path": "src/lib/server/transcription/transcription-bounds.gate.test.ts",
+					"covers": [
+						{
+							"invariant": "site-path-bounded",
+							"partial": "The bounds per minute, person and site, and the share of the allowance; the provider's figure is copied from its page."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "transcription-service",
+					"kind": "unit-test",
+					"path": "src/lib/server/transcription/transcription-service.test.ts",
+					"covers": [
+						{
+							"invariant": "site-path-bounded",
+							"partial": "Refuses what it cannot count and stops asking once the allowance is used; the provider is pretend."
+						},
+						{
+							"invariant": "audio-not-kept",
+							"partial": "Nothing in the logs; that nothing is stored is read from the code."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "transcription-endpoint",
+					"kind": "unit-test",
+					"path": "src/routes/api/transcription/server.test.ts",
+					"covers": [
+						{
+							"invariant": "site-path-bounded",
+							"partial": "Sign-in, size, limits and missing settings at the endpoint, asking the provider once; the provider is pretend."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "composer-browser",
+					"kind": "browser-test",
+					"path": "tests/browser/voice-input.spec.ts",
+					"routes": ["/impressum"],
+					"covers": [
+						{
+							"invariant": "person-starts-and-sends",
+							"partial": "The chat on a production build, with pretend recognition in Chromium."
+						},
+						{
+							"invariant": "no-silent-path-change",
+							"partial": "The online notice and the language download, with pretend recognition."
+						},
+						{
+							"invariant": "agreement-stays-here",
+							"partial": "Remembered and withdrawn in the chat."
+						},
+						{
+							"invariant": "microphone-released",
+							"partial": "Typing and minimizing during a dictation."
+						},
+						{
+							"invariant": "typing-without-it",
+							"partial": "A refused microphone and a browser without recognition."
+						}
+					],
+					"environments": ["browser"],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "In Chromium with pretend recognition, no voice code loads before the first press of the chat's microphone, and a signed-out visitor meets the same gate as for typing. A real voice is not verified."
+						}
+					],
+					"dependsOn": ["tests/browser/mocked-recognition.ts"]
+				},
+				{
+					"id": "recording-browser",
+					"kind": "browser-test",
+					"path": "tests/browser/site-transcription.spec.ts",
+					"routes": ["/impressum"],
+					"covers": [
+						{
+							"invariant": "person-starts-and-sends",
+							"partial": "The text of a recording waits in the field."
+						},
+						{
+							"invariant": "typing-without-it",
+							"partial": "Six refusals of the endpoint, answered by the test."
+						}
+					],
+					"environments": ["browser"],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "Chromium really records its own test tone, decodes and resamples it; the account and the endpoint's answer are pretend. No real provider was asked."
+						}
+					]
+				},
+				{
+					"id": "reading-stops-browser",
+					"kind": "browser-test",
+					"path": "tests/browser/chat-read-aloud.spec.ts",
+					"routes": ["/impressum"],
+					"covers": [
+						{
+							"invariant": "one-audio-activity",
+							"partial": "The microphone stops a reading in the chat, with pretend speech and recognition."
+						}
+					],
+					"environments": ["browser"],
+					"tests": ["starting the microphone stops the reading"],
+					"dependsOn": ["tests/browser/speech-recorder.ts"]
+				},
+				{
+					"id": "showcase-browser",
+					"kind": "browser-test",
+					"path": "tests/browser/voice-input-showcase.spec.ts",
+					"routes": ["/showcases/voice-input"],
+					"covers": [
+						{
+							"invariant": "no-silent-path-change",
+							"partial": "The showcase, with pretend recognition."
+						},
+						{
+							"invariant": "person-starts-and-sends",
+							"partial": "The showcase's own field."
+						}
+					],
+					"environments": ["browser"],
+					"claims": [
+						{
+							"scope": "integration",
+							"claim": "In Chromium with pretend recognition, the showcase names where the voice goes on each path, reports what the browser answers per language without starting anything, and dictates into its field."
+						}
+					],
+					"dependsOn": ["tests/browser/mocked-recognition.ts"]
+				},
+				{
+					"id": "voice-input-showcase",
+					"kind": "showcase",
+					"path": "/showcases/voice-input",
+					"covers": [],
+					"environments": ["browser"],
+					"verifiedBy": "showcase-browser",
+					"note": "See which paths this browser offers, where the voice goes, and dictate"
+				}
+			],
+			"emulation_notes": [
+				"Take the two browser paths first and ship them alone; the free-tier path is a second decision with a server, a counter and a provider.",
+				"Put a path behind one small contract, so that another one does not change the field.",
+				"Ask available() per language and offer install() as its own button. It says downloadable until your site has installed once.",
+				"Send Permissions-Policy: microphone=(self) wherever headers are set, static files included; without it every path fails as refused.",
+				"Send uncompressed samples, so that the size of an upload proves its length before anything is paid.",
+				"Count before the call and refuse when counting fails. A plan that ends in an error protects better than any count of your own.",
+				"Load the voice code on the first press and draw the button's icon inline, so no page pays for it at startup.",
+				"Try each promised browser with a real voice. Pretend recognition proves the flow, not the hearing."
+			],
+			"risk": "medium: a voice is personal data. The two browser paths cost nothing and send the site no audio. The free-tier path adds a provider in the USA and a shared daily cap that one busy day can use up. No real voice, phone or provider has been tried here yet."
 		},
 		{
 			"id": "design-tokens",
@@ -6780,7 +7245,7 @@
 			"title": "Auth forms",
 			"short_title": "Auth Forms",
 			"category": "forms",
-			"summary": "Passwordless login (magic link + OTP) and OAuth forms built directly on the Better Auth client instead of Superforms, since Better Auth already handles rate limiting and token validation.",
+			"summary": "Sign-in forms built directly on the Better Auth client instead of Superforms, since Better Auth already handles rate limiting and token validation: OAuth and passkey lead, an emailed code is the fallback the user opens.",
 			"when_to_use": "Use for any authentication entry point (email login, OTP verification, OAuth) instead of wiring the flow through Superforms.",
 			"avoid_when": ["The app sits behind a company sign-in page: redirect there and build no form"],
 			"alternatives": [
@@ -10142,7 +10607,7 @@
 					"claims": [
 						{
 							"scope": "security",
-							"claim": "A factor change writes an audit row and emails the owner for notify-worthy actions; a failed email or session revocation does not lose the audit row."
+							"claim": "A factor change writes an audit row and sends the owner a security notice for notify-worthy actions; a failed notice or session revocation does not lose the audit row."
 						}
 					],
 					"environments": ["node"]
@@ -15149,16 +15614,16 @@
 			"tier": "light",
 			"title": "Notification router, outbox and delivery worker",
 			"category": "notifications",
-			"summary": "sendNotification() writes an in-app record, evaluates the settings matrix per channel, then queues outbox rows delivered by an in-process worker on containers or a cron sweep on Vercel. Once a row is queued, delivery is retried and at-least-once; the queueing itself runs after the response.",
+			"summary": "sendNotification() writes an in-app record and evaluates the settings matrix. After the response it queues one outbox row per channel, then claims and sends them. A worker on containers or a cron sweep on Vercel retries what failed. Once a row is queued, delivery is at-least-once.",
 			"when_to_use": "Use as the single entry point for sending any multi-channel notification instead of calling a channel provider directly.",
 			"avoid_when": [
-				"An alert must arrive within minutes and the host has no persistent process — a daily sweep delivers it up to a day late",
+				"A failed message must be retried within minutes and the host has no persistent process: the first attempt leaves right after the response, but its retry waits for the daily sweep",
 				"The external message must never be lost: rows are queued after the response, so a crash in between keeps the in-app record but sends nothing. Insert the outbox row in the business transaction instead"
 			],
 			"alternatives": [
 				{
 					"approach": "A hosted queue that calls the app back (QStash, SQS with a consumer)",
-					"prefer_when": "the host is serverless and external messages must leave within seconds"
+					"prefer_when": "the host is serverless and a failed external message must be retried within seconds"
 				}
 			],
 			"needs": [
@@ -15166,7 +15631,7 @@
 				{
 					"need": "scheduler",
 					"level": "conditional",
-					"when": "the host has no persistent process to run the delivery worker (serverless: a cron sweep drains the outbox)"
+					"when": "the host has no persistent process to run the delivery worker (serverless: a cron sweep retries what the request could not deliver)"
 				}
 			],
 			"capabilities": ["notification routing", "outbox pattern", "delivery log"],
@@ -15234,6 +15699,10 @@
 					"note": "sendNotification(): in-app row first, external routing after the response"
 				},
 				{
+					"path": "src/lib/server/notifications/deliver.ts",
+					"note": "One delivery: claim, send, report. Shared by the request and the worker"
+				},
+				{
 					"path": "src/lib/server/jobs/notification-delivery.ts",
 					"note": "The worker: reclaim, claim in batches, send, report under the fence"
 				}
@@ -15298,10 +15767,27 @@
 					"claims": [
 						{
 							"scope": "capability",
-							"claim": "A failing external route never fails sendNotification; push skips the outbox; quiet hours drop external channels but keep the in-app record, and security alerts are exempt."
+							"claim": "A failing external route never fails sendNotification; push skips the outbox, and a failure of either leaves the other alone; quiet hours drop external channels but keep the in-app record, and security alerts are exempt."
 						}
 					],
 					"environments": ["node"]
+				},
+				{
+					"id": "immediate-delivery",
+					"kind": "db-test",
+					"path": "src/lib/server/notifications/immediate-delivery.pglite.test.ts",
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "On a platform without a persistent process, Telegram and Discord messages leave in the lifecycle of the request, whatever the digest setting; the daily sweep sends none of them again, also when it overlaps the request."
+						},
+						{
+							"scope": "capability",
+							"claim": "A refused message stays queued for the daily sweep and holds no other channel up."
+						}
+					],
+					"environments": ["node", "pglite"]
 				}
 			],
 			"emulation_notes": [],
@@ -15354,6 +15840,10 @@
 				{
 					"path": "src/lib/server/notifications/channels",
 					"kind": "dir"
+				},
+				{
+					"path": "src/lib/server/notifications/channel-linking.ts",
+					"note": "Linking and unlinking, each a security event for the channels connected before it"
 				}
 			],
 			"invariants": [],
@@ -15385,10 +15875,27 @@
 						}
 					],
 					"environments": ["node"]
+				},
+				{
+					"id": "channel-linking",
+					"kind": "db-test",
+					"path": "src/lib/server/notifications/channel-linking.pglite.test.ts",
+					"covers": [],
+					"claims": [
+						{
+							"scope": "security",
+							"claim": "Linking, unlinking or adding a push device alerts every channel connected before the change; an unlinked channel is told before its link is removed."
+						},
+						{
+							"scope": "security",
+							"claim": "One chat or Discord account belongs to one user, and a working link is never replaced by a new one."
+						}
+					],
+					"environments": ["node", "pglite"]
 				}
 			],
 			"emulation_notes": [],
-			"risk": "medium — sends to third parties: a timed-out send that was accepted can arrive twice on Telegram, which offers no deduplication; bot tokens live in the environment, only recipient ids are stored"
+			"risk": "medium — sends to third parties: a timed-out send that was accepted can arrive twice on Telegram, which offers no deduplication; bot tokens live in the environment, only recipient ids are stored; the notice about a removed channel must go out before the link does, or a thief can silence it"
 		},
 		{
 			"id": "notification-stream",
@@ -15517,7 +16024,7 @@
 			"tier": "light",
 			"title": "Settings matrix",
 			"category": "notifications",
-			"summary": "The settings UI renders a channel-by-notification-type matrix backed by a form schema, letting a user toggle which channels receive which notification types.",
+			"summary": "The settings UI renders a channel-by-notification-type matrix backed by a form schema, letting a user toggle which channels receive which notification types. Push starts on, chat and email start off, and security notices have no switch.",
 			"when_to_use": "Use when users need granular per-channel, per-type control over which notifications they receive.",
 			"avoid_when": [],
 			"alternatives": [
@@ -15570,7 +16077,7 @@
 					"claims": [
 						{
 							"scope": "capability",
-							"claim": "Form, stored row and router describe the same cells, and each toggle switches exactly its own channel for its own type."
+							"claim": "Form, stored row and router describe the same cells except security, which has no switch, and each toggle switches exactly its own channel for its own type."
 						}
 					],
 					"environments": ["node"]
@@ -15583,10 +16090,23 @@
 					"claims": [
 						{
 							"scope": "capability",
-							"claim": "Security alerts always route to email, through a global mute and the never digest as well; types without a push column never route to push."
+							"claim": "Security alerts route to every channel, through a global mute and the never digest as well; types without a push column never route to push."
 						}
 					],
 					"environments": ["node"]
+				},
+				{
+					"id": "new-account-emails",
+					"kind": "db-test",
+					"path": "src/lib/server/notifications/new-account-emails.pglite.test.ts",
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "A new account that signs in with Google, GitHub or a passkey and receives a notice of every type is sent an email for the security notice only."
+						}
+					],
+					"environments": ["node", "pglite"]
 				}
 			],
 			"emulation_notes": [],
@@ -16188,7 +16708,7 @@
 			"tier": "light",
 			"title": "Web push channel",
 			"category": "pwa",
-			"summary": "Web push uses one Declarative Web Push JSON payload carrying no PII (brand title, generic body, same-origin navigate path) so real content only loads after tap-through session auth, delivered synchronously and bypassing the outbox.",
+			"summary": "Web push uses one Declarative Web Push JSON payload carrying no PII (brand title, generic body, same-origin navigate path) so real content only loads after tap-through session auth, sent once and bypassing the outbox.",
 			"when_to_use": "Use when adding browser push notifications that must render on iOS Safari without SW code while staying privacy-safe on lock screens.",
 			"avoid_when": [
 				"The message must arrive — a push is sent once, without retry, and the browser may drop the subscription"
