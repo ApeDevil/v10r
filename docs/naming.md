@@ -534,6 +534,9 @@ state conventions behind them are in `docs/blueprint/state.md` ("State conventio
 | The record an attribute editor has open, with its draft values | **open record** (`createOpenRecord`, `OpenRecord`, `composites/attributes/open-record.state.svelte.ts`) | `createRecordSession`, `RecordSession` (the Desk's own `record-session` file waits for D-14) |
 | One generative surface being rendered: its parsed tree, budget and actions | **rendered surface** (`createRenderedSurface`, `RenderedSurface`, `generative-surface/rendered-surface.state.svelte.ts`) | `createGenerativeSurfaceSession`, `GenerativeSurfaceSession` |
 | What a person typed into a form, kept in the browser until they submit | **form draft** (`createFormDraft`) | `unsaved work` |
+| The whole site with throwaway services on one machine, reachable from nowhere else | **local world** (`scripts/local-world/`, `world:start`) | `simulation`, `sandbox`, `scenario` |
+| A person created for the local world, with an account that has a past | **resident** (`createResident`) | `simulated user`, `profile`, `persona` |
+| A tribe's seed that exists only in the local world and allows every tribe action | **test seed** (seed type `test`) | `fixture seed` |
 | Work kept only on this device that a sign-out would erase | **unsaved work** (`UnsavedWork`) | `draft` |
 | A device copy of a versioned document waiting to be saved | **document draft** (`document-drafts.ts`) | `unsaved work` (that is the sign-out view of it) |
 | The Studio model being edited, autosaved in this browser | **working copy** (`ArchitectureStudio`) | `draft` |
