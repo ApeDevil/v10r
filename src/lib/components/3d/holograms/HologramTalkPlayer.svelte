@@ -16,6 +16,7 @@ import { PictureWatch, type StageQuality } from '#lib/holograms/stage-quality.ts
 import { browser } from '$app/env';
 import { PlaybackClock } from '../explainers/playback-clock.state.svelte.ts';
 import { webglAvailable } from '../glyphs/glyph-render-backend.ts';
+import { HOLOGRAM_STAGE_COLORS, HOLOGRAM_TONES } from './hologram-palette.ts';
 import type { StageView, TalkStage } from './talk-stage.ts';
 
 interface PlayerWords {
@@ -181,6 +182,8 @@ export function showBeat(id: string) {
 		class:open={phase === 'ready'}
 		bind:this={frame}
 		role="img"
+		style:--stage-ground={HOLOGRAM_STAGE_COLORS.backdropMiddle}
+		style:--stage-text={HOLOGRAM_TONES.ivory}
 		aria-label="{talk.title}: {talk.beats[beat].caption}"
 		onpointerdown={takeHold}
 		onpointermove={turnView}
@@ -263,7 +266,7 @@ export function showBeat(id: string) {
 		overflow: hidden;
 		aspect-ratio: 16 / 9;
 		border-radius: var(--radius-lg);
-		background: var(--color-velo-stage);
+		background: var(--stage-ground);
 		touch-action: pan-y;
 		user-select: none;
 	}
@@ -299,7 +302,7 @@ export function showBeat(id: string) {
 		display: grid;
 		place-items: center;
 		margin: 0;
-		color: var(--color-velo-stage-text);
+		color: var(--stage-text);
 	}
 
 	.caption {

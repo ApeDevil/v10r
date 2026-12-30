@@ -2,11 +2,11 @@
 import type { Component } from 'svelte';
 
 const opened: Promise<{ default: Component }> | undefined = import.meta.env.DEV
-	? import('./_components/VeloWorkbench.svelte')
+	? import('./_components/VeloPreview.svelte')
 	: undefined;
 </script>
 
-{#await opened then workbench}
-	{@const Workbench = workbench?.default}
-	{#if Workbench}<Workbench />{/if}
+{#await opened then preview}
+	{@const Preview = preview?.default}
+	{#if Preview}<Preview />{/if}
 {/await}
