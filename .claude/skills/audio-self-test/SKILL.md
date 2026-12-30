@@ -15,6 +15,8 @@ The browser specs use pretend speech. These two checks use real sound. They are 
    - Read aloud: `bun run audio:read-aloud`. It plays the build that is there and does **not** notice
      an old one, so build first, every time the code changed:
      `(set -a; . ./.env.placeholder; set +a; NODE_ENV=production BOT_DETECTION_MODE=live bun run build)`
+   Run them one after the other, with no gate or other build beside them: on a busy machine the local
+   transcriber answers too late and `audio chat` fails for that reason alone.
 3. **Read the result.** `ok` means the case went as intended, also for the controls that must fail.
    For a `BAD` line follow "Reading the result" in `docs/blueprint/testing/audio-self-test.md`
    before you blame the site or run it again.

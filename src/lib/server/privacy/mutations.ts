@@ -87,7 +87,7 @@ import { deleteUserGraph, graphConfigured } from '#lib/server/graph/index.ts';
 import { ownerGraphFootprintState, withdrawOwnerDocuments } from '#lib/server/retrieval/index.ts';
 import { deleteImagemetaObject } from '#lib/server/store/image.ts';
 import { BUCKET, ownAvatarKey, s3 } from '#lib/server/store/index.ts';
-import { eraseTribeParticipation } from '#lib/server/tribe/index.ts';
+import { eraseTribeParticipation, lockAccountForErasure } from '#lib/server/tribe/index.ts';
 
 /**
  * Erasure stopped before the account row was deleted: the graph could not be swept (or its
@@ -183,7 +183,7 @@ export async function deleteUserData(userId: string): Promise<void> {
 	await db.transaction(async (tx) => {
 		// Lock the account: a document insert references it (FOR KEY SHARE) and now waits, then
 		// fails once the row is gone. Anything committed before the lock is visible below.
-		await tx.select({ id: user.id }).from(user).where(eq(user.id, userId)).for('update');
+		await lockAccountForErasure(tx, userId);
 		const since = await ownerGraphFootprintState(userId, tx);
 		if (since.liveMirrored > 0 || since.writesInFlight > 0) throw new ErasureIncompleteError('write_in_flight');
 		// An object stored after the sweep: its row would cascade away below and its key with it.

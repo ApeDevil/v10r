@@ -94,6 +94,7 @@ const config: KnipConfig = {
 		'src/lib/components/tribe/tribe-entry.fixture.ts',
 		'tests/browser/mcp-apps-host/host.ts',
 		'tests/browser/shared-trip/editor.ts',
+		'tests/click-paths/require-build.ts',
 		'tests/workspace-consumer/field-notes.ts',
 	],
 

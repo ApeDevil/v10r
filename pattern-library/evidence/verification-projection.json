@@ -5,66 +5,84 @@
 	"summary": {
 		"maturity": {
 			"planned": 5,
-			"implemented": 6,
-			"demonstrated": 187,
+			"implemented": 10,
+			"demonstrated": 183,
 			"proven": 6
 		},
 		"health": {
 			"not-run": 7,
-			"stale": 17,
+			"stale": 28,
 			"unscoped": 9,
 			"unverified-showcase": 185
 		},
 		"invariants": {
-			"verified": 148,
-			"partial": 355,
-			"unverified": 65,
+			"verified": 144,
+			"partial": 347,
+			"unverified": 77,
 			"failing": 0
 		}
 	},
 	"records": {
 		"multi-client-core": {
-			"maturity": "demonstrated",
-			"reason": "shown working; 3 of 4 invariants not verified",
+			"maturity": "implemented",
+			"reason": "code exists; no applicable evidence with a stated scope",
 			"invariants": [
 				{
 					"invariant": "multi-client-core#domains-framework-free",
 					"inherited": false,
-					"status": "partial",
-					"by": [
-						"multi-client-core/architecture-gate-framework-free"
-					],
-					"gap": "Static import scan (static and dynamic specifiers) of src/lib/server: no @sveltejs/kit (any entry point) or $app/ import outside the adapter shapes (server/http/**, *.hook.ts, *.adapter.ts), with an empty ratchet and planted violations. $app/env variable reads are ratcheted separately (26 recorded) and the dev/building flags are allowed, so the literal 'nothing from $app/' is not asserted; a re-export through a non-domain module is not followed."
+					"status": "unverified",
+					"by": []
 				},
 				{
 					"invariant": "multi-client-core#tools-return-errors",
 					"inherited": false,
-					"status": "partial",
-					"by": [
-						"multi-client-core/multi-client-tool-adapter"
-					],
-					"gap": "Every manifest tool that calls a domain is run with that domain rejecting: all return { error } without the driver text. Tools that reach no domain are not run."
+					"status": "unverified",
+					"by": []
 				},
 				{
 					"invariant": "multi-client-core#manifest-fail-closed",
 					"inherited": false,
-					"status": "partial",
-					"by": [
-						"multi-client-core/profile-manifest-equivalence"
-					],
-					"gap": "Each profile, fully granted, mounts exactly the TOOL_MANIFEST tools of its surface (infrastructure tools set aside), so a tool absent from the manifest is not mounted; that AI tools get a narrower permission set than the human UI is not asserted."
+					"status": "unverified",
+					"by": []
 				},
 				{
 					"invariant": "multi-client-core#userid-by-closure",
 					"inherited": false,
-					"status": "verified",
-					"by": [
-						"multi-client-core/multi-client-tool-adapter",
-						"multi-client-core/signed-out-turn"
-					]
+					"status": "unverified",
+					"by": []
 				}
 			],
 			"health": [
+				{
+					"evidence": "multi-client-core/handle-chain-order",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
+				{
+					"evidence": "multi-client-core/csrf-transport-gate",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
+				{
+					"evidence": "multi-client-core/architecture-gate-framework-free",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
+				{
+					"evidence": "multi-client-core/profile-manifest-equivalence",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
+				{
+					"evidence": "multi-client-core/multi-client-tool-adapter",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
+				{
+					"evidence": "multi-client-core/signed-out-turn",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
 				{
 					"evidence": "multi-client-core/showcase-showcases-cycle-form",
 					"state": "unverified-showcase",
@@ -85,57 +103,45 @@
 				{
 					"evidence": "multi-client-core/handle-chain-order",
 					"kind": "unit-test",
-					"decision": "supports-claims",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [
-						"node"
-					],
+					"observed": [],
 					"unobserved": []
 				},
 				{
 					"evidence": "multi-client-core/csrf-transport-gate",
 					"kind": "unit-test",
-					"decision": "supports-claims",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [
-						"node"
-					],
+					"observed": [],
 					"unobserved": []
 				},
 				{
 					"evidence": "multi-client-core/architecture-gate-framework-free",
 					"kind": "unit-test",
-					"decision": "partially-verifies",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
 					"verifies": [],
-					"partial": [
-						"multi-client-core#domains-framework-free"
-					],
-					"observed": [
-						"node"
-					],
+					"partial": [],
+					"observed": [],
 					"unobserved": []
 				},
 				{
 					"evidence": "multi-client-core/profile-manifest-equivalence",
 					"kind": "unit-test",
-					"decision": "partially-verifies",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
 					"verifies": [],
-					"partial": [
-						"multi-client-core#manifest-fail-closed"
-					],
-					"observed": [
-						"node"
-					],
+					"partial": [],
+					"observed": [],
 					"unobserved": []
 				},
 				{
@@ -174,34 +180,23 @@
 				{
 					"evidence": "multi-client-core/multi-client-tool-adapter",
 					"kind": "unit-test",
-					"decision": "verifies",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
-					"verifies": [
-						"multi-client-core#userid-by-closure"
-					],
-					"partial": [
-						"multi-client-core#tools-return-errors"
-					],
-					"observed": [
-						"node"
-					],
+					"verifies": [],
+					"partial": [],
+					"observed": [],
 					"unobserved": []
 				},
 				{
 					"evidence": "multi-client-core/signed-out-turn",
 					"kind": "db-test",
-					"decision": "verifies",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
-					"verifies": [
-						"multi-client-core#userid-by-closure"
-					],
+					"verifies": [],
 					"partial": [],
-					"observed": [
-						"node",
-						"pglite"
-					],
+					"observed": [],
 					"unobserved": []
 				}
 			]
@@ -15636,17 +15631,14 @@
 			]
 		},
 		"heavy-dependency-quarantine": {
-			"maturity": "demonstrated",
-			"reason": "shown working; 3 of 3 invariants not verified",
+			"maturity": "implemented",
+			"reason": "code exists; no applicable evidence with a stated scope",
 			"invariants": [
 				{
 					"invariant": "heavy-dependency-quarantine#heavy-off-shared-baseline",
 					"inherited": false,
-					"status": "partial",
-					"by": [
-						"heavy-dependency-quarantine/baseline-ratchet-gate"
-					],
-					"gap": "baseline_js_kb in the committed snapshot must stay under its ceiling; growth inside the headroom passes, the snapshot is not rebuilt by the test, and \"justification\" is review-only"
+					"status": "unverified",
+					"by": []
 				},
 				{
 					"invariant": "heavy-dependency-quarantine#browser-only-off-ssr",
@@ -15657,14 +15649,16 @@
 				{
 					"invariant": "heavy-dependency-quarantine#review-other-routes-weight",
 					"inherited": false,
-					"status": "partial",
-					"by": [
-						"heavy-dependency-quarantine/baseline-ratchet-gate"
-					],
-					"gap": "baseline_js_kb is one of the ratcheted metrics; route_js_kb is ratcheted too, and no assertion frames the review question"
+					"status": "unverified",
+					"by": []
 				}
 			],
 			"health": [
+				{
+					"evidence": "heavy-dependency-quarantine/baseline-ratchet-gate",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
 				{
 					"evidence": "heavy-dependency-quarantine/showcase-showcases-observability-budgets",
 					"state": "unverified-showcase",
@@ -15675,17 +15669,12 @@
 				{
 					"evidence": "heavy-dependency-quarantine/baseline-ratchet-gate",
 					"kind": "unit-test",
-					"decision": "partially-verifies",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
 					"verifies": [],
-					"partial": [
-						"heavy-dependency-quarantine#heavy-off-shared-baseline",
-						"heavy-dependency-quarantine#review-other-routes-weight"
-					],
-					"observed": [
-						"node"
-					],
+					"partial": [],
+					"observed": [],
 					"unobserved": []
 				},
 				{
@@ -17391,16 +17380,14 @@
 			]
 		},
 		"performance-budget-ratchet": {
-			"maturity": "demonstrated",
-			"reason": "shown working; 5 of 7 invariants not verified",
+			"maturity": "implemented",
+			"reason": "code exists; no applicable evidence with a stated scope",
 			"invariants": [
 				{
 					"invariant": "performance-budget-ratchet#targets-distinct-from-gates",
 					"inherited": false,
-					"status": "verified",
-					"by": [
-						"performance-budget-ratchet/snapshot-ratchet-gate"
-					]
+					"status": "unverified",
+					"by": []
 				},
 				{
 					"invariant": "performance-budget-ratchet#ratchets-move-down",
@@ -17411,12 +17398,8 @@
 				{
 					"invariant": "performance-budget-ratchet#dev-lab-field-separate",
 					"inherited": false,
-					"status": "partial",
-					"by": [
-						"performance-budget-ratchet/snapshot-ratchet-gate",
-						"performance-budget-ratchet/budgets-unit"
-					],
-					"gap": "asserts the committed snapshot is production and a development one is not scoreable; mixing with field data is covered by budget kinds in budgets.test.ts; asserts each budget has kind lab or field and lab/field TTFB budgets are distinct; dev-mode measurements are not addressed here"
+					"status": "unverified",
+					"by": []
 				},
 				{
 					"invariant": "performance-budget-ratchet#only-deterministic-ratcheted",
@@ -17427,11 +17410,8 @@
 				{
 					"invariant": "performance-budget-ratchet#non-production-refused",
 					"inherited": false,
-					"status": "partial",
-					"by": [
-						"performance-budget-ratchet/snapshot-ratchet-gate"
-					],
-					"gap": "isScoreable refuses a development snapshot and the gate requires it for the committed one; scoreSnapshot itself scores what it is given"
+					"status": "unverified",
+					"by": []
 				},
 				{
 					"invariant": "performance-budget-ratchet#route-scores-full-chain",
@@ -17442,13 +17422,26 @@
 				{
 					"invariant": "performance-budget-ratchet#one-measuring-tool",
 					"inherited": false,
-					"status": "verified",
-					"by": [
-						"performance-budget-ratchet/snapshot-ratchet-gate"
-					]
+					"status": "unverified",
+					"by": []
 				}
 			],
 			"health": [
+				{
+					"evidence": "performance-budget-ratchet/snapshot-ratchet-gate",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
+				{
+					"evidence": "performance-budget-ratchet/budgets-unit",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
+				{
+					"evidence": "performance-budget-ratchet/held-results",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
 				{
 					"evidence": "performance-budget-ratchet/showcase-showcases-observability-budgets",
 					"state": "unverified-showcase",
@@ -17464,49 +17457,34 @@
 				{
 					"evidence": "performance-budget-ratchet/snapshot-ratchet-gate",
 					"kind": "unit-test",
-					"decision": "verifies",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
-					"verifies": [
-						"performance-budget-ratchet#targets-distinct-from-gates",
-						"performance-budget-ratchet#one-measuring-tool"
-					],
-					"partial": [
-						"performance-budget-ratchet#dev-lab-field-separate",
-						"performance-budget-ratchet#non-production-refused"
-					],
-					"observed": [
-						"node"
-					],
+					"verifies": [],
+					"partial": [],
+					"observed": [],
 					"unobserved": []
 				},
 				{
 					"evidence": "performance-budget-ratchet/budgets-unit",
 					"kind": "unit-test",
-					"decision": "partially-verifies",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
 					"verifies": [],
-					"partial": [
-						"performance-budget-ratchet#dev-lab-field-separate",
-						"performance-budget-ratchet#one-measuring-tool"
-					],
-					"observed": [
-						"node"
-					],
+					"partial": [],
+					"observed": [],
 					"unobserved": []
 				},
 				{
 					"evidence": "performance-budget-ratchet/held-results",
 					"kind": "unit-test",
-					"decision": "supports-claims",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [
-						"node"
-					],
+					"observed": [],
 					"unobserved": []
 				},
 				{
@@ -22390,44 +22368,39 @@
 			]
 		},
 		"resource-consumption-contract": {
-			"maturity": "demonstrated",
-			"reason": "shown working; 1 of 2 invariants not verified",
+			"maturity": "implemented",
+			"reason": "code exists; no applicable evidence with a stated scope",
 			"invariants": [
 				{
 					"invariant": "resource-consumption-contract#unknown-not-zero",
 					"inherited": false,
-					"status": "partial",
-					"by": [
-						"resource-consumption-contract/workload-cost-unit"
-					],
-					"gap": "asserts an unpriced unit costs null and a total sums only priced lines (null when none); measurement coverage of a resource area is not modelled here"
+					"status": "unverified",
+					"by": []
 				},
 				{
 					"invariant": "resource-consumption-contract#units-kept-apart",
 					"inherited": false,
-					"status": "verified",
-					"by": [
-						"resource-consumption-contract/workload-cost-unit"
-					]
+					"status": "unverified",
+					"by": []
 				}
 			],
-			"health": [],
+			"health": [
+				{
+					"evidence": "resource-consumption-contract/workload-cost-unit",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				}
+			],
 			"evidence": [
 				{
 					"evidence": "resource-consumption-contract/workload-cost-unit",
 					"kind": "unit-test",
-					"decision": "verifies",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
-					"verifies": [
-						"resource-consumption-contract#units-kept-apart"
-					],
-					"partial": [
-						"resource-consumption-contract#unknown-not-zero"
-					],
-					"observed": [
-						"node"
-					],
+					"verifies": [],
+					"partial": [],
+					"observed": [],
 					"unobserved": []
 				}
 			]
