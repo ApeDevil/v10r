@@ -26,7 +26,8 @@ A check that could not run is reported as **not run**, never as passed.
 |---|---|---|
 | `validate` (the gate), `validate:build`, `test`, `test:mcp`, `check`, `lint`, `knip` | yes | yes |
 | `patterns:build`, `mcp:excerpts:build`, `content:check` (offline) | yes | yes |
-| `test:browser` (Playwright; starts `bun run dev`) | unverified — Chromium is preinstalled, but the dev server runs on the fake `.env`, so database-backed routes fail | yes |
+| `test:browser` (Playwright; starts `bun run dev`) | unverified — Chromium is preinstalled, but the dev server runs on the fake `.env`, so database-backed routes fail; for those use the local world below | yes |
+| `world:start`, `world:residents`, `world:stop` (the local world, below) | yes | no — the container has no PostgreSQL or Redis server |
 | ship (`scripts/ship/squash-into-main.sh`) — once ApeDevil and Claude agree the branch works | yes | yes (gate in the container) |
 | `db:push`, `db:seed`, `db:setup`, `db:*` | no — no database. A shipped schema change reaches production through the Neon connector instead, on ApeDevil's word (`docs/stack/ops/cloud-database-changes.md`); `db:schema-diff` (offline) works | yes |
 | `refresh` (its last step, `db:ingest-docs`, needs the database and the Gemini key) | build steps only | yes |
@@ -36,6 +37,23 @@ A check that could not run is reported as **not run**, never as passed.
 | runtime-lab `smoke.sh`, `bench.sh` (containers) | with Docker: start `dockerd` first. The build container cannot reach crates through the session's egress proxy — build from a scratch context with the proxy CA, then `SKIP_BUILD=1` (verified 2026-10-23) | yes (Podman) |
 | `external-service:verify` against a local service; `audit.sh --host` (cargo-deny, needs the network) | yes | yes |
 | `external-service:verify --target remote`, anything against `*.onrender.com` or `www.v10r.dev` | no — the egress proxy refuses both hosts | yes |
+
+## The local world: database, Redis and signed-in people in the cloud
+
+`bun run world:start` runs the whole site on the cloud machine with its own PostgreSQL and Redis;
+`--build` serves the production build, the only one whose timing means something.
+`bun run world:residents` creates signed-in people with an age of account and membership, an
+administrator among them, and `bun run world:stop` removes everything.
+
+| Runs there | Still does not |
+|---|---|
+| Every page and route on a real PostgreSQL with the current schema | Neon itself: its sleep, its limits, production data |
+| Rate limits, counted in a real Redis | Upstash itself: its quota |
+| Accounts, the admin pages, every Tribe action on `/test-seed/ANY-NAME` | Mail, sign-in through a provider, passkeys tied to `v10r.dev` |
+| The dev server and the production build | AI answers, search by meaning (no pgvector), the graph, file storage |
+
+It refuses to start when an address points outside the machine. Usage and limits:
+`scripts/local-world/README.md`.
 
 ## The local container
 
