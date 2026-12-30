@@ -86,6 +86,7 @@ const config: KnipConfig = {
 		'scripts/perf/workspace-indexing/page.ts',
 		'scripts/perf/workspace-storage-probe.ts',
 		'scripts/perf/workspace-storage/{page,store.worker}.ts',
+		'scripts/trends/import-edition.ts',
 		'static/showcases/3d/product-browser/experience.js',
 		'static/showcases/3d/product-browser/package-browser.js',
 		'src/lib/components/tribe/tribe-entry.fixture.ts',
