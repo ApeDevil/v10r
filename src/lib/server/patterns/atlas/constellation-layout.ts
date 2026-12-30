@@ -187,14 +187,14 @@ export function constellationLayout(atlas: AtlasProjection): AtlasLayout {
 				anchor: 'start' as const,
 				dx: r + 3,
 				dy: 3.2,
-				box: { x0: x + r + 3, y0: y - height / 2, x1: x + r + 3 + width, y1: y + height / 2 },
+				box: { x0: x + r + 3, y0: y + 3.2 - size, x1: x + r + 3 + width, y1: y + 3.2 - size + height },
 			},
 			{
 				side: 'left',
 				anchor: 'end' as const,
 				dx: -(r + 3),
 				dy: 3.2,
-				box: { x0: x - r - 3 - width, y0: y - height / 2, x1: x - r - 3, y1: y + height / 2 },
+				box: { x0: x - r - 3 - width, y0: y + 3.2 - size, x1: x - r - 3, y1: y + 3.2 - size + height },
 			},
 			{
 				side: 'above',
@@ -208,7 +208,7 @@ export function constellationLayout(atlas: AtlasProjection): AtlasLayout {
 				anchor: 'middle' as const,
 				dx: 0,
 				dy: r + size + 1,
-				box: { x0: x - width / 2, y0: y + r + 2, x1: x + width / 2, y1: y + r + 2 + height },
+				box: { x0: x - width / 2, y0: y + r + 1, x1: x + width / 2, y1: y + r + 1 + height },
 			},
 		];
 		// A record on the horizon keeps its label pointing out of the ring; only linked records choose.

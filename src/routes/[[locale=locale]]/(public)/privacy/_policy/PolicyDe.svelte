@@ -244,6 +244,13 @@ const recipients = [
 		aufgerufenen Konto- und Desk-Seiten und die dort ausgeführten Befehle unter Ihrem Konto als
 		Nutzungsstatistik erfasst.
 	</p>
+	<p>
+		Wenn Sie in einem Tribe mitmachen, der Gemeinschaft auf einer Pattern-Seite, speichern wir, was Sie schreiben, Ihre
+		Sterne und Kritiken, wo Sie beigetreten sind und was Sie verfolgen, Ihre Meldungen und Ihre Widersprüche. Beiträge
+		und Kritiken sind unter Ihrem Namen öffentlich, außer sie wurden ausgeblendet oder entfernt. Wen Sie gemeldet
+		haben, erfahren nur die Administratoren. Sie können einen Beitrag löschen, eine Bewertung zurückziehen und
+		jederzeit austreten. Mit dem Konto wird all das gelöscht; eine Meldung bleibt ohne Ihren Namen und Ihre Notiz offen.
+	</p>
 	<p class="basis">
 		Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO (Bereitstellung des Kontos), für das
 		Sicherheitsprotokoll Art. 6 Abs. 1 lit. f DSGVO, für die Nutzungsstatistik Art. 6 Abs. 1 lit. a

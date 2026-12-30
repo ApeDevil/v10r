@@ -1,5 +1,4 @@
 <script lang="ts">
-import { apiFetch } from '#lib/api.ts';
 import { FormField, SignInNotice } from '#lib/components/composites/index.ts';
 import { Button, Dialog, RadioGroup, Textarea } from '#lib/components/primitives/index.ts';
 import * as m from '#lib/paraglide/messages.js';
@@ -11,6 +10,7 @@ import {
 	type TribeReportTarget,
 } from '#lib/tribe/reporting.ts';
 import type { TribeSeed } from '#lib/tribe/seed.ts';
+import { usedTribeFetch } from '../tribe-fetch.ts';
 
 type Outcome = 'sent' | 'already_reported' | 'signed_out' | 'rate_limited' | 'gone' | 'failed';
 
@@ -24,6 +24,7 @@ interface Props {
 }
 
 let { open = $bindable(), seed, target, title, isSignedOut = false, refresh }: Props = $props();
+const tribeFetch = usedTribeFetch();
 
 let reason = $state<TribeReportReason | ''>('');
 let note = $state('');
@@ -36,7 +37,7 @@ const outcomeText = $derived.by(() => {
 	if (outcome === 'already_reported') return m.tribe_reporting_already_reported();
 	if (outcome === 'gone') return m.tribe_reporting_gone();
 	if (outcome === 'rate_limited') return m.errors_rate_limited();
-	return outcome === 'failed' ? m.tribe_reporting_failed() : '';
+	return outcome === 'failed' ? m.tribe_failed() : '';
 });
 
 function outcomeOf(status: number): Outcome {
@@ -51,7 +52,7 @@ async function send(event: SubmitEvent) {
 	sending = true;
 	outcome = null;
 	try {
-		const response = await apiFetch('/api/tribe/reports', {
+		const response = await tribeFetch('/api/tribe/reports', {
 			method: 'POST',
 			headers: { 'Content-Type': 'application/json' },
 			body: JSON.stringify({ seed, target, reason, note: note.trim() || undefined }),

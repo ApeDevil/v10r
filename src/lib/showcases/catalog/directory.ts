@@ -40,6 +40,7 @@ export const showcaseDirectory = [
 	{ href: '/showcases/wasm', title: m.showcase_wasm_title, domain: 'frontend' },
 	{ href: '/showcases/read-aloud', title: m.showcase_read_aloud_title, domain: 'frontend' },
 	{ href: '/showcases/voice-input', title: m.showcase_voice_input_title, domain: 'frontend' },
+	{ href: '/showcases/tribe', title: m.showcase_tribe_title, domain: 'frontend' },
 	{ href: '/showcases/cycle', title: m.showcase_cycle_title, domain: 'backend' },
 	{ href: '/showcases/jobs', title: m.showcase_jobs_title, domain: 'backend' },
 	{ href: '/showcases/workers', title: m.showcase_workers_title, domain: 'backend' },

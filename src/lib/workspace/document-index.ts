@@ -16,7 +16,7 @@ const IndexEntriesSchema = v.strictObject({
 /** Each word with the positions of its documents in `documents`. */
 export type IndexEntries = v.InferOutput<typeof IndexEntriesSchema>;
 
-function wordsOf(text: string): Set<string> {
+export function wordsOf(text: string): Set<string> {
 	const words = new Set<string>();
 	for (const [word] of text.normalize('NFKC').toLowerCase().matchAll(WORD)) words.add(word.slice(0, MAX_WORD_LENGTH));
 	return words;
@@ -24,7 +24,8 @@ function wordsOf(text: string): Set<string> {
 
 /** Holds words of private documents: it lives in memory and is never stored or logged. */
 export class DocumentIndex {
-	private readonly documents: DocumentId[] = [];
+	/** A removed document leaves its place empty, because the other positions stay. */
+	private documents: (DocumentId | null)[] = [];
 	private readonly positions = new Map<string, number[]>();
 	private readonly maxWords: number;
 
@@ -32,8 +33,21 @@ export class DocumentIndex {
 		this.maxWords = maxWords;
 	}
 
-	/** False, leaving the index as it was, when the document's new words do not fit. */
+	remove(document: DocumentId) {
+		const position = this.documents.indexOf(document);
+		if (position < 0) return;
+		this.documents[position] = null;
+		for (const [word, positions] of this.positions) {
+			const at = positions.indexOf(position);
+			if (at < 0) continue;
+			if (positions.length === 1) this.positions.delete(word);
+			else positions.splice(at, 1);
+		}
+	}
+
+	/** Takes the place of the text this document had. False, leaving the document out, when the document's new words do not fit. */
 	add(document: DocumentId, text: string): boolean {
+		this.remove(document);
 		const words = wordsOf(text);
 		let unseen = 0;
 		for (const word of words) if (!this.positions.has(word)) unseen++;
@@ -61,10 +75,18 @@ export class DocumentIndex {
 		return [...first]
 			.filter((at) => others.every((found) => found.has(at)))
 			.sort((a, b) => a - b)
-			.map((at) => this.documents[at]);
+			.flatMap((at) => this.documents[at] ?? []);
 	}
 
-	entries = (): IndexEntries => ({ documents: [...this.documents], words: [...this.positions] });
+	entries(): IndexEntries {
+		const place = new Map<number, number>();
+		const documents = this.documents.filter((document, at): document is DocumentId => {
+			if (document !== null) place.set(at, place.size);
+			return document !== null;
+		});
+		const placed = (positions: readonly number[]) => positions.flatMap((at) => place.get(at) ?? []);
+		return { documents, words: [...this.positions].map(([word, positions]) => [word, placed(positions)]) };
+	}
 
 	/** Null for anything but a complete index of only the documents in `expected`. */
 	static fromUntrusted(value: unknown, expected: ReadonlySet<DocumentId>, maxWords: number): DocumentIndex | null {

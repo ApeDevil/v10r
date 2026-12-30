@@ -9,6 +9,7 @@ import { findWorkflow } from '#lib/workflows/catalog.ts';
 function patternLead(record: PatternRecord, locale: Locale) {
 	const opts = { locale };
 	return {
+		id: record.id,
 		plate: plateOf(record),
 		live: liveDemoOf(record),
 		buildable: record.kind === 'pattern',

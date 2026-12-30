@@ -61,6 +61,9 @@ function pathFrom(document: string, target: string): string {
 	return [...from.slice(shared).map(() => '..'), ...to.slice(shared)].join('/');
 }
 
+/** The target to write into `document` so that it leads to another file of the project. */
+export const linkTo = (document: string, path: string) => writtenTarget(pathFrom(document, path), false);
+
 export interface MovedDocument {
 	from: string;
 	to: string;

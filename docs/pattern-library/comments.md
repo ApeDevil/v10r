@@ -61,6 +61,11 @@ _What each check covers and its current result (generated ledger)._
 
 - [Blog engine](/docs/pattern-library/blog-engine) (optional)
 
+**Referenced by**
+
+- [Tribe](/docs/pattern-library/tribe)
+- [Age gate](/docs/pattern-library/age-gate)
+
 
 ---
 

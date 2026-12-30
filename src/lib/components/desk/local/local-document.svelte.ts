@@ -51,6 +51,8 @@ export class LocalDocument {
 	lastSave = $state.raw<{ interrupted: boolean; content: string } | null>(null);
 	/** Another program changed the file, nothing was typed here, and its text is now shown. */
 	updatedFromFile = $state(false);
+	/** Another program deleted, renamed or moved the file. The text shown here is in no file any more. */
+	fileIsGone = $state(false);
 	/** How long the text was when it was read first. */
 	openedLength = $state(0);
 
@@ -101,6 +103,7 @@ export class LocalDocument {
 	/** Reads the document again, after another program or a lost connection may have changed it. */
 	async #read(): Promise<void> {
 		const read = await this.#ask((storage) => storage.readDocument(this.ref));
+		this.#notice(read);
 		if (read.status === 'refused') {
 			if (this.text) return;
 			const recovered = isGone(read.reason) ? await this.#newestKeptText() : null;
@@ -120,10 +123,15 @@ export class LocalDocument {
 			if (!this.text || this.lastSave || this.status === 'conflict') return;
 			const before = this.text.content;
 			const read = await this.#ask((storage) => storage.readDocument(this.ref));
+			this.#notice(read);
 			if (read.status === 'refused') return;
 			this.#reconcile(read.value);
 			if (this.text?.content !== before && read.value.content === this.text?.content) this.updatedFromFile = true;
 		});
+
+	#notice(read: StorageAnswer<StoredDocument>) {
+		if (read.status === 'done' || read.reason === 'missing') this.fileIsGone = read.status === 'refused';
+	}
 
 	#reconcile(found: StoredDocument) {
 		if (!this.text) return;
@@ -202,10 +210,11 @@ export class LocalDocument {
 		if (this.status === 'failed' || this.status === 'unsaved') await this.save();
 	}
 
-	/** Settles a conflict with the typed text or the stored one, against the version that was shown. */
-	async resolve(keep: 'typed' | 'stored'): Promise<void> {
+	/** Settles a conflict with the typed text, the stored one or both merged, against the version that was shown. */
+	async resolve(keep: 'typed' | 'stored' | { merged: string }): Promise<void> {
 		if (!this.text || !this.stored) return;
-		this.text = resolveConflict(this.text, this.stored, keep === 'typed' ? this.text.content : this.stored.content);
+		const chosen = typeof keep === 'object' ? keep.merged : keep === 'typed' ? this.text.content : this.stored.content;
+		this.text = resolveConflict(this.text, this.stored, chosen);
 		this.stored = null;
 		this.#keepReplaced = true;
 		await this.save();
@@ -214,7 +223,7 @@ export class LocalDocument {
 	/** Newest first, null when they could not be read. */
 	async earlierVersions(): Promise<EarlierRevision[] | null> {
 		const found = await this.#inTurn(() => this.#ask((storage) => storage.earlierRevisions(this.ref)));
-		return found.status === 'done' ? found.value : null;
+		return found.status === 'done' ? found.value.filter(({ bytes }) => bytes > 0) : null;
 	}
 
 	async earlierText({ revision }: EarlierRevision): Promise<string | null> {
@@ -263,6 +272,7 @@ export class LocalDocument {
 			const written = openedDocument({ content, revision: answer.value }, this.#host.storage.capabilities.lasting);
 			this.text = this.text ? { ...written, content: this.text.content } : written;
 			this.phase = { name: 'open' };
+			this.fileIsGone = false;
 			this.#saveLater();
 		});
 	}

@@ -1,10 +1,10 @@
 ---
 name: v10r-features
-description: "v10r reference patterns for Features in SvelteKit + TypeScript apps (Analytics; Notifications; Jobs & Scheduling; PWA; Data Viz; 3D; Content & Blog; Desk Workspace; External Integrations). Use when designing, building or reviewing: pageview tracking, consent management, user journeys, funnel analysis, scheduled rollup, notification routing, channel providers, sse stream, settings matrix, background jobs, web manifest, service worker, update prompt, web push, bar/line/pie charts, force-directed layout, declarative three.js scenes — before writing it from scratch, read the matching pattern's contraindications, invariants and emulation notes. 40 patterns, 14 with full emulation cards."
+description: "v10r reference patterns for Features in SvelteKit + TypeScript apps (Analytics; Notifications; Jobs & Scheduling; PWA; Data Viz; 3D; Content & Blog; Desk Workspace; External Integrations). Use when designing, building or reviewing: pageview tracking, consent management, user journeys, funnel analysis, scheduled rollup, notification routing, channel providers, sse stream, settings matrix, background jobs, web manifest, service worker, update prompt, web push, bar/line/pie charts, force-directed layout, declarative three.js scenes — before writing it from scratch, read the matching pattern's contraindications, invariants and emulation notes. 41 patterns, 15 with full emulation cards."
 license: MIT
 metadata:
   source: "v10r pattern-library registry"
-  registry-digest: "431089a8ca9016dc"
+  registry-digest: "4c6056e551f0e8e8"
   generated: "true"
 ---
 
@@ -96,6 +96,9 @@ Maturity is derived from the evidence, never declared: **proven** = every declar
   - Use when building a real content/blog section that needs draft/publish workflows and per-locale revisions.
   - Avoid when: A handful of posts by one developer: markdown files in the repository, built into pages, need no database
 - Comments (`comments`, **demonstrated**) — A flat, per-locale comment system with a short author edit window and admin moderation…
+- **[Tribe](references/tribe.md)** (**demonstrated** · needs required relational-db) — A small community around one thing in an app: an article, a recipe, a pattern. People discuss it, rate it, suggest an age level…
+  - Use when people should discuss, rate and look after single things in an app, and somebody will read the reports. Register your…
+  - Avoid when: Nobody will read reports and appeals: automatic hiding is provisional and waits for a person
 - Markdown pipeline and custom syntax (`markdown-pipeline`, **demonstrated**) — A remark/rehype-based markdown rendering pipeline that sanitizes its output and adds custom…
 - Markdown editor (`markdown-editor`, **demonstrated**) — A plain-text markdown editor panel with immutable saves, a publish confirmation and a live…
 - Prerendered docs site (`prerendered-docs-site`, **demonstrated**) — A documentation site prerendered from the repository's own markdown, which lists only published…

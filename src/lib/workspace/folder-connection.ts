@@ -1,8 +1,10 @@
 import { decodeDocumentText } from './document-text.ts';
+import { contentSha256 } from './file-storage.ts';
 import { createFolderFiles, errorName } from './folder-files.ts';
-import { createFolderStorage } from './folder-storage.ts';
-import { newDocumentId, newProjectId, newWorkspaceId, type WorkspaceId } from './identity.ts';
+import { createFolderStorage, MAX_FOLDER_ASSET_BYTES } from './folder-storage.ts';
+import { newAssetId, newDocumentId, newProjectId, newWorkspaceId, type WorkspaceId } from './identity.ts';
 import {
+	type AssetEntry,
 	MAX_MANIFEST_CHARACTERS,
 	MAX_PROJECT_ENTRIES,
 	manifestText,
@@ -12,9 +14,17 @@ import {
 	WORKSPACE_FORMAT,
 	type WorkspaceManifest,
 } from './manifest.ts';
-import { documentPathProblem, PROJECT_MANIFEST_NAME, pathCollisionKey, projectFolderName } from './portable-path.ts';
+import { pictureEnding } from './pictures.ts';
+import {
+	documentPathProblem,
+	PROJECT_MANIFEST_NAME,
+	pathCollisionKey,
+	pathProblem,
+	projectFolderName,
+} from './portable-path.ts';
+import { isBookkeeping } from './program-folders.ts';
 import type { WorkspaceStorage } from './storage.ts';
-import { WORKSPACE_MANIFEST_NAME, WorkspaceFileProblem } from './workspace-files.ts';
+import { WORKSPACE_MANIFEST_NAME, WorkspaceFileProblem, type WorkspaceFiles } from './workspace-files.ts';
 
 const MAX_NUMBERED_FOLDERS = 50;
 const MAX_FOLDERS_LOOKED_INTO = 200;
@@ -225,6 +235,8 @@ export const createWorkspaceIn = (folder: FileSystemDirectoryHandle, name: strin
 export interface FolderPreview {
 	/** The files that would become documents of the project. */
 	documents: readonly string[];
+	/** The files that would become its pictures. */
+	pictures: readonly string[];
 	/** How many files would stay as they are, outside the project. */
 	others: number;
 }
@@ -237,35 +249,66 @@ export async function previewFolder(
 		const paths = await createFolderFiles(folder).list('');
 		if (paths.includes(PROJECT_MANIFEST_NAME)) return { status: 'refused', problem: 'not-empty' };
 		const taken = new Set<string>();
-		const documents = paths.sort().filter((path) => {
+		const single = paths.sort().filter((path) => {
 			const key = pathCollisionKey(path);
-			const usable = documentPathProblem(path) === null && !taken.has(key);
+			const isFirst = !taken.has(key);
 			taken.add(key);
-			return usable;
+			return isFirst;
 		});
-		if (documents.length > MAX_PROJECT_ENTRIES) return { status: 'refused', problem: 'too-many-files' };
-		return { status: 'found', documents, others: paths.length - documents.length };
+		const documents = single.filter((path) => documentPathProblem(path) === null);
+		const pictures = single.filter((path) => pictureEnding(path) && pathProblem(path) === null);
+		const listed = documents.length + pictures.length;
+		if (listed > MAX_PROJECT_ENTRIES) return { status: 'refused', problem: 'too-many-files' };
+		const others = paths.filter((path) => !isBookkeeping(path)).length - listed;
+		return { status: 'found', documents, pictures, others };
 	} catch (error) {
 		return { status: 'refused', problem: folderProblem(error) };
 	}
 }
 
-/** Makes a workspace of a folder that already holds files, with one project that lists them. Only the two lists are added. */
-export const useFolder = (folder: FileSystemDirectoryHandle, name: string) =>
+/** A picture that is too large to read, or gone by now, stays in the folder without being listed. */
+async function readPictures(
+	files: WorkspaceFiles,
+	paths: readonly string[],
+	onPicture: (done: number, total: number) => void,
+): Promise<AssetEntry[]> {
+	const pictures: AssetEntry[] = [];
+	for (const [at, path] of paths.entries()) {
+		const file = await files.read(path, MAX_FOLDER_ASSET_BYTES).catch((error: unknown) => {
+			if (error instanceof WorkspaceFileProblem && error.reason === 'too-large') return null;
+			throw error;
+		});
+		if (file)
+			pictures.push({ id: newAssetId(), path, bytes: file.content.length, sha256: await contentSha256(file.content) });
+		onPicture(at + 1, paths.length);
+	}
+	return pictures;
+}
+
+/**
+ * Makes a workspace of a folder that already holds files, with one project that lists them. Only the two lists are added,
+ * and nothing is written before every picture was read.
+ */
+export const useFolder = (
+	folder: FileSystemDirectoryHandle,
+	name: string,
+	onPicture: (done: number, total: number) => void = () => undefined,
+) =>
 	answered(async () => {
 		if ((await manifestIn(folder)).state !== 'none') return { status: 'already-a-workspace', folder };
 		const preview = await previewFolder(folder);
 		if (preview.status === 'refused') return preview;
+		const files = createFolderFiles(folder);
+		const pictures = await readPictures(files, preview.pictures, onPicture);
 		const answer = await startWorkspace(folder, name);
 		if (answer.status !== 'connected') return answer;
-		const files = createFolderFiles(folder);
 		const project: ProjectManifest = {
 			kind: 'portable-project',
 			format: PROJECT_FORMAT,
 			id: newProjectId(),
 			name,
 			documents: preview.documents.map((path) => ({ id: newDocumentId(), path })),
-			assets: [],
+			assets: pictures,
 		};
 		try {
 			await files.create(PROJECT_MANIFEST_NAME, manifestBytes(project));

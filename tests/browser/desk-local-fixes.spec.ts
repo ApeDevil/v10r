@@ -74,21 +74,23 @@ test('brings a deleted document back, at once and later', async ({ page }) => {
 
 test('restores an earlier version, and the current text becomes one', async ({ page }) => {
 	await newDocument(page, 'Plan', 'words');
+	await text(page, 'Plan.md').fill('else');
+	await expect.poll(() => files(page)).toEqual({ 'Plan.md': 'else' });
 	await choose(page, 'Plan.md', 'Earlier versions');
 	const versions = page.getByRole('dialog', { name: /Earlier versions/ });
-	await versions.getByRole('button', { name: /bytes/ }).first().click();
-	await versions.getByRole('button', { name: 'Restore' }).click();
-	await expect(text(page, 'Plan.md')).toHaveValue('');
-	await expect.poll(() => files(page)).toEqual({ 'Plan.md': '' });
-	await choose(page, 'Plan.md', 'Earlier versions');
 	await versions.getByRole('button', { name: /5 bytes/ }).click();
-	await expect(versions).toContainText('words');
+	await versions.getByRole('button', { name: 'Restore' }).click();
+	await expect(text(page, 'Plan.md')).toHaveValue('words');
+	await expect.poll(() => files(page)).toEqual({ 'Plan.md': 'words' });
+	await choose(page, 'Plan.md', 'Earlier versions');
+	await versions.getByRole('button', { name: /4 bytes/ }).click();
+	await expect(versions).toContainText('else');
 });
 
 test('imports files, adds what lies in the folder, and explains what cannot be opened', async ({ page }) => {
 	await importFiles(page, { 'garden.md': '# Garden', 'tool.exe': 'x' });
 	await expect(text(page, 'garden.md')).toHaveValue('# Garden');
-	await expect(desk(page).getByRole('alert')).toContainText('“tool.exe” cannot be opened here');
+	await expect(desk(page).getByRole('alert')).toContainText('Not added: other files (1).');
 
 	await writeFile(page, 'one.md', 'budget for the trip');
 	await writeFile(page, 'two.txt', 'nothing');
@@ -159,7 +161,9 @@ test('makes a copied project a project of its own', async ({ page }) => {
 	await expect(message).toContainText('A copy');
 	await message.getByRole('button', { name: 'Keep both' }).click();
 	await expect(message).toHaveCount(0);
-	await desk(page).getByRole('button', { name: 'Project', exact: true }).click();
+	await desk(page)
+		.getByRole('button', { name: /^Project:/ })
+		.click();
 	await expect(page.getByRole('option')).toHaveCount(2);
 	await page.keyboard.press('Escape');
 	await text(page, 'Plan.md').fill('words again');

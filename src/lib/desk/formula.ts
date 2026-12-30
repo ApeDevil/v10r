@@ -24,6 +24,8 @@ const FAILURES = {
 	'unknown-function': '#NAME?',
 	'not-a-number': '#VALUE!',
 	'divided-by-zero': '#DIV/0!',
+	'no-numbers': '#DIV/0!',
+	'not-found': '#N/A',
 } as const;
 
 export type FormulaFailure = keyof typeof FAILURES;
@@ -48,7 +50,7 @@ export interface FormulaProblem {
 export interface FormulaResult {
 	value: CellValue;
 	problem?: FormulaProblem;
-	/** Cells with text that a sum, an average, a minimum or a maximum left out. */
+	/** Cells with text that a function for numbers left out. */
 	uncounted: number;
 }
 
@@ -264,6 +266,8 @@ function operationValue(sign: string, leftSide: Formula, rightSide: Formula, she
 			return exact(a - b);
 		case '*':
 			return exact(a * b);
+		case '^':
+			return exact(a ** b);
 		default:
 			if (b === 0) throw new Failure('divided-by-zero', namedCell(rightSide));
 			return exact(a / b);
@@ -289,9 +293,11 @@ function compared(left: Operand, right: Operand): number {
 	return first === second ? 0 : first < second ? -1 : 1;
 }
 
+const TRUTH_VALUE = /^(?:true|false)$/i;
+
 function truth(value: Operand): boolean {
 	if (typeof value === 'boolean') return value;
-	if (typeof value === 'string' && /^(?:true|false)$/i.test(value)) return value.toUpperCase() === 'TRUE';
+	if (typeof value === 'string' && TRUTH_VALUE.test(value)) return value.toUpperCase() === 'TRUE';
 	return toNumber(value) !== 0;
 }
 
@@ -311,6 +317,37 @@ const valuesOf = (given: Formula[], sheet: Sheet): Operand[] =>
 function countable(values: Operand[], sheet: Sheet): number[] {
 	sheet.uncounted += values.filter((value) => typeof value === 'string' && value !== '').length;
 	return values.filter((value) => typeof value === 'number');
+}
+
+function atLeastOne(numbers: number[]): number[] {
+	if (numbers.length === 0) throw new Failure('no-numbers');
+	return numbers;
+}
+
+function middle(numbers: number[]): number {
+	const sorted = numbers.toSorted((a, b) => a - b);
+	const half = sorted.length / 2;
+	return Number.isInteger(half) ? exact((sorted[half - 1] + sorted[half]) / 2) : sorted[Math.floor(half)];
+}
+
+/** Text and empty cells of a range say neither yes nor no, so they are left out. */
+function truthsOf(name: string, given: Formula[], sheet: Sheet): boolean[] {
+	const truths = given.flatMap((formula) => {
+		const cells = cellsOf(formula);
+		if (!cells) return [truth(operandOf(formula, sheet))];
+		return cells
+			.map((cell) => cellValue(cell, sheet))
+			.filter((value) => typeof value === 'number' || (typeof value === 'string' && TRUTH_VALUE.test(value)))
+			.map(truth);
+	});
+	if (truths.length === 0) throw new Failure('arguments', name);
+	return truths;
+}
+
+/** Without `isSorted` only an equal value counts, with it the last one that is not larger. */
+function rowOf(wanted: Operand, keys: Operand[], isSorted: boolean): number {
+	const order = (key: Operand) => (key === null || typeof key !== typeof wanted ? Number.NaN : compared(key, wanted));
+	return isSorted ? keys.findLastIndex((key) => order(key) <= 0) : keys.findIndex((key) => order(key) === 0);
 }
 
 const total = (numbers: number[]) => exact(numbers.reduce((sum, number) => sum + number, 0));
@@ -357,9 +394,13 @@ const FUNCTIONS = {
 	AVERAGE: {
 		takes: [1, Number.POSITIVE_INFINITY],
 		value(given, sheet) {
-			const numbers = countable(valuesOf(given, sheet), sheet);
-			return numbers.length > 0 ? exact(total(numbers) / numbers.length) : 0;
+			const numbers = atLeastOne(countable(valuesOf(given, sheet), sheet));
+			return exact(total(numbers) / numbers.length);
 		},
+	},
+	MEDIAN: {
+		takes: [1, Number.POSITIVE_INFINITY],
+		value: (given, sheet) => middle(atLeastOne(countable(valuesOf(given, sheet), sheet))),
 	},
 	MIN: {
 		takes: [1, Number.POSITIVE_INFINITY],
@@ -376,6 +417,20 @@ const FUNCTIONS = {
 		},
 	},
 	COUNT: {
+		takes: [1, Number.POSITIVE_INFINITY],
+		value(given, sheet) {
+			const values = valuesOf(given, sheet);
+			const days = values.filter(isDay).length;
+			return (
+				days +
+				countable(
+					values.filter((value) => !isDay(value)),
+					sheet,
+				).length
+			);
+		},
+	},
+	COUNTA: {
 		takes: [1, Number.POSITIVE_INFINITY],
 		value: (given, sheet) => valuesOf(given, sheet).filter((value) => value !== null && value !== '').length,
 	},
@@ -407,6 +462,33 @@ const FUNCTIONS = {
 	IF: {
 		takes: [3, 3],
 		value: ([condition, yes, no], sheet) => operandOf(truth(operandOf(condition, sheet)) ? yes : no, sheet),
+	},
+	AND: {
+		takes: [1, Number.POSITIVE_INFINITY],
+		value: (given, sheet) => truthsOf('AND', given, sheet).every(Boolean),
+	},
+	OR: {
+		takes: [1, Number.POSITIVE_INFINITY],
+		value: (given, sheet) => truthsOf('OR', given, sheet).some(Boolean),
+	},
+	VLOOKUP: {
+		takes: [3, 4],
+		value([wanted, table, column, isSorted], sheet) {
+			const cells = cellsOf(table);
+			const right = Math.max(...(cells ?? []).map(({ col }) => col));
+			const [first] = cells ?? [];
+			const chosen = Math.trunc(numberOf(column, sheet));
+			if (!cells || chosen < 1 || first.col + chosen - 1 > right) throw new Failure('arguments', 'VLOOKUP');
+			const value = operandOf(wanted, sheet);
+			const rows = cells.filter(({ col }) => col === first.col);
+			const at = rowOf(
+				value,
+				rows.map((cell) => cellValue(cell, sheet)),
+				isSorted ? truth(operandOf(isSorted, sheet)) : true,
+			);
+			if (at < 0) throw new Failure('not-found', textOf(value));
+			return cellValue({ col: first.col + chosen - 1, row: rows[at].row }, sheet);
+		},
 	},
 	ROUND: {
 		takes: [2, 2],

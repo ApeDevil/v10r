@@ -90,7 +90,7 @@ test('asks which text stays when another program changed the file', async ({ pag
 	await desk(page).getByRole('button', { name: 'Save now' }).click();
 	await expect(desk(page).getByRole('alert')).toContainText('nothing was overwritten');
 	expect(await files(page)).toEqual({ 'Secret plan.md': 'from another program' });
-	await desk(page).getByRole('button', { name: 'Keep my text' }).click();
+	await desk(page).getByRole('button', { name: 'Keep my version' }).click();
 	await expect(status(page)).toHaveText('Saved in Velociraptor');
 	expect(await files(page)).toEqual({ 'Secret plan.md': 'typed here' });
 });

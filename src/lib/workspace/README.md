@@ -29,6 +29,8 @@ A *portable workspace* is not the Desk's `Workspace`, which is a saved panel lay
 | `manifest.ts` | The two manifest files: reading, checking, migrating, writing |
 | `recovery-copy.ts` | The stored form of unsaved text |
 | `save-record.ts` | The stored form of the last save that was begun |
+| `replaced-text.ts` | Whether a save takes away text that a person would miss |
+| `moved-files.ts` | Which unlisted file is a missing document or asset, renamed or moved by another program |
 | `storage.ts` | `WorkspaceStorage`, the contract every storage implements, with its capabilities and refusals |
 | `save-state.ts` | What an editor may say about a document: saved, unsaved, failed, unconfirmed, conflict |
 | `resource-policy.ts` | What is included, used and left, and whether a use fits |
@@ -50,7 +52,10 @@ A *portable workspace* is not the Desk's `Workspace`, which is a saved panel lay
 | `create-backup.ts` | Projects of any storage into one backup file |
 | `open-backup.ts` | Checking a backup file as untrusted input, and restoring a project from it |
 | `tab-workspace.ts` | A workspace in memory that knows whether something in it is in no file yet |
-| `loose-documents.ts` | Single files into a project, and one document as a file |
+| `loose-files.ts` | Files from elsewhere into a project, and one document as a file |
+| `dropped-files.ts` | What was dropped or pasted in a browser, with everything in dropped folders |
+| `pictures.ts` | Which files are pictures, and their media types |
+| `program-folders.ts` | Folders and files that belong to programs, such as `node_modules`, and are left out |
 | `start-download.ts` | Handing a file to the browser, under a name that says nothing about its content |
 | `project-transfer.ts` | Copying one project from any storage to any other: disclosure, consent, copy, comparison |
 | `document-links.ts` | The relative links of a Markdown document, where they lead, and the same text after a move |
@@ -68,7 +73,7 @@ A *portable workspace* is not the Desk's `Workspace`, which is a saved panel lay
 - A **workspace** holds projects. It has an identity, so a page that reconnects can tell whether the folder at that place is still the same one.
 - A **project** is the unit that travels. Its folder contains everything it needs and refers to nothing outside.
 - A **document** is text a person edits. It has revisions.
-- An **asset** is a file of any kind that is never edited in place. A new picture is a new asset, so its SHA-256 stays valid.
+- An **asset** is a file of any kind that is never edited here. What another program made of it is refused as `damaged` until `adoptAsset` takes it under the same identity.
 
 The caller makes every identity (`newDocumentId()`), not the storage. A copy to another storage therefore keeps identities,
 and a repeated request is refused as `identity-taken` instead of creating a second document.
@@ -85,6 +90,7 @@ projects/<folder>/.workspace/history/<document id>/<revision>.txt
 projects/<folder>/.workspace/recovery/<document id>/<writer>.json
 projects/<folder>/.workspace/saves/<document id>/last.json      text of the last save that was begun
 projects/<folder>/.workspace/deleted/<time>-<document id>/<path>   a deleted document
+projects/<folder>/.workspace/deleted/<time>-asset_<id>/<path>      a deleted asset
 projects/<folder>/.workspace/project.json                       copy of the list of files
 projects/<folder>/.workspace/project.format-<n>.json            the list before an upgrade
 projects/<folder>/.workspace/project.damaged.json               the list that a restored one replaced
@@ -144,7 +150,7 @@ its folder until the person gives it one. The three points are tested with made-
 3. **A refusal says what happened to the data.** `unchanged`, or `unknown` when the write may have landed.
 4. **A refusal is a code.** No path, name, text or system message goes into it.
 5. **What is not supported is refused** as `unsupported` and listed as absent in `capabilities.operations`, so an interface can leave it out beforehand.
-6. **Files it did not list are only named**, never opened, changed or deleted, until the person adopts one.
+6. **Files it did not list are only named**, never changed or deleted, until the person adopts one. Only `findMoved` reads some of them, and only those as large as a file that is missing.
 7. **Text comes back exactly**, with its line ends and byte order mark. Text that UTF-8 cannot carry is refused rather than altered. So read bytes through `decodeDocumentText`: the browser's own `File.text()` drops the mark and replaces what it cannot read.
 
 Four capabilities have to be told to people honestly:
@@ -197,11 +203,13 @@ finished save into a refused one. Every storage names its two limits in `capabil
 storage, because they may be the only copy; the editor drops its own.
 
 Saves close together share one earlier revision (`historyApartMs`, five minutes in a folder), so an editor can save seconds
-after the last key without using up the ten. A save that names `keepReplaced`, as restoring an earlier version does, always
+after the last key without using up the ten. A save that takes away more than a third of the text, or more than 200
+characters of it, always leaves the text behind: deleting everything by mistake is saved as quickly as anything else.
+Words that only moved do not count. An empty text is never kept. A save that names `keepReplaced`, as restoring an earlier version does, always
 keeps what it replaces.
 
-A deleted document stays 30 days, at most 100 of them per project, with its identity and its earlier revisions.
-`undeleteDocument` brings it back under its own path or another one.
+A deleted file stays 30 days, at most 100 of them per project, with its identity, and a document with its earlier
+revisions. `undeleteDocument` and `undeleteAsset` bring it back under its own path or another one.
 
 ## A folder on the person's disk
 

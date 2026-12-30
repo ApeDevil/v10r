@@ -227,6 +227,13 @@ const recipients = [
 		or the account. Only with analytics consent (section 5) are the account and desk pages you open and the
 		commands you run there recorded under your account, as usage statistics.
 	</p>
+	<p>
+		If you take part in a tribe, the community on a pattern page, we store what you write, your stars and critiques, what
+		you joined and follow, your reports and your appeals. Posts and critiques are public under your name, except
+		where they were hidden or removed. Whom you reported stays between you and the administrators. You can delete a
+		post, withdraw a rating and leave at any time. Deleting your account deletes all of this; a report you sent stays
+		open without your name and note.
+	</p>
 	<p class="basis">
 		Legal basis: Art. 6(1)(b) GDPR (providing the account); for the security log, Art. 6(1)(f) GDPR; for usage
 		statistics, Art. 6(1)(a) GDPR. Usage statistics in the account: {retention.userEvents} days. Deleting the account removes the associated data.

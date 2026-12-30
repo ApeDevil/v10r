@@ -60,7 +60,7 @@ test('no field of the local Desk lets the browser keep what is typed in it', asy
 	await page.keyboard.press('Escape');
 
 	await choose(page, 'Secret diary', 'New spreadsheet');
-	await desk(page).getByRole('grid').locator('tbody td').nth(1).click();
+	await desk(page).getByRole('grid').locator('tbody td').nth(0).click();
 	await page.keyboard.type('secret cell');
 	await expect(desk(page).getByRole('grid').locator('textarea')).toHaveValue('secret cell');
 	expect(await fieldsTheBrowserKeeps(page)).toEqual([]);
@@ -86,7 +86,7 @@ test('the assistant of the account Desk is told nothing about open local documen
 	await connect(page);
 	await newDocument(page, 'Secret plan', 'secret words');
 	await choose(page, 'Secret diary', 'New spreadsheet');
-	await desk(page).getByRole('grid').locator('tbody td').nth(1).click();
+	await desk(page).getByRole('grid').locator('tbody td').nth(0).click();
 	await page.keyboard.type('secret cell');
 	await page.keyboard.press('Enter');
 	await row(page, 'Secret plan.md').click();

@@ -84,6 +84,11 @@ _What each check covers and its current result (generated ledger; proven = every
 
 - [Admin area, guards & data-table pattern](/docs/pattern-library/admin-area)
 - [Comments](/docs/pattern-library/comments)
+- [Tribe](/docs/pattern-library/tribe)
+
+**Referenced by**
+
+- [Age gate](/docs/pattern-library/age-gate)
 
 
 ---
