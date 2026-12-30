@@ -41,6 +41,6 @@ describe('the reporting control', () => {
 
 	it('names the control about the seed in words', () => {
 		const opening = { summary: null, viewer: null, discussion: null };
-		expect(render(SeedControl, { props: { seed, opening, refresh } }).body).toContain('Report this');
+		expect(render(SeedControl, { props: { seed, actions: [], opening, refresh } }).body).toContain('Report this');
 	});
 });

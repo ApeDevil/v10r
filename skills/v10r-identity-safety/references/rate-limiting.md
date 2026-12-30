@@ -76,6 +76,7 @@ _What each check covers and its current result (generated ledger; proven = every
 - [Step-up verification](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/step-up-verification.md)
 - [Asset production pipeline](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/asset-production-pipeline.md)
 - [Comments](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/comments.md)
+- [Tribe](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/tribe.md)
 - [Name check](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/name-check.md)
 
 **Referenced by**

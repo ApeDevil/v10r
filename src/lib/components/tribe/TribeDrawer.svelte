@@ -14,6 +14,7 @@ import NoticeBar from './NoticeBar.svelte';
 import SeedControls from './SeedControls.svelte';
 import TribeDiscussion from './TribeDiscussion.svelte';
 import { TribeConversation } from './tribe-conversation.state.svelte.ts';
+import { usedTribeFetch } from './tribe-fetch.ts';
 
 interface Props {
 	open: boolean;
@@ -29,7 +30,10 @@ const SEED_CONTROLS = import.meta.glob<{ default: Component<SeedControlProps> }>
 const POST_CONTROLS = import.meta.glob<{ default: Component<PostControlProps> }>('./*/PostControl.svelte');
 
 const isWide = new MediaQuery('(min-width: 768px)', true);
-const conversation = new TribeConversation(untrack(() => seed));
+const conversation = new TribeConversation(
+	untrack(() => seed),
+	usedTribeFetch(),
+);
 
 let seedControls = $state.raw<ActionControl<SeedControlProps>[]>([]);
 let postControls = $state.raw<ActionControl<PostControlProps>[]>([]);
@@ -106,7 +110,7 @@ $effect(() => {
 					{/if}
 				</div>
 			{/if}
-			<SeedControls controls={seedControls} {seed} opening={conversation.opening} refresh={conversation.load} />
+			<SeedControls controls={seedControls} {seed} {actions} opening={conversation.opening} refresh={conversation.load} />
 			{#if hasDiscussion}
 				<TribeDiscussion {conversation} controls={postControls} />
 			{/if}

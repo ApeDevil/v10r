@@ -103,7 +103,7 @@ Implementation designs and feature specifications. How to build features using t
 
 | File | Main Topics |
 |------|-------------|
-| **[tribe/](./tribe/)** | • [README.md](./tribe/README.md): Tribe, a small community around one seed — the contract of tables, shapes, endpoints and registration points that the action pieces build on |
+| **[tribe/](./tribe/)** | • [README.md](./tribe/README.md): Tribe, a small community around one seed — the contract of tables, shapes, endpoints and registration points that the action pieces build on<br>• [adoption.md](./tribe/adoption.md): adopting Tribe or the age gate alone, with an own label and seed types |
 
 ## Data
 

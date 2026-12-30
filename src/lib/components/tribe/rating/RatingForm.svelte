@@ -1,10 +1,10 @@
 <script lang="ts">
-import { apiFetch } from '#lib/api.ts';
 import { FormField } from '#lib/components/composites/form-field/index.ts';
 import { Button, RadioGroup, Textarea } from '#lib/components/primitives/index.ts';
 import * as m from '#lib/paraglide/messages.js';
 import { CRITIQUE_MAX_LENGTH, MAX_STARS, MIN_STARS, type PublicCritique } from '#lib/tribe/rating.ts';
 import type { TribeSeed } from '#lib/tribe/seed.ts';
+import { usedTribeFetch } from '../tribe-fetch.ts';
 
 interface Props {
 	seed: TribeSeed;
@@ -15,6 +15,7 @@ interface Props {
 }
 
 let { seed, stars, own, onchanged, oncancel }: Props = $props();
+const tribeFetch = usedTribeFetch();
 
 const choices = Array.from({ length: MAX_STARS - MIN_STARS + 1 }, (_, index) => {
 	const count = MIN_STARS + index;
@@ -44,7 +45,7 @@ async function send(outcome: 'saved' | 'withdrawn', init: RequestInit) {
 	isSending = true;
 	failure = '';
 	try {
-		const response = await apiFetch('/api/tribe/rating', {
+		const response = await tribeFetch('/api/tribe/rating', {
 			...init,
 			headers: { 'Content-Type': 'application/json' },
 		});

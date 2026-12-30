@@ -4,10 +4,10 @@ import { type DbHandle, db } from '#lib/server/db/index.ts';
 import { user } from '#lib/server/db/schema/auth/_better-auth.ts';
 import { tribe, tribeAgeVote, tribeDecision } from '#lib/server/db/schema/tribe/index.ts';
 import type { AgeLevel, VotableAgeLevel } from '#lib/tribe/age.ts';
+import { type AgeVoteTally, NEW_ACCOUNT_DAYS, votedAgeLevel } from '#lib/tribe/raise-rule.ts';
 import type { TribeSeed } from '#lib/tribe/seed.ts';
 import { joinTribe, openTribe } from '../open-tribe.ts';
 import { seedIs } from './community-age-level.ts';
-import { type AgeVoteTally, NEW_ACCOUNT_DAYS, votedAgeLevel } from './raise-rule.ts';
 
 const wallClock = sql`clock_timestamp()`;
 

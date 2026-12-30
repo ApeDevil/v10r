@@ -4,9 +4,18 @@ import { formatDate } from '#lib/i18n/index.ts';
 import * as m from '#lib/paraglide/messages.js';
 import { getLocale } from '#lib/paraglide/runtime.js';
 import type { PublicCritique } from '#lib/tribe/rating.ts';
+import type { TribeSeed } from '#lib/tribe/seed.ts';
+import ContentReporting from '../reporting/ContentReporting.svelte';
 import StarRow from './StarRow.svelte';
 
-let { critiques }: { critiques: PublicCritique[] } = $props();
+interface Props {
+	critiques: PublicCritique[];
+	seed: TribeSeed;
+	isReportable: boolean;
+	refresh: () => Promise<void>;
+}
+
+let { critiques, seed, isReportable, refresh }: Props = $props();
 </script>
 
 <ul class="m-0 flex list-none flex-col gap-4 p-0" aria-label={m.tribe_rating_critiques()}>
@@ -18,6 +27,9 @@ let { critiques }: { critiques: PublicCritique[] } = $props();
 				<StarRow {stars} />
 				<span class="sr-only">{m.tribe_rating_stars({ count: stars })}</span>
 				<time class="text-muted" datetime={updatedAt}>{formatDate(new Date(updatedAt), getLocale())}</time>
+				{#if isReportable}
+					<ContentReporting {seed} target={{ kind: 'critique', ratingId }} {isOwn} {status} {refresh} />
+				{/if}
 			</div>
 			{#if status !== 'visible'}
 				<p class="m-0 text-fluid-xs text-muted">

@@ -19492,6 +19492,663 @@
 			"risk": "medium — persists user-generated content, moderation authority"
 		},
 		{
+			"id": "tribe",
+			"kind": "pattern",
+			"tier": "deep",
+			"category": "content",
+			"title": "Tribe",
+			"short_title": "Tribe",
+			"summary": "A small community around one thing in an app: an article, a recipe, a pattern. People discuss it, rate it, suggest an age level, report it and follow it from a drawer that opens beside it. It starts with the first act of a person, knows the app's data only through a seed type the app registers, and each action can be left out.",
+			"when_to_use": "Use when people should discuss, rate and look after single things in an app, and somebody will read the reports. Register your own seed types, give it your own label and switch on only the actions you need.",
+			"avoid_when": [
+				"Nobody will read reports and appeals: automatic hiding is provisional and waits for a person",
+				"People need private messages, nested threads, live chat or a feed across everything",
+				"You run a large forum where moderation itself needs teams, queues and roles"
+			],
+			"alternatives": [
+				{
+					"approach": "Plain moderated comments under your own articles (comments)",
+					"prefer_when": "nobody needs ratings, reports, age levels or notices"
+				},
+				{
+					"approach": "A hosted comment service",
+					"prefer_when": "readers' data may go to another company and you want no tables of your own"
+				},
+				{
+					"approach": "A forum product beside the app",
+					"prefer_when": "conversations matter more than the things they are about"
+				}
+			],
+			"needs": ["relational-db"],
+			"capabilities": [
+				"seed-based communities",
+				"discussion with an edit window",
+				"star ratings with critiques",
+				"community reports that hide provisionally",
+				"appeal and reversal",
+				"one notice per visit",
+				"an app's own seed types and label"
+			],
+			"keywords": [
+				"community",
+				"community drawer",
+				"reviews",
+				"star rating",
+				"critique",
+				"content report",
+				"flag content",
+				"user-generated content",
+				"appeal",
+				"moderation queue",
+				"follow",
+				"members",
+				"discussion",
+				"statement of reasons"
+			],
+			"builds_on": [
+				{
+					"id": "route-guards",
+					"why": "Every act needs a signed-in person and every ruling an administrator. A target's own guards satisfy it."
+				},
+				{
+					"id": "rate-limiting",
+					"why": "Each act is limited per person. The target's own limiter satisfies it."
+				}
+			],
+			"composes": [
+				{
+					"id": "age-gate",
+					"level": "conditional",
+					"when": "a seed can carry an age level, by its author or by votes",
+					"why": "The tribe asks the gate before it reads or writes anything about such a seed."
+				}
+			],
+			"specializes": null,
+			"references": [
+				{
+					"id": "comments",
+					"why": "The smaller choice: flat moderated comments under one app's articles, without votes, reports or notices."
+				},
+				{
+					"id": "audit-log",
+					"why": "A person's ruling on a report is written there in the same transaction."
+				},
+				{
+					"id": "gdpr-data-rights",
+					"why": "Account erasure and the privacy report include what a person gave to tribes."
+				}
+			],
+			"docs": [
+				{
+					"path": "docs/blueprint/tribe/adoption.md",
+					"note": "Which actions to take, seven steps to adopt it with your own label and seed types, cost, and what was not tested"
+				}
+			],
+			"code": [
+				{
+					"path": "src/lib/server/tribe/seed-types.ts",
+					"kind": "file",
+					"note": "SeedType and admit: all Tribe knows about an app"
+				},
+				{
+					"path": "src/lib/server/tribe/registered-seed-types.ts",
+					"kind": "file",
+					"note": "The one list an app fills"
+				},
+				{
+					"path": "src/lib/server/tribe/pattern-seed-type.ts",
+					"kind": "file",
+					"note": "v10r's own seed type"
+				},
+				{
+					"path": "src/lib/server/tribe/open-tribe.ts",
+					"kind": "file",
+					"note": "The first act opens the tribe and holds its row lock"
+				},
+				{
+					"path": "src/lib/server/tribe/discussion",
+					"kind": "dir"
+				},
+				{
+					"path": "src/lib/server/tribe/rating",
+					"kind": "dir"
+				},
+				{
+					"path": "src/lib/server/tribe/reporting",
+					"kind": "dir",
+					"note": "Threshold, decisions, appeals and the review queue"
+				},
+				{
+					"path": "src/lib/server/tribe/follow",
+					"kind": "dir"
+				},
+				{
+					"path": "src/lib/server/tribe/erase-participation.ts",
+					"kind": "file",
+					"note": "Deletes one person's contributions and recounts"
+				},
+				{
+					"path": "src/lib/tribe",
+					"kind": "dir",
+					"note": "Shapes, limits and the two rules both sides read: raise-rule.ts and report-trust.ts"
+				},
+				{
+					"path": "src/lib/server/db/schema/tribe",
+					"kind": "dir"
+				},
+				{
+					"path": "src/lib/components/tribe/TribeEntry.svelte",
+					"kind": "file",
+					"note": "What a page places on a seed"
+				},
+				{
+					"path": "src/lib/components/tribe/TribeDrawer.svelte",
+					"kind": "file",
+					"note": "Loaded on the first press; one control per action that is on"
+				},
+				{
+					"path": "src/lib/components/tribe/tribe-fetch.ts",
+					"kind": "file",
+					"note": "Where the requests go; the showcase answers them in the browser"
+				},
+				{
+					"path": "src/lib/server/tribe/first-post-race.postgres.test.ts",
+					"kind": "file",
+					"note": "Two first posts at once on real PostgreSQL. This and the other races beside the code are run by hand: bun run test:postgres"
+				},
+				{
+					"path": "src/lib/showcases/tribe/demo-tribe.ts",
+					"kind": "file",
+					"note": "The showcase's tribe, in memory"
+				}
+			],
+			"invariants": [
+				{
+					"key": "opens-with-the-first-act",
+					"text": "Reading a seed stores nothing. The first act opens exactly one tribe for it, also when several people act at once."
+				},
+				{
+					"key": "app-admits-seeds",
+					"text": "Tribe knows an app's things only through the seed types it registers. An unknown type, a missing seed and an action that is off are refused before anything is stored."
+				},
+				{
+					"key": "counts-match-rows",
+					"text": "Stored counts of members, posts and ratings equal the rows after every change, erasure included."
+				},
+				{
+					"key": "hidden-until-a-person-decides",
+					"text": "Trusted reports hide a post or critique only provisionally. New accounts and repeated reports hide nothing, and after a person decided, reports alone do not hide the same words again."
+				},
+				{
+					"key": "author-knows-and-appeals",
+					"text": "The author of something hidden or removed reads why and may appeal once. Nobody else sees the reason or the words."
+				},
+				{
+					"key": "one-notice-per-visit",
+					"text": "A follower gets one notice for any number of posts, and the next only after looking in."
+				},
+				{
+					"key": "way-out-stays-open",
+					"text": "Deleting one's post, withdrawing a rating or vote, leaving and unfollowing work even when the seed is gone or withheld."
+				},
+				{
+					"key": "unopened-costs-nothing",
+					"text": "An entry that nobody opens sends no request and loads no code of the drawer. Reading is open to everyone; acting needs a sign-in."
+				}
+			],
+			"evidence": [
+				{
+					"id": "seed-types",
+					"kind": "unit-test",
+					"path": "src/lib/server/tribe/seed-types.test.ts",
+					"covers": [
+						{
+							"invariant": "app-admits-seeds",
+							"partial": "Admission alone, with a made-up seed type."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "pattern-seeds",
+					"kind": "unit-test",
+					"path": "src/lib/server/tribe/pattern-seed-type.test.ts",
+					"covers": [
+						{
+							"invariant": "app-admits-seeds",
+							"partial": "v10r's own type: every record is a seed, an unknown id is not."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "tables",
+					"kind": "db-test",
+					"path": "src/lib/server/tribe/tribe-tables.pglite.test.ts",
+					"covers": [
+						{
+							"invariant": "counts-match-rows",
+							"partial": "Members, posts and ratings after one person's account is erased."
+						},
+						{
+							"invariant": "opens-with-the-first-act",
+							"partial": "One tribe per seed, on one connection."
+						}
+					],
+					"environments": ["node", "pglite"]
+				},
+				{
+					"id": "discussion-routes",
+					"kind": "db-test",
+					"path": "src/routes/api/tribe/tribe-discussion.pglite.test.ts",
+					"covers": [
+						{
+							"invariant": "opens-with-the-first-act",
+							"partial": "Reading writes nothing and the first comment opens the tribe, on one connection."
+						},
+						{
+							"invariant": "app-admits-seeds",
+							"partial": "Every route of the discussion."
+						},
+						{
+							"invariant": "counts-match-rows",
+							"partial": "Posts and members through the routes."
+						},
+						{
+							"invariant": "way-out-stays-open",
+							"partial": "Deleting a post and leaving where the age level withholds the seed."
+						}
+					],
+					"environments": ["node", "pglite"]
+				},
+				{
+					"id": "rating",
+					"kind": "db-test",
+					"path": "src/lib/server/tribe/rating/rating.pglite.test.ts",
+					"covers": [
+						{
+							"invariant": "counts-match-rows",
+							"partial": "Rating totals through changes, withdrawal and erasure."
+						}
+					],
+					"environments": ["node", "pglite"]
+				},
+				{
+					"id": "rating-routes",
+					"kind": "db-test",
+					"path": "src/routes/api/tribe/rating/rating-endpoints.pglite.test.ts",
+					"covers": [
+						{
+							"invariant": "way-out-stays-open",
+							"partial": "Withdrawing a rating from a withheld seed."
+						},
+						{
+							"invariant": "app-admits-seeds",
+							"partial": "The rating routes."
+						}
+					],
+					"environments": ["node", "pglite"]
+				},
+				{
+					"id": "moderation",
+					"kind": "db-test",
+					"path": "src/lib/server/tribe/reporting/moderation.pglite.test.ts",
+					"covers": [
+						{
+							"invariant": "hidden-until-a-person-decides",
+							"partial": "Threshold, weights and rulings, on one connection."
+						},
+						{
+							"invariant": "author-knows-and-appeals",
+							"partial": "Reason, one appeal, reversal and removal."
+						}
+					],
+					"environments": ["node", "pglite"]
+				},
+				{
+					"id": "reporting-routes",
+					"kind": "db-test",
+					"path": "src/routes/api/tribe/reports/reporting-journey.pglite.test.ts",
+					"covers": [
+						{
+							"invariant": "hidden-until-a-person-decides",
+							"partial": "From three reports over the appeal back to visible, through the routes."
+						},
+						{
+							"invariant": "author-knows-and-appeals",
+							"partial": "The notice goes to the author alone."
+						}
+					],
+					"environments": ["node", "pglite"]
+				},
+				{
+					"id": "follow",
+					"kind": "db-test",
+					"path": "src/lib/server/tribe/follow/follow.pglite.test.ts",
+					"covers": [
+						{
+							"invariant": "one-notice-per-visit",
+							"partial": "With a pretend notification service, on one connection."
+						},
+						{
+							"invariant": "way-out-stays-open",
+							"partial": "Unfollowing a seed that is gone or withheld."
+						}
+					],
+					"environments": ["node", "pglite"]
+				},
+				{
+					"id": "demo-rules",
+					"kind": "unit-test",
+					"path": "src/lib/showcases/tribe/demo-tribe.test.ts",
+					"covers": [],
+					"environments": ["node"],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "The showcase's tribe answers every action in memory without the network, with the module's own rules for raising an age level and hiding a post."
+						}
+					]
+				},
+				{
+					"id": "drawer-browser",
+					"kind": "browser-test",
+					"path": "tests/browser/tribe.spec.ts",
+					"covers": [],
+					"environments": ["browser"],
+					"dependsOn": ["tests/browser/tribe-sample.ts"],
+					"claims": [
+						{
+							"scope": "integration",
+							"claim": "In Chromium with pretend answers, the drawer opens in one request, takes, edits and deletes a comment by keyboard, and keeps the words of a refused one."
+						}
+					]
+				},
+				{
+					"id": "pattern-page-browser",
+					"kind": "browser-test",
+					"path": "tests/browser/pattern-tribe.spec.ts",
+					"routes": ["/docs/pattern-library/[slug]"],
+					"covers": [
+						{
+							"invariant": "unopened-costs-nothing",
+							"partial": "One pattern page in English and German, with pretend answers."
+						}
+					],
+					"environments": ["browser"],
+					"dependsOn": ["tests/browser/tribe-sample.ts"]
+				},
+				{
+					"id": "showcase-browser",
+					"kind": "browser-test",
+					"path": "tests/browser/tribe-showcase.spec.ts",
+					"routes": ["/showcases/tribe"],
+					"covers": [],
+					"environments": ["browser"],
+					"claims": [
+						{
+							"scope": "integration",
+							"claim": "In Chromium, the showcase goes through every action without a request, says that its members are invented, carries another label and starts again."
+						}
+					]
+				},
+				{
+					"id": "tribe-showcase",
+					"kind": "showcase",
+					"path": "/showcases/tribe",
+					"covers": [],
+					"environments": ["browser"],
+					"verifiedBy": "showcase-browser",
+					"note": "Every action with invented members, in your browser only"
+				}
+			],
+			"emulation_notes": [
+				"Write describe first. It is all Tribe learns about your data: title, address, author and the author's age level. Leave out what is not public.",
+				"Take the row lock of the tribe at the start of every act. It is what keeps stored counts right when people act at once.",
+				"Start with discussion and reporting, and add the other actions when somebody asks for them.",
+				"Show the count only where the page already has it. A cached page that asks for each seed pays for readers who never open one.",
+				"Keep the way out free of every check but the sign-in, or a withheld seed traps what people wrote.",
+				"Decide who reads the reports before you switch reporting on, and tell people in your terms how to appeal."
+			],
+			"risk": "high — publishes words of strangers under their names and hides them again; a wrong rule silences people or leaves harm visible, and hosting such words brings legal duties"
+		},
+		{
+			"id": "age-gate",
+			"kind": "pattern",
+			"tier": "deep",
+			"category": "admin-privacy",
+			"title": "Age gate",
+			"short_title": "Age Gate",
+			"summary": "Content carries an age level, and the server withholds 18+ from everyone whose age a verification service has not proven, before anything about it is written into a page, preview, list or answer. A checkbox or a typed date of birth proves nothing. A community may raise a level by votes, never lower it. It is not age verification in the legal sense.",
+			"when_to_use": "Use when some content or goods in an app are for adults, or parents should see from what age something is suitable. Connect a real verification service before anything the law restricts by age goes online.",
+			"avoid_when": [
+				"You need legal age verification out of the box: this withholds, but proves nobody's age",
+				"Every page is a prerendered file or a shared copy, which has no reader to ask",
+				"A warning in front of the content is enough and nothing has to stay closed"
+			],
+			"alternatives": [
+				{
+					"approach": "A content warning that anyone may click away",
+					"prefer_when": "the content is upsetting but not restricted"
+				},
+				{
+					"approach": "An age verification service at the front door",
+					"prefer_when": "the whole site is for adults"
+				}
+			],
+			"needs": [
+				{
+					"need": "external-api",
+					"level": "conditional",
+					"when": "18+ content should reach anyone: a verification service proves the age"
+				},
+				{
+					"need": "relational-db",
+					"level": "conditional",
+					"when": "a community may raise the level by votes"
+				}
+			],
+			"capabilities": [
+				"age levels on content",
+				"withholding on the server",
+				"replaceable age proof",
+				"filtering of lists and previews",
+				"age level raised by votes"
+			],
+			"keywords": [
+				"age restriction",
+				"18+",
+				"adult content",
+				"minimum age",
+				"age rating",
+				"parental advice",
+				"age verification",
+				"fsk",
+				"jugendschutz",
+				"withheld content",
+				"nsfw"
+			],
+			"builds_on": [],
+			"composes": [],
+			"specializes": null,
+			"references": [
+				{
+					"id": "tribe",
+					"why": "The first consumer: members vote on the level, and the drawer asks the gate."
+				},
+				{
+					"id": "comments",
+					"why": "Comments under restricted content are content too: ask the gate before you list them."
+				},
+				{
+					"id": "route-guards",
+					"why": "The same place in the request, another question: who someone is, not how old."
+				}
+			],
+			"docs": [
+				{
+					"path": "docs/blueprint/tribe/adoption.md",
+					"note": "Adopting the age gate alone, in five steps, and what is not tested"
+				}
+			],
+			"code": [
+				{
+					"path": "src/lib/server/age-gate/age-gate.ts",
+					"kind": "file",
+					"note": "requireAgeAdmission and withoutAgeRestricted"
+				},
+				{
+					"path": "src/lib/server/age-gate/age-proof.ts",
+					"kind": "file",
+					"note": "The contract a verification service fulfils"
+				},
+				{
+					"path": "src/lib/server/age-gate/connected-age-proof.ts",
+					"kind": "file",
+					"note": "The one object to replace; today it proves nobody"
+				},
+				{
+					"path": "src/lib/tribe/age.ts",
+					"kind": "file",
+					"note": "The levels; the higher one of author and community counts"
+				},
+				{
+					"path": "src/lib/tribe/raise-rule.ts",
+					"kind": "file",
+					"note": "Optional: what votes weigh and when they raise a level"
+				},
+				{
+					"path": "src/lib/server/tribe/age",
+					"kind": "dir",
+					"note": "Optional: votes, the raise and its undoing"
+				},
+				{
+					"path": "src/lib/server/tribe/age/raise-race.postgres.test.ts",
+					"kind": "file",
+					"note": "Optional: ten votes at once on real PostgreSQL. Run by hand: bun run test:postgres"
+				}
+			],
+			"invariants": [
+				{
+					"key": "adult-content-needs-proof",
+					"text": "Content at 18+ is withheld from everyone without a proven age, administrators and authors included, and also while the proof service fails."
+				},
+				{
+					"key": "withheld-before-written",
+					"text": "The server decides before anything about the content is written into an answer. A refusal names nothing, and lists leave withheld items out."
+				},
+				{
+					"key": "no-claim-counts",
+					"text": "Only the connected proof counts. The gate has no input for a checkbox, a cookie or a typed date of birth."
+				},
+				{
+					"key": "votes-only-raise",
+					"text": "Votes can raise a level and never lower it. Only an administrator undoes a raise, with an explanation, and the author's own level stays in force."
+				}
+			],
+			"evidence": [
+				{
+					"id": "gate",
+					"kind": "unit-test",
+					"path": "src/lib/server/age-gate/age-gate.test.ts",
+					"covers": [
+						{
+							"invariant": "adult-content-needs-proof",
+							"partial": "With a pretend proof, on a page and in a list."
+						},
+						{
+							"invariant": "withheld-before-written",
+							"partial": "One pretend adult product."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "nothing-connected",
+					"kind": "unit-test",
+					"path": "src/lib/server/age-gate/connected-age-proof.test.ts",
+					"covers": [
+						{
+							"invariant": "adult-content-needs-proof",
+							"partial": "As shipped, the proof answers for nobody."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "tribe-routes-ask",
+					"kind": "unit-test",
+					"path": "src/lib/server/tribe/age/age-route-coverage.gate.test.ts",
+					"covers": [
+						{
+							"invariant": "withheld-before-written",
+							"partial": "Reads the code of every tribe endpoint; other surfaces of an app are not looked at."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "raise-rule",
+					"kind": "unit-test",
+					"path": "src/lib/tribe/raise-rule.test.ts",
+					"covers": [
+						{
+							"invariant": "votes-only-raise",
+							"partial": "How votes add up to a level."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "votes",
+					"kind": "db-test",
+					"path": "src/routes/api/tribe/age-vote/age-vote.pglite.test.ts",
+					"covers": [
+						{
+							"invariant": "votes-only-raise",
+							"partial": "Votes, withdrawal and an administrator's undoing, through the routes."
+						},
+						{
+							"invariant": "withheld-before-written",
+							"partial": "The tribe of a seed after ten votes for 18."
+						}
+					],
+					"environments": ["node", "pglite"]
+				},
+				{
+					"id": "showcase-browser",
+					"kind": "browser-test",
+					"path": "tests/browser/tribe-showcase.spec.ts",
+					"routes": ["/showcases/tribe"],
+					"covers": [],
+					"environments": ["browser"],
+					"claims": [
+						{
+							"scope": "integration",
+							"claim": "In Chromium, the tenth vote for 18 closes the showcase's tribe, and a switch that pretends a proven age opens it. No verification service was asked."
+						}
+					]
+				},
+				{
+					"id": "age-gate-showcase",
+					"kind": "showcase",
+					"path": "/showcases/tribe",
+					"covers": [],
+					"environments": ["browser"],
+					"verifiedBy": "showcase-browser",
+					"note": "Vote 12, then 18, and see the tribe close"
+				}
+			],
+			"emulation_notes": [
+				"Ask the gate in the same function that reads the content, so a new surface can't forget it.",
+				"Answer a level from the proof, never a date of birth or a document. The gate needs no more, and you store less.",
+				"Treat a failing proof as no proof.",
+				"Look for every place that repeats the content: previews, search, feeds, sitemap, mails and notices.",
+				"Render content that can reach 18+ per request, or don't let its level change."
+			],
+			"risk": "high — a surface that forgets to ask shows adult content to children, and withholding alone does not meet the law where proof of age is required"
+		},
+		{
 			"id": "markdown-pipeline",
 			"kind": "pattern",
 			"tier": "light",
