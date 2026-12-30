@@ -10,6 +10,7 @@ bun run audio hear en door.wav                        # clip to text
 bun run audio check en door.wav "The door is open."   # score a clip; exit 1 above the limit
 bun run audio selftest                                # do the tools still tell good clips from bad ones?
 bun run audio room -- <command>                       # run a command with a private speaker and speech service
+bun run audio:read-aloud                              # listen to the site reading aloud, on a production build
 bun run test:audio                                    # unit tests of the scoring, no installation needed
 ```
 
@@ -37,6 +38,9 @@ All 395 weight tensors were compared with OpenAI's own `openai/whisper-small` on
 precision they are bit for bit the same.
 
 **Voices.** Piper voices, spoken by `piper-tts` (GPL-3.0-or-later, run as a separate program, never linked or shipped).
+In a `room` they are also the voices of the speech service, so Chromium lists them as on-device voices when it is
+started with `--enable-speech-dispatcher` and without Playwright's `--mute-audio`. There they speak without random
+variation, always at normal speed: the service passes no rate on.
 
 ## How the voices were chosen
 
@@ -72,3 +76,34 @@ A clip passes when at most 5 % (en) or 10 % (de, ru) of the expected words are w
 - Compare a recording with the clean clip of the same text before blaming the site.
 - A pass says which words were heard. It says nothing about how natural a voice sounds, or about real phones,
   other browsers, or the speech services of Google, Apple or Cloudflare.
+
+## Listening to the site
+
+`bun run audio:read-aloud` presses the real Read aloud controls on a production build, records what Chromium plays
+and compares the words with the page. It needs `bun run audio setup` and a build:
+
+```bash
+(set -a; . ./.env.placeholder; set +a; NODE_ENV=production BOT_DETECTION_MODE=live bun run build)
+bun run audio:read-aloud                              # all cases, about two minutes
+bun run audio:read-aloud --only pause --keep /tmp/pause   # some cases, and keep their recordings
+```
+
+| Case | What has to hold |
+|---|---|
+| `section` en, de, ru | The section "Write the instructions" of the AI project folder tutorial is heard; the words of its code and table are not |
+| `answer` en, de, ru | The same for a chat answer |
+| `answer de, en, de` | Each block has a voice of its language and is understood in that language |
+| `pause` en, de | Silence while paused, and no sentence missing after resuming |
+| `stop`, `microphone` | Sound before; silence within 0.7 s and the control idle after pressing Stop, or starting a dictation |
+| `control` | A muted speaker, a speaker muted from the second passage on, a table read out and a German text with an English voice must all fail |
+
+The expected words come from the page itself, collected without the narration's own code. A reading may have as many
+word errors as a clean clip of the same text plus the limit above. A sentence counts as missing when over 40 % of its
+letters are; that comparison ignores what is heard twice, because a paused passage starts again. Loudness, clipping and
+the longest gap are reported and not judged. The gaps include about a second in which the voice program starts for every
+passage, which no real device has.
+
+- **Real:** the build's pages and scripts, the controls, the narration, Chromium's speech engine, the recording.
+- **Replaced:** the operating system's voices, sign-in, the stored conversation, and the microphone, by Chromium's test device.
+- **Not shown:** phones, other browsers and their voices. Chromium on Linux reports no word positions, so a paused passage
+  resumes at its beginning here; resuming at the exact word is covered by the mocked specs only.

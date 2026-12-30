@@ -17,10 +17,28 @@ export function wordsOf(text: string): string[] {
 
 export function scoreWords(expected: string, heard: string): WordScore {
 	const wanted = wordsOf(expected);
-	const got = wordsOf(heard);
 	if (wanted.length === 0) throw new Error('The expected text has no words to score against.');
-	let previous = got.map((_, index) => index + 1);
-	previous.unshift(0);
+	const errors = editDistances(wanted, wordsOf(heard), (index) => index).at(-1) ?? 0;
+	return { expectedWords: wanted.length, errors, rate: errors / wanted.length };
+}
+
+/**
+ * The sentences that no passage of the heard text matches; what is heard before, after or twice does not count.
+ * Letters are compared, not words, because a transcriber joins and splits German compounds.
+ */
+export function missingSentences(sentences: readonly string[], heard: string, limit: number): string[] {
+	const got = lettersOf(heard);
+	return sentences.filter((sentence) => {
+		const wanted = lettersOf(sentence);
+		return Math.min(...editDistances(wanted, got, () => 0)) > wanted.length * limit;
+	});
+}
+
+const lettersOf = (text: string) => [...wordsOf(text).join('')];
+
+/** Errors of `wanted` against `got` up to each place in `got`, where skipping its beginning costs `skipped`. */
+function editDistances(wanted: string[], got: string[], skipped: (count: number) => number): number[] {
+	let previous = [0, ...got.map((_, index) => skipped(index + 1))];
 	for (const [row, word] of wanted.entries()) {
 		const current = [row + 1];
 		for (const [column, candidate] of got.entries()) {
@@ -34,6 +52,5 @@ export function scoreWords(expected: string, heard: string): WordScore {
 		}
 		previous = current;
 	}
-	const errors = previous.at(-1) ?? 0;
-	return { expectedWords: wanted.length, errors, rate: errors / wanted.length };
+	return previous;
 }
