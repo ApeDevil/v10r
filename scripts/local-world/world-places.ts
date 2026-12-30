@@ -4,8 +4,10 @@ import { join, resolve } from 'node:path';
 
 export const SITE_PORT = 5190;
 export const BRIDGE_PORT = 5191;
+export const TRANSCRIBER_PORT = 5192;
 export const SITE_ORIGIN = `http://localhost:${SITE_PORT}`;
 export const BRIDGE_ORIGIN = `http://127.0.0.1:${BRIDGE_PORT}`;
+export const TRANSCRIBER_ORIGIN = `http://127.0.0.1:${TRANSCRIBER_PORT}`;
 
 export const DATABASE_PASSWORD = 'local';
 

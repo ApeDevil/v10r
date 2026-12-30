@@ -22,6 +22,9 @@ export function siteVariables(checkout: string, mode: SiteMode): Record<string, 
 		NEON_DATABASE_URL_PROD: `postgres://postgres:${DATABASE_PASSWORD}@localhost/postgres`,
 		UPSTASH_REDIS_REST_URL: BRIDGE_ORIGIN,
 		UPSTASH_REDIS_REST_TOKEN: 'local',
+		TRANSCRIPTION_CLOUDFLARE_ACCOUNT_ID: '0'.repeat(32),
+		TRANSCRIPTION_CLOUDFLARE_TOKEN: 'local',
+		TRANSCRIPTION_CLOUDFLARE_PLAN: 'workers-free',
 		...(mode === 'build' ? { NODE_ENV: 'production', VERCEL: '1', VERCEL_ENV: 'production' } : {}),
 	};
 }
