@@ -2,7 +2,7 @@ import { redirect } from '@sveltejs/kit';
 import { DEVICE_SIGN_IN_APPROVAL_PATH } from '#lib/device-sign-in/device-sign-in-wire.ts';
 import { localizeHref } from '#lib/i18n/index.ts';
 import { authorizationResumePath } from '#lib/server/auth/authorization-request.ts';
-import { passkeysEnabled, siteUrl } from '#lib/server/auth/index.ts';
+import { offeredSignInProviders, passkeysEnabled, siteUrl } from '#lib/server/auth/index.ts';
 import { isAuthorizationResumePath, sanitizeInternalPath } from '#lib/utils/safe-path.ts';
 import { deviceSignInRequestCopy } from '../device-sign-in-copy.ts';
 import type { PageServerLoad } from './$types';
@@ -32,6 +32,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		title: 'Log In',
 		returnTo,
 		passkeysEnabled,
+		offeredSignInProviders,
 		rateLimited: url.searchParams.get('error') === 'rate_limited',
 		authorizing: isAuthorizationResumePath(returnTo),
 		deviceSignIn: {

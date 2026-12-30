@@ -3,6 +3,7 @@ import type { DeviceSignInRedemptionWire } from '#lib/device-sign-in/device-sign
 import { auth } from '#lib/server/auth/index.ts';
 import { forwardSetCookies } from '#lib/server/auth/session.adapter.ts';
 import { apiError, apiOk } from '#lib/server/http/response.ts';
+import { shownAddress } from '#lib/server/shown-address.ts';
 import { browserSecretOf, clearBrowserSecretCookie, limitStep } from '../device-sign-in-request.ts';
 import type { RequestHandler } from './$types';
 
@@ -28,7 +29,8 @@ export const POST: RequestHandler = async (event) => {
 	forwardSetCookies(issued.headers, event.cookies);
 	clearBrowserSecretCookie(event);
 	event.setHeaders({ 'cache-control': 'no-store' });
-	return apiOk<DeviceSignInRedemptionWire>({ signedIn: true, account: issued.response.account });
+	const { name, email } = issued.response.account;
+	return apiOk<DeviceSignInRedemptionWire>({ signedIn: true, account: { name, email: shownAddress(email) } });
 };
 
 function issueSession(headers: Headers, browserSecret: string) {

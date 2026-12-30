@@ -4,7 +4,7 @@ description: "v10r reference patterns for Identity & Safety in SvelteKit + TypeS
 license: MIT
 metadata:
   source: "v10r pattern-library registry"
-  registry-digest: "4c6056e551f0e8e8"
+  registry-digest: "3a8d04f642335b8c"
   generated: "true"
 ---
 
@@ -36,7 +36,7 @@ Maturity is derived from the evidence, never declared: **proven** = every declar
 - **[Passwordless auth](references/passwordless-auth.md)** (**demonstrated** · needs required relational-db, email-delivery) — Session-based authentication through Better Auth with a magic link or a six-digit code, each its own single-use email that…
   - Use as the primary sign-in method to avoid password-related breach risk and reset friction.
   - Avoid when: Users cannot count on their mailbox: a failed or delayed email is a failed sign-in, so pair it with passkeys or OAuth
-- **[OAuth sign-in](references/oauth-sign-in.md)** (**demonstrated** · needs required relational-db, external-api · conditional key-value-store · v10r's implementation uses email-delivery) — Sign-in via OAuth 2.0 providers, GitHub and Google, configured as Better Auth social providers, with provider tokens encrypted…
+- **[OAuth sign-in](references/oauth-sign-in.md)** (**demonstrated** · needs required relational-db, external-api · conditional key-value-store · v10r's implementation uses email-delivery) — Sign-in via OAuth 2.0 providers, GitHub, Google, Discord and Telegram, configured in Better Auth, with provider tokens encrypted…
   - Offer it alongside magic link/OTP as an alternative sign-in path for users who prefer an existing provider account.
   - Avoid when: You need the provider's API on the user's behalf: these grants ask for identity scopes only
 - **[Route guards & per-route authorization](references/route-guards.md)** (proven · needs conditional relational-db) — Server-side guard functions that check a user's capability grants or admin status before allowing access to a route or API…

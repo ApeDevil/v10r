@@ -38,6 +38,9 @@ vi.mock('#lib/server/db/notifications/queries.ts', () => ({
 	getReachableMessagingChannels: vi.fn(async () => reachable),
 }));
 
+let emailAddress: string | null = 'person@example.test';
+vi.mock('#lib/server/db/user/index.ts', () => ({ getEmailAddress: async () => emailAddress }));
+
 vi.mock('./outbox', () => ({
 	createDeliveries: mockCreateDeliveries,
 }));
@@ -104,6 +107,7 @@ describe('sendNotification', () => {
 		mockCreateDeliveries.mockResolvedValue([]);
 		mockDeliverNotification.mockResolvedValue(undefined);
 		reachable = new Set(['telegram', 'discord']);
+		emailAddress = 'person@example.test';
 		mockChannelSend.mockResolvedValue({ success: true });
 	});
 
@@ -195,6 +199,13 @@ describe('sendNotification', () => {
 
 		await sendNotificationAndWait({ ...input, type: 'security', exceptChannel: 'discord' });
 		expect(mockCreateDeliveries).toHaveBeenLastCalledWith('notif-1', ['email']);
+	});
+
+	it('schedules no email for an account without an address', async () => {
+		mockChannelsForSettings.mockReturnValue(['email', 'telegram']);
+		emailAddress = null;
+		await sendNotificationAndWait({ ...input, type: 'security' });
+		expect(mockCreateDeliveries).toHaveBeenCalledWith('notif-1', ['telegram']);
 	});
 
 	it('delivers the messages even when push fails, and push even when the outbox does', async () => {

@@ -305,14 +305,18 @@ async function connectTelegram() {
 					<p class="text-fluid-sm text-muted mt-1">{m.account_notifications_email_description()}</p>
 				{/snippet}
 
-				<Stack gap="3">
-					<Switch bind:checked={$form.emailMention} label={m.account_notifications_pref_mention()} size="sm" />
-					<Switch bind:checked={$form.emailComment} label={m.account_notifications_pref_comment()} size="sm" />
-					<Switch bind:checked={$form.emailFollow} label={m.account_notifications_pref_follow()} size="sm" />
-					<Switch bind:checked={$form.emailSystem} label={m.account_notifications_pref_system()} size="sm" />
-					<Switch bind:checked={$form.emailSuccess} label={m.account_notifications_pref_success()} size="sm" />
-					{@render securityAlways()}
-				</Stack>
+				{#if data.noEmailAddress}
+					<p class="text-fluid-sm text-muted">{data.noEmailAddress}</p>
+				{:else}
+					<Stack gap="3">
+						<Switch bind:checked={$form.emailMention} label={m.account_notifications_pref_mention()} size="sm" />
+						<Switch bind:checked={$form.emailComment} label={m.account_notifications_pref_comment()} size="sm" />
+						<Switch bind:checked={$form.emailFollow} label={m.account_notifications_pref_follow()} size="sm" />
+						<Switch bind:checked={$form.emailSystem} label={m.account_notifications_pref_system()} size="sm" />
+						<Switch bind:checked={$form.emailSuccess} label={m.account_notifications_pref_success()} size="sm" />
+						{@render securityAlways()}
+					</Stack>
+				{/if}
 			</Card>
 
 			<Card>

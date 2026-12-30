@@ -5,6 +5,7 @@ import { sanitizeFeedbackErrorId, sanitizeFeedbackRoute, sanitizeFeedbackSource 
 import { feedbackSubmissionSchema } from '#lib/feedback/validation.ts';
 import { localizeHref } from '#lib/i18n/index.ts';
 import { checkHoneypot, ipLimitKey } from '#lib/server/abuse/index.ts';
+import { realAddress } from '#lib/server/db/user/placeholder-address.ts';
 import {
 	RATE_LIMIT_MAX,
 	RATE_LIMIT_PREFIX,
@@ -26,7 +27,7 @@ const userLimiter = createLimiter(USER_RATE_LIMIT_PREFIX, USER_RATE_LIMIT_MAX, U
 const appVersion = VERCEL_GIT_COMMIT_SHA ?? '';
 
 export const load: PageServerLoad = async ({ url, locals }) => {
-	const accountEmail = locals.user?.email ?? null;
+	const accountEmail = locals.user ? realAddress(locals.user.email) : null;
 	// 5xx pages link here with ?err=<errorId>; attaching it (when the submitter agrees) ties
 	// the report to the handleError log line without any consent/session dependency.
 	const errorId = sanitizeFeedbackErrorId(url.searchParams.get('err'));
