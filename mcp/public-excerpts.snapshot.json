@@ -294,7 +294,7 @@
       "served": false
     },
     "src": {
-      "total": 11319,
+      "total": 11326,
       "files": [
         "src/app.css",
         "src/app.d.ts",
@@ -440,12 +440,15 @@
         "src/lib/components/3d/glyphs/index.ts",
         "src/lib/components/3d/glyphs/motion-clock.state.svelte.ts",
         "src/lib/components/3d/holograms/HologramTalkPlayer.svelte",
+        "src/lib/components/3d/holograms/glass-geometry.ts",
         "src/lib/components/3d/holograms/hologram-batch.ts",
         "src/lib/components/3d/holograms/hologram-palette.ts",
         "src/lib/components/3d/holograms/hologram-shaders.ts",
         "src/lib/components/3d/holograms/label-atlas.ts",
         "src/lib/components/3d/holograms/open-stage.ts",
         "src/lib/components/3d/holograms/pointer-reach.ts",
+        "src/lib/components/3d/holograms/stage-finish.ts",
+        "src/lib/components/3d/holograms/stage-floor.ts",
         "src/lib/components/3d/holograms/talk-stage.ts",
         "src/lib/components/3d/holograms/velo-presenter.ts",
         "src/lib/components/3d/index.ts",
@@ -492,10 +495,7 @@
         "src/lib/components/composites/attributes/row-drop-target.ts",
         "src/lib/components/composites/back-link/BackLink.svelte",
         "src/lib/components/composites/back-link/index.ts",
-        "src/lib/components/composites/boundary-fallback/BoundaryFallback.svelte",
-        "src/lib/components/composites/boundary-fallback/index.ts",
-        "src/lib/components/composites/card/Card.svelte",
-        "src/lib/components/composites/card/index.ts"
+        "src/lib/components/composites/boundary-fallback/BoundaryFallback.svelte"
       ],
       "served": false
     },
@@ -555,7 +555,7 @@
       "served": true
     },
     "src/lib/components/3d": {
-      "total": 60,
+      "total": 63,
       "files": [
         "src/lib/components/3d/AssetCanvas.svelte",
         "src/lib/components/3d/AssetScene.svelte",
@@ -608,12 +608,15 @@
         "src/lib/components/3d/glyphs/index.ts",
         "src/lib/components/3d/glyphs/motion-clock.state.svelte.ts",
         "src/lib/components/3d/holograms/HologramTalkPlayer.svelte",
+        "src/lib/components/3d/holograms/glass-geometry.ts",
         "src/lib/components/3d/holograms/hologram-batch.ts",
         "src/lib/components/3d/holograms/hologram-palette.ts",
         "src/lib/components/3d/holograms/hologram-shaders.ts",
         "src/lib/components/3d/holograms/label-atlas.ts",
         "src/lib/components/3d/holograms/open-stage.ts",
         "src/lib/components/3d/holograms/pointer-reach.ts",
+        "src/lib/components/3d/holograms/stage-finish.ts",
+        "src/lib/components/3d/holograms/stage-floor.ts",
         "src/lib/components/3d/holograms/talk-stage.ts",
         "src/lib/components/3d/holograms/velo-presenter.ts",
         "src/lib/components/3d/index.ts"
