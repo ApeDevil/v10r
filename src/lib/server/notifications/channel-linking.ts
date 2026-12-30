@@ -97,7 +97,7 @@ export async function linkTelegramAccount(opts: {
 			.values({ id: crypto.randomUUID(), userId: claimed.userId, ...link })
 			.onConflictDoUpdate({
 				target: userTelegramAccounts.userId,
-				set: { ...link, isActive: true, linkedAt: new Date() },
+				set: { ...link, isActive: true, reachedAt: null, linkedAt: new Date() },
 				setWhere: eq(userTelegramAccounts.isActive, false),
 			})
 			.returning({ id: userTelegramAccounts.id });
@@ -129,7 +129,7 @@ export async function linkDiscordAccount(opts: {
 		.values({ id: crypto.randomUUID(), userId: opts.userId, ...link })
 		.onConflictDoUpdate({
 			target: userDiscordAccounts.userId,
-			set: { ...link, isActive: true, linkedAt: new Date() },
+			set: { ...link, isActive: true, reachedAt: null, linkedAt: new Date() },
 			setWhere: eq(userDiscordAccounts.isActive, false),
 		})
 		.returning({ id: userDiscordAccounts.id })

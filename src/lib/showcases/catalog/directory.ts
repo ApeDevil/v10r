@@ -61,6 +61,7 @@ export const showcaseDirectory = [
 	{ href: '/showcases/ax', title: m.showcase_ax_title, domain: 'ai' },
 	{ href: '/showcases/auth', title: m.showcase_auth_title, domain: 'security' },
 	{ href: '/showcases/cross-device', title: m.showcase_cross_device_title, domain: 'security' },
+	{ href: '/showcases/account-setup', title: m.showcase_account_setup_title, domain: 'security' },
 	{ href: '/showcases/abuse', title: m.showcase_abuse_title, domain: 'security' },
 	{ href: '/showcases/privacy', title: m.showcase_privacy_title, domain: 'security' },
 	{ href: '/showcases/admin', title: m.showcase_admin_title, domain: 'security' },

@@ -4,6 +4,7 @@ const SECRET = 'synthetic-webhook-secret';
 const settings = vi.hoisted(() => ({}) as Record<string, string | undefined>);
 const telegram = vi.hoisted(() => ({
 	linkTelegramAccount: vi.fn(async () => ({ status: 'linked', userId: 'usr_1' })),
+	sendChannelTest: vi.fn(async () => 'accepted'),
 	sendTelegramMessage: vi.fn(async () => {}),
 }));
 
@@ -35,13 +36,14 @@ beforeEach(() => {
 });
 
 describe('a Telegram delivery', () => {
-	it('with the secret links the chat', async () => {
+	it('with the secret links the chat and sends it the test message', async () => {
 		expect((await deliver(SECRET)).status).toBe(200);
 		expect(telegram.linkTelegramAccount).toHaveBeenCalledWith({
 			token: 'link-token',
 			chatId: '7',
 			username: 'someone',
 		});
+		expect(telegram.sendChannelTest).toHaveBeenCalledWith('usr_1', 'telegram');
 	});
 
 	it.each([
@@ -53,6 +55,7 @@ describe('a Telegram delivery', () => {
 		settings.TELEGRAM_WEBHOOK_SECRET = configured;
 		expect((await deliver(sent)).status).toBe(status);
 		expect(telegram.linkTelegramAccount).not.toHaveBeenCalled();
+		expect(telegram.sendChannelTest).not.toHaveBeenCalled();
 		expect(telegram.sendTelegramMessage).not.toHaveBeenCalled();
 	});
 });

@@ -1,11 +1,11 @@
 <script lang="ts">
+import { PROVIDERS, type ProviderId, providerName } from '#lib/account-setup/sign-in-providers.ts';
 import { authClient } from '#lib/auth-client.ts';
 import { Alert, Card } from '#lib/components/composites/index.ts';
 import { Badge, Button } from '#lib/components/primitives/index.ts';
 import { fillSignInCopy } from '#lib/device-sign-in/device-sign-in-client.ts';
 import { localizeHref } from '#lib/i18n/index.ts';
 import * as m from '#lib/paraglide/messages.js';
-import { PROVIDERS, type ProviderId, providerName } from '../providers.ts';
 import type { WaysInCopy } from '../ways-in-copy.ts';
 
 interface Props {

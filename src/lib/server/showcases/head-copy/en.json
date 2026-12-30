@@ -589,6 +589,10 @@
 		"use": "Someone wants to sign in on a computer they do not own, or has only a phone at hand.",
 		"first": "Start on a computer and have your phone ready."
 	},
+	"/showcases/account-setup": {
+		"use": "People should secure their account themselves, without email and without being pushed.",
+		"first": "Press Add passkey, then break something further down."
+	},
 	"/showcases/abuse": {
 		"title": "Protection at a glance",
 		"see": "Which protections are switched on right now, and which part of the site each one guards.",

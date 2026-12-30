@@ -1,21 +1,22 @@
 <script lang="ts">
-import { untrack } from 'svelte';
+import { addPasskey } from '#lib/account-setup/add-passkey.ts';
+import { PROVIDERS, providerName } from '#lib/account-setup/sign-in-providers.ts';
 import { authClient } from '#lib/auth-client.ts';
-import { Alert, Card, ConfirmDialog, DiagGrid, StepUpDialog } from '#lib/components/composites/index.ts';
+import type WayInProofDialogs from '#lib/components/account/WayInProof.svelte';
+import WayInProof from '#lib/components/account/WayInProof.svelte';
+import { Alert, Card, ConfirmDialog, DiagGrid } from '#lib/components/composites/index.ts';
 import { Stack } from '#lib/components/layout/index.ts';
 import { Badge, Button, Input, Spinner } from '#lib/components/primitives/index.ts';
 import { fillSignInCopy } from '#lib/device-sign-in/device-sign-in-client.ts';
 import { formatDate } from '#lib/i18n/index.ts';
 import * as m from '#lib/paraglide/messages.js';
 import { getToast } from '#lib/state/toast.svelte.ts';
-import type { ActionResult, SubmitFunction } from '$app/forms';
+import type { SubmitFunction } from '$app/forms';
 import { enhance } from '$app/forms';
 import { refreshAll } from '$app/navigation';
 import { page } from '$app/state';
-import FreshSignInDialog from './_components/FreshSignInDialog.svelte';
 import LinkedProvidersCard from './_components/LinkedProvidersCard.svelte';
 import RecoveryCodesCard from './_components/RecoveryCodesCard.svelte';
-import { PROVIDERS, providerName } from './providers.ts';
 
 let { data, form } = $props();
 
@@ -23,6 +24,7 @@ const copy = $derived(data.copy);
 
 const toast = getToast();
 
+let proof = $state() as WayInProofDialogs;
 let addingPasskey = $state(false);
 let newPasskeyName = $state('');
 let renamingId = $state<string | null>(null);
@@ -37,33 +39,17 @@ function passkeyLabel(p: (typeof data.passkeys)[number]): string {
 	return p.name || p.authenticatorLabel || m.account_security_passkey_unnamed();
 }
 
-/** WebAuthn user-cancel surfaces as a NotAllowedError — a dismissal, not a failure. */
-function isCeremonyCancel(message: string | undefined): boolean {
-	return !!message && /not.?allowed|abort/i.test(message);
-}
-
-async function addPasskey() {
+async function addNamedPasskey() {
 	if (addingPasskey) return;
 	addingPasskey = true;
-
-	try {
-		const result = await authClient.passkey.addPasskey({ name: newPasskeyName.trim() || undefined });
-		if (result?.error) {
-			const refused = settleRefusalCode((result.error as { code?: string }).code, () => void addPasskey());
-			if (!refused && !isCeremonyCancel(result.error.message)) {
-				toast.error(result.error.message ?? m.account_security_passkey_add_failed());
-			}
-		} else {
-			toast.success(m.account_security_passkey_added());
-			newPasskeyName = '';
-			await refreshAll();
-		}
-	} catch (err) {
-		if (!isCeremonyCancel(err instanceof Error ? err.message : undefined)) {
-			toast.error(m.account_security_passkey_add_failed());
-		}
-	} finally {
-		addingPasskey = false;
+	const addition = await addPasskey(newPasskeyName.trim() || undefined);
+	addingPasskey = false;
+	if (addition.status === 'added') {
+		toast.success(m.account_security_passkey_added());
+		newPasskeyName = '';
+		await refreshAll();
+	} else if (addition.status === 'refused' && !proof.settleCode(addition.code, () => void addNamedPasskey())) {
+		toast.error(addition.message ?? m.account_security_passkey_add_failed());
 	}
 }
 
@@ -100,7 +86,7 @@ const REMOVAL_PROBLEMS = $derived<Record<string, string>>({
 const removeWayIn: SubmitFunction = ({ formElement }) => {
 	const way = leaving;
 	return async ({ result }) => {
-		if (settleRefusal(result, formElement)) return;
+		if (proof.settle(result, formElement)) return;
 		if (result.type === 'success') {
 			toast.success(way?.action === 'unlinkProvider' ? copy.providerUnlinked : m.account_security_passkey_deleted());
 		} else {
@@ -117,36 +103,10 @@ type TotpFlow =
 	| { step: 'confirm'; totpURI: string; qrSvg: string | null; backupCodes: string[]; code: string; verifying: boolean };
 
 let totpFlow = $state<TotpFlow>({ step: 'idle' });
-let stepUpOpen = $state(false);
-let stepUpAction = $state<'disable' | 'regenerate' | null>(null);
 let disabling = $state(false);
 let freshBackupCodes = $state<string[] | null>(null);
 
 let revoking = $state<string | null>(null);
-let freshSignInOpen = $state(untrack(() => !!form && 'freshSignInRequired' in form));
-/** What the refused action does once the person has proven themselves in the dialog it opened. */
-let retry = $state<(() => void) | null>(null);
-
-function settleRefusalCode(code: string | undefined, again: () => void): boolean {
-	if (code !== 'STEP_UP_REQUIRED' && code !== 'FRESH_SIGN_IN_REQUIRED') return false;
-	retry = again;
-	if (code === 'STEP_UP_REQUIRED') stepUpOpen = true;
-	else freshSignInOpen = true;
-	return true;
-}
-
-function settleRefusal(result: ActionResult, formElement: HTMLFormElement): boolean {
-	if (result.type !== 'failure') return false;
-	const { stepUpRequired, freshSignInRequired } = (result.data ?? {}) as Record<string, unknown>;
-	const code = stepUpRequired ? 'STEP_UP_REQUIRED' : freshSignInRequired ? 'FRESH_SIGN_IN_REQUIRED' : undefined;
-	return settleRefusalCode(code, () => formElement.requestSubmit());
-}
-
-function retryRefused() {
-	const again = retry;
-	retry = null;
-	again?.();
-}
 
 /**
  * Extract the Base32 secret from an otpauth:// URI. Split + URLSearchParams
@@ -187,7 +147,7 @@ async function startTotpEnable() {
 	const result = await authClient.twoFactor.enable({ method: 'totp' });
 	if (result.error || !result.data || result.data.method !== 'totp') {
 		totpFlow = { step: 'idle' };
-		if (!settleRefusalCode(result.error?.code, () => void startTotpEnable())) {
+		if (!proof.settleCode(result.error?.code, () => void startTotpEnable())) {
 			toast.error(result.error?.message ?? m.account_security_totp_enable_failed());
 		}
 		return;
@@ -231,39 +191,26 @@ function cancelTotpEnrollment() {
 	totpFlow = { step: 'idle' };
 }
 
-function requestStepUp(action: 'disable' | 'regenerate') {
-	stepUpAction = action;
-	stepUpOpen = true;
+async function disableTotp() {
+	disabling = true;
+	const result = await authClient.twoFactor.disable({});
+	if (result.error) {
+		toast.error(result.error.message ?? m.account_security_totp_disable_failed());
+	} else {
+		await authClient.getSession({ query: { disableCookieCache: true } });
+		toast.success(m.account_security_totp_disabled());
+		await refreshAll();
+	}
+	disabling = false;
 }
 
-async function onStepUpVerified() {
-	if (retry) {
-		retryRefused();
-		return;
-	}
-
-	const action = stepUpAction;
-	stepUpAction = null;
-
-	if (action === 'disable') {
-		disabling = true;
-		const result = await authClient.twoFactor.disable({});
-		if (result.error) {
-			toast.error(result.error.message ?? m.account_security_totp_disable_failed());
-		} else {
-			await authClient.getSession({ query: { disableCookieCache: true } });
-			toast.success(m.account_security_totp_disabled());
-			await refreshAll();
-		}
-		disabling = false;
-	} else if (action === 'regenerate') {
-		const result = await authClient.twoFactor.generateBackupCodes({});
-		if (result.error || !result.data) {
-			toast.error(result.error?.message ?? m.account_security_backup_regenerate_failed());
-		} else {
-			freshBackupCodes = result.data.backupCodes;
-			toast.success(m.account_security_backup_regenerated());
-		}
+async function regenerateBackupCodes() {
+	const result = await authClient.twoFactor.generateBackupCodes({});
+	if (result.error || !result.data) {
+		toast.error(result.error?.message ?? m.account_security_backup_regenerate_failed());
+	} else {
+		freshBackupCodes = result.data.backupCodes;
+		toast.success(m.account_security_backup_regenerated());
 	}
 }
 
@@ -368,7 +315,7 @@ function formatPasskeyDate(iso: string | null): string {
 					aria-label={m.account_security_passkey_name_placeholder()}
 					disabled={addingPasskey}
 				/>
-				<Button class="shrink-0" onclick={addPasskey} disabled={addingPasskey}>
+				<Button class="shrink-0" onclick={addNamedPasskey} disabled={addingPasskey}>
 					{#if addingPasskey}<Spinner size="xs" class="mr-2" />{/if}
 					<span class="i-lucide-plus h-4 w-4 mr-1"></span>
 					{m.account_security_passkey_add()}
@@ -410,11 +357,11 @@ function formatPasskeyDate(iso: string | null): string {
 			{/if}
 
 			<div class="flex gap-3">
-				<Button variant="outline" onclick={() => requestStepUp('regenerate')}>
+				<Button variant="outline" onclick={() => proof.stepUp(regenerateBackupCodes)}>
 					<span class="i-lucide-refresh-cw h-4 w-4 mr-1"></span>
 					{m.account_security_backup_regenerate()}
 				</Button>
-				<Button variant="destructive" onclick={() => requestStepUp('disable')} disabled={disabling}>
+				<Button variant="destructive" onclick={() => proof.stepUp(disableTotp)} disabled={disabling}>
 					{#if disabling}<Spinner size="xs" class="mr-2" />{/if}
 					{m.account_security_totp_disable()}
 				</Button>
@@ -518,14 +465,14 @@ function formatPasskeyDate(iso: string | null): string {
 		left={data.recoveryCodes.left}
 		createdOn={formatPasskeyDate(data.recoveryCodes.createdAt)}
 		postedCodes={form && 'recoveryCodes' in form ? (form.recoveryCodes ?? null) : null}
-		{settleRefusal}
+		settleRefusal={(result, refused) => proof.settle(result, refused)}
 	/>
 
 	<LinkedProvidersCard
 		{copy}
 		linked={data.providers}
 		linkProblem={data.providerLinkProblem}
-		settleRefusal={settleRefusalCode}
+		settleRefusal={(code, again) => proof.settleCode(code, again)}
 		onunlink={({ id, provider }) => requestRemoval({ action: 'unlinkProvider', id, label: providerName(provider) })}
 	/>
 
@@ -561,7 +508,7 @@ function formatPasskeyDate(iso: string | null): string {
 							use:enhance={({ formElement }) => {
 								revoking = sess.id;
 								return async ({ result, update }) => {
-									if (!settleRefusal(result, formElement)) await update();
+									if (!proof.settle(result, formElement)) await update();
 									revoking = null;
 								};
 							}}
@@ -604,21 +551,13 @@ function formatPasskeyDate(iso: string | null): string {
 	oncancel={() => (confirmRemovalOpen = false)}
 />
 
-<FreshSignInDialog
-	bind:open={freshSignInOpen}
+<WayInProof
+	bind:this={proof}
 	{copy}
 	hasPasskey={data.passkeys.length > 0}
 	providers={PROVIDERS.map(({ id }) => id).filter((id) => data.providers.some(({ provider }) => provider === id))}
-	onproven={retryRefused}
-/>
-
-<StepUpDialog
-	bind:open={stepUpOpen}
-	onverified={onStepUpVerified}
-	oncancel={() => {
-		stepUpAction = null;
-		retry = null;
-	}}
+	returnTo="/account/security"
+	refused={!!form && 'freshSignInRequired' in form}
 />
 
 <style>

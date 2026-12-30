@@ -1,25 +1,25 @@
 <script lang="ts">
+import { PROVIDERS, type ProviderId } from '#lib/account-setup/sign-in-providers.ts';
 import { authClient } from '#lib/auth-client.ts';
 import { Button, Dialog } from '#lib/components/primitives/index.ts';
 import { fillSignInCopy } from '#lib/device-sign-in/device-sign-in-client.ts';
 import { localizeHref } from '#lib/i18n/index.ts';
 import { forgetAccountShell } from '#lib/state/account-shell.svelte.ts';
 import { goto } from '$app/navigation';
-import { PROVIDERS, type ProviderId } from '../providers.ts';
-import type { WaysInCopy } from '../ways-in-copy.ts';
+import type { ProofCopy } from './way-in-copy.ts';
 
 interface Props {
 	open: boolean;
-	copy: WaysInCopy;
+	copy: ProofCopy;
 	hasPasskey: boolean;
 	providers: readonly ProviderId[];
+	returnTo: string;
 	onproven: () => void;
 }
 
-let { open = $bindable(), copy, hasPasskey, providers, onproven }: Props = $props();
+let { open = $bindable(), copy, hasPasskey, providers, returnTo, onproven }: Props = $props();
 
 const emailCounts = $derived(!hasPasskey && providers.length === 0);
-const SECURITY = '/account/security';
 
 let busy = $state(false);
 let failed = $state(false);
@@ -48,7 +48,7 @@ const withPasskey = () =>
 
 const withProvider = (provider: ProviderId) =>
 	attempt(async () => {
-		const back = localizeHref(SECURITY);
+		const back = localizeHref(returnTo);
 		const result = await authClient.signIn.social({ provider, callbackURL: back, errorCallbackURL: back });
 		return !result.error;
 	});
@@ -58,7 +58,7 @@ const signInAgain = () =>
 		const { error } = await authClient.signOut();
 		if (error) return false;
 		forgetAccountShell();
-		await goto(`${localizeHref('/auth/login')}?returnTo=${encodeURIComponent(SECURITY)}`, { refreshAll: true });
+		await goto(`${localizeHref('/auth/login')}?returnTo=${encodeURIComponent(returnTo)}`, { refreshAll: true });
 		return true;
 	});
 </script>
