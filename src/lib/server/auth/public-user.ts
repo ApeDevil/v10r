@@ -1,3 +1,5 @@
+import { realAddress } from '../db/user/placeholder-address';
+
 /**
  * Canonical projection of an authenticated user for the server→client boundary.
  *
@@ -9,7 +11,7 @@
  */
 export interface PublicUser {
 	id: string;
-	email: string;
+	email: string | null;
 	name: string;
 	image: string | null;
 	emailVerified: boolean;
@@ -18,7 +20,7 @@ export interface PublicUser {
 export function publicUser(user: NonNullable<App.Locals['user']>): PublicUser {
 	return {
 		id: user.id,
-		email: user.email,
+		email: realAddress(user.email),
 		name: user.name,
 		image: user.image ?? null,
 		emailVerified: user.emailVerified,

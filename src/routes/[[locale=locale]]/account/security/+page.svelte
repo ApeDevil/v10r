@@ -7,6 +7,7 @@ import { Badge, Button, Input, Spinner } from '#lib/components/primitives/index.
 import { fillSignInCopy } from '#lib/device-sign-in/device-sign-in-client.ts';
 import { formatDate } from '#lib/i18n/index.ts';
 import * as m from '#lib/paraglide/messages.js';
+import { SIGN_IN_PROVIDERS, signInProviderName } from '#lib/sign-in-providers.ts';
 import { getToast } from '#lib/state/toast.svelte.ts';
 import type { ActionResult, SubmitFunction } from '$app/forms';
 import { enhance } from '$app/forms';
@@ -15,7 +16,6 @@ import { page } from '$app/state';
 import FreshSignInDialog from './_components/FreshSignInDialog.svelte';
 import LinkedProvidersCard from './_components/LinkedProvidersCard.svelte';
 import RecoveryCodesCard from './_components/RecoveryCodesCard.svelte';
-import { PROVIDERS, providerName } from './providers.ts';
 
 let { data, form } = $props();
 
@@ -524,9 +524,10 @@ function formatPasskeyDate(iso: string | null): string {
 	<LinkedProvidersCard
 		{copy}
 		linked={data.providers}
+		offered={data.offeredSignInProviders}
 		linkProblem={data.providerLinkProblem}
 		settleRefusal={settleRefusalCode}
-		onunlink={({ id, provider }) => requestRemoval({ action: 'unlinkProvider', id, label: providerName(provider) })}
+		onunlink={({ id, provider }) => requestRemoval({ action: 'unlinkProvider', id, label: signInProviderName(provider) })}
 	/>
 
 	<Card>
@@ -608,7 +609,7 @@ function formatPasskeyDate(iso: string | null): string {
 	bind:open={freshSignInOpen}
 	{copy}
 	hasPasskey={data.passkeys.length > 0}
-	providers={PROVIDERS.map(({ id }) => id).filter((id) => data.providers.some(({ provider }) => provider === id))}
+	providers={SIGN_IN_PROVIDERS.map(({ id }) => id).filter((id) => data.providers.some(({ provider }) => provider === id))}
 	onproven={retryRefused}
 />
 

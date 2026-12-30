@@ -55,10 +55,16 @@ import {
 	tribeRating,
 	tribeReport,
 } from '#lib/server/db/schema/tribe/index.ts';
-import { getUserOAuthSummary, getUserProfile, getUserSessions, listPasskeyDtos } from '#lib/server/db/user/index.ts';
+import {
+	getUserOAuthSummary,
+	getUserProfile,
+	getUserSessions,
+	listPasskeyDtos,
+	realAddress,
+} from '#lib/server/db/user/index.ts';
 import { describeFailure } from '#lib/server/errors/index.ts';
 
-export const REPORT_SCHEMA_VERSION = '2026-12-29';
+export const REPORT_SCHEMA_VERSION = '2026-12-30';
 
 /** Legal basis per domain — Art 20 portability applies only to consent/contract data. */
 export type LegalBasis = 'contract' | 'consent';
@@ -81,7 +87,7 @@ export interface PersonalDataReport {
 	identity: Section<{
 		id: string;
 		name: string;
-		email: string;
+		email: string | null;
 		emailVerified: boolean;
 		image: string | null;
 		createdAt: string;
@@ -389,7 +395,7 @@ export async function collectUserData(
 			return {
 				id: profile.id,
 				name: profile.name,
-				email: profile.email,
+				email: realAddress(profile.email),
 				emailVerified: profile.emailVerified,
 				image: profile.image,
 				createdAt: profile.createdAt.toISOString(),

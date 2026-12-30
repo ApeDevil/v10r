@@ -104,7 +104,7 @@ const recipients = [
 	},
 	{
 		name: 'Discord Inc., USA; Telegram FZ-LLC, VAE',
-		role: 'Zustellung von Benachrichtigungen, nur wenn Sie das verknüpfen',
+		role: 'Anmeldung und Zustellung von Benachrichtigungen, nur wenn Sie das wählen',
 	},
 	{ name: 'Groq Inc., OpenAI LLC, Google LLC (alle USA)', role: 'Verarbeitung von KI-Anfragen' },
 	{
@@ -231,10 +231,16 @@ const recipients = [
 <section>
 	<h2>7. Benutzerkonto</h2>
 	<p>
-		Wenn Sie ein Konto anlegen, werden Ihre E-Mail-Adresse, ein Passwort-Hash (nie das Passwort
+		Wenn Sie ein Konto anlegen, werden Ihre E-Mail-Adresse, falls uns eine vorliegt, ein Passwort-Hash (nie das Passwort
 		selbst), Ihre Sitzungen (mit IP-Adresse und Browserkennung) und ein Protokoll sicherheitsrelevanter Ereignisse (Anmeldung,
-		Abmeldung, Passwortänderung) gespeichert. Bei Anmeldung über GitHub oder Google oder beim Verknüpfen eines
-		solchen Kontos erhalten wir von dem Anbieter Ihre Kontokennung, Ihren Namen und Ihre E-Mail-Adresse. Erstellen
+		Abmeldung, Passwortänderung) gespeichert. Bei Anmeldung über Google, GitHub, Discord oder Telegram oder
+		beim Verknüpfen eines solchen Kontos findet die Anmeldung auf der eigenen Seite des Anbieters nach dessen
+		Datenschutzerklärung statt, und der Anbieter erfährt, dass Sie sich hier anmelden. Wir erhalten von ihm Ihre
+		Kontokennung und Ihren Namen; von Google und GitHub außerdem Ihre E-Mail-Adresse und die Adresse Ihres
+		Profilbilds, von Discord Ihre E-Mail-Adresse nur, wenn Sie sie dort bestätigt haben, von Telegram nie eine
+		Adresse. Erhalten wir keine E-Mail-Adresse, speichern wir stattdessen einen erfundenen Platzhalter, der keine
+		Post empfangen kann, und Sie bekommen nie eine E-Mail von uns. Anmeldetoken von Google, GitHub und Discord werden
+		verschlüsselt gespeichert, die von Telegram gar nicht. Erstellen
 		Sie Wiederherstellungscodes, speichern wir von jedem unbenutzten Code nur einen Schlüssel-Hash. Verknüpfen Sie für
 		Benachrichtigungen ein Discord- oder Telegram-Konto, speichern wir dessen Kennung. Anmeldecodes,
 		Sicherheitshinweise und, nur wenn Sie sie einschalten, Zusammenfassungen Ihrer Benachrichtigungen werden per E-Mail
@@ -359,7 +365,9 @@ const recipients = [
 	<p>
 		Bei Anbietern mit Sitz in den USA erfolgt die Übermittlung auf Grundlage des
 		EU-U.S. Data Privacy Framework, soweit der Anbieter zertifiziert ist, im Übrigen auf Grundlage
-		der EU-Standardvertragsklauseln (Art. 46 Abs. 2 lit. c DSGVO).
+		der EU-Standardvertragsklauseln (Art. 46 Abs. 2 lit. c DSGVO). An Telegram in den Vereinigten Arabischen Emiraten
+		gehen Daten nur, wenn Sie Telegram selbst wählen, weil das von Ihnen Gewünschte ohne sie nicht möglich ist
+		(Art. 49 Abs. 1 lit. b DSGVO).
 	</p>
 </section>
 

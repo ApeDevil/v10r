@@ -8,6 +8,7 @@ import { session as sessionTable, user } from '#lib/server/db/schema/auth/index.
 import { describeFailure } from '#lib/server/errors/index.ts';
 import { commandFields, readCommandFields } from '#lib/server/http/command-form.ts';
 import { requireAdmin } from '#lib/server/http/guards.ts';
+import { withShownAddress } from '#lib/server/shown-address.ts';
 import { readUrlState } from '#lib/state/url-state.ts';
 import type { Actions, PageServerLoad } from './$types';
 import { usersListParams } from './list-params';
@@ -57,7 +58,7 @@ export const load: PageServerLoad = async ({ url, locals }) => {
 
 	return {
 		title: 'Users',
-		users: users.map((u) => ({
+		users: withShownAddress(users, 'email').map((u) => ({
 			...u,
 			createdAt: u.createdAt.toISOString(),
 		})),

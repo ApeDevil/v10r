@@ -51,8 +51,10 @@ async function extendSession() {
 	// The cookie cache answers with the old expiry and never reaches the renewal.
 	const { data, error } = await authClient.getSession({ query: { disableCookieCache: true } });
 	if (error) throw error;
-	if (data) session.updateSession({ expiresAt: data.session.expiresAt, user: data.user });
-	else session.markExpired();
+	if (!data) return session.markExpired();
+	// The page's own copy says "No email address" where the auth client answers with a placeholder.
+	const user = session.user?.id === data.user.id ? session.user : data.user;
+	session.updateSession({ expiresAt: data.session.expiresAt, user });
 }
 
 function signIn() {

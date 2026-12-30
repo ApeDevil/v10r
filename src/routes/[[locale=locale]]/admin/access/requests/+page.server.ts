@@ -2,12 +2,13 @@ import { fail } from '@sveltejs/kit';
 import { approveRequest, denyRequest, listPendingRequests } from '#lib/server/auth/grant-requests.ts';
 import { commandFields, readCommandFields } from '#lib/server/http/command-form.ts';
 import { requireAdmin } from '#lib/server/http/guards.ts';
+import { withShownAddress } from '#lib/server/shown-address.ts';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ locals }) => {
 	requireAdmin(locals);
 	const items = await listPendingRequests();
-	return { items };
+	return { items: withShownAddress(items, 'userEmail') };
 };
 
 export const actions: Actions = {

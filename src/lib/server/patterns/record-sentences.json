@@ -63,7 +63,7 @@
 	"database-branch-refresh": "Resets the test database to a fresh copy of the real one.",
 	"database-bootstrap-seed": "Fills an empty database with starting and example data.",
 	"passwordless-auth": "Sign-in by email link or six-digit code, without a password.",
-	"oauth-sign-in": "Sign-in with a GitHub or Google account.",
+	"oauth-sign-in": "Sign-in with a GitHub, Google, Discord or Telegram account.",
 	"route-guards": "Makes sure that only the right people can open a page.",
 	"grant-requests": "People ask for access, an administrator decides, and requests expire.",
 	"passkeys": "Sign-in with a fingerprint, a face or the device PIN.",
