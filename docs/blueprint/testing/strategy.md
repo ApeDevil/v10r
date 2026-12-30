@@ -135,6 +135,9 @@ core under vitest so a pattern's maturity never depends on the browser lane. Web
 Chromium needs the SwiftShader launch args set in `playwright.config.ts`. The first spec is
 `tests/browser/compose.spec.ts` (`/showcases/3d/compose`).
 
+Specs about speech use pretend speech. Whether the words are really heard is checked on demand with
+real sound: [audio self-test](./audio-self-test.md).
+
 ## The MCP suite
 
 `mcp/server.test.ts` runs under `bun:test`, not vitest — its imports resolve without SvelteKit
