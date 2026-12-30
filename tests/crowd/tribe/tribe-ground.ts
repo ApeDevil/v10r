@@ -107,7 +107,11 @@ export function tribeGround(crowd: Crowd) {
 				database.select().from(tribePost).where(inArray(tribePost.tribeId, ids)),
 				database.select().from(tribeRating).where(inArray(tribeRating.tribeId, ids)),
 				database.select().from(tribeReport).where(inArray(tribeReport.tribeId, ids)),
-				database.select().from(tribeDecision).where(inArray(tribeDecision.tribeId, ids)),
+				database
+					.select()
+					.from(tribeDecision)
+					.where(inArray(tribeDecision.tribeId, ids))
+					.orderBy(tribeDecision.decidedAt),
 			]);
 			return { tribes, members, posts, ratings, reports, decisions };
 		},
