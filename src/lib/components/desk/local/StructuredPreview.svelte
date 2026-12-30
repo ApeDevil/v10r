@@ -6,6 +6,7 @@ A stored version for reading: a sheet or table as one, every other document as i
 import { untrack } from 'svelte';
 import { parseCellRef } from '#lib/desk/formula.ts';
 import type { GridDocument } from '#lib/desk/grid-document.ts';
+import * as m from '#lib/paraglide/messages.js';
 import SpreadsheetGrid from '../panels/spreadsheet/SpreadsheetGrid.svelte';
 import { createSpreadsheetState } from '../panels/spreadsheet/spreadsheet.state.svelte.ts';
 import { readStructured } from './structured-reading.ts';
@@ -18,26 +19,36 @@ interface Props {
 
 let { name, text }: Props = $props();
 
-function readOnlySheet({ cells, columnWidths, reading }: GridDocument) {
+function readOnlySheet(grid: GridDocument) {
+	const { cells, columnWidths, reading } = grid;
 	const filled = Object.keys(cells).map((label) => parseCellRef(label) ?? { col: 0, row: 0 });
 	const end = (lines: number[]) => Math.max(0, ...lines) + 1;
 	const sheet = createSpreadsheetState(end(filled.map(({ row }) => row)), end(filled.map(({ col }) => col)), reading);
-	sheet.fromJSON(cells, columnWidths);
+	sheet.fromJSON(cells, columnWidths, grid);
 	sheet.readonly = true;
 	return sheet;
 }
 
 const read = untrack(() => readStructured(name, text));
-const sheet = read.as === 'grid' ? readOnlySheet(read.grid) : null;
+const sheets =
+	read.as === 'grid'
+		? (read.sheets ?? [{ name: '', grid: read.grid }]).map(({ name, grid }) => ({ name, sheet: readOnlySheet(grid) }))
+		: [];
 </script>
 
-{#if sheet}
+{#each sheets as { name, sheet }, at}
+	{#if sheets.length > 1}<p>{name || m.workspace_sheet_tab({ number: at + 1 })}</p>{/if}
 	<div data-testid="earlier-sheet"><SpreadsheetGrid {sheet} /></div>
 {:else}
 	<pre data-testid="earlier-text">{text}</pre>
-{/if}
+{/each}
 
 <style>
+	p {
+		margin: 0;
+		font-size: var(--text-fluid-sm);
+	}
+
 	div,
 	pre {
 		width: 100%;

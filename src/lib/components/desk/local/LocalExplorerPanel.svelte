@@ -8,7 +8,9 @@ import type { ContextMenuCallbacks } from '../panels/explorer/context-menu-items
 import ExplorerTree from '../panels/explorer/ExplorerTree.svelte';
 import MoveToDialog from '../panels/explorer/MoveToDialog.svelte';
 import type { ExplorerNode } from '../panels/explorer/node.ts';
+import CopiedFiles from './CopiedFiles.svelte';
 import { shownName } from './document-kind.ts';
+import ExampleChoice from './ExampleChoice.svelte';
 import ImportRefusal from './ImportRefusal.svelte';
 import LocalSearchResults from './LocalSearchResults.svelte';
 import { movedText, problemText } from './local-messages.ts';
@@ -47,6 +49,14 @@ const readableProjects = $derived(
 const otherProjects = $derived(session.projects.filter((project) => project.state !== 'ready'));
 const outside = $derived(session.unlisted.length);
 const joinable = $derived(session.adoptable.length);
+/** Nothing but the first, still empty document is here. */
+const isStarting = $derived(
+	!session.busy &&
+		session.projects.length <= 1 &&
+		(session.contents?.documents.length ?? 0) <= 1 &&
+		!session.contents?.assets.length &&
+		!session.savedHere,
+);
 const copyName = (name: string) => m.workspace_local_copy({ name });
 
 const nodes = () => (session.tree ? localNodes(session.tree, session.kinds, session.unlisted) : []);
@@ -293,6 +303,7 @@ $effect(() => panelMenus.register(panelId, { menuBar: menus }));
 			<Button size="sm" type="submit" disabled={session.busy || !newName.trim()}>{m.workspace_local_create()}</Button>
 		</form>
 	{/if}
+	{#if naming || isStarting}<ExampleChoice onstarted={() => (naming = false)} />{/if}
 	{#if session.tree}
 		<div class="row">
 			<Button size="sm" class="flex-1" variant="outline" disabled={session.busy} onclick={() => createDocument(chosen())}>
@@ -318,6 +329,12 @@ $effect(() => panelMenus.register(panelId, { menuBar: menus }));
 					<p>{problemText(session.problem)}</p>
 				{/if}
 				{@render close(() => session.dismissMessage())}
+			</div>
+		{/if}
+		{#if session.copied}
+			<div class="message closable" role="status">
+				<div><CopiedFiles {...session.copied} /></div>
+				{@render close(() => (session.copied = null))}
 			</div>
 		{/if}
 		{#if removalOf && removalOf.name === session.contents?.name}

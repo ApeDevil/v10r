@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { GridChange, GridDocument } from './grid-document.ts';
-import { readSheetGrid } from './sheet-file.ts';
+import { emptySheet, readSheets, sheetsText } from './sheet-file.ts';
 import { recalculateCells, type SpreadsheetCells } from './spreadsheet-cells.ts';
 
 const file = (cells: unknown, more = {}) => ({ kind: 'desk-sheet', format: 1, cells, ...more });
@@ -11,9 +11,9 @@ const cellChange = (col: number, row: number, raw: string): GridChange => ({
 });
 
 function sheet(cells: SpreadsheetCells, more = {}): GridDocument {
-	const read = readSheetGrid(file(cells, more));
+	const read = readSheets(file(cells, more));
 	if (!read) throw new Error('refused');
-	return read;
+	return read[0].grid;
 }
 
 const written = (grid: GridDocument) => JSON.parse(grid.toText());
@@ -43,7 +43,7 @@ describe('a sheet file', () => {
 		expect(text).toBe(
 			'{\n\t"kind": "desk-sheet",\n\t"format": 1,\n\t"cells": {\n\t\t"A2": {"v":1},\n\t\t"B2": {"v":2},\n\t\t"A10": {"v":3}\n\t}\n}\n',
 		);
-		expect(readSheetGrid(JSON.parse(text))?.toText()).toBe(text);
+		expect(readSheets(JSON.parse(text))?.[0].grid.toText()).toBe(text);
 	});
 
 	it.each([
@@ -108,7 +108,12 @@ describe('a sheet file', () => {
 
 	it.each([
 		['another kind', { ...file({}), kind: 'sheet' }],
-		['a newer format', { ...file({}), format: 2 }],
+		['a newer format', { ...file({}), format: 3 }],
+		['a file without a sheet', { kind: 'desk-sheet', format: 2, sheets: [] }],
+		[
+			'a drawing of cells that do not exist',
+			{ kind: 'desk-sheet', format: 2, sheets: [{ name: '', cells: {}, chart: { kind: 'bars', range: 'A1:AB2' } }] },
+		],
 		['an unknown entry', file({}, { charts: [] })],
 		['an unknown cell entry', file({ A1: { v: 1, note: 'x' } })],
 		['a cell outside the sheet', file({ AA1: { v: 1 } })],
@@ -117,6 +122,33 @@ describe('a sheet file', () => {
 		['a formula that is none', file({ A1: { v: 1, f: 'SUM(A1)' } })],
 		['a key that reaches the prototype', JSON.parse('{"kind":"desk-sheet","format":1,"cells":{"__proto__":{"v":1}}}')],
 	])('refuses %s whole', (_, value) => {
-		expect(readSheetGrid(value)).toBeNull();
+		expect(readSheets(value)).toBeNull();
+	});
+
+	it('looks as chosen, and keeps the look of a cell that gets other content', () => {
+		const look = (words: string): GridChange => ({ kind: 'cells', edits: [{ col: 0, row: 0, raw: '2', look: words }] });
+		const bold = sheet({ A1: { v: 2 } }).with(look('bold'));
+		expect(written(bold).cells).toEqual({ A1: { v: 2, t: 'bold' } });
+		expect(written(bold.with(cellChange(0, 0, '3'))).cells).toEqual({ A1: { v: 3, t: 'bold' } });
+		expect(written(bold.with(look(''))).cells).toEqual({ A1: { v: 2 } });
+		const empty = sheet({}).with({ kind: 'cells', edits: [{ col: 1, row: 0, raw: '', look: 'percent' }] });
+		expect(written(empty.with(cellChange(1, 0, '0.5'))).cells).toEqual({ B1: { v: 0.5, t: 'percent' } });
+	});
+
+	it('stays in the first format until a file needs more, and gets everything back from the second', () => {
+		const plain = sheet({ A1: { v: 1 } });
+		expect(written(plain).format).toBe(1);
+		const fixed = plain.with({ kind: 'first-row', fixed: true });
+		const drawn = fixed.with({ kind: 'chart', chart: { kind: 'bars', range: 'A1:B3' } });
+		const longer = drawn.with({ kind: 'lines', lines: { kind: 'insert', axis: 'row', at: 1, count: 2 } });
+		const text = sheetsText([
+			{ name: 'January', grid: longer },
+			{ name: 'February', grid: emptySheet() },
+		]);
+		const read = readSheets(JSON.parse(text));
+		expect(read?.map(({ name }) => name)).toEqual(['January', 'February']);
+		expect(read?.[0].grid).toMatchObject({ fixesFirstRow: true, chart: { kind: 'bars', range: 'A1:B5' } });
+		expect(read && sheetsText(read)).toBe(text);
+		expect(written(fixed.with({ kind: 'first-row', fixed: false })).format).toBe(1);
 	});
 });

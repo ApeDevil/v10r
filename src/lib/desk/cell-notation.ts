@@ -1,4 +1,5 @@
 import { isDay, numberParts, plainDay, plainNumber, type WrittenForm } from './cell-literal.ts';
+import { readLook } from './cell-look.ts';
 import type { CellValue } from './formula.ts';
 import { formulaNames } from './formula-names.ts';
 import { closedFormula, rewrittenFormula } from './formula-syntax.ts';
@@ -9,13 +10,15 @@ export interface CellNotation {
 	read(typed: string): string;
 	/** A cell's stored text the way they would type it. */
 	write(raw: string): string;
-	/** What a cell shows. */
-	show(raw: string, value: CellValue): string;
+	/** What a cell shows, `look` being the words that say how. */
+	show(raw: string, value: CellValue, look?: string): string;
 	/** A value for another program: every digit, no sign between thousands. */
 	copy(raw: string, value: CellValue): string;
 	number(value: number, decimals?: number): string;
 	/** What they call a function. */
 	functionName(name: string): string;
+	/** The order of two words. */
+	compareText(a: string, b: string): number;
 }
 
 const A_NUMBER = 1_234_567.8;
@@ -56,6 +59,7 @@ export function cellNotation(locale: string): CellNotation {
 		dayOrder: dayOrder === 'mdy' || dayOrder === 'ymd' ? dayOrder : 'dmy',
 	};
 	const separator = form.decimal === ',' ? ';' : ',';
+	const collator = new Intl.Collator(locale, { numeric: true });
 
 	const formats = new Map<string, Intl.NumberFormat>();
 	function format(value: number, options: Intl.NumberFormatOptions) {
@@ -90,8 +94,20 @@ export function cellNotation(locale: string): CellNotation {
 		return plain && written(plain);
 	}
 
+	function lookingLike(value: number, words: string) {
+		const { unit, decimals } = readLook(words);
+		if (unit === null && decimals === null) return null;
+		const shown = decimals ?? (unit === '%' ? undefined : 2);
+		return format(value, {
+			...(unit && (unit === '%' ? { style: 'percent' } : { style: 'currency', currency: unit })),
+			minimumFractionDigits: shown,
+			maximumFractionDigits: shown ?? 2,
+		});
+	}
+
 	return {
 		number,
+		compareText: collator.compare,
 		functionName: names.own,
 		read(typed) {
 			if (!typed.startsWith('=')) return plainNumber(typed, form) ?? plainDay(typed, form) ?? typed;
@@ -118,9 +134,11 @@ export function cellNotation(locale: string): CellNotation {
 			if (isDay(raw)) return day.format(Date.parse(raw));
 			return writtenNumber(raw) ?? raw;
 		},
-		show(raw, value) {
+		show(raw, value, look = '') {
 			if (value === null) return '';
 			if (typeof value === 'string') return isDay(value) ? shownDay.format(Date.parse(value)) : value;
+			const chosen = look && lookingLike(value, look);
+			if (chosen) return chosen;
 			const parts = raw.startsWith('=') ? null : numberParts(raw);
 			if (!parts) return number(value);
 			const { minus, before, digits, after } = parts;

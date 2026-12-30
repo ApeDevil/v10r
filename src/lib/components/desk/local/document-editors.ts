@@ -27,4 +27,5 @@ export const DOCUMENT_EDITORS: Partial<
 	'.csv': () => import('./StructuredEditor.svelte'),
 	'.json': () => import('./StructuredEditor.svelte'),
 	'.md': () => import('./MarkdownEditor.svelte'),
+	'.txt': () => import('./WrittenText.svelte'),
 };

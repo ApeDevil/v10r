@@ -75,7 +75,7 @@ test('puts a dropped and a pasted picture beside the note, shows both, and asks 
 test('takes files dropped anywhere, says in one line what stayed out, and closes every message', async ({ page }) => {
 	const transfer = await page.evaluateHandle(() => {
 		const data = new DataTransfer();
-		for (const name of ['a.md', 'b.md', 'letter.docx', 'other.docx', 'note.rtf']) data.items.add(new File(['x'], name));
+		for (const name of ['a.md', 'b.md', 'letter.odt', 'other.odt', 'note.rtf']) data.items.add(new File(['x'], name));
 		return data;
 	});
 	const header = desk(page).locator('header').first();
@@ -84,9 +84,9 @@ test('takes files dropped anywhere, says in one line what stayed out, and closes
 	await expect(row(page, 'a.md')).toBeVisible();
 	const message = desk(page).getByRole('alert');
 	await expect(message).toContainText('Not added: Word documents (2), formatted texts (.rtf) (1).');
-	await expect(message.getByText('letter.docx, other.docx')).toBeHidden();
+	await expect(message.getByText('letter.odt, other.odt')).toBeHidden();
 	await message.getByText('Details').click();
-	await expect(message.getByText('letter.docx, other.docx')).toBeVisible();
+	await expect(message.getByText('letter.odt, other.odt')).toBeVisible();
 	await message.getByRole('button', { name: 'Close message' }).click();
 	await expect(message).toHaveCount(0);
 

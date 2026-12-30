@@ -502,6 +502,22 @@ export type SheetFunctionName = keyof typeof FUNCTIONS;
 
 const isFunctionName = (name: string): name is SheetFunctionName => Object.hasOwn(FUNCTIONS, name);
 
+const readsKnownFunctions = (formula: Formula): boolean => {
+	if (formula.is === 'percent' || formula.is === 'negative') return readsKnownFunctions(formula.of);
+	if (formula.is === 'operation') return readsKnownFunctions(formula.left) && readsKnownFunctions(formula.right);
+	if (formula.is !== 'call') return formula.is !== 'lost';
+	return (
+		(isFunctionName(formula.name) || Object.hasOwn(OTHER_NAMES, formula.name)) &&
+		formula.given.every(readsKnownFunctions)
+	);
+};
+
+/** This formula, with its `=`, means something here. */
+export function isKnownFormula(raw: string): boolean {
+	const formula = parseFormula(raw.slice(1));
+	return formula !== null && readsKnownFunctions(formula);
+}
+
 const OTHER_NAMES: Record<string, string> = { AVG: 'AVERAGE' };
 
 function callValue(name: string, given: Formula[], sheet: Sheet): Operand {

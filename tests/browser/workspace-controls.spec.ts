@@ -24,9 +24,10 @@ const chooseNext = (page: Page, folder: string) =>
 const controls = (page: Page) => page.getByTestId('workspace-controls');
 const button = (page: Page, name: string) => controls(page).getByRole('button', { name });
 
-async function openControls(page: Page) {
+/** A press on a busy page can run into its time limit and still open the dialog, which then covers the button. */
+async function openControls(page: Page, opener = page.getByRole('button', { name: 'Workspaces and storage' })) {
 	await expect(async () => {
-		await page.getByRole('button', { name: 'Workspaces and storage' }).click({ timeout: 1000 });
+		if (!(await page.getByRole('dialog').isVisible())) await opener.click({ timeout: 1000 });
 		await expect(controls(page)).toBeVisible({ timeout: 5000 });
 	}).toPass();
 }
@@ -160,10 +161,7 @@ for (const locale of ['', '/de', '/ru'])
 	test(`fits a phone${locale && ` in ${locale.slice(1)}`}`, async ({ page }) => {
 		await page.setViewportSize({ width: 320, height: 640 });
 		await page.goto(`${locale}/showcases/desk`);
-		await expect(async () => {
-			await page.locator('.desk-bar > button').click({ timeout: 1000 });
-			await expect(controls(page)).toBeVisible({ timeout: 5000 });
-		}).toPass();
+		await openControls(page, page.locator('.desk-bar > button'));
 		await controls(page).getByRole('button').nth(1).click();
 		await expect(controls(page).getByRole('alert')).toBeVisible();
 		const wide = await controls(page).evaluate((panel) => {
