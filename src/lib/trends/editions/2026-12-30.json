@@ -1,0 +1,867 @@
+{
+	"date": "2026-12-30",
+	"assessments": [
+		{
+			"id": "typescript-native-compiler",
+			"title": "TypeScript 7, the native compiler",
+			"summary": "TypeScript's compiler, rewritten in Go. The compiler itself is stable; checking Svelte files with it is still labelled experimental.",
+			"useCase": "Replace TypeScript 6 behind `bun run check`, the type check in v10r's gate, which today runs with a 12 GB heap cap.",
+			"attention": {
+				"level": "high",
+				"basis": "Released to every TypeScript user in July 2026 and covered by the trade press; framework maintainers track it in long public issues.",
+				"sources": ["ts-7-0", "vs-magazine", "svelte-issue-2733"]
+			},
+			"maturity": {
+				"level": "released",
+				"basis": "7.0 shipped on 8 July 2026 and 7.1, the first with an API that Svelte tooling can use, on 17 December 2026.",
+				"sources": ["ts-7-0", "ts-7-1"]
+			},
+			"availability": {
+				"level": "general",
+				"basis": "On npm as `typescript` 7.1. SvelteKit 3.7 accepts it as a peer; the version v10r has installed, 3.1.0, accepts only TypeScript 6.",
+				"sources": ["ts-7-1", "kit-npm"]
+			},
+			"hype": {
+				"level": "low",
+				"claimed": "Microsoft measures full builds 7.7 to 11.9 times faster on five projects.",
+				"shown": "One Svelte project reported 2 to 3 seconds instead of 14, with a preview compiler and a different wrapper. The size of the gain holds up; the numbers for Svelte are thin.",
+				"sources": ["ts-7-0", "svelte-issue-2733"]
+			},
+			"limitations": [
+				"svelte-check calls its TypeScript 7 support experimental and warns that results can differ from the default mode.",
+				"Exports of SvelteKit route files are no longer typed implicitly. On 30 December 2026, 82 v10r route files with a `load`, `actions` or request handler named no SvelteKit type.",
+				"The mapper that reads Svelte files is executable code that the compiler has to be allowed to run."
+			],
+			"forecast": {
+				"statement": "svelte-check drops the experimental label from its TypeScript 7 support.",
+				"earliest": "2027-01-01",
+				"latest": "2027-12-31",
+				"confidence": "moderate",
+				"basis": "Support landed on 11 December 2026 and was fixed in two further releases within ten days. No date is announced.",
+				"sources": ["svelte-check-changelog"]
+			},
+			"criteria": {
+				"usable-now": {
+					"status": "unmet",
+					"reason": "The compiler is stable, but the path v10r would use, svelte-check with TypeScript 7.1, is labelled experimental.",
+					"evidenceNeeded": "A svelte-check release that no longer calls TypeScript 7 support experimental.",
+					"sources": ["svelte-check-readme", "svelte-check-changelog"]
+				},
+				"independent-evidence": {
+					"status": "unknown",
+					"reason": "The only measurement on Svelte code found outside Microsoft is one developer's own report from January 2026, made with a preview compiler.",
+					"evidenceNeeded": "Two or more Svelte projects reporting time and equal diagnostics with svelte-check 4.8 or newer on TypeScript 7.1.",
+					"sources": ["svelte-issue-2733"]
+				},
+				"concrete-benefit": {
+					"status": "met",
+					"reason": "The type check is a step of every gate run, so a shorter one saves time on every change, and a smaller one could lower the heap cap.",
+					"sources": ["ts-7-0"]
+				},
+				"favorable-effort": {
+					"status": "unmet",
+					"reason": "It takes a SvelteKit upgrade and explicit types on 82 route files, and a checker that may report differently guards the whole gate.",
+					"evidenceNeeded": "The implicit typing of route files restored, or those files annotated for their own sake, and a comparison showing the same errors found.",
+					"sources": ["svelte-check-readme", "kit-npm"]
+				}
+			},
+			"sources": [
+				{
+					"id": "ts-7-0",
+					"title": "Announcing TypeScript 7.0",
+					"publisher": "Microsoft",
+					"url": "https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/",
+					"published": "2026-07-08",
+					"read": "2026-12-30",
+					"standing": "primary"
+				},
+				{
+					"id": "ts-7-1",
+					"title": "Announcing TypeScript 7.1",
+					"publisher": "Microsoft",
+					"url": "https://devblogs.microsoft.com/typescript/announcing-typescript-7-1/",
+					"published": "2026-12-17",
+					"read": "2026-12-30",
+					"standing": "primary"
+				},
+				{
+					"id": "svelte-check-readme",
+					"title": "svelte-check README, TypeScript 7 (experimental)",
+					"publisher": "Svelte",
+					"url": "https://github.com/sveltejs/language-tools/blob/master/packages/svelte-check/README.md",
+					"published": null,
+					"read": "2026-12-30",
+					"standing": "primary"
+				},
+				{
+					"id": "svelte-check-changelog",
+					"title": "svelte-check changelog, 4.8.0 to 4.8.2",
+					"publisher": "Svelte",
+					"url": "https://github.com/sveltejs/language-tools/blob/master/packages/svelte-check/CHANGELOG.md",
+					"published": "2026-12-21",
+					"read": "2026-12-30",
+					"standing": "primary"
+				},
+				{
+					"id": "kit-npm",
+					"title": "@sveltejs/kit 3.7.0 on npm",
+					"publisher": "Svelte",
+					"url": "https://registry.npmjs.org/@sveltejs/kit/3.7.0",
+					"published": "2026-12-22",
+					"read": "2026-12-30",
+					"standing": "primary"
+				},
+				{
+					"id": "svelte-issue-2733",
+					"title": "TypeScript Go support, with user reports",
+					"publisher": "sveltejs/language-tools issue 2733",
+					"url": "https://github.com/sveltejs/language-tools/issues/2733",
+					"published": "2025-04-08",
+					"read": "2026-12-30",
+					"standing": "independent"
+				},
+				{
+					"id": "vs-magazine",
+					"title": "TypeScript 7 arrives to rock VS Code with Go-powered speed",
+					"publisher": "Visual Studio Magazine",
+					"url": "https://visualstudiomagazine.com/articles/2026/07/08/typescript-7-arrives-to-rock-vs-code-with-go-powered-speed.aspx",
+					"published": "2026-07-08",
+					"read": "2026-12-30",
+					"standing": "relayed"
+				}
+			]
+		},
+		{
+			"id": "webmcp",
+			"title": "WebMCP, page tools for browser agents",
+			"summary": "A proposed browser API with which a page offers named tools to the visitor's own AI agent, instead of letting it guess from the screen.",
+			"useCase": "Let a visitor's browser agent operate v10r views through the client actions the site already has.",
+			"attention": {
+				"level": "high",
+				"basis": "Google promotes it to web developers, Opera and ChatGPT Desktop support it, and Brave has announced support for January 2027.",
+				"sources": ["chrome-webmcp", "implementation-status"]
+			},
+			"maturity": {
+				"level": "experimental",
+				"basis": "Chrome's own page calls it a proposed standard that is subject to change. It runs as an origin trial, not as a finished feature.",
+				"sources": ["chrome-webmcp"]
+			},
+			"availability": {
+				"level": "limited",
+				"basis": "Origin trials in Chrome 149 and Edge 150; support in Opera's assistants and ChatGPT Desktop; nothing in Firefox or Safari.",
+				"sources": ["implementation-status", "mcpbundles"]
+			},
+			"hype": {
+				"level": "high",
+				"claimed": "With page tools, agents can use websites reliably instead of guessing from the screen.",
+				"shown": "A crawler company found in July 2026 that registered tools round to zero outside demos and checker sites. It states no sample size and is adding WebMCP detection to its product.",
+				"sources": ["chrome-webmcp", "spronta"]
+			},
+			"limitations": [
+				"An agent has to open the page before it can know that the page has tools.",
+				"WebKit is reported to oppose the proposal and Mozilla to be neutral, so a common standard is open.",
+				"The interface has moved during the trial, so a page written against an older form has to be changed."
+			],
+			"forecast": {
+				"statement": "Chrome ships WebMCP without an origin trial.",
+				"earliest": "2027-01-01",
+				"latest": "2027-12-31",
+				"confidence": "low",
+				"basis": "The trial is live in two browsers and other vendors are adding support, but no release date is stated and one engine is reported opposed.",
+				"sources": ["chrome-webmcp", "implementation-status", "mcpbundles"]
+			},
+			"criteria": {
+				"usable-now": {
+					"status": "unmet",
+					"reason": "Chrome and Edge need an origin trial, and Firefox and Safari have nothing.",
+					"evidenceNeeded": "General release in Chrome, or two engines supporting the same version.",
+					"sources": ["chrome-webmcp", "implementation-status"]
+				},
+				"independent-evidence": {
+					"status": "unmet",
+					"reason": "The one independent look at use found practically no sites with registered tools beyond demos.",
+					"evidenceNeeded": "A site outside the browser vendors reporting completed visitor tasks through WebMCP.",
+					"sources": ["spronta"]
+				},
+				"concrete-benefit": {
+					"status": "unknown",
+					"reason": "v10r already publishes its read and view actions as an opt-in experiment, but nobody knows whether any visitor's agent calls them.",
+					"evidenceNeeded": "A real browser agent completing a v10r view task that it could not complete, or completed worse, without the tools.",
+					"sources": []
+				},
+				"favorable-effort": {
+					"status": "met",
+					"reason": "The adapter exists, stays off until the visitor switches it on, offers only reading and view changes and needs no service.",
+					"sources": []
+				}
+			},
+			"sources": [
+				{
+					"id": "chrome-webmcp",
+					"title": "WebMCP",
+					"publisher": "Chrome for Developers",
+					"url": "https://developer.chrome.com/docs/ai/webmcp",
+					"published": "2026-05-18",
+					"read": "2026-12-30",
+					"standing": "primary"
+				},
+				{
+					"id": "implementation-status",
+					"title": "WebMCP browser and agent implementation status",
+					"publisher": "W3C Web Machine Learning Community Group",
+					"url": "https://github.com/webmachinelearning/webmcp/blob/main/implementation-status.md",
+					"published": null,
+					"read": "2026-12-30",
+					"standing": "primary"
+				},
+				{
+					"id": "spronta",
+					"title": "The State of WebMCP: July 2026",
+					"publisher": "Spronta",
+					"url": "https://www.spronta.com/blog/state-of-webmcp-july-2026/",
+					"published": "2026-07-23",
+					"read": "2026-12-30",
+					"standing": "independent"
+				},
+				{
+					"id": "mcpbundles",
+					"title": "Which browsers support WebMCP today",
+					"publisher": "MCP Bundles",
+					"url": "https://www.mcpbundles.com/guides/webmcp-browser-support",
+					"published": "2026-10-29",
+					"read": "2026-12-30",
+					"standing": "relayed"
+				}
+			]
+		},
+		{
+			"id": "browser-built-in-language-model",
+			"title": "A language model built into the browser",
+			"summary": "Chrome's Prompt API lets a web page ask a model that runs on the visitor's own computer, without a server or a key.",
+			"useCase": "Answer short questions about a page without spending the free AI allowance that all visitors share.",
+			"attention": {
+				"level": "high",
+				"basis": "Shipped to web pages by the most used browser, and opposed in public by two other browser makers.",
+				"sources": ["chrome-148", "mozilla-position", "webkit-position"]
+			},
+			"maturity": {
+				"level": "experimental",
+				"basis": "Web pages have it since Chrome 148, yet Chrome's documentation says the API for the web is still being developed.",
+				"sources": ["prompt-api", "chrome-148"]
+			},
+			"availability": {
+				"level": "limited",
+				"basis": "Chrome on desktop only, with at least 22 GB of free disk space and either more than 4 GB of graphics memory or 16 GB of memory and four cores. No phones.",
+				"sources": ["prompt-api"]
+			},
+			"hype": {
+				"level": "high",
+				"claimed": "Any web page can now run a local model.",
+				"shown": "Only pages in one browser on well-equipped computers can. No independent measurement of reach or answer quality was found.",
+				"sources": ["prompt-api", "appscale"]
+			},
+			"limitations": [
+				"Phones are excluded, and so are Firefox and Safari.",
+				"Russian, one of v10r's three languages, is not among the five the API accepts.",
+				"The model differs by browser and version, so the same prompt has no agreed right answer."
+			],
+			"forecast": {
+				"statement": "A second browser engine ships the same Prompt API to web pages.",
+				"earliest": "2028-01-01",
+				"latest": "2031-12-31",
+				"confidence": "low",
+				"basis": "Mozilla and WebKit both oppose it on principle, so this would need a changed proposal.",
+				"sources": ["mozilla-position", "webkit-position"]
+			},
+			"criteria": {
+				"usable-now": {
+					"status": "unmet",
+					"reason": "It works in one desktop browser on a minority of computers, and not in Russian.",
+					"evidenceNeeded": "Support in a second engine or on phones, and in German, English and Russian.",
+					"sources": ["prompt-api"]
+				},
+				"independent-evidence": {
+					"status": "unknown",
+					"reason": "The claims about reach that were found name no measurement behind them.",
+					"evidenceNeeded": "A published measurement, from outside Google, of how many visits have a usable model and how well it answers.",
+					"sources": ["appscale"]
+				},
+				"concrete-benefit": {
+					"status": "unknown",
+					"reason": "It could spare the shared allowance, but v10r's assistant answers from retrieved sources, and no test shows that the small model does so acceptably.",
+					"evidenceNeeded": "The existing answer checks run against the built-in model, with the share of v10r visits that could use it.",
+					"sources": []
+				},
+				"favorable-effort": {
+					"status": "unmet",
+					"reason": "It would be a second path beside the server one for few visitors, with a download of many gigabytes on their side and two browser makers opposed.",
+					"evidenceNeeded": "Reach large enough that the server path sees fewer requests, or a use where having no answer is acceptable.",
+					"sources": ["prompt-api", "mozilla-position", "webkit-position"]
+				}
+			},
+			"sources": [
+				{
+					"id": "prompt-api",
+					"title": "The Prompt API",
+					"publisher": "Chrome for Developers",
+					"url": "https://developer.chrome.com/docs/ai/prompt-api",
+					"published": "2025-05-20",
+					"read": "2026-12-30",
+					"standing": "primary"
+				},
+				{
+					"id": "chrome-148",
+					"title": "New in Chrome 148",
+					"publisher": "Chrome for Developers",
+					"url": "https://developer.chrome.com/blog/new-in-chrome-148",
+					"published": "2026-05-05",
+					"read": "2026-12-30",
+					"standing": "primary"
+				},
+				{
+					"id": "mozilla-position",
+					"title": "Prompt API, position: negative",
+					"publisher": "Mozilla standards positions",
+					"url": "https://github.com/mozilla/standards-positions/issues/1213",
+					"published": "2025-04-28",
+					"read": "2026-12-30",
+					"standing": "independent"
+				},
+				{
+					"id": "webkit-position",
+					"title": "ML Prompt API, position: oppose",
+					"publisher": "WebKit standards positions",
+					"url": "https://github.com/WebKit/standards-positions/issues/495",
+					"published": "2025-05-14",
+					"read": "2026-12-30",
+					"standing": "independent"
+				},
+				{
+					"id": "appscale",
+					"title": "Built-in browser AI: Prompt API and on-device limits",
+					"publisher": "AppScale",
+					"url": "https://appscale.blog/en/blog/built-in-browser-ai-prompt-api-on-device-web-platform-fallback-2026",
+					"published": "2026-09-13",
+					"read": "2026-12-30",
+					"standing": "relayed"
+				}
+			]
+		},
+		{
+			"id": "unattended-coding-agents",
+			"title": "Coding agents without a human review",
+			"summary": "Agents that take a task and land the change with nobody reading it. Agents that work with a reviewer are a different matter and are in daily use.",
+			"useCase": "Let agents land v10r changes on their own once the automated gate is green.",
+			"attention": {
+				"level": "high",
+				"basis": "So common that a research group changed the design of its trial because fewer developers were willing to work without AI.",
+				"sources": ["metr-design"]
+			},
+			"maturity": {
+				"level": "experimental",
+				"basis": "The studies found grade single tasks or one fixed problem. None follows unattended changes in a maintained codebase over time.",
+				"sources": ["metr-merge", "merge-ready", "metr-fixed-task"]
+			},
+			"availability": {
+				"level": "general",
+				"basis": "Stripe describes fully unattended agents whose changes it merges by the thousand each week after a human has read them. Whether the result can be left unread is the open part.",
+				"sources": ["stripe-minions"]
+			},
+			"hype": {
+				"level": "high",
+				"claimed": "Fully unattended agents already do the work of developers.",
+				"shown": "In a December 2026 benchmark, 900 attempts gave 400 that solved the task and 172 that were ready to merge. In an earlier study, maintainers would not have merged about half of the changes that passed.",
+				"sources": ["stripe-minions", "merge-ready", "metr-merge"]
+			},
+			"limitations": [
+				"Automated checks see only what someone wrote a check for: all five unattended runs of one model skipped an instruction the scorer did not test.",
+				"The same agent on the same task succeeds in one run and fails in the next.",
+				"The studies use older models or few tasks, so their exact rates age quickly."
+			],
+			"forecast": {
+				"statement": "An independent study finds that maintainers would merge unattended changes about as often as human ones.",
+				"earliest": "2028-01-01",
+				"latest": "2031-12-31",
+				"confidence": "low",
+				"basis": "The gap is large today and agents improve quickly, but the study that measured the gap calls its own estimate of the improvement weak.",
+				"sources": ["metr-merge", "merge-ready"]
+			},
+			"criteria": {
+				"usable-now": {
+					"status": "met",
+					"reason": "Agents that take a task and produce a change without a person in between are in daily use.",
+					"sources": ["stripe-minions", "merge-ready"]
+				},
+				"independent-evidence": {
+					"status": "unmet",
+					"reason": "Independent evidence exists and points the other way: about one attempt in five was ready to merge.",
+					"evidenceNeeded": "A study on maintained repositories where unread agent changes hold up as well as reviewed ones for several months.",
+					"sources": ["merge-ready", "metr-merge"]
+				},
+				"concrete-benefit": {
+					"status": "unknown",
+					"reason": "v10r already lands small agent changes by rule and keeps review for sensitive ones. What reading the rest costs, and what it catches, is not recorded.",
+					"evidenceNeeded": "A record of what human review of agent changes in v10r caught that the gate did not.",
+					"sources": []
+				},
+				"favorable-effort": {
+					"status": "unmet",
+					"reason": "One developer carries every fault that gets through, and a wrong change to sign-in, data or cost limits is expensive.",
+					"evidenceNeeded": "Checks that cover those areas well enough that review stops finding faults there.",
+					"sources": ["metr-fixed-task"]
+				}
+			},
+			"sources": [
+				{
+					"id": "stripe-minions",
+					"title": "Minions: Stripe's one-shot, end-to-end coding agents",
+					"publisher": "Stripe",
+					"url": "https://stripe.dev/blog/minions-stripes-one-shot-end-to-end-coding-agents",
+					"published": "2026-02-09",
+					"read": "2026-12-30",
+					"standing": "primary"
+				},
+				{
+					"id": "merge-ready",
+					"title": "MergeReady-Bench: evaluating and improving coding agents beyond test passing",
+					"publisher": "Kattakinda, Wang and Feizi, arXiv",
+					"url": "https://arxiv.org/abs/2612.02506v1",
+					"published": "2026-12-02",
+					"read": "2026-12-30",
+					"standing": "independent"
+				},
+				{
+					"id": "metr-merge",
+					"title": "Many SWE-bench-passing PRs would not be merged into main",
+					"publisher": "METR",
+					"url": "https://metr.org/notes/2026-03-10-many-swe-bench-passing-prs-would-not-be-merged-into-main/",
+					"published": "2026-03-10",
+					"read": "2026-12-30",
+					"standing": "independent"
+				},
+				{
+					"id": "metr-fixed-task",
+					"title": "Measuring AI uplift on a fixed research task",
+					"publisher": "METR",
+					"url": "https://metr.org/notes/2026-11-30-measuring-ai-uplift-on-a-fixed-research-task/",
+					"published": "2026-11-30",
+					"read": "2026-12-30",
+					"standing": "independent"
+				},
+				{
+					"id": "metr-design",
+					"title": "We are changing our developer productivity experiment design",
+					"publisher": "METR",
+					"url": "https://metr.org/blog/2026-02-24-uplift-update/",
+					"published": "2026-02-24",
+					"read": "2026-12-30",
+					"standing": "independent"
+				}
+			]
+		},
+		{
+			"id": "post-quantum-certificates",
+			"title": "Post-quantum website certificates",
+			"summary": "Certificates that a future quantum computer could not forge. The other half, encryption that it could not read later, is already on for v10r through Vercel.",
+			"useCase": "Serve v10r with a certificate that stays trustworthy after quantum computers can break today's signatures.",
+			"attention": {
+				"level": "moderate",
+				"basis": "A main subject for browser makers, certificate authorities and hosts since late 2026.",
+				"sources": ["vercel-pqc", "lets-encrypt", "chrome-quantum-safe"]
+			},
+			"maturity": {
+				"level": "experimental",
+				"basis": "Chrome and Cloudflare are testing the new certificate format with an ordinary certificate behind every connection, and Let's Encrypt offers it in its test environment.",
+				"sources": ["chrome-quantum-safe", "lets-encrypt-staging"]
+			},
+			"availability": {
+				"level": "none",
+				"basis": "Vercel states that no publicly trusted post-quantum certificates exist yet. Let's Encrypt has issued them for testing since 16 December 2026.",
+				"sources": ["vercel-pqc", "lets-encrypt-staging"]
+			},
+			"hype": {
+				"level": "low",
+				"claimed": "Cloudflare plans to be fully post-quantum secure by the end of 2027, two years earlier than before.",
+				"shown": "The dates are plans that depend on each other: the authorities wait for the browsers' root programs. They state this openly.",
+				"sources": ["cloudflare-2027", "lets-encrypt"]
+			},
+			"limitations": [
+				"The date v10r gets one is Vercel's decision; the site can neither order nor install it itself.",
+				"Visitors with older browsers still need an ordinary certificate beside it.",
+				"Forging a certificate needs a working quantum computer, so waiting loses nothing that was already sent."
+			],
+			"forecast": {
+				"statement": "A public certificate authority issues post-quantum certificates to any website.",
+				"earliest": "2027-02-01",
+				"latest": "2027-12-31",
+				"confidence": "moderate",
+				"basis": "Let's Encrypt aims for early February 2027 without promising it, and Chrome plans its new root store for the third quarter.",
+				"sources": ["lets-encrypt", "chrome-quantum-safe"]
+			},
+			"criteria": {
+				"usable-now": {
+					"status": "unmet",
+					"reason": "There is no certificate to get.",
+					"evidenceNeeded": "A publicly trusted authority issuing them, and Vercel offering them on v10r's plan.",
+					"sources": ["vercel-pqc"]
+				},
+				"independent-evidence": {
+					"status": "unknown",
+					"reason": "All reports found come from the companies building it.",
+					"evidenceNeeded": "Measurements of handshake size and failures on public sites by someone other than the browser and certificate makers.",
+					"sources": ["chrome-quantum-safe"]
+				},
+				"concrete-benefit": {
+					"status": "met",
+					"reason": "The certificate is what proves to a visitor that they are signing in to v10r and not to a copy.",
+					"sources": ["vercel-pqc"]
+				},
+				"favorable-effort": {
+					"status": "unknown",
+					"reason": "Vercel manages the certificates, so it may cost nothing, but no price, plan or browser fallback is published.",
+					"evidenceNeeded": "Vercel's own announcement with plan, price and the fallback for older browsers.",
+					"sources": ["vercel-pqc"]
+				}
+			},
+			"sources": [
+				{
+					"id": "vercel-pqc",
+					"title": "Vercel's response to the NSA guidance on post-quantum cryptography",
+					"publisher": "Vercel",
+					"url": "https://vercel.com/blog/vercels-response-to-the-nsa-guidance-on-post-quantum-cryptography",
+					"published": "2026-12-03",
+					"read": "2026-12-30",
+					"standing": "primary"
+				},
+				{
+					"id": "lets-encrypt",
+					"title": "Cryptographic Algorithm Plans and Recommendations",
+					"publisher": "Let's Encrypt",
+					"url": "https://letsencrypt.org/2026/12/03/crypto-algorithms",
+					"published": "2026-12-03",
+					"read": "2026-12-30",
+					"standing": "primary"
+				},
+				{
+					"id": "lets-encrypt-staging",
+					"title": "Merkle Tree Certificates in Staging",
+					"publisher": "Let's Encrypt",
+					"url": "https://community.letsencrypt.org/t/merkle-tree-certificates-in-staging/254759",
+					"published": "2026-12-16",
+					"read": "2026-12-30",
+					"standing": "primary"
+				},
+				{
+					"id": "chrome-quantum-safe",
+					"title": "Cultivating a robust and efficient quantum-safe HTTPS",
+					"publisher": "Google",
+					"url": "https://blog.google/security/cultivating-a-robust-and-efficient-quantum-safe-https/",
+					"published": "2026-02-27",
+					"read": "2026-12-30",
+					"standing": "primary"
+				},
+				{
+					"id": "cloudflare-2027",
+					"title": "Cloudflare brings forward post-quantum target to 2027",
+					"publisher": "SecurityBrief",
+					"url": "https://securitybrief.news/story/cloudflare-brings-forward-post-quantum-target-to-2027",
+					"published": "2026-12-03",
+					"read": "2026-12-30",
+					"standing": "relayed"
+				}
+			]
+		},
+		{
+			"id": "code-breaking-quantum-computer",
+			"title": "A quantum computer that breaks today's encryption",
+			"summary": "A machine large and reliable enough to break the public-key cryptography behind sign-in and encrypted connections. None exists.",
+			"useCase": "Know how long v10r's sign-in tokens, passkeys and connections can rest on today's algorithms.",
+			"attention": {
+				"level": "high",
+				"basis": "A yearly expert survey and forecasts in research papers deal with nothing but its date.",
+				"sources": ["gri-survey", "quantum-horizon"]
+			},
+			"maturity": {
+				"level": "research",
+				"basis": "The question asked of experts is when one will exist, not how good present ones are at it.",
+				"sources": ["gri-survey"]
+			},
+			"availability": {
+				"level": "none",
+				"basis": "There is no such machine.",
+				"sources": ["gri-survey"]
+			},
+			"hype": {
+				"level": "high",
+				"claimed": "The experts' own estimate is the highest in the survey's seven years.",
+				"shown": "26 experts put it at 28 to 49 percent within ten years. A model that also weighs physical progress gets about one in six by 2035. The spread is the honest result.",
+				"sources": ["gri-survey", "survey-criticism", "quantum-horizon"]
+			},
+			"limitations": [
+				"The survey counts opinions of 26 people, fewer than in the two years before, none of them based in China.",
+				"The two forecasts use different end dates and cannot be compared directly.",
+				"What is recorded today can be read later, so the protection has to come before the machine."
+			],
+			"forecast": {
+				"statement": "A quantum computer breaks a key of the size used on the public web.",
+				"earliest": "2032-01-01",
+				"latest": "2060-12-31",
+				"confidence": "low",
+				"basis": "The model's 80 percent range runs from about 2032 to 2060. A range this wide is a statement of ignorance, not a date.",
+				"sources": ["quantum-horizon", "gri-survey"]
+			},
+			"criteria": {
+				"usable-now": {
+					"status": "unmet",
+					"reason": "It does not exist.",
+					"evidenceNeeded": "A public demonstration on keys of the size used on the web.",
+					"sources": ["gri-survey"]
+				},
+				"independent-evidence": {
+					"status": "unmet",
+					"reason": "Forecasts are not evidence of a working machine, and there is none to test.",
+					"evidenceNeeded": "A demonstration that another laboratory repeated.",
+					"sources": ["quantum-horizon"]
+				},
+				"concrete-benefit": {
+					"status": "unmet",
+					"reason": "It is a threat to prepare for and offers v10r nothing to use. The useful part is tracked as post-quantum certificates.",
+					"evidenceNeeded": "None expected: this entry sets the time frame for other decisions.",
+					"sources": []
+				},
+				"favorable-effort": {
+					"status": "unknown",
+					"reason": "What preparing costs depends on the libraries for sign-in and passkeys, which v10r does not control.",
+					"evidenceNeeded": "Post-quantum support announced for Better Auth and for passkeys.",
+					"sources": []
+				}
+			},
+			"sources": [
+				{
+					"id": "gri-survey",
+					"title": "Quantum Threat Timeline Report 2025",
+					"publisher": "Global Risk Institute and evolutionQ",
+					"url": "https://globalriskinstitute.org/publication/quantum-threat-timeline-report-2025b/",
+					"published": "2026-03-09",
+					"read": "2026-12-30",
+					"standing": "primary"
+				},
+				{
+					"id": "quantum-horizon",
+					"title": "Quantum Horizon",
+					"publisher": "Gershteyn and Alber, arXiv",
+					"url": "https://arxiv.org/html/2606.14484v1",
+					"published": "2026-06-12",
+					"read": "2026-12-30",
+					"standing": "independent"
+				},
+				{
+					"id": "survey-criticism",
+					"title": "Quantum Threat Timeline Report 2025: record predictions, but can the survey keep up?",
+					"publisher": "PostQuantum.com",
+					"url": "https://postquantum.com/security-pqc/quantum-threat-timeline-report-2025/",
+					"published": "2026-04-05",
+					"read": "2026-12-30",
+					"standing": "independent"
+				}
+			]
+		},
+		{
+			"id": "graph-queries-in-postgres",
+			"title": "Graph queries inside PostgreSQL",
+			"summary": "The SQL standard's graph queries (SQL/PGQ) would let one database answer what v10r asks a separate graph database today. They were taken out of PostgreSQL 19 shortly before its release.",
+			"useCase": "Drop Neo4j as a separate service and answer v10r's graph lookups from the PostgreSQL database it already has.",
+			"attention": {
+				"level": "moderate",
+				"basis": "Announced with the PostgreSQL 19 beta, given its own developer meeting and tutorials, then reverted.",
+				"sources": ["pgq-guide", "graph-meeting"]
+			},
+			"maturity": {
+				"level": "experimental",
+				"basis": "The code was in the beta and was removed on 7 September 2026.",
+				"sources": ["pgq-guide", "postgres-19"]
+			},
+			"availability": {
+				"level": "none",
+				"basis": "PostgreSQL 19 was released on 19 November 2026 without it. The earliest possible return is PostgreSQL 20.",
+				"sources": ["postgres-19", "pgq-guide"]
+			},
+			"hype": {
+				"level": "moderate",
+				"claimed": "PostgreSQL 19 makes a separate graph database unnecessary.",
+				"shown": "It shipped without the feature, and the reverted version followed only paths of a fixed length. Guides that still announce it are out of date.",
+				"sources": ["pgq-guide", "postgres-19"]
+			},
+			"limitations": [
+				"No paths of variable length and no shortest path, and v10r's retrieval uses both.",
+				"The developers hope to come within half the speed of a real graph database and publish no measurement.",
+				"Recursive SQL queries can already do part of this today, without any new feature."
+			],
+			"forecast": {
+				"statement": "A released PostgreSQL version includes SQL/PGQ graph queries.",
+				"earliest": "2027-09-01",
+				"latest": "2028-12-31",
+				"confidence": "moderate",
+				"basis": "PostgreSQL 20 is expected in September 2027 and is the first chance. A reverted feature can miss it.",
+				"sources": ["pgq-guide"]
+			},
+			"criteria": {
+				"usable-now": {
+					"status": "unmet",
+					"reason": "No released PostgreSQL has it.",
+					"evidenceNeeded": "A released version with the feature, offered by Neon.",
+					"sources": ["postgres-19", "pgq-guide"]
+				},
+				"independent-evidence": {
+					"status": "unknown",
+					"reason": "No measurement of real graph queries was found, from anyone.",
+					"evidenceNeeded": "A published comparison with a graph database on paths of two or more steps.",
+					"sources": ["graph-meeting"]
+				},
+				"concrete-benefit": {
+					"status": "met",
+					"reason": "v10r runs Neo4j beside PostgreSQL. One database fewer means one free tier and one possible outage fewer.",
+					"sources": []
+				},
+				"favorable-effort": {
+					"status": "unmet",
+					"reason": "The reverted version could not express v10r's shortest-path lookup, so part of the work would stay outside it.",
+					"evidenceNeeded": "Variable-length and shortest paths in a released version.",
+					"sources": ["pgq-guide"]
+				}
+			},
+			"sources": [
+				{
+					"id": "postgres-19",
+					"title": "Postgres 19 is out: try it on Neon",
+					"publisher": "Neon",
+					"url": "https://neon.com/blog/postgres-19-is-out-try-it-on-neon",
+					"published": "2026-11-19",
+					"read": "2026-12-30",
+					"standing": "primary"
+				},
+				{
+					"id": "pgq-guide",
+					"title": "SQL/PGQ: graph queries on existing tables",
+					"publisher": "Neon",
+					"url": "https://neon.com/postgresql/postgresql-19/sql-pgq-graph-queries",
+					"published": "2026-09-08",
+					"read": "2026-12-30",
+					"standing": "primary"
+				},
+				{
+					"id": "graph-meeting",
+					"title": "PGConf.dev 2026 graph database developer meeting",
+					"publisher": "PostgreSQL wiki",
+					"url": "https://wiki.postgresql.org/wiki/PGConf.dev_2026_Graph_Database_Developer_Meeting",
+					"published": "2026-06-17",
+					"read": "2026-12-30",
+					"standing": "primary"
+				}
+			]
+		},
+		{
+			"id": "webgpu-for-3d",
+			"title": "WebGPU for 3D on the web",
+			"summary": "The successor to WebGL gives web pages closer access to the graphics card. Browsers have it; the common 3D library is not yet faster with it.",
+			"useCase": "Draw v10r's 3D glyph and model scenes with less work per frame.",
+			"attention": {
+				"level": "high",
+				"basis": "In every major browser at least in part, and the subject of many guides on moving 3D sites to it.",
+				"sources": ["browser-compat", "playfox"]
+			},
+			"maturity": {
+				"level": "released",
+				"basis": "Stable in Chrome since version 113 and in Safari since 26. The three.js renderer built on it still has open speed problems.",
+				"sources": ["browser-compat", "three-33821", "three-31055"]
+			},
+			"availability": {
+				"level": "limited",
+				"basis": "Missing in Firefox on Linux, on Intel Macs and on Android; on Linux, Chrome supports only newer Intel graphics.",
+				"sources": ["browser-compat"]
+			},
+			"hype": {
+				"level": "moderate",
+				"claimed": "Faster 3D for every site that switches.",
+				"shown": "For 10,000 separate objects, a developer measured 16 to 36 times slower preparation than with WebGL in three.js. No measurement of a gain was found in the guide read for this entry.",
+				"sources": ["three-33821", "playfox"]
+			},
+			"limitations": [
+				"A WebGL path has to stay for the browsers without it.",
+				"In May 2025 a three.js maintainer advised staying on the WebGL renderer for scenes with many separate objects. The problem behind that advice was still open in 2026.",
+				"The measurement covers preparing objects on two Apple computers, not the frame rate of a scene like v10r's."
+			],
+			"forecast": {
+				"statement": "three.js prepares and draws many separate objects with WebGPU at least as fast as with WebGL.",
+				"earliest": "2027-01-01",
+				"latest": "2028-12-31",
+				"confidence": "moderate",
+				"basis": "The cause is known and prototypes are being discussed in the open, but the issue shows no merged fix.",
+				"sources": ["three-33821"]
+			},
+			"criteria": {
+				"usable-now": {
+					"status": "met",
+					"reason": "It is stable in the current versions of Chrome, Edge and Safari, and WebGL remains for the rest.",
+					"sources": ["browser-compat"]
+				},
+				"independent-evidence": {
+					"status": "unmet",
+					"reason": "The independent measurement found shows a loss, not a gain, for scenes made of many objects.",
+					"evidenceNeeded": "A measured gain on scenes with few triangles and many objects, on phones and laptops.",
+					"sources": ["three-33821"]
+				},
+				"concrete-benefit": {
+					"status": "unknown",
+					"reason": "Nothing shows that v10r's scenes are held back by WebGL. They are small and stand still when nothing moves.",
+					"evidenceNeeded": "A v10r scene that misses its frame time on a real device because of drawing, not of preparing the picture.",
+					"sources": []
+				},
+				"favorable-effort": {
+					"status": "unmet",
+					"reason": "It adds a second drawing path to test, for scenes that already work everywhere.",
+					"evidenceNeeded": "The three.js problem fixed and Firefox support on Linux and Android, so that one path could be dropped later.",
+					"sources": ["three-33821", "browser-compat"]
+				}
+			},
+			"sources": [
+				{
+					"id": "browser-compat",
+					"title": "Browser compatibility data for the GPU interface",
+					"publisher": "MDN",
+					"url": "https://github.com/mdn/browser-compat-data/blob/main/api/GPU.json",
+					"published": null,
+					"read": "2026-12-30",
+					"standing": "primary"
+				},
+				{
+					"id": "three-33821",
+					"title": "WebGPURenderer: material initialization is extremely slow compared to WebGLRenderer",
+					"publisher": "three.js issue 33821",
+					"url": "https://github.com/mrdoob/three.js/issues/33821",
+					"published": "2026-06-16",
+					"read": "2026-12-30",
+					"standing": "independent"
+				},
+				{
+					"id": "three-31055",
+					"title": "The performance of the WebGPU renderer is much slower than WebGL",
+					"publisher": "three.js issue 31055",
+					"url": "https://github.com/mrdoob/three.js/issues/31055",
+					"published": "2025-05-06",
+					"read": "2026-12-30",
+					"standing": "independent"
+				},
+				{
+					"id": "playfox",
+					"title": "WebGPU in 2026: where it genuinely helps, and when to stay on WebGL",
+					"publisher": "PlayFox",
+					"url": "https://playfox.org/news/webgpu-practice/",
+					"published": "2026-09-05",
+					"read": "2026-12-30",
+					"standing": "relayed"
+				}
+			]
+		}
+	]
+}
