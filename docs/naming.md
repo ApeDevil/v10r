@@ -456,6 +456,8 @@ For *translation* vocabulary (en/de/ru term lock, voice per locale) see
 | The tribe of the showcase, whose members are invented and which lives in the reader's browser | the **demo tribe** (`createDemoTribe`, `#lib/showcases/tribe/`), which answers in place of the server through the **tribe fetch** (`TribeFetch`) | `mock`, `fake`, `sandbox` (Stripe's) |
 | What is known about a technology v10r may use one day, at one date | a **trend assessment** (`TrendAssessment`, `#lib/trends/`), published in a dated **trend edition** (`TrendEdition`) | `trend` alone (a chart's direction over time), `radar`, `signal` |
 | Whether a trend assessment asks for a decision | its **trend readiness** (`trendReadiness`: `worth-a-decision`, `watch`), computed from four **readiness criteria** (`READINESS_CRITERIA`), each `met`, `unmet` or `unknown` | `score`, `verdict`, `recommendation`; `maturity` (how finished the technology is, one field of the assessment) |
+| A later trend assessment of the same technology | a **reassessment** (`reassessment`), whose `cause` is a `development` or a `correction` | `revision` (a file's or a blog post's), `update` |
+| What became of a trend forecast | its **forecast outcome** (`ForecastOutcome`), recorded in a later edition; the **forecast status** (`ForecastStatus`) is computed from it and the first deadline | `verdict`, `result` alone, `accuracy` |
 | Who is speaking in a trend source | its **standing** (`primary`, `independent`, `relayed`) | `trust`, `quality`, `tier` |
 
 Two of these deserve their reasoning spelled out, because the losing name looked fine:
