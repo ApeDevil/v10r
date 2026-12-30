@@ -1,9 +1,9 @@
 <script lang="ts">
-import { Alert, Card, ConfirmDialog } from '#lib/components/composites/index.ts';
+import RecoveryCodes from '#lib/components/account/RecoveryCodes.svelte';
+import { Card, ConfirmDialog } from '#lib/components/composites/index.ts';
 import { Button, Spinner } from '#lib/components/primitives/index.ts';
 import { fillSignInCopy } from '#lib/device-sign-in/device-sign-in-client.ts';
 import { getToast } from '#lib/state/toast.svelte.ts';
-import { startDownload } from '#lib/workspace/start-download.ts';
 import type { ActionResult, SubmitFunction } from '$app/forms';
 import { enhance } from '$app/forms';
 import { refreshAll } from '$app/navigation';
@@ -30,13 +30,8 @@ let creating = $state(false);
 let confirming = $state(false);
 let replacementAgreed = $state(false);
 let form = $state<HTMLFormElement | null>(null);
-let codesRegion = $state<HTMLElement | null>(null);
 
 const shownCodes = $derived(dismissed ? null : (newCodes ?? postedCodes));
-
-$effect(() => {
-	if (newCodes) codesRegion?.focus();
-});
 
 const create: SubmitFunction = ({ formElement, cancel }) => {
 	if (left > 0 && !replacementAgreed) {
@@ -69,20 +64,6 @@ function dismiss() {
 	dismissed = true;
 	newCodes = null;
 }
-
-async function copyCodes(codes: string[]) {
-	try {
-		await navigator.clipboard.writeText(codes.join('\n'));
-		toast.success(copy.recoveryCopied);
-	} catch {
-		toast.error(copy.recoveryCopyFailed);
-	}
-}
-
-function downloadCodes(codes: string[]) {
-	const text = [`${copy.recoveryHeading} (${window.location.host})`, '', ...codes, ''].join('\n');
-	startDownload(new Blob([text], { type: 'text/plain;charset=utf-8' }), 'v10r-recovery-codes.txt');
-}
 </script>
 
 <Card>
@@ -93,23 +74,7 @@ function downloadCodes(codes: string[]) {
 		<p class="text-sm text-muted">{copy.recoveryBody}</p>
 
 		{#if shownCodes}
-			<section class="codes" bind:this={codesRegion} tabindex="-1" aria-label={copy.recoveryHeading}>
-				<Alert variant="warning" description={copy.recoveryOnce} />
-				<ul>
-					{#each shownCodes as code (code)}
-						<li><code>{code}</code></li>
-					{/each}
-				</ul>
-				<div class="actions">
-					<Button size="sm" variant="outline" icon="i-lucide-copy" onclick={() => copyCodes(shownCodes)}>
-						{copy.recoveryCopy}
-					</Button>
-					<Button size="sm" variant="outline" icon="i-lucide-download" onclick={() => downloadCodes(shownCodes)}>
-						{copy.recoveryDownload}
-					</Button>
-					<Button size="sm" variant="ghost" icon="i-lucide-check" onclick={dismiss}>{copy.recoverySaved}</Button>
-				</div>
-			</section>
+			<RecoveryCodes {copy} codes={shownCodes} onsaved={dismiss} />
 		{/if}
 
 		<p class="text-sm">
@@ -141,8 +106,7 @@ function downloadCodes(codes: string[]) {
 />
 
 <style>
-	.stack,
-	.codes {
+	.stack {
 		display: flex;
 		flex-direction: column;
 		gap: var(--spacing-3);
@@ -150,31 +114,5 @@ function downloadCodes(codes: string[]) {
 
 	.stack p {
 		margin: 0;
-	}
-
-	.codes {
-		padding: var(--spacing-4);
-		border: 1px dashed var(--color-border);
-		border-radius: var(--radius-md);
-		background: var(--surface-1);
-	}
-
-	.codes ul {
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
-		gap: var(--spacing-1) var(--spacing-4);
-		margin: 0;
-		padding: 0;
-		list-style: none;
-	}
-
-	.codes code {
-		user-select: all;
-	}
-
-	.actions {
-		display: flex;
-		flex-wrap: wrap;
-		gap: var(--spacing-2);
 	}
 </style>

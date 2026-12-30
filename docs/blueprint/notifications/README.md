@@ -62,7 +62,7 @@ Users connect their preferred channels and control which notification types go w
 | **Skip Discord DMs** | Lowest | Discord only for webhooks/channels |
 | **Wait for Discord feature** | N/A | Feature request exists, timeline unknown |
 
-**Recommendation:** Start with Telegram + Email. Add Discord only for webhook-based channel notifications, not user DMs.
+**Decision:** the mutual server. People are shown the server's invitation before they link, and a refused message is said on the page ([account setup](../security/account-setup.md)).
 
 ## Key Decisions
 

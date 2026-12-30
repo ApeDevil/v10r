@@ -18,6 +18,7 @@ export const userTelegramAccounts = notificationsSchema.table(
 		telegramChatId: text('telegram_chat_id').notNull().unique(),
 		telegramUsername: text('telegram_username'),
 		isActive: boolean('is_active').notNull().default(true),
+		reachedAt: timestamp('reached_at', { withTimezone: true }),
 		linkedAt: timestamp('linked_at', { withTimezone: true }).notNull().defaultNow(),
 	},
 	(table) => [index('telegram_user_idx').on(table.userId)],

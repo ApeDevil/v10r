@@ -1,11 +1,11 @@
 <script lang="ts">
+import FreshSignInDialog from '#lib/components/account/FreshSignInDialog.svelte';
 import { Alert, Card } from '#lib/components/composites/index.ts';
 import { Button } from '#lib/components/primitives/index.ts';
 import { localizeHref } from '#lib/i18n/index.ts';
 import { getToast } from '#lib/state/toast.svelte.ts';
 import type { ActionResult } from '$app/forms';
 import { refreshAll } from '$app/navigation';
-import FreshSignInDialog from '../../account/security/_components/FreshSignInDialog.svelte';
 import RecoveryCodesCard from '../../account/security/_components/RecoveryCodesCard.svelte';
 import AddPasskeyButton from '../_components/AddPasskeyButton.svelte';
 

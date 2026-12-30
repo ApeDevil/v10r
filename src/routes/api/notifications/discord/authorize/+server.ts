@@ -2,11 +2,11 @@ import { redirect } from '@sveltejs/kit';
 import { siteUrl } from '#lib/server/auth/index.ts';
 import { guardApiUser } from '#lib/server/http/guards.ts';
 import { apiError } from '#lib/server/http/response.ts';
-import { DISCORD_OAUTH_CALLBACK_PATH } from '#lib/server/notifications/config.ts';
+import { DISCORD_OAUTH_CALLBACK_PATH, discordOAuthState } from '#lib/server/notifications/config.ts';
 import { DISCORD_CLIENT_ID } from '$app/env/private';
 import type { RequestHandler } from './$types';
 
-export const GET: RequestHandler = async ({ locals, cookies }) => {
+export const GET: RequestHandler = async ({ locals, cookies, url }) => {
 	const guard = guardApiUser(locals);
 	if ('error' in guard) return guard.error;
 
@@ -17,7 +17,7 @@ export const GET: RequestHandler = async ({ locals, cookies }) => {
 		return apiError(503, 'unavailable', 'Discord not configured');
 	}
 
-	const state = crypto.randomUUID();
+	const state = discordOAuthState(url.searchParams.get('from') === 'setup' ? 'setup' : 'settings');
 	cookies.set('discord_oauth_state', state, {
 		path: '/',
 		httpOnly: true,

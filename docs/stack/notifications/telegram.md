@@ -35,13 +35,13 @@ Telegram Bot API integration for instant notifications. Users connect via deep l
 | 3 | User clicks link, opens Telegram, sends `/start` |
 | 4 | Bot receives `/start {token}`, verifies token |
 | 5 | Store mapping: `user_id` → `telegram_chat_id` |
-| 6 | Confirm connection in both app and Telegram |
+| 6 | Send a test message into the chat; the account page shows its answer |
 
 ## Database Tables
 
 | Table | Columns |
 |-------|---------|
-| `user_telegram_accounts` | user_id, telegram_chat_id, telegram_username, linked_at, is_active |
+| `user_telegram_accounts` | user_id, telegram_chat_id, telegram_username, linked_at, is_active, reached_at |
 | `telegram_verification_tokens` | token, user_id, expires_at, used |
 
 ## Message Formatting

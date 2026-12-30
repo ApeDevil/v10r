@@ -664,6 +664,12 @@ const showcaseDetails: Record<ShowcaseHref, ShowcaseDetails> = {
 		ariaLabel: m.showcase_cross_device_aria,
 		docs: [{ href: '/docs/blueprint/security/cross-device-sign-in', label: 'Cross-device sign-in' }],
 	},
+	'/showcases/account-setup': {
+		icon: 'i-lucide-list-checks',
+		description: m.showcase_account_setup_description,
+		ariaLabel: m.showcase_account_setup_aria,
+		docs: [{ href: '/docs/blueprint/security/account-setup', label: 'Account setup' }],
+	},
 	'/showcases/abuse': {
 		icon: 'i-lucide-shield-alert',
 		description: m.showcase_abuse_description,
