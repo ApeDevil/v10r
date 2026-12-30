@@ -519,6 +519,15 @@ export class LocalWorkspaceSession implements WorkspaceSession {
 			await this.#readFolder();
 		});
 
+	/** A project that starts with these files, the first of them open. */
+	async startExample({ name, files }: { name: string; files: readonly LooseFile[] }): Promise<void> {
+		const before = this.contents?.id;
+		await this.createProject(name);
+		if (this.problem || !this.contents || this.contents.id === before) return;
+		const [first] = await this.importFiles(files, '');
+		if (first?.kind === 'document') this.toShow = [first.id];
+	}
+
 	renameProject = (name: string) =>
 		this.#operate(async () => {
 			if (!this.contents) return;
