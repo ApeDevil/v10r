@@ -43,6 +43,7 @@ Mit „Vorschau zeigen“ folgen Sie den Links und haken Dinge ab.
 			{
 				path: 'Budget.json',
 				widths: [160, 100, 100, 100],
+				bold: [1, 6],
 				rows: [
 					['Was', 'Geplant', 'Bezahlt', 'Übrig'],
 					['Fahrt', '320', '298.50', '=B2-C2'],
@@ -82,6 +83,7 @@ Mit „Vorschau zeigen“ folgen Sie den Links und haken Dinge ab.
 			{
 				path: 'Budget.json',
 				widths: [180, 110, 110, 110],
+				bold: [1, 4, 6, 12, 16],
 				rows: [
 					['Einnahmen', 'Betrag'],
 					['Gehalt', '2450'],

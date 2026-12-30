@@ -43,6 +43,7 @@ Choose “Show preview” to follow the links and to tick things off.
 			{
 				path: 'Budget.json',
 				widths: [160, 100, 100, 100],
+				bold: [1, 6],
 				rows: [
 					['What', 'Planned', 'Paid', 'Left'],
 					['Travel', '320', '298.50', '=B2-C2'],
@@ -82,6 +83,7 @@ Opening times go into [Travel days](<Travel days.md>).
 			{
 				path: 'Budget.json',
 				widths: [180, 110, 110, 110],
+				bold: [1, 4, 6, 12, 16],
 				rows: [
 					['Income', 'Amount'],
 					['Salary', '2450'],

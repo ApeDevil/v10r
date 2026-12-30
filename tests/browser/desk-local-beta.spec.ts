@@ -163,6 +163,26 @@ test('writes Markdown with the tools, ticks a box in the preview, and finds and 
 	expect(saved).toContain("default-src 'none'");
 });
 
+test('prints the drawn text, and nothing of the Desk around it', async ({ page }) => {
+	await newDocument(page, 'Plan', '# Trip\n\nBuy **milk**');
+	await page.evaluate(() => {
+		new MutationObserver((changes) => {
+			for (const frame of changes.flatMap(({ addedNodes }) => [...addedNodes]))
+				if (frame instanceof HTMLIFrameElement)
+					frame.addEventListener(
+						'load',
+						() => {
+							const paper = frame.contentWindow;
+							if (paper) paper.print = () => document.body.setAttribute('data-printed', paper.document.body.innerText);
+						},
+						{ capture: true, once: true },
+					);
+		}).observe(document.body, { childList: true });
+	});
+	await chooseInDocumentMenu(page, 'File', 'Print or Save as PDF');
+	await expect(page.locator('body')).toHaveAttribute('data-printed', /^\s*Trip\s+Buy milk\s*$/);
+});
+
 test('makes a spreadsheet of a table and leaves the table as it was', async ({ page }) => {
 	await addFiles(page, { name: 'Prices.csv', buffer: Buffer.from('Name,Price\nTea,2.50\nCake,3\n') });
 	await expect(cell(page, 0, 1)).toHaveText('Tea');

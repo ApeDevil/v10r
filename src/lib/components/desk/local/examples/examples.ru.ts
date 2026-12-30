@@ -43,6 +43,7 @@ export const RUSSIAN_EXAMPLES: Record<ExampleName, ExampleProject> = {
 			{
 				path: 'Бюджет.json',
 				widths: [160, 120, 120, 120],
+				bold: [1, 6],
 				rows: [
 					['Что', 'План', 'Оплачено', 'Осталось'],
 					['Дорога', '320', '298.50', '=B2-C2'],
@@ -82,6 +83,7 @@ export const RUSSIAN_EXAMPLES: Record<ExampleName, ExampleProject> = {
 			{
 				path: 'Бюджет.json',
 				widths: [200, 110, 120, 110],
+				bold: [1, 4, 6, 12, 16],
 				rows: [
 					['Доходы', 'Сумма'],
 					['Зарплата', '2450'],
