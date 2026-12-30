@@ -1,18 +1,21 @@
-"""Writes the light browser version of the figure: web.py <velo.blend> <velo.glb> [texture size, 0 for none].
+"""Writes the light browser version of the figure: web.py <velo.blend> <velo.glb> [texture size, 0 for none] [--keep] [--only=clip,clip].
 
 One skeleton with rest names in snake_case, one mesh per material, Y up, looking along +Z, feet on y = 0, 1.7 units tall.
-Folds, stitches, grain and soft shadow of the full model are baked into two pictures per material. The clips come from telling.py.
+Folds, stitches, grain and soft shadow of the full model are baked into two pictures per material. The clips come from telling.py and acting.py.
+`--keep` takes meshes and pictures from the last run and writes only the movement anew.
 """
 import pathlib
+import pickle
 import re
 import sys
 import tempfile
 import bpy
 import numpy as np
-from mathutils import Matrix
+from mathutils import Matrix, Vector
 from scipy.spatial import cKDTree
 
 sys.path[:0] = [str(pathlib.Path(__file__).parents[1])]
+import acting  # noqa: E402
 import glb  # noqa: E402
 import motion  # noqa: E402
 import pointer  # noqa: E402
@@ -21,6 +24,7 @@ import telling  # noqa: E402
 from plan import DORSAL  # noqa: E402
 
 TALL = 1.7
+UPRIGHT = np.array([[-1, 0, 0, 0], [0, 0, 1, 0], [0, 1, 0, 0], [0, 0, 0, 1]], float)
 AXES = np.array([[0, -1, 0], [0, 0, 1], [-1, 0, 0]], float)
 HIDDEN = ("Rib", "Sternum", "Furcula", "Scapula", "Sacrum", "Ilium", "Humerus") + tuple(f"Dorsal.{i:02d}" for i in range(1, DORSAL - 1))
 RENAMED = {"Skull": "head", "Dorsal": "spine", "Cervical": "neck", "Caudal": "tail", "UpperArm": "upper_arm"}
@@ -30,13 +34,16 @@ SHARE = {
     "bone": (27000, (0.70, 0.52, 0.33), 0.62, 0.0),
     "hoodie": (11500, (0.034, 0.034, 0.038), 0.92, 0.0),
     "shorts": (5500, (0.078, 0.088, 0.040), 0.88, 0.0),
-    "frame": (4200, (0.006, 0.006, 0.007), 0.22, 0.0),
+    "frame": (4200, (0.006, 0.006, 0.007), 0.30, 0.0),
     "lens": (900, (0.004, 0.005, 0.006), 0.04, 0.0),
     "trim": (1500, (0.60, 0.56, 0.50), 0.34, 1.0),
 }
 BAKED = ("bone", "hoodie", "shorts")
 STEEL, GRAPHITE, LIGHT = ((0.62, 0.62, 0.64), 0.24, 1.0), ((0.016, 0.016, 0.018), 0.58, 0.0), ((0.02, 0.32, 0.36), 0.4, 0.0)
-MORPHS = {"relaxed": ("Relaxed",), "hold": ("Hold",), "point": ("Point",), "explain": ("Explaining",), "walk": tuple(f"Walk.{k}" for k in range(4))}
+MORPHS = {"relaxed": ("Relaxed",), "hold": ("Hold",), "point": ("Point",), "explain": ("Explaining",), "walk": tuple(f"Walk.{k}" for k in range(4)),
+          "carry": ("Carry",), "question": ("Question",), "touch": ("Touch",), "lunge": ("Lunge",), "inspect": ("Inspect",), "flick": ("Flick",), "present": ("Present",), "resolve": ("Resolve",)}
+# what the hands offer to a scene: name, side
+PALMS = {"palm_socket_L": "Hand.L", "palm_socket_R": "Hand.R"}
 
 
 def web_name(bone):
@@ -100,7 +107,7 @@ def corners(me):
     return v.reshape(-1, 3).astype(float), n.reshape(-1, 3).astype(float)
 
 
-def bare(o, keep=("MULTIRES",)):
+def bare(o, keep=("MULTIRES", "MASK")):
     """The mesh at rest, without rig or thickness, in world axes."""
     shown = [(m, m.show_viewport) for m in o.modifiers]
     for m, _ in shown:
@@ -182,11 +189,11 @@ def skin_of(o, me, joints, near):
     full = np.zeros((len(o.data.vertices), len(o.vertex_groups)))
     for v in o.data.vertices:
         for g in v.groups:
-            full[v.index, g.group] = g.weight
+            full[v.index, g.group] = g.weight * (o.vertex_groups[g.group].name in joints.index)
     w = (full[near[0]] * near[1][..., None]).sum(1)
     if w.shape[1] < 4:
         w = np.concatenate([w, np.zeros((count, 4 - w.shape[1]))], 1)
-    names = [joints.index[g.name] for g in o.vertex_groups] + [0] * 4
+    names = [joints.index.get(g.name, 0) for g in o.vertex_groups] + [0] * 4
     top = np.argsort(-w, 1)[:, :4]
     pick = np.take_along_axis(w, top, 1)
     pick[pick < 0.01] = 0
@@ -202,7 +209,7 @@ def moved(o, near, joints):
         read = lambda b: np.array([x.co[:] for x in b.data])
         basis = read(k.key_blocks["Basis"])
         for i, names in enumerate(MORPHS.values()):
-            d = np.mean([read(k.key_blocks[n]) for n in names], axis=0) - basis
+            d = np.mean([read(k.key_blocks[n]) for n in names if n in k.key_blocks] or [basis], axis=0) - basis
             out[i] = (d[near[0]] * near[1][..., None]).sum(1)
     return out @ AXES.T * joints.size
 
@@ -273,7 +280,7 @@ def full_model(g, sources):
     for (own, _), heap in heaps.items():
         made = []
         for x in heap:
-            me = bare(x, ("MULTIRES", "SOLIDIFY"))
+            me = bare(x, ("MULTIRES", "SOLIDIFY", "MASK"))
             o = bpy.data.objects.new(f"full.{g}", me)
             if own:
                 me.transform(x.matrix_world.inverted())
@@ -361,7 +368,7 @@ def with_pictures(groups, sources, joints, size):
         o.hide_render = False
         for x in full[g]:
             x.hide_render = False
-        maps = baked(o, full[g], ours - {*full[g]}, size)
+        maps = baked(o, full[g], ours - {*full[g]}, size * 3 // 2 if g == "bone" else size)
         o.hide_render = True
         shade = np.clip(maps["AO"], 0, 1) ** 1.15
         colour = np.clip(maps["DIFFUSE"], 0, 1) * (0.12 + 0.88 * shade)
@@ -435,32 +442,39 @@ class Stick:
 
 
 def clips(rig):
-    """name -> (function from frame to state, frames, frames per key, where the pointer is)."""
+    """name -> (states of all frames, frames per key, where the pointer is, whether it loops, beats in seconds)."""
     c = telling.Clips(rig)
     talk = motion.PERFORMANCE_END - motion.WALK[1]
     walk = lambda f: poses.resolved(rig, poses.walking(f / motion.STEP_TIME))
     speak = lambda f: poses.resolved(rig, motion.talking(motion.WALK[1] + f, motion.WALK[1]))
-    return {
+    told = {
         "idle": (c.idle, telling.IDLE_LOOP, 6, "pocket"), "pointer_retrieve": (c.retrieve, telling.RETRIEVE, 1, "hand"), "pointer_hold": (c.holding, telling.HOLD_LOOP, 6, "hand"),
         "pointer_point": (c.pointing, telling.POINT, 1, "hand"), "pointer_draw": (c.drawing, telling.DRAW, 1, "hand"), "pointer_lower": (c.lowering, telling.LOWER, 2, "hand"),
         "pointer_store": (c.store, telling.STORE, 1, "hand"), "explain_open_palm": (speak, talk, 2, "pocket"), "walk": (walk, motion.STEP_TIME, 1, "pocket"),
     }
+    out = {n: ([state(f) for f in range(last + 1)], step, where, n in ("idle", "pointer_hold", "walk"), {}) for n, (state, last, step, where) in told.items()}
+    return out | {n: (states, 4 if loop else 1, where, loop, beats) for n, (states, where, loop, beats) in acting.made(rig).items()}
 
 
-def animated(b, joints, stick, cloths):
+def animated(b, joints, stick, cloths, load):
     rig = joints.rig
     rest = joints.local(joints.rest)
-    for name, (state, last, step, where) in clips(rig).items():
+    asked = next((a[7:].split(",") for a in sys.argv if a.startswith("--only=")), None)
+    for name, (states, step, where, loop, beats) in clips(rig).items():
+        if asked and name not in asked:
+            continue
+        last = len(states) - 1
         frames = sorted({*range(0, last, step), last})
-        turns, places, held, slides, morphs = [], [], [], [], []
+        turns, places, held, slides, morphs, loads = [], [], [], [], [], []
         for f in frames:
-            s = state(f)
+            s = states[f]
             poses.apply(rig, s)
             local = joints.local(joints.world())
             places.append(local[:, :3, 3])
             turns.append([Matrix(m).to_quaternion() for m in local])
             held.append(stick.held(rig.pose.bones))
             slides.append([rig.pose.bones[f"Pointer.{i}"].location.y for i in range(1, len(pointer.SECTIONS) + 1)])
+            loads.append(stick.split(joints.turned(rig.matrix_world @ acting.load_frame(rig)) @ UPRIGHT))
             root = s.get("Root", (0, 0, {}))[2]
             morphs.append([sum(root.get(n, 0) for n in names) for names in MORPHS.values()])
         time = b.accessor(np.array(frames)[:, None] / telling.FPS, glb.FLOAT, bounds=True, pooled=True)
@@ -493,11 +507,23 @@ def animated(b, joints, stick, cloths):
             track(stick.node, "rotation", smooth([h[1] for h in held]), glb.SHORT)
             for i, node in enumerate(stick.sections):
                 track(node, "translation", [(0, (row[i] + (pointer.TOP if i == 0 else 0)) * joints.size, 0) for row in slides])
+        if name.startswith("carry"):
+            track(load, "translation", [x[0] for x in loads])
+            track(load, "rotation", smooth([x[1] for x in loads]), glb.SHORT)
         for node in cloths:
             track(node, "weights", np.array(morphs).reshape(-1, 1))
-        b.add("animations", name=name, channels=channels, samplers=samplers, extras=dict(pointer=where, loop=name in ("idle", "pointer_hold", "walk")))
+        b.add("animations", name=name, channels=channels, samplers=samplers, extras=dict(pointer=where, loop=loop, **(dict(beats=beats) if beats else {})))
         print(f"{name:20s}{last / telling.FPS:5.2f} s, {len(frames)} keys, {len(channels)} tracks", flush=True)
     poses.apply(rig, poses.resolved(rig, poses.NEUTRAL))
+
+
+def seen_from_front(at):
+    """Lays a picture over each lens as a viewer sees it: 0 to 1 from left to right and from top to bottom."""
+    out = np.zeros((len(at), 2))
+    for one in (at[:, 0] < 0, at[:, 0] >= 0):
+        p = at[one][:, :2] * (1, -1)
+        out[one] = (p - p.min(0)) / np.ptp(p, axis=0)
+    return np.round(out * 65535).astype(int)
 
 
 def write(joints, groups, path):
@@ -524,7 +550,12 @@ def write(joints, groups, path):
         if "colour" in m:
             look = dict(baseColorTexture=dict(index=b.image(f"{g}_colour", m["colour"], "image/webp")), roughnessFactor=rough, metallicFactor=metal)
             more = dict(normalTexture=dict(index=b.image(f"{g}_surface", m["surface"], "image/webp"), scale=1.0))
+        if g == "hoodie":
+            more["extensions"] = dict(KHR_materials_sheen=dict(sheenColorFactor=[0.10, 0.092, 0.086], sheenRoughnessFactor=0.55))
+            b.doc["extensionsUsed"].append("KHR_materials_sheen")
         material = b.add("materials", name=g, doubleSided=g in ("hoodie", "shorts"), pbrMetallicRoughness=look, **more)
+        if g == "lens":
+            m = m | dict(uv=seen_from_front(m["at"]))
         points = dict(
             POSITION=b.accessor(glb.signed((m["at"] - middle) / reach), glb.SHORT, glb.ARRAY, True, True),
             NORMAL=b.accessor(glb.signed(m["normal"], 8), glb.BYTE, glb.ARRAY, True),
@@ -543,7 +574,14 @@ def write(joints, groups, path):
             cloths.append(node)
         b.doc["nodes"][root]["children"].append(node)
     stick = Stick(b, joints)
-    animated(b, joints, stick, cloths)
+    for name, hand in PALMS.items():
+        at, turn = stick.split(np.array(Matrix.Translation(Vector((0, 0.40, 0.13)) * joints.size) @ Matrix(UPRIGHT)))
+        b.doc["nodes"][joints.index[hand]].setdefault("children", []).append(b.add("nodes", name=name, translation=at, rotation=turn))
+    poses.apply(joints.rig, poses.resolved(joints.rig, poses.CARRYING))
+    at, turn = stick.split(joints.turned(joints.rig.matrix_world @ acting.load_frame(joints.rig)) @ UPRIGHT)
+    load = b.add("nodes", name="carry_socket", translation=at, rotation=turn)
+    b.doc["nodes"][root]["children"].append(load)
+    animated(b, joints, stick, cloths, load)
     b.doc["nodes"][root]["extras"] = measures(joints)
     size = b.save(path)
     print(f"{path}: {size / 1e6:.2f} MB, {len(joints.names)} joints, {sum(len(m['face']) for m in groups.values())} triangles")
@@ -559,7 +597,7 @@ def measures(joints):
 
 if __name__ == "__main__":
     source, target = sys.argv[1:3]
-    size = int(sys.argv[3]) if len(sys.argv) > 3 else 1024
+    size = int(sys.argv[3]) if len(sys.argv) > 3 and sys.argv[3].isdigit() else 1024
     bpy.ops.wm.open_mainfile(filepath=source)
     rig = bpy.data.objects["VeloRig"]
     if rig.animation_data:
@@ -568,7 +606,12 @@ if __name__ == "__main__":
     skull = bpy.data.objects["Cranium"]
     top = max((skull.matrix_world @ v.co).z for v in skull.data.vertices)
     joints = Joints(rig, TALL / top)
-    groups, sources = collected(joints)
-    if size:
-        with_pictures(groups, sources, joints, size)
+    kept = pathlib.Path(target).with_suffix(".parts")
+    if "--keep" in sys.argv and kept.exists():
+        groups = pickle.loads(kept.read_bytes())
+    else:
+        groups, sources = collected(joints)
+        if size:
+            with_pictures(groups, sources, joints, size)
+        kept.write_bytes(pickle.dumps(groups))
     write(joints, groups, target)

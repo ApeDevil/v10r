@@ -1,6 +1,7 @@
-"""Lets the clothes settle in every pose and stores the difference as shape keys: fit.py <velo.blend> <folder> <out.blend>.
+"""Lets the clothes settle in every pose and stores the difference as shape keys: fit.py <velo.blend> <folder> <out.blend> [--keep] [--again=Shape,Shape].
 
 A key holds what the turning of the bones alone cannot do: cloth that sags, bunches at a bent elbow or makes room for a hand.
+`--keep` reuses cloth that has settled before, `--again` names the poses that changed since.
 """
 import pathlib
 import pickle
@@ -10,6 +11,8 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 import bpy
 import numpy as np
+from mathutils import Vector
+from mathutils.bvhtree import BVHTree
 from scipy.ndimage import gaussian_filter, maximum_filter, minimum_filter
 from scipy.sparse import csr_matrix, diags
 from scipy.spatial import cKDTree
@@ -21,6 +24,8 @@ from rig import hang  # noqa: E402
 import poses  # noqa: E402
 
 SHAPES = poses.SHAPES
+# nearly the same arm in two poses: the sleeve that settled better serves both
+SAME_ARM = {"Touch": ("Resolve", 1)}
 
 
 def skinning(rig, names):
@@ -122,6 +127,22 @@ def even_hem(v, d, f):
     return d
 
 
+def round_the_arm(points, d, weights, room=0.05):
+    """A sleeve may sag and fold, but every ring of it stays around the arm: its middle leaves the bone by no more than `room`."""
+    out = d.copy()
+    s, _ = garments.arm_place(points)
+    for side in "RL":
+        arm = weights[:, [garments.BONES.index(f"{b}.{side}") for b in ("UpperArm", "Forearm")]].sum(1)
+        on = arm > 0.05
+        rings = np.linspace(s[on].min(), s[on].max(), 60)
+        near = np.exp(-(((rings[:, None] - s[on]) / 0.07) ** 2)) * arm[on] ** 2
+        middle = near @ d[on] / near.sum(1)[:, None]
+        far = np.linalg.norm(middle, axis=1)
+        too_far = middle * np.maximum(0, 1 - room / np.maximum(far, 1e-9))[:, None]
+        out[on] -= np.stack([np.interp(s[on], rings, too_far[:, k]) for k in range(3)], 1) * arm[on][:, None]
+    return out
+
+
 def finer(d, f):
     """Carries a movement of the cut cloth over to the twice divided one."""
     d, f = garments.subdivided(d, f)
@@ -131,6 +152,8 @@ def finer(d, f):
 def room_in_pouch(rig, parts, keys, shape):
     """Opens room between belly and pouch for whatever is in it: hands, pointer or both."""
     held = poses.IN_THE_POUCH[shape]
+    if not held:
+        return carried(parts, "Hoodie.Pouch", "Hoodie", keys["Hoodie"][shape])
     poses.apply(rig, poses.resolved(rig, SHAPES.get(shape, poses.NEUTRAL)))
     m = skinning(rig, garments.BONES)
     front, pouch = parts["Hoodie"], parts["Hoodie.Pouch"]
@@ -213,12 +236,19 @@ def even_lift(d, folded, around):
     return np.where(folded[:, None], soft, d)
 
 
+def out_of(v, f, p):
+    """How many of the points lie outside the cloth."""
+    tree, p = BVHTree.FromPolygons(v.tolist(), f.tolist()), p[::12]
+    return sum((Vector(q) - at).dot(n) > 0 for q in p for at, n, _, _ in [tree.find_nearest(Vector(q))])
+
+
 def over_the_bones(rig, parts, keys):
     """Lifts the cloth wherever a bone would show through, in the neutral stance and in every pose."""
     worn = {n: np.concatenate([[[*c.co] for c in o.data.vertices]]) for n, o in bpy.data.objects.items() if n.split(".")[0] in UNDER + SLEEVED}
     arm = np.array([n.startswith(("UpperArm", "Forearm")) for n in garments.BONES])
     on_legs = np.concatenate([np.full(len(v), n.split(".")[0] in ("Ilium", "Femur")) for n, v in worn.items()])
     in_sleeve = np.concatenate([np.full(len(v), n.split(".")[0] in SLEEVED) for n, v in worn.items()])
+    sides_of = np.concatenate([np.full(len(v), {"R": 1, "L": -1}.get(n[-1], 0)) for n, v in worn.items()])
     for shape, pose in {"Neutral": poses.NEUTRAL, **SHAPES}.items():
         poses.apply(rig, poses.resolved(rig, pose))
         m = skinning(rig, garments.BONES)
@@ -232,7 +262,7 @@ def over_the_bones(rig, parts, keys):
             sides, count = np.unique(e, axis=0, return_counts=True)
             edge = cKDTree(part["points"][np.unique(sides[count == 1])]).query(part["points"])[0] < 0.10
             lifted = 0.0
-            for _ in range(3):
+            for _ in range(4):
                 n = outward(now, f)
                 d, i = cKDTree(now).query(p, distance_upper_bound=0.12)
                 hit = np.nonzero(np.isfinite(d))[0]
@@ -251,9 +281,29 @@ def over_the_bones(rig, parts, keys):
                 pull = np.where(np.isfinite(far), np.r_[need[sore], 0][k] * (1 - cloth.smoothstep(0.03, 0.16, np.minimum(far, 1))), 0).max(1)
                 pull = np.maximum(cloth.relaxed(pull[:, None], f, 0.5)[:, 0], need)
                 lifted = max(lifted, pull.max())
-                now = now + even_lift(n * pull[:, None], sleeve > 0.6, around)
+                lift = n * pull[:, None]
+                better, plain = now + even_lift(lift, sleeve > 0.6, around), now + lift
+                for s in (1, -1) if name == "Hoodie" else ():
+                    mine, bone = (part["points"][:, 1] * s > 0) & (sleeve > 0.3), in_sleeve & (sides_of * s > 0)
+                    best = min((now, better, plain), key=lambda v: out_of(v, f, p[bone]))
+                    better[mine] = best[mine]
+                now = better
             keys[name][shape] = unposed(now, part["weights"], m) - part["points"]
             print(f"{name} {shape}: lifted off the bones by up to {lifted:.3f}", flush=True)
+
+
+def behind_the_sleeve(rig):
+    """Leaves out what the sleeves always hide, so that a sharply bent elbow has no bone tip to show; `Sleeved` can be switched off."""
+    for side in "RL":
+        rest = rig.data.bones[f"Forearm.{side}"]
+        elbow, way = rest.head_local, (rest.tail_local - rest.head_local).normalized()
+        for name in (f"Humerus.{side}", f"Ulna.{side}", f"Radius.{side}"):
+            o = bpy.data.objects[name]
+            place = rig.data.bones[o.parent_bone].matrix_local @ rig.pose.bones[o.parent_bone].matrix.inverted() @ o.matrix_world if o.parent_bone else o.matrix_world
+            hidden = [v.index for v in o.data.vertices if (place @ v.co - elbow).dot(way) < 0.45 * rest.length]
+            o.vertex_groups.new(name="sleeved").add(hidden, 1.0, "REPLACE")
+            m = o.modifiers.new("Sleeved", "MASK")
+            m.vertex_group, m.invert_vertex_group = "sleeved", True
 
 
 def round_the_neck(rig, parts, keys):
@@ -356,19 +406,26 @@ if __name__ == "__main__" and sys.argv[1] == "--settle":
 if __name__ == "__main__":
     blend, folder, target = sys.argv[1:4]
     store = pathlib.Path(folder) / "settled.pkl"
-    if "--keep" in sys.argv and store.exists():
-        done = pickle.load(open(store, "rb"))
-    else:
-        with ThreadPoolExecutor(4) as pool:
-            done = list(pool.map(apart, [(blend, folder, k, s) for k in ("Hoodie", "Shorts") for s in SHAPES]))
-        pickle.dump(done, open(store, "wb"))
+    again = next((a[8:].split(",") for a in sys.argv if a.startswith("--again=")), [])
+    kept = [x for x in pickle.load(open(store, "rb")) if x[1] not in again] if "--keep" in sys.argv and store.exists() else []
+    there = {x[:2] for x in kept}
+    with ThreadPoolExecutor(4) as pool:
+        done = kept + list(pool.map(apart, [(blend, folder, k, s) for k in ("Hoodie", "Shorts") for s in SHAPES if (k, s) not in there]))
+    pickle.dump(done, open(store, "wb"))
     parts = pickle.load(open(f"{folder}/garments.pkl", "rb"))["parts"]
     raw = pickle.load(open(f"{folder}/cloth.pkl", "rb"))
     keys = {n: {"Neutral": np.zeros_like(parts[n]["points"])} for n in ("Hoodie", "Shorts")}
+    settled = {x[:2]: x[2] for x in done}
     for kind, shape, d in done:
+        if kind == "Hoodie" and shape in SAME_ARM:
+            other, side = SAME_ARM[shape]
+            on = cloth.smoothstep(0.55, 0.95, raw[kind]["points"][:, 1] * side)[:, None]
+            d = d * (1 - on) + settled[kind, other] * on
         if kind == "Shorts":
             d = even_hem(raw[kind]["points"], d, raw[kind]["faces"])
         keys[kind][shape] = finer(d, raw[kind]["faces"])
+        if kind == "Hoodie":
+            keys[kind][shape] = round_the_arm(parts[kind]["points"], keys[kind][shape], parts[kind]["weights"])
     bpy.ops.wm.open_mainfile(filepath=blend)
     rig = bpy.data.objects["VeloRig"]
     over_the_bones(rig, parts, keys)
@@ -395,5 +452,6 @@ if __name__ == "__main__":
             x = poses_link.variables.new()
             x.targets[0].id = rig
             x.targets[0].data_path = f'pose.bones["Root"]["{shape}"]'
+    behind_the_sleeve(rig)
     bpy.ops.wm.save_as_mainfile(filepath=target, compress=True)
     print("saved", target)

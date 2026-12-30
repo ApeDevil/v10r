@@ -36,6 +36,14 @@ STILLS = {
     "pose-side": dict(pose=poses.RELAXED, around=22, up=3, look=(0.85, 0, 4.02), far=WHOLE),
     "pose-walking": dict(pose=poses.walking(0.02), around=6, up=3, look=(0.85, 0, 4.0), far=WHOLE),
     "pose-explaining": dict(pose=poses.EXPLAINING, around=80, up=3, look=(0, -0.2, 4.02), far=WHOLE),
+    "act-overload": dict(pose=poses.CARRYING_ALL, around=118, up=3, look=(0.1, 0, 4.02), far=WHOLE),
+    "act-question": dict(pose=poses.QUESTIONING, around=80, up=3, look=(0, 0, 4.1), far=WHOLE),
+    "act-touch": dict(pose=poses.TOUCHING, around=70, up=3, look=(-0.4, 0.35, 6.55), far=11, lens=85),
+    "act-draw": dict(pose=poses.LUNGING, around=84, up=3, look=(0, -1.5, 3.9), far=29),
+    "act-inspect": dict(pose=poses.INSPECTING, around=78, up=3, look=(0, 0, 3.9), far=WHOLE),
+    "act-flick": dict(pose=poses.FLICKING, around=84, up=3, look=(0, -1.5, 3.9), far=31),
+    "act-present": dict(pose=poses.PRESENTING, around=80, up=3, look=(0, -0.4, 4.05), far=WHOLE),
+    "act-resolve": dict(pose=poses.RESOLVING, around=78, up=3, look=(0, 0, 4.05), far=WHOLE),
     "portrait": dict(pose=PORTRAIT, around=62, up=2.5, look=(-0.40, -0.06, 6.72), far=9.8, lens=85),
     "portrait-open": dict(pose={**PORTRAIT, "Head": dict(gape=28)}, around=62, up=2.5, look=(-0.40, -0.06, 6.72), far=9.8, lens=85),
     "bones-quarter": dict(pose={}, around=52, up=6, look=(0.35, 0, 4.02), far=WHOLE, dressed=False),
@@ -62,6 +70,7 @@ class Stage(head_render.Studio):
         if self.rig.animation_data:
             self.rig.animation_data.action = None
         self.clothes = bpy.data.collections["Clothes"]
+        self.sleeved = [o.modifiers["Sleeved"] for o in bpy.data.objects if "Sleeved" in o.modifiers]
         cam = bpy.data.cameras.new("Camera")
         self.camera = d.new("Camera", cam)
         scene.collection.objects.link(self.camera)
@@ -141,6 +150,8 @@ class Stage(head_render.Studio):
         state = pose if isinstance(next(iter(pose.values()), None), tuple) else poses.resolved(self.rig, pose)
         poses.apply(self.rig, state)
         self.clothes.hide_render = not dressed
+        for m in self.sleeved:
+            m.show_render = dressed
         for o, hidden in self.shown.items():
             o.hide_render = hidden or bool(only) and bpy.data.collections[only] not in o.users_collection
         a, e, look = math.radians(around), math.radians(up), Vector(look)

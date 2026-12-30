@@ -48,22 +48,36 @@ RELAXED = {
     "ElbowLead.R": dict(move=(0, 1.1, 0.1)),
     "ElbowLead.L": dict(move=(0, -1.1, 0.1)),
 }
+OPEN = {
+    "Hips": dict(move=(-0.02, -0.04, -0.16), turn=(0, 3, 2)),
+    "Foot.L": dict(move=(-0.20, -0.32, 0), turn=(0, 0, 24)),
+    "Foot.R": dict(move=(0.10, 0.34, 0), turn=(0, 0, -26)),
+    "Heel.R": dict(turn=(0, 0, 0)),
+    "KneeLead.R": dict(move=(0, 0.75, 0)),
+    "KneeLead.L": dict(move=(0, -0.60, 0)),
+    **TAIL,
+}
+PALM_OVER = (0.35, 0.10, 0.93)
 HOLDING_PALM = (-0.62, 0.72, 0.30)
 HOLDING = {
     **RELAXED,
+    **OPEN,
     "Root": dict(Hold=1),
-    "Head": dict(turn=(4, 7, -8), gape=0),
+    "Body": dict(turn=(5, 9, -3)),
+    "Neck": dict(turn=(-1, 5, 0)),
+    "Head": dict(turn=(9, -4, 16), gape=0),
     "HandLead.L": wand((-0.92, -1.52, 5.28), (-0.12, -0.50, 0.86), HOLDING_PALM),
     "ElbowLead.L": dict(move=(0, -0.6, -1.2)),
     "Pointer": {**HELD, "extend": 0.75},
 }
 POINTING = {
     **RELAXED,
+    **OPEN,
     "Root": dict(Point=1),
     "Body": dict(turn=(-2, 14, -5)),
     "Neck": dict(turn=(-4, 6, 0)),
     "Head": dict(turn=(2, 4, 16), gape=0),
-    "HandLead.L": wand((-1.02, -1.42, 5.02), (-0.60, -0.80, 0.06), (0.35, 0.10, 0.93)),
+    "HandLead.L": wand((-1.02, -1.42, 5.02), (-0.60, -0.80, 0.06), PALM_OVER),
     "ElbowLead.L": dict(move=(0, -0.9, -0.8)),
     "Pointer": HELD,
 }
@@ -83,6 +97,141 @@ EXPLAINING = {
     "KneeLead.R": dict(move=(0, 0.6, 0)),
     "KneeLead.L": dict(move=(0, -0.15, 0)),
     **TAIL,
+}
+PALM_UP = dict(curl_I=-2, curl_II=4, curl_III=8, spread_I=8, spread_III=-8)
+LOAD_AHEAD = 0.45
+CARRYING = {
+    **OPEN,
+    "Root": dict(Carry=1),
+    "HandLead.R": dict(ik=1, place=((-1.28, 0.80, 3.92), (-0.88, -0.40, 0.10), (0.05, -0.05, 1.0)), curl_I=-6, curl_II=4, curl_III=8),
+    "HandLead.L": dict(ik=1, place=((-1.28, -0.80, 3.92), (-0.88, 0.40, 0.10), (0.05, 0.05, 1.0)), curl_I=-6, curl_II=4, curl_III=8),
+    "ElbowLead.R": dict(move=(0.2, 0.5, -0.4)),
+    "ElbowLead.L": dict(move=(0.2, -0.5, -0.4)),
+}
+CARRYING_ALL = {
+    **CARRYING,
+    "Hips": dict(move=(-0.54, 0, -0.52), turn=(12, 0, 0)),
+    "Body": dict(turn=(19, 0, 0)),
+    "Neck": dict(turn=(-4, -20, 0)),
+    "Head": dict(turn=(14, 4, -42), gape=16),
+}
+QUESTIONING = {
+    **OPEN,
+    "Root": dict(Question=1),
+    "Hips": dict(move=(0, 0.04, -0.14), turn=(0, 0, -2)),
+    "Body": dict(turn=(5, 3, 3)),
+    "Neck": dict(turn=(-2, 4, 0)),
+    "Head": dict(turn=(7, 15, 8), gape=10),
+    "HandLead.R": dict(ik=1, place=((-0.78, 1.95, 5.20), (-0.42, 0.88, 0.20), (-0.30, -0.10, 0.95)), **PALM_UP),
+    "HandLead.L": dict(ik=1, place=((-0.78, -1.95, 5.20), (-0.42, -0.88, 0.20), (-0.30, 0.10, 0.95)), **PALM_UP),
+    "ElbowLead.R": dict(move=(0.2, 0.2, -1.4)),
+    "ElbowLead.L": dict(move=(0.2, -0.2, -1.4)),
+}
+TOUCHING = {
+    **OPEN,
+    "Root": dict(Touch=1),
+    "Body": dict(turn=(1, -3, 3)),
+    "Neck": dict(turn=(-3, -3, 0)),
+    "Head": dict(turn=(-3, 6, -8), gape=0),
+    "HandLead.R": dict(ik=1, place=((-0.522, 1.365, 6.474), (0.554, -0.123, 0.821), (-0.621, -0.483, 0.603)), curl_I=26, curl_II=14, curl_III=48),
+    "HandLead.L": RELAXED["HandLead.L"],
+    "ElbowLead.R": dict(move=(-0.3, 0.9, -1.2)),
+    "ElbowLead.L": RELAXED["ElbowLead.L"],
+}
+LUNGING = {
+    **TAIL,
+    "Root": dict(Lunge=1),
+    "Hips": dict(move=(-0.31, -0.46, -0.80), turn=(-7, 18, 7)),
+    "Body": dict(turn=(-13, 16, 8)),
+    "Neck": dict(turn=(4, 6, 0)),
+    "Head": dict(turn=(14, 0, 12), gape=0),
+    "Foot.L": dict(move=(-1.28, -1.17, 0), turn=(0, 0, 23)),
+    "Foot.R": dict(move=(0.37, 0.11, 0), turn=(0, 0, -15)),
+    "Heel.R": dict(turn=(-11, 0, 0)),
+    "Heel.L": dict(turn=(-16, 0, 0)),
+    "KneeLead.R": dict(move=(0, 0.08, 0)),
+    "KneeLead.L": dict(move=(0, -0.63, 0)),
+    "HandLead.R": dict(ik=1, place=((0.42, 2.05, 4.55), (0.00, 0.40, -0.90), (0.20, -0.85, -0.45)), curl_I=40, curl_II=48, curl_III=38),
+    "HandLead.L": wand((-1.30, -1.38, 5.34), (-0.80, -0.58, 0.36), (0.30, 0.10, 0.95)),
+    "ElbowLead.R": dict(move=(0.6, 0.8, 0.2)),
+    "ElbowLead.L": dict(move=(0, -0.9, -0.8)),
+    "Pointer": HELD,
+}
+INSPECTING = {
+    **OPEN,
+    "Root": dict(Inspect=1),
+    "Hips": dict(move=(0.10, 0.06, -0.26), turn=(-6, -8, -2)),
+    "Body": dict(turn=(-14, -12, 2)),
+    "Neck": dict(turn=(-8, -4, 0)),
+    "Head": dict(turn=(-6, 6, -20), gape=0),
+    "HandLead.R": dict(ik=1, place=((-1.30, 1.25, 4.80), (-0.90, 0.10, 0.10), (-0.05, -0.10, 1.0)), **PALM_UP),
+    "HandLead.L": wand((-0.05, -1.85, 4.00), (-0.18, -0.42, -0.88), (0.10, 0.95, -0.25)),
+    "ElbowLead.R": dict(move=(0.2, 0.6, -0.6)),
+    "ElbowLead.L": dict(move=(0.4, -0.8, 0.4)),
+    "Pointer": {**HELD, "extend": 0.55},
+}
+WINDING_UP = {
+    **OPEN,
+    "Root": dict(Hold=1),
+    "Hips": dict(move=(0.14, 0.22, -0.30), turn=(2, -10, -4)),
+    "Body": dict(turn=(7, -14, 6)),
+    "Neck": dict(turn=(-2, 10, 0)),
+    "Head": dict(turn=(2, 4, 26), gape=0),
+    "HandLead.R": dict(ik=1, place=((-1.10, 1.25, 5.10), (-0.85, 0.10, 0.25), (-0.05, -0.10, 1.0)), **PALM_UP),
+    "HandLead.L": wand((-1.35, -0.62, 5.30), (0.0, 0.80, 0.60), PALM_OVER),
+    "ElbowLead.R": dict(move=(0.6, 0.8, 0.2)),
+    "ElbowLead.L": dict(move=(0.2, -1.0, -0.6)),
+    "Pointer": {**HELD, "extend": 0.3},
+}
+STRIKING = {
+    **WINDING_UP,
+    "Root": dict(Flick=0.6, Hold=0.4),
+    "Hips": dict(move=(-0.06, -0.12, -0.36), turn=(-2, 4, 2)),
+    "Body": dict(turn=(-1, 4, 0)),
+    "Neck": dict(turn=(0, 4, 0)),
+    "Head": dict(turn=(4, 0, 4), gape=4),
+    "HandLead.R": dict(ik=1, place=((-0.40, 1.95, 4.90), (-0.45, 0.85, 0.05), (-0.10, -0.20, 0.95)), **PALM_UP),
+}
+FLICKING = {
+    **OPEN,
+    "Root": dict(Flick=1),
+    "Hips": dict(move=(-0.20, -0.40, -0.36), turn=(-2, 12, 6)),
+    "Body": dict(turn=(-4, 20, -8)),
+    "Neck": dict(turn=(0, 4, 0)),
+    "Head": dict(turn=(8, 0, 18), gape=4),
+    "HandLead.R": dict(ik=1, place=((0.40, 2.35, 4.85), (0.25, 0.92, -0.25), (-0.15, -0.30, -0.95)), curl_I=-4, curl_II=0, curl_III=4, spread_I=16, spread_III=-16),
+    "HandLead.L": wand((-1.18, -2.10, 5.55), (-0.66, -0.74, 0.08), PALM_OVER),
+    "ElbowLead.R": dict(move=(0.8, 0.6, 0.6)),
+    "ElbowLead.L": dict(move=(0, -0.9, -0.8)),
+    "Pointer": HELD,
+}
+PRESENTING = {
+    **STANCE,
+    "Root": dict(Present=1),
+    "Body": dict(turn=(4, 10, -5)),
+    "Neck": dict(turn=(-2, 6, 0)),
+    "Head": dict(turn=(6, 6, 18), gape=6),
+    "HandLead.R": RELAXED["HandLead.R"],
+    "HandLead.L": dict(ik=1, place=((-0.98, -1.88, 5.40), (-0.52, -0.82, 0.22), (-0.25, 0.10, 0.96)), curl_I=12, curl_II=16, curl_III=22, spread_I=5, spread_III=-5),
+    "ElbowLead.R": RELAXED["ElbowLead.R"],
+    "ElbowLead.L": dict(move=(0.2, -0.2, -1.4)),
+}
+RESOLVING = {
+    "Root": dict(Resolve=1),
+    "Hips": dict(move=(0.04, -0.45, -0.30), turn=(0, 13, 5)),
+    "Body": dict(turn=(4, -3, -8)),
+    "Neck": dict(turn=(-3, -3, 0)),
+    "Head": dict(turn=(3, 8, -6), gape=0),
+    "Foot.L": dict(move=(0.45, 0.31, 0), turn=(0, 0, 10)),
+    "Foot.R": dict(move=(-0.96, -1.76, 0), turn=(0, 0, 14)),
+    "Heel.R": dict(turn=(-15, 0, 0)),
+    "KneeLead.R": dict(move=(-0.32, 0.24, 0)),
+    "KneeLead.L": dict(move=(0, 0.23, 0)),
+    **TAIL,
+    "HandLead.R": {**TOUCHING["HandLead.R"], "place": ((-0.588, 1.266, 6.544), (0.625, -0.123, 0.769), (-0.572, -0.461, 0.665))},
+    "HandLead.L": RELAXED["HandLead.L"],
+    "ElbowLead.R": TOUCHING["ElbowLead.R"],
+    "ElbowLead.L": RELAXED["ElbowLead.L"],
 }
 STRIDE, STAND = 1.20, 0.58
 
@@ -128,9 +277,11 @@ def walking(phase):
     return out
 
 
-POSES = {"neutral": NEUTRAL, "relaxed": RELAXED, "holding": HOLDING, "pointing": POINTING, "walking": walking(0.02), "explaining": EXPLAINING}
-SHAPES = {"Relaxed": RELAXED, "Hold": HOLDING, "Point": POINTING, "Explaining": EXPLAINING, **{f"Walk.{k}": walking(k / 4) for k in range(4)}}
-IN_THE_POUCH = {"Relaxed": ("R", "L", "Pointer"), "Hold": ("R",), "Point": ("R",), "Neutral": ("Pointer",), "Explaining": ("Pointer",), **{f"Walk.{k}": ("Pointer",) for k in range(4)}}
+POSES = {"neutral": NEUTRAL, "relaxed": RELAXED, "holding": HOLDING, "pointing": POINTING, "walking": walking(0.02), "explaining": EXPLAINING, "carry": CARRYING, "question": QUESTIONING, "touch": TOUCHING, "lunge": LUNGING, "inspect": INSPECTING, "windup": WINDING_UP, "flick": FLICKING, "present": PRESENTING, "resolve": RESOLVING}
+SHAPES = {"Relaxed": RELAXED, "Hold": HOLDING, "Point": POINTING, "Explaining": EXPLAINING, **{f"Walk.{k}": walking(k / 4) for k in range(4)},
+          "Carry": CARRYING_ALL, "Question": QUESTIONING, "Touch": TOUCHING, "Lunge": LUNGING, "Inspect": INSPECTING, "Flick": FLICKING, "Present": PRESENTING, "Resolve": RESOLVING}
+IN_THE_POUCH = {"Relaxed": ("R", "L", "Pointer"), "Hold": ("R",), "Point": ("R",), "Neutral": ("Pointer",), "Explaining": ("Pointer",), **{f"Walk.{k}": ("Pointer",) for k in range(4)},
+                "Carry": ("Pointer",), "Question": ("Pointer",), "Touch": ("L", "Pointer"), "Lunge": (), "Inspect": (), "Flick": (), "Present": ("R", "Pointer"), "Resolve": ("L", "Pointer")}
 
 
 def resolved(rig, pose):
