@@ -183,6 +183,7 @@ const I18N_AREAS = [
 	'studio',
 	'tour',
 	'tribe',
+	'trends',
 	'viz',
 	'workflow',
 	'workspace',

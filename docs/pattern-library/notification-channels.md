@@ -57,6 +57,7 @@ _What each check covers and its current result (generated ledger)._
 
 **Part of**
 
+- [Account setup as a small game](/docs/pattern-library/account-setup) (conditional)
 - [Notification router, outbox and delivery worker](/docs/pattern-library/notification-outbox) (required)
 
 

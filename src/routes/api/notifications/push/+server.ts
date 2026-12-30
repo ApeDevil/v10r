@@ -4,7 +4,7 @@ import { hasPushSubscription } from '#lib/server/db/notifications/queries.ts';
 import { guardApiUser } from '#lib/server/http/guards.ts';
 import { createLimiter, rateLimitResponse } from '#lib/server/http/rate-limit.ts';
 import { apiError, apiOk } from '#lib/server/http/response.ts';
-import { announceNewPushDevice } from '#lib/server/notifications/index.ts';
+import { announceNewPushDevice, sendChannelTest } from '#lib/server/notifications/index.ts';
 import { VAPID_PUBLIC_KEY } from '$app/env/private';
 import type { RequestHandler } from './$types';
 
@@ -56,7 +56,9 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 		userAgent: request.headers.get('user-agent'),
 	});
 
-	return apiOk({ subscribed: true });
+	const test = isNewDevice ? await sendChannelTest(user.id, 'push', parsed.output.endpoint) : null;
+
+	return apiOk({ subscribed: true, test });
 };
 
 /** Remove this device's subscription (sign-out hygiene / toggle off). */

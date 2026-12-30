@@ -43,4 +43,12 @@ const WAYS_IN = {
 
 export type WaysInCopy = Record<keyof typeof WAYS_IN, string>;
 
-export const waysInCopy = (locale: Locale): WaysInCopy => resolvedCopy(WAYS_IN, locale);
+const WITHOUT_ADDRESS = {
+	onlyOneWay: m.account_security_only_one_way_no_address,
+	lastWayIn: m.account_security_last_way_in_no_address,
+} satisfies Partial<typeof WAYS_IN>;
+
+export const waysInCopy = (locale: Locale, hasEmailAddress: boolean): WaysInCopy => ({
+	...resolvedCopy(WAYS_IN, locale),
+	...(hasEmailAddress ? {} : resolvedCopy(WITHOUT_ADDRESS, locale)),
+});

@@ -5,6 +5,8 @@ import { Button } from '#lib/components/primitives/index.ts';
 import { formatDate, localizeHref } from '#lib/i18n/index.ts';
 import * as m from '#lib/paraglide/messages.js';
 import { chatbotConversation } from '#lib/state/chatbot-conversation.svelte.ts';
+import { enhance } from '$app/forms';
+import AccountSetup from './_components/AccountSetup.svelte';
 
 let { data } = $props();
 
@@ -57,6 +59,14 @@ function when(iso: string): string {
 </script>
 
 <Stack gap="6">
+	{#if data.accountSetup}
+		<AccountSetup offer={data.accountSetup} linkError={data.linkError} />
+	{:else}
+		<form method="POST" action="?/resumeSetup" use:enhance>
+			<Button type="submit" variant="ghost" size="sm" icon="i-lucide-eye">{data.resumeSetup}</Button>
+		</form>
+	{/if}
+
 	{#if setupDone < data.setup.length}
 		<Card>
 			{#snippet header()}

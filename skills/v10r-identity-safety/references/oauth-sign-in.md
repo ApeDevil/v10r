@@ -6,7 +6,7 @@
 
 **Category:** Identity & Access · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · 4/5 invariants verified, 1 partial · **Risk:** medium — external managed service (OAuth identity providers)
 
-Sign-in via OAuth 2.0 providers, GitHub and Google, configured as Better Auth social providers, with provider tokens encrypted at rest.
+Sign-in via OAuth 2.0 providers, GitHub, Google, Discord and Telegram, configured in Better Auth, with provider tokens encrypted at rest.
 
 **When to use:** Offer it alongside magic link/OTP as an alternative sign-in path for users who prefer an existing provider account.
 
@@ -37,6 +37,7 @@ Sign-in via OAuth 2.0 providers, GitHub and Google, configured as Better Auth so
 _What each check covers and its current result (generated ledger)._
 
 - db-test `src/lib/server/auth/oauth-sign-in.pglite.test.ts` — verifies (passed, current) · covers answer-belongs-to-browser, return-stays-on-site, link-only-from-inside (partly), tokens-encrypted (partly), identity-scopes-only · claims: The callback refuses a made-up or replayed state and a different browser; a return address on another site is refused; a provider sign-in never enters an existing account by its matching address; the provider token is stored encrypted. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/auth/oauth-sign-in.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/auth/oauth-sign-in.pglite.test.ts))
+- db-test `src/lib/server/auth/messenger-sign-in.pglite.test.ts` — verifies (passed, current) · covers answer-belongs-to-browser, link-only-from-inside · claims: A forged identity token opens no account, and an account without an address gets a placeholder that nobody can sign in with. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/auth/messenger-sign-in.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/auth/messenger-sign-in.pglite.test.ts))
 - db-test `src/lib/server/auth/ways-in.pglite.test.ts` (2 selected test groups) — verifies (passed, current) · covers link-only-from-inside · claims: The last way in besides email cannot be removed. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/auth/ways-in.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/auth/ways-in.pglite.test.ts))
 
 ## Proof
@@ -57,6 +58,7 @@ _What each check covers and its current result (generated ledger)._
 - Keep the provider’s own user id as the key. An email address can change hands.
 - If you never call the provider’s API, do not store its tokens at all.
 - Keep a second way in. A visitor who loses the provider account otherwise loses yours.
+- A provider may give no email address, or one it has not verified. Store a random address under `.invalid`, let no sender use it, and lead that person to a second way in right after sign-up.
 
 ## Relationships
 

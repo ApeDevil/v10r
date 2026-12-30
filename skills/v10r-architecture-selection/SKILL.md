@@ -1,10 +1,10 @@
 ---
 name: v10r-architecture-selection
-description: "Choose which v10r SvelteKit reference patterns to emulate, and in what order, for a new project or a new capability. Use when planning an app architecture or a feature that spans several concerns (Foundations, Data, Identity & Safety, Intelligence, Features, Velocity, Integrity), before reading any single pattern: it maps the 203 registry patterns to the v10r group agent skills, explains infrastructure needs and typed relationships (builds on, composes, specializes), and how to use the v10r Pattern MCP tools recommend_emulation_plan and get_pattern when connected."
+description: "Choose which v10r SvelteKit reference patterns to emulate, and in what order, for a new project or a new capability. Use when planning an app architecture or a feature that spans several concerns (Foundations, Data, Identity & Safety, Intelligence, Features, Velocity, Integrity), before reading any single pattern: it maps the 204 registry patterns to the v10r group agent skills, explains infrastructure needs and typed relationships (builds on, composes, specializes), and how to use the v10r Pattern MCP tools recommend_emulation_plan and get_pattern when connected."
 license: MIT
 metadata:
   source: "v10r pattern-library registry"
-  registry-digest: "4c6056e551f0e8e8"
+  registry-digest: "8c2818d2e79de5c0"
   generated: "true"
 ---
 
@@ -42,7 +42,7 @@ Maturity is derived from the evidence, never declared: **proven** = every declar
 |---|---|---|
 | `v10r-foundations` | Architecture & Request Pipeline, App Shell & Navigation, UI Components & Design System, Forms & Validation, Internationalization (i18n), Docs & Agent Experience | 61 (37) |
 | `v10r-data` | Databases & Storage, Database Operations | 13 (1) |
-| `v10r-identity-safety` | Identity & Access, Anti-Abuse, Admin & Privacy | 23 (10) |
+| `v10r-identity-safety` | Identity & Access, Anti-Abuse, Admin & Privacy | 24 (11) |
 | `v10r-intelligence` | AI, Office Workflows | 28 (15) |
 | `v10r-features` | Analytics, Notifications, Jobs & Scheduling, PWA, Data Viz, 3D, Content & Blog, Desk Workspace, External Integrations | 41 (15) |
 | `v10r-velocity` | Interaction Velocity, Data Velocity, Runtime Velocity, Velocity Measurement | 24 (21) |

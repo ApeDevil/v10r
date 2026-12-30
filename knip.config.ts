@@ -55,6 +55,8 @@ const config: KnipConfig = {
 		'scripts/db/operator/neon-fence-rehearsal.ts',
 		'scripts/db/verify-tx-rollback.ts',
 		'scripts/frontend/control-inventory.ts',
+		'scripts/local-world/{loopback-only,service-bridge}.ts',
+		'scripts/local-world/overlay/src/**/*.{ts,svelte}',
 		'scripts/mcp/claude-code-compat/annotated-server.ts',
 		'scripts/patterns/agent-context-bench.ts',
 		'scripts/patterns/agent-eval.ts',
@@ -101,6 +103,7 @@ const config: KnipConfig = {
 
 	// SvelteKit virtual modules ($types) produce false "unresolved" reports
 	ignoreIssues: {
+		'scripts/local-world/overlay/**': ['unresolved'],
 		'**/+server.ts': ['unresolved'],
 		'**/+page.ts': ['unresolved'],
 		'**/+page.server.ts': ['unresolved'],
