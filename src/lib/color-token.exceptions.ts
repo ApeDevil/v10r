@@ -10,6 +10,7 @@ export const COLOR_DATA_SOURCES: Readonly<Record<string, string>> = {
 	'src/lib/styles/random/palette-registry.ts':
 		'palette definitions: the validated values the theme tokens are generated from',
 	'src/lib/3d/customization.ts': '3D materials: glTF variant and material colours of the models',
+	'src/lib/components/3d/holograms/hologram-palette.ts': '3D materials: light and glass of the hologram stage',
 	'src/lib/server/notifications/email-theme-config.ts':
 		'email: mail clients get no CSS variables; the one module that holds email colours',
 	'src/lib/server/showcases/store/seed.ts': 'sample content: the seeded demo image (an SVG gradient)',

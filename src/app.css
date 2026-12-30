@@ -6,6 +6,8 @@
 	--color-fg: oklch(0.35 0.06 210);
 	--color-body: oklch(0.3 0.05 210);
 	--color-heading: oklch(0.35 0.06 210);
+	--color-velo-stage: oklch(0.17 0.035 262);
+	--color-velo-stage-text: oklch(0.93 0.03 90);
 	--color-muted: oklch(0.415 0.02 260);
 	--color-border: oklch(1 0 0);
 	--color-subtle: oklch(0.96 0.005 260);

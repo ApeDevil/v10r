@@ -20,14 +20,16 @@ export class PlaybackClock {
 	pictures = 0;
 
 	#steps: number;
+	#rate: number;
 	#frame: number | undefined;
 	#last = 0;
 	#due = 0;
 	#hidden = false;
 	#offScreen = false;
 
-	constructor(steps: number, step?: number) {
+	constructor(steps: number, step?: number, rate = PICTURES_PER_SECOND) {
 		this.#steps = steps;
+		this.#rate = rate;
 		this.playback = playbackAtRest(false, step);
 	}
 
@@ -80,7 +82,7 @@ export class PlaybackClock {
 		if (now >= this.#due - FRAME_LEAD_MS) {
 			const passed = Math.min(now - this.#last, LONGEST_STEP_MS);
 			this.#last = now;
-			this.#due = Math.max(this.#due + 1000 / PICTURES_PER_SECOND, now);
+			this.#due = Math.max(this.#due + 1000 / this.#rate, now);
 			this.playback = advanced(this.playback, passed / 1000, this.#steps);
 			this.pictures++;
 		}
