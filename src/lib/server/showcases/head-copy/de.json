@@ -309,6 +309,10 @@
 		"use": "Menschen möchten lieber hören als lesen oder können schlecht lesen.",
 		"first": "Drücken Sie neben der ersten Überschrift auf Abspielen."
 	},
+	"/showcases/voice-input": {
+		"use": "Menschen möchten lieber sprechen als tippen, oder das Tippen fällt ihnen schwer.",
+		"first": "Drücken Sie auf „Diesen Browser prüfen“, dann auf „Diktieren“."
+	},
 	"/showcases/cycle/form": {
 		"title": "Ein Formular unterwegs",
 		"see": "Was zwischen dem Knopfdruck in einem Formular und der Antwort geschieht.",

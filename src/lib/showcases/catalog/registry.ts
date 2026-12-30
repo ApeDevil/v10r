@@ -340,6 +340,12 @@ const showcaseDetails: Record<ShowcaseHref, ShowcaseDetails> = {
 			{ href: '/docs/blueprint/design/read-aloud-provisioned-voice', label: 'Provisioned voice' },
 		],
 	},
+	'/showcases/voice-input': {
+		icon: 'i-lucide-keyboard',
+		description: m.showcase_voice_input_description,
+		ariaLabel: m.showcase_voice_input_aria,
+		docs: [{ href: '/docs/blueprint/design/voice-input', label: 'Voice input' }],
+	},
 	'/showcases/cycle': {
 		icon: 'i-lucide-orbit',
 		description: m.showcase_cycle_description,

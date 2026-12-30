@@ -86,6 +86,7 @@ _What each check covers and its current result (generated ledger; proven = every
 
 **Referenced by**
 
+- [Voice input](/docs/pattern-library/voice-input)
 - [Bot decision & abuse audit](/docs/pattern-library/bot-decision-audit)
 - [Pageview collector hook](/docs/pattern-library/pageview-collector)
 - [Resource Entitlement](/docs/pattern-library/resource-entitlement)
