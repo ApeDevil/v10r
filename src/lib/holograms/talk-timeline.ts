@@ -1,5 +1,5 @@
 import { along, distance, pointOnPath } from './hologram-paths.ts';
-import { blended, type HologramFrame, frameOf, localToWorld, WORLD, within } from './hologram-placement.ts';
+import { blended, frameOf, type HologramFrame, localToWorld, WORLD, within } from './hologram-placement.ts';
 import {
 	beatAt,
 	type CameraPose,
