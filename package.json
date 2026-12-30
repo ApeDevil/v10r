@@ -46,6 +46,8 @@
 		"lint:fix": "biome check --write .",
 		"format": "biome format --write .",
 		"test": "vitest run",
+		"audio": "bun run scripts/audio/run.ts",
+		"test:audio": "bun test scripts/audio",
 		"test:mcp": "bun run scripts/patterns/bun-evidence.ts",
 		"test:neo4j": "V10R_NEO4J_LANE=1 vitest run --project neo4j",
 		"test:redis": "V10R_REDIS_LANE=1 vitest run --project redis",
