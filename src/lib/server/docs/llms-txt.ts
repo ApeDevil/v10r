@@ -212,6 +212,7 @@ export function buildLlmsTxt(manifest: DocsManifest, origin: string = PROD_ORIGI
 		linkLine(origin, '/assurance', 'Assurance', 'How much evidence a change needs before release.'),
 		linkLine(origin, '/workflows', 'Workflows', 'Step-by-step office work with an AI agent.'),
 		linkLine(origin, '/studio', 'Studio', 'Tools for working out an architecture.'),
+		linkLine(origin, '/trends', 'Trends', 'Dated forecasts and assessments of technology it may use one day.'),
 		linkLine(origin, '/blog', 'Blog', 'Longer notes on the patterns above.'),
 		'',
 	].join('\n');

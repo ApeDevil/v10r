@@ -10,3 +10,7 @@ export function resolvedCopy<K extends string>(words: Record<K, CopyMessage>, lo
 		Object.entries<CopyMessage>(words).map(([key, message]) => [key, message(PLACEHOLDERS, { locale })]),
 	) as Record<K, string>;
 }
+
+export function filledCopy(text: string, values: Record<string, string | number>): string {
+	return text.replace(/\{(\w+)\}/g, (placeholder, name: string) => String(values[name] ?? placeholder));
+}
