@@ -121,6 +121,10 @@
 			]
 		},
 		{
+			"record": "account-setup",
+			"phrases": ["account setup", "security checkup", "test notification"]
+		},
+		{
 			"record": "passkeys",
 			"phrases": ["passkey login", "fingerprint login", "face id login", "webauthn"]
 		},

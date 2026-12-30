@@ -11,6 +11,7 @@
 	"mcp-protocol-evolution": "Serves old and new versions of the AI tool protocol from one address.",
 	"mcp-authorization": "Lets an AI tool act for a signed-in person, only with that person's permission.",
 	"agentic-architecture": "Opens an app to AI assistants without building the app a second time.",
+	"account-setup": "Invites people to make their account safe in three small steps, and checks that alerts reach them.",
 	"voice-input": "Turns speech into text that people check before sending, on the device where the browser can.",
 	"wasm-compute-kernel": "Runs heavy calculations in the browser with fast Rust code.",
 	"external-service-runtime": "Connects a separate service, written in another language, to the app safely.",

@@ -220,7 +220,7 @@ const recipients = [
 		(with IP address and browser identifier) and a log of security-relevant events (sign-in, sign-out, password change) are stored. If you sign in with
 		GitHub or Google, or link such an account, we receive your account identifier, name and email address from
 		that provider. If you create recovery codes, we store only a keyed fingerprint of each unused code. If you
-		link a Discord or Telegram account for notifications, we store its identifier. Sign-in codes,
+		link a Discord or Telegram account for notifications, we store its identifier and when a message was first accepted there. If you hide the account setup, we store when. Sign-in codes,
 		security notices and, only if you switch them on, summaries of your notifications are sent by email through
 		Resend. Security notices, for example about a new passkey or a removed channel, also go to every channel you
 		linked. Content you create in your account stays stored until you delete it

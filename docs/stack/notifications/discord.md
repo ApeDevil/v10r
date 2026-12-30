@@ -49,6 +49,7 @@ User clicks "Connect Discord"
 | `DISCORD_CLIENT_ID` | OAuth2 client ID |
 | `DISCORD_CLIENT_SECRET` | OAuth2 secret |
 | `DISCORD_BOT_TOKEN` | Bot authentication |
+| `DISCORD_INVITE_URL` | Invitation to the server that the bot shares with people, `https://discord.gg/…`. Without it the account setup does not offer Discord |
 
 The OAuth2 redirect URI is not a variable: it is `DISCORD_OAUTH_CALLBACK_PATH`
 (`notifications/config.ts`) on the site URL (`BETTER_AUTH_URL`, `auth/site-url.ts`), so it can
@@ -60,7 +61,14 @@ never drift from the deployment it belongs to.
 |-------|---------|
 | `identify` | Get user ID and username |
 
-**Note:** You do NOT need `dm` scope. The bot can DM any user who has authorized your OAuth2 app.
+**Authorizing the app does not let the bot write to a person.** They must share a server with it.
+
+### 4. Server and invitation
+
+1. Create a server, or take one you have
+2. Add the bot: "OAuth2" → URL Generator → scope `bot`, no permissions
+3. Create an invitation that never expires and has no use limit
+4. Set it as `DISCORD_INVITE_URL`
 
 ## User Connection Flow
 
@@ -77,7 +85,7 @@ never drift from the deployment it belongs to.
 
 | Table | Columns |
 |-------|---------|
-| `user_discord_accounts` | user_id, discord_user_id, discord_username, linked_at, is_active, unlinked_at |
+| `user_discord_accounts` | user_id, discord_user_id, discord_username, linked_at, is_active, reached_at |
 
 ## Token Management
 
@@ -137,8 +145,9 @@ For announcements to a channel (not user-specific):
 | Limitation | Impact | Workaround |
 |------------|--------|------------|
 | User must authorize OAuth | Can't DM arbitrary users | Clear connection flow |
-| DMs can be disabled | Message fails silently | Mark inactive on failure |
-| No delivery confirmation | Can't verify receipt | Best-effort delivery |
+| No shared server | Refused with 50278 (checked 30 December 2026) | Invitation before linking |
+| DMs can be disabled | Refused with 50007 | Mark inactive and say so on the page |
+| No read confirmation | Accepted is not read | A test message right after linking |
 
 ## Security Considerations
 

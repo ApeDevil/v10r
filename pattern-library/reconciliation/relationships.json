@@ -2860,6 +2860,46 @@
 				"type": "references"
 			},
 			"why": "The same choice between device and service for work on documents, where every run asks again. New record, issue 644, December 2026."
+		},
+		{
+			"from": "account-setup",
+			"to": "passwordless-auth",
+			"before": "none",
+			"after": {
+				"type": "builds_on"
+			},
+			"why": "The account and the session that the steps are added to. New record, issue 662, December 2026."
+		},
+		{
+			"from": "account-setup",
+			"to": "passkeys",
+			"before": "none",
+			"after": {
+				"type": "composes",
+				"level": "conditional",
+				"when": "the site offers passkeys"
+			},
+			"why": "The first step, and the way in that a fake page cannot steal. New record, issue 662, December 2026."
+		},
+		{
+			"from": "account-setup",
+			"to": "notification-channels",
+			"before": "none",
+			"after": {
+				"type": "composes",
+				"level": "conditional",
+				"when": "alerts go to a chat or a browser"
+			},
+			"why": "Sends the test message and says whether the service took it. New record, issue 662, December 2026."
+		},
+		{
+			"from": "account-setup",
+			"to": "web-push",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "The channel that needs no other account; one device at a time. New record, issue 662, December 2026."
 		}
 	]
 }

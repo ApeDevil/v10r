@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation._
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Notifications · **Tier:** light · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · **Risk:** medium — sends to third parties: a timed-out send that was accepted can arrive twice on Telegram, which offers no deduplication; bot tokens live in the environment, only recipient ids are stored; the notice about a removed channel must go out before the link does, or a thief can silence it
+**Category:** Notifications · **Tier:** light · **Maturity (derived):** implemented (health: 2 stale · 1 unverified-showcase) · **Risk:** medium — sends to third parties: a timed-out send that was accepted can arrive twice on Telegram, which offers no deduplication; bot tokens live in the environment, only recipient ids are stored; the notice about a removed channel must go out before the link does, or a thief can silence it
 
 Email (Resend), Telegram (bot API), Discord (bot DMs after an OAuth2 link) and Web Push each implement one method, send(), which is cut off after five seconds and answers success or an error marked retryable or final.
 
@@ -42,8 +42,8 @@ Email (Resend), Telegram (bot API), Discord (bot DMs after an OAuth2 link) and W
 
 _What each check covers and its current result (generated ledger)._
 
-- unit-test `src/lib/server/notifications/channels/outbound-channels.test.ts` — supports claims only (passed, current; covers no invariant) · claims: Without its credential each of email, Telegram and Discord fails for good and calls nobody; a refused recipient is final, an outage or timeout is retryable. Email repeats the delivery id as Idempotency-Key and Discord as an enforced nonce; a full batch of timed-out sends ends inside the claim lease and the sweep's function limit. The email body is HTML-escaped. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/notifications/channels/outbound-channels.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/notifications/channels/outbound-channels.test.ts))
-- db-test `src/lib/server/notifications/channel-linking.pglite.test.ts` — supports claims only (passed, current; covers no invariant) · claims: Linking, unlinking or adding a push device alerts every channel connected before the change; an unlinked channel is told before its link is removed. One chat or Discord account belongs to one user, and a working link is never replaced by a new one. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/notifications/channel-linking.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/notifications/channel-linking.pglite.test.ts))
+- unit-test `src/lib/server/notifications/channels/outbound-channels.test.ts` — stale · claims: Without its credential each of email, Telegram and Discord fails for good and calls nobody; a refused recipient is final, an outage or timeout is retryable. Email repeats the delivery id as Idempotency-Key and Discord as an enforced nonce; a full batch of timed-out sends ends inside the claim lease and the sweep's function limit. The email body is HTML-escaped. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/notifications/channels/outbound-channels.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/notifications/channels/outbound-channels.test.ts))
+- db-test `src/lib/server/notifications/channel-linking.pglite.test.ts` — stale · claims: Linking, unlinking or adding a push device alerts every channel connected before the change; an unlinked channel is told before its link is removed. One chat or Discord account belongs to one user, and a working link is never replaced by a new one. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/notifications/channel-linking.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/notifications/channel-linking.pglite.test.ts))
 
 ## Proof
 
@@ -57,6 +57,7 @@ _What each check covers and its current result (generated ledger)._
 
 **Part of**
 
+- [Account setup as a small game](/docs/pattern-library/account-setup) (conditional)
 - [Notification router, outbox and delivery worker](/docs/pattern-library/notification-outbox) (required)
 
 

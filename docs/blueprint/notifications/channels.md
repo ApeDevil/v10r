@@ -163,11 +163,9 @@ User clicks "Connect Discord"
 
 | Workaround | Implementation |
 |------------|----------------|
-| **Require mutual server** | User must join app's Discord server to receive DMs |
+| **Require mutual server** (chosen) | The page offers the invitation in `DISCORD_INVITE_URL` before linking |
 | **Use webhooks only** | Post to channels, not user DMs |
 | **Skip Discord DMs** | Focus on Telegram + Email |
-
-**Recommendation:** If implementing Discord, require users to join a support/community server, then the bot can DM server members.
 
 ### Credential Model
 
@@ -180,6 +178,7 @@ returned access/refresh tokens are discarded, so nothing user-scoped is stored o
 | `discord_user_id` | For DM channel creation |
 | `discord_username` | For display |
 | `is_active` | False once Discord refuses a DM (403) |
+| `reached_at` | When Discord first accepted a DM; null again once it refuses |
 
 ---
 
@@ -207,13 +206,17 @@ See [../pwa.md](../pwa.md) for the full design record — payload contract, iOS 
 | Channel | Failure Signal | Action |
 |---------|---------------|--------|
 | **Telegram** | 403 Forbidden | Bot blocked - mark inactive |
-| **Discord** | 50007 error | Cannot DM user - mark inactive |
+| **Discord** | 50007 or 50278 (no shared server) | Cannot DM user - mark inactive |
 | **Discord** | 401 Unauthorized | Bot token invalid - the delivery fails, the account stays active |
 | **Any** | 429, 5xx, timeout | Retried; dead-lettered for an admin once the budget is spent |
 
 ### Inactive Channel UI
 
-The settings page shows an *Inactive* badge and the connect button again. Linking again reactivates the same row.
+The settings page shows an *Inactive* badge and the connect button again. Linking again reactivates the same row, and so does an accepted test message from the [account setup](../security/account-setup.md).
+
+### Test message
+
+Every newly linked channel gets a test message at once (`channel-test.ts`), and the answer of the service is kept as `reached_at`.
 
 ---
 

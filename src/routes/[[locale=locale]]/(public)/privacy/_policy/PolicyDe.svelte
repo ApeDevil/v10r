@@ -236,7 +236,7 @@ const recipients = [
 		Abmeldung, Passwortänderung) gespeichert. Bei Anmeldung über GitHub oder Google oder beim Verknüpfen eines
 		solchen Kontos erhalten wir von dem Anbieter Ihre Kontokennung, Ihren Namen und Ihre E-Mail-Adresse. Erstellen
 		Sie Wiederherstellungscodes, speichern wir von jedem unbenutzten Code nur einen Schlüssel-Hash. Verknüpfen Sie für
-		Benachrichtigungen ein Discord- oder Telegram-Konto, speichern wir dessen Kennung. Anmeldecodes,
+		Benachrichtigungen ein Discord- oder Telegram-Konto, speichern wir dessen Kennung und wann dort zuerst eine Nachricht angenommen wurde. Blenden Sie die Kontoeinrichtung aus, speichern wir den Zeitpunkt. Anmeldecodes,
 		Sicherheitshinweise und, nur wenn Sie sie einschalten, Zusammenfassungen Ihrer Benachrichtigungen werden per E-Mail
 		über Resend versendet. Sicherheitshinweise, etwa zu einem neuen Passkey oder einem entfernten Kanal, gehen auch an
 		jeden Kanal, den Sie verknüpft haben. Inhalte, die Sie im Konto anlegen, bleiben gespeichert, bis Sie

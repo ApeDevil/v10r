@@ -49,6 +49,7 @@ Stores Telegram chat_id for sending messages.
 | `telegram_chat_id` | text | NOT NULL, UNIQUE | Bot sends to this chat |
 | `telegram_username` | text | | Display in UI |
 | `is_active` | boolean | NOT NULL, DEFAULT true | False if bot blocked |
+| `reached_at` | timestamptz | | When Telegram first accepted a message over this link; null again once it refuses |
 | `linked_at` | timestamptz | NOT NULL, DEFAULT NOW() | Audit |
 
 **Indexes:**
@@ -57,7 +58,7 @@ Stores Telegram chat_id for sending messages.
 
 **Design decisions:**
 - One-to-one with user (UNIQUE constraint)
-- `is_active` turns false when Telegram answers 403; linking again reactivates the row
+- `is_active` turns false when Telegram answers 403; linking again or an accepted test message reactivates the row
 - No tokens stored - Telegram uses chat_id only
 
 ---
@@ -75,6 +76,7 @@ encrypted.
 | `discord_user_id` | text | NOT NULL, UNIQUE | For DM channel creation |
 | `discord_username` | text | | Display in UI |
 | `is_active` | boolean | NOT NULL, DEFAULT true | Linked and usable |
+| `reached_at` | timestamptz | | When Discord first accepted a message over this link; null again once it refuses |
 | `linked_at` | timestamptz | NOT NULL, DEFAULT NOW() | Audit |
 
 **Indexes:** `user_id` (`discord_user_idx`).
@@ -292,6 +294,7 @@ CREATE TABLE user_telegram_accounts (
   telegram_chat_id TEXT NOT NULL UNIQUE,
   telegram_username TEXT,
   is_active BOOLEAN NOT NULL DEFAULT true,
+  reached_at TIMESTAMPTZ,
   linked_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
@@ -302,6 +305,7 @@ CREATE TABLE user_discord_accounts (
   discord_user_id TEXT NOT NULL UNIQUE,
   discord_username TEXT,
   is_active BOOLEAN NOT NULL DEFAULT true,
+  reached_at TIMESTAMPTZ,
   linked_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 ```

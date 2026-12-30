@@ -79,6 +79,7 @@ _What each check covers and its current result (generated ledger)._
 - [Session lifecycle UI](/docs/pattern-library/session-lifecycle-ui)
 - [Auth forms](/docs/pattern-library/auth-forms)
 - [Passkeys](/docs/pattern-library/passkeys)
+- [Account setup as a small game](/docs/pattern-library/account-setup)
 - [Step-up verification](/docs/pattern-library/step-up-verification)
 
 **Referenced by**

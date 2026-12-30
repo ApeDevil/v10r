@@ -105,6 +105,10 @@ const stateText = $derived({
 	done: copy.stateDone,
 });
 const current = $derived(setup.steps.find(({ state }) => state !== 'done')?.id);
+/** What the person opened or closed themselves, which outlasts every refresh of the account. */
+let chosen = $state<Partial<Record<SetupStepId, boolean>>>({});
+const isOpen = (id: SetupStepId) => chosen[id] ?? (id === current || (id === 'recovery-codes' && !!codes));
+
 const progress = $derived(fillSignInCopy(copy.progress, { done: String(setup.done), total: String(setup.total) }));
 
 function linkedChannels() {
@@ -181,8 +185,13 @@ function linkedChannels() {
 			{#each setup.steps as { id, state } (id)}
 				{@const step = STEPS[id]}
 				<li data-step={id} data-state={state}>
-					<details open={id === current || (id === 'recovery-codes' && !!codes)}>
-						<summary>
+					<details open={isOpen(id)}>
+						<summary
+							onclick={(event) => {
+								event.preventDefault();
+								chosen[id] = !event.currentTarget.closest('details')?.open;
+							}}
+						>
 							<span class="{STATE_ICONS[state]} state-icon" aria-hidden="true"></span>
 							<span class="title">{step.title}</span>
 							<span class="state">{stateText[state]}</span>

@@ -8,7 +8,7 @@ const GAP = 3;
 const segment = $derived(100 / total - GAP);
 </script>
 
-<svg viewBox="0 0 120 120" aria-hidden="true" class="ring" class:complete={done === total}>
+<svg viewBox="0 0 120 120" aria-hidden="true" class="setup-ring" class:complete={done === total}>
 	{#each { length: total }, index (index)}
 		<circle
 			cx="60"
@@ -25,7 +25,7 @@ const segment = $derived(100 / total - GAP);
 </svg>
 
 <style>
-	.ring {
+	.setup-ring {
 		width: 7.5rem;
 		height: 7.5rem;
 		flex-shrink: 0;
