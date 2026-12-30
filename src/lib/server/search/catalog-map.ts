@@ -28,7 +28,7 @@ export const SECTION_PURPOSE: Readonly<Record<string, string>> = {
 	'/docs/pattern-library': 'the Pattern Library',
 	'/foundation': 'the engineering disciplines behind it',
 	'/ontology':
-		'the Ontology Atlas: every pattern, workflow and principle of the library and the relationships between them (builds on, composes, specializes, references), drawn as five perspectives (Strata, Wheel, Plate, Constellation, Anatomy); opening a record shows what it is made of, what it stands on and its evidence',
+		'the Ontology Atlas: every pattern, workflow and principle of the library and the relationships between them (builds on, composes, specializes, references), drawn as five perspectives (Strata, Wheel, Plate, Constellation, Anatomy); opening a record shows its parts, its foundations and its evidence',
 	'/code-garden':
 		'the Self-Expressive Code Garden: how the codebase keeps explaining itself as it grows, and the gates that hold it',
 	'/cost-efficiency':
