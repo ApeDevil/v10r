@@ -52,7 +52,11 @@ Cron endpoints do not use Redis at all: `cron-guard.ts` puts a process-local buc
 | Tribe rating (per-user) | user ID | 10 | 1 min | `ratelimit:tribe:rating:user` | `PUT`, `DELETE /api/tribe/rating` |
 | Tribe rating (per-IP) | client IP | 60 | 1 hour | `ratelimit:tribe:rating:ip` | same |
 | Tribe critiques (per-IP) | client IP | 60 | 1 min | none: counted per instance | `GET /api/tribe/critiques` |
+| Tribe post (per-user) | user ID | 5 | 1 min | `ratelimit:tribe:post` | `POST /api/tribe/posts` |
+| Tribe post (per-user hourly) | user ID | 30 | 1 hour | `ratelimit:tribe:post:hour` | same |
+| Tribe change (per-user) | user ID | 20 | 1 min | `ratelimit:tribe:change` | editing or deleting a post, joining, leaving |
 | Tribe follow (per-user) | user ID | 20 | 1 min | `ratelimit:tribe:follow:user` | `PUT /api/tribe/follow` |
+| Tribe report, appeal (per-user) | user ID | 10 each | 1 hour | `ratelimit:tribe:{report,appeal}` | `POST /api/tribe/{reports,appeals}` |
 | Grant request (per-user) | user ID | 1 | 24 hours | `ratelimit:grant-request:user` | `POST /api/grant-requests` |
 | Admin grant actions | admin user ID | 30 | 1 min | `ratelimit:admin-grant` | `/api/admin/grant-requests/*`, `/api/admin/users/[id]/grants/*` |
 

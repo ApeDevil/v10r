@@ -2,7 +2,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { claimAudio } from '#lib/audio-activity.ts';
 import { browserTranscriptionPaths } from './browser-recognition.ts';
 import { fakeRecognition } from './fake-recognition.ts';
-import { AVAILABILITY_WAIT_MS, createVoiceInput, FINISH_WAIT_MS, type VoiceInputState } from './voice-input.ts';
+import { AVAILABILITY_WAIT_MS } from './path-choice.ts';
+import { createVoiceInput, FINISH_WAIT_MS, type VoiceInputState } from './voice-input.ts';
 import type { VoiceInputPreference } from './voice-input-preference.ts';
 
 function setUp(

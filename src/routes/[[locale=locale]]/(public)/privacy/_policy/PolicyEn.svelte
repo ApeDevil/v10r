@@ -256,7 +256,7 @@ const recipients = [
 		{retention.aiTurnBodies} days, the remaining metadata is deleted after {retention.aiTurns} days.
 	</p>
 	<p>
-		Voice input: when you press the microphone in the chat, your browser asks for access to the microphone and
+		Voice input: when you press the microphone in the chat or on the "Voice Input" showcase, your browser asks for access to the microphone and
 		turns your speech into text. Where the browser can do that on your device, the audio stays there; it may first
 		download a language package from its maker. Otherwise, and only after you agree in the notice, your browser sends
 		the audio to its own online service, run by its maker (for example Google for Chrome, Apple for Safari), which
@@ -268,7 +268,7 @@ const recipients = [
 	</p>
 	<p class="basis">
 		Legal basis: Art. 6(1)(f) GDPR (providing the input you requested); for an online service, your consent given in
-		the notice (Art. 6(1)(a) GDPR). You withdraw it under "Voice input settings" in the chat, with effect for the
+		the notice (Art. 6(1)(a) GDPR). You withdraw it under "Voice input settings" in either place, with effect for the
 		future.
 	</p>
 	{#if PROVISIONING_STAGE === 'public'}

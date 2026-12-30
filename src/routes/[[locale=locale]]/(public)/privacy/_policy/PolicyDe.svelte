@@ -276,7 +276,7 @@ const recipients = [
 		{retention.aiTurns} Tagen gelöscht.
 	</p>
 	<p>
-		Spracheingabe: Wenn Sie im Chat auf das Mikrofon drücken, fragt Ihr Browser nach dem Zugriff auf das Mikrofon und
+		Spracheingabe: Wenn Sie im Chat oder im Showcase „Spracheingabe“ auf das Mikrofon drücken, fragt Ihr Browser nach dem Zugriff auf das Mikrofon und
 		wandelt Ihre Sprache in Text um. Kann der Browser das auf Ihrem Gerät, bleibt der Ton dort; eventuell lädt er
 		zuvor ein Sprachpaket von seinem Hersteller. Andernfalls sendet Ihr Browser den Ton, und zwar nur nachdem Sie im
 		Hinweis zugestimmt haben, an seinen eigenen Online-Dienst, den sein Hersteller betreibt (zum Beispiel Google bei
@@ -290,7 +290,7 @@ const recipients = [
 	</p>
 	<p class="basis">
 		Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO (Bereitstellung der von Ihnen gewünschten Eingabe); für einen
-		Online-Dienst Ihre im Hinweis erteilte Einwilligung (Art. 6 Abs. 1 lit. a DSGVO). Sie widerrufen sie im Chat unter
+		Online-Dienst Ihre im Hinweis erteilte Einwilligung (Art. 6 Abs. 1 lit. a DSGVO). Sie widerrufen sie an beiden Stellen unter
 		„Einstellungen der Spracheingabe“ mit Wirkung für die Zukunft.
 	</p>
 	{#if PROVISIONING_STAGE === 'public'}

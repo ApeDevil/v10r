@@ -17,7 +17,7 @@ Components are organized in layers. Lower layers are dumber and more reusable; h
 | **composite** | `composites/` | Primitives composed into a reusable interaction with no feature knowledge | Card, FormField, SplitButton, SelectionBar, CommandPalette, Chatbot |
 | **layout** | `layout/` | Structure only | Stack, Cluster, PageContainer |
 | **shell** | `shell/` | The application shell: sidebar, navigation, user menu, global banners | AppShell, SidebarAction, NavItem, UserMenu |
-| **feature component** | `3d/`, `viz/`, `style/`, `admin/`, `blog/`, `desk/`, `showcases/`, `transparency/`, route `_components/` | Knows one feature's data and rules | ModelViewer, KnowledgeGraph, StylePicker, VizDemoCard |
+| **feature component** | `3d/`, `viz/`, `style/`, `admin/`, `blog/`, `desk/`, `showcases/`, `transparency/`, `tribe/`, route `_components/` | Knows one feature's data and rules | ModelViewer, KnowledgeGraph, StylePicker, VizDemoCard |
 
 Vocabulary (also `docs/naming.md`, "Frontend vocabulary"): the **application shell** frames every
 page; a **page** is one route; a **section** is a titled part of a page; a **view** is an MCP App

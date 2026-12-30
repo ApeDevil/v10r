@@ -1,7 +1,6 @@
 import { dictationLanguageFor } from './dictation-language.ts';
-import { type PathOffer, pathWithoutAsking } from './path-choice.ts';
+import { type PathOffer, pathOffers, pathWithoutAsking } from './path-choice.ts';
 import type {
-	PathAvailability,
 	TranscriptionFailure,
 	TranscriptionPath,
 	TranscriptionPathId,
@@ -9,7 +8,6 @@ import type {
 } from './transcription-path.ts';
 import type { VoiceInputPreference } from './voice-input-preference.ts';
 
-export const AVAILABILITY_WAIT_MS = 4000;
 export const FINISH_WAIT_MS = 4000;
 
 export type VoiceInputState =
@@ -75,17 +73,10 @@ export function createVoiceInput(platform: VoiceInputPlatform): VoiceInput {
 		if (state.phase !== 'idle') show({ phase: 'idle' });
 	}
 
-	async function currentOffers(): Promise<PathOffer[]> {
-		const wanted = language();
-		return Promise.all(
-			platform.paths.map(async (path) => ({ path, availability: await availabilityInTime(path, wanted) })),
-		);
-	}
-
 	async function showOffers(downloadFailed = false) {
 		const current = newIntent();
 		if (state.phase !== 'offering') show({ phase: 'checking' });
-		const offers = await currentOffers();
+		const offers = await pathOffers(platform.paths, language());
 		if (current === intent) show({ phase: 'offering', offers, downloadFailed });
 	}
 
@@ -116,7 +107,7 @@ export function createVoiceInput(platform: VoiceInputPlatform): VoiceInput {
 	async function begin() {
 		const current = newIntent();
 		show({ phase: 'checking' });
-		const offers = await currentOffers();
+		const offers = await pathOffers(platform.paths, language());
 		if (current !== intent) return;
 		const path = pathWithoutAsking(offers, preference.path);
 		if (path) listen(path);
@@ -173,17 +164,4 @@ export function createVoiceInput(platform: VoiceInputPlatform): VoiceInput {
 		language,
 		chosenPath: () => preference.path,
 	};
-}
-
-function availabilityInTime(path: TranscriptionPath, language: string): Promise<PathAvailability> {
-	return new Promise((resolve) => {
-		const timer = setTimeout(() => resolve('unavailable'), AVAILABILITY_WAIT_MS);
-		path
-			.availability(language)
-			.catch((): PathAvailability => 'unavailable')
-			.then((availability) => {
-				clearTimeout(timer);
-				resolve(availability);
-			});
-	});
 }

@@ -6,7 +6,8 @@ description: "A quiet control reads a text aloud with a voice that the device al
 
 On-demand narration of substantial prose with the browser's own speech synthesis: a quiet control
 in the corner of a text reads that text, and only it, with a voice the device has on board. The
-pattern record is `read-aloud` (`pattern-library/registry.json`).
+pattern record is `read-aloud` (`pattern-library/registry.json`). Its sibling for speaking is
+[Voice input](./voice-input.md), which also holds the [audio rules](./voice-input.md#shared-audio-rules) both follow.
 
 It is **Adaptive Content Narration**: wherever content is rendered in the build, the control is
 offered automatically on every section whose prose is substantial, decided once by one policy from

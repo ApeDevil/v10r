@@ -110,6 +110,7 @@ _What each check covers and its current result (generated ledger)._
 
 **Referenced by**
 
+- [Voice input](/docs/pattern-library/voice-input)
 - [Portable workspace](/docs/pattern-library/portable-workspace)
 
 
