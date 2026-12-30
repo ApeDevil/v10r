@@ -155,7 +155,7 @@ export type Auth = typeof auth;
 `src/lib/server/auth/send-auth-email.ts` sends through Resend's HTTP API and throws when
 `RESEND_API_KEY` is unset or Resend refuses: a link request then answers 500, but a code request
 still answers success, because Better Auth only logs the error. `RESEND_FROM_EMAIL` is the sender.
-One template per message: magic link, code, factor-change notice. Another provider replaces `sendAuthEmail`.
+One template per message: magic link, code. Another provider replaces `sendAuthEmail`.
 
 Tested against the real instance (`email-sign-in.pglite.test.ts`): a code or link signs in once,
 expires, and a code dies after three wrong guesses; known and unknown addresses get the same answer.
@@ -346,7 +346,7 @@ export const userProfile = pgTable('user_profile', {
 > 2. **OTP code** — Enter 6-digit code from email
 > 3. **OAuth** — GitHub, Google, etc.
 >
-> The login page sends one of the two, as the user chooses.
+> The login page leads with Google, GitHub and passkey, which send no email. "Use email instead" opens the code; the magic link stays available to other clients of the library.
 
 ### Email Entry (Step 1)
 
@@ -720,14 +720,13 @@ twoFactor({
 
 `authClient` calls hit Better Auth's plugin endpoints directly, so form actions can't carry the audit/notify/revoke duties. Two global `createAuthMiddleware` hooks in `auth/index.ts` are the single un-skippable seam:
 
-**`hooks.before`** — gates step-up-sensitive operations server-side. `/two-factor/disable`, `/two-factor/generate-backup-codes`, `/two-factor/get-totp-uri` (it returns the TOTP secret) and, once a factor exists, `/passkey/verify-registration` require a fresh step-up (substitutes for the upstream password gate, which we don't have — open bug [#9248](https://github.com/better-auth/better-auth/issues/9248)).
+**`hooks.before`** — gates step-up-sensitive operations server-side. `/two-factor/disable`, `/two-factor/generate-backup-codes`, `/two-factor/get-totp-uri` (it returns the TOTP secret), passkey registration, `/two-factor/enable` and `/link-social` need a fresh proof (substitutes for the upstream password gate, which we don't have — open bug [#9248](https://github.com/better-auth/better-auth/issues/9248)).
 
 **`hooks.after`** — branches on `ctx.path` to fire factor-change side effects:
 
 | Endpoint | Side effect |
 |----------|-------------|
 | `/passkey/verify-registration` | `onFactorChanged('passkey.added')` |
-| `/passkey/delete-passkey` | `'passkey.removed'` + revoke sibling sessions |
 | `/passkey/update-passkey` | `'passkey.renamed'` (audit only) |
 | `/passkey/verify-authentication` | fire-and-forget `lastUsedAt` stamp |
 | `/two-factor/enable` | `'2fa.enabled'` |
@@ -747,6 +746,7 @@ twoFactor({
 | `stampStepUp(sessionId)` | Set Redis `stepup:session:<sessionId>` for `STEPUP_TTL` (600s). |
 | `recordAuthentication(path, sessionId, created)` | Stamp what an auth endpoint proved about that session: `stepup:` after a second factor, `signin:session:<sessionId>` when an interactive sign-in created it. |
 | `isStepUpFresh(sessionId)` | True if that session's step-up key exists. |
+| `isSessionProvenWithoutEmail(sessionId)` | True if that session was signed in by passkey, provider or recovery code, or verified a second factor, within the window. |
 | `isSessionFreshlyAuthenticated(sessionId)` | True if that session verified a second factor or was signed in interactively within the window; never passes without a proof, not even in dev. Gates admin approval of a device sign-in ([security/device-sign-in.md](./security/device-sign-in.md)). |
 | `requireStepUp(user, sessionId)` | Passes for users without TOTP; else requires a fresh stamp on this session. |
 
@@ -764,20 +764,22 @@ Remove the plugin once the installed Better Auth passes `single-use-totp.pglite.
 
 `auth/factor-changes.ts` — `onFactorChanged()` composes three legs:
 
-1. **Audit** — `recordAuditEvent` with dot-namespaced actions (`passkey.added/removed/renamed`, `2fa.enabled/disabled/backup_codes_regenerated`; `targetType: 'auth.user'`). **Must land.**
+1. **Audit** — `recordAuditEvent` with dot-namespaced actions (`passkey.added/removed/renamed`, `2fa.enabled/disabled/backup_codes_regenerated`, `recovery_codes.created`, `recovery_code.used`, `provider.linked/unlinked`; `targetType: 'auth.user'`). **Must land.**
 2. **Sibling-session revocation** — hard-deletes the user's *other* sessions (keeps the current token; mirrors the `grants.ts` pattern). Degrades with logging.
-3. **Notification email** — `factorChangeTemplate`. Degrades with logging.
+3. **Security notice** — `sendNotification({ type: 'security' })`: in the app, email and every linked channel, without a link. Rename and backup-code rotation are audit-only. Degrades with logging.
 
-A mail outage can never block a security event from being recorded.
+No outage of a channel can block a security event from being recorded, and none stops another channel.
 
 ### Enrollment & management UI
 
 Route `/account/security` (a Card link from `/account`):
 
-- **Passkeys** — list / add / rename / delete, **client-call-driven + `refreshAll`**, not Superforms. Deliberate: matches the login/verify client-call precedent (the WebAuthn ceremony is a browser API call, not a form post).
+- **Passkeys** — list / add / rename, **client-call-driven + `refreshAll`**, not Superforms. Deliberate: matches the login/verify client-call precedent (the WebAuthn ceremony is a browser API call, not a form post).
 - **TOTP enroll** — `enable()` → `totpURI` + backup codes shown **once** → QR via `POST /api/account/two-factor/qr` (server-rendered with the existing `qrSvg()`) → `verifyTotp` confirm → `getSession({ disableCookieCache: true })` → `refreshAll`.
 
 > **`enable()` is not idempotent** — re-calling rotates the secret until the first code is verified, then it is refused. The UI locks the button to prevent an accidental re-roll.
+
+- **Recovery codes, linked providers, removals** — form actions; only they protect the last way in, so `/unlink-account` and `/passkey/delete-passkey` are disabled. Rules: [account recovery](./security/account-recovery.md).
 
 A dismissable **enrollment nudge** (sessionStorage, shown when the user has 0 passkeys) lives on the dashboard. In-flow prompts vastly outperform settings-only adoption.
 
@@ -788,7 +790,7 @@ Composite `#lib/components/composites/step-up-dialog`: TOTP-or-backup-code entry
 ### Login surface
 
 - Passkey sign-in button.
-- **Conditional-UI autofill**: `autocomplete="username webauthn"` + `onMount` `isConditionalMediationAvailable()` check. A user-cancel (`NotAllowedError`) is treated as a silent dismiss.
+- **Conditional-UI autofill**: `autocomplete="username webauthn"` + an `isConditionalMediationAvailable()` check when the email field opens. A user-cancel (`NotAllowedError`) is treated as a silent dismiss.
 
 ### Login DTO projection
 
@@ -956,15 +958,16 @@ src/
 │   │   │   ├── grant-requests.ts # Request lifecycle
 │   │   │   ├── step-up.ts        # Redis step-up freshness gate + twoFactorVerifyLimitKey (no auth import)
 │   │   │   ├── factor-changes.ts # Audit + revoke + notify chokepoint
+│   │   │   ├── ways-in.ts        # Which proof a change needs, last way in
 │   │   │   ├── public-user.ts    # publicUser() — client-safe {id,email,name,image,emailVerified}
-│   │   │   └── send-auth-email.ts # Magic-link / OTP / factor-change templates
+│   │   │   └── send-auth-email.ts # Magic-link / OTP templates
 │   │   └── db/user/queries.ts    # listPasskeyDtos, countPasskeys
 │   ├── components/composites/step-up-dialog/  # TOTP / backup-code re-verify
 │   └── auth-client.ts            # twoFactorClient() + passkeyClient()
 ├── routes/
 │   ├── [[locale]]/
 │   │   ├── auth/
-│   │   │   ├── login/+page.svelte   # Email entry + passkey button + conditional-UI
+│   │   │   ├── login/+page.svelte   # OAuth + passkey buttons, email entry on request + conditional-UI
 │   │   │   └── verify/+page.svelte  # OTP verification
 │   │   └── app/account/security/    # Passkey + TOTP enrollment
 │   └── api/account/two-factor/qr/+server.ts  # Server-rendered TOTP QR (qrSvg)
@@ -982,7 +985,7 @@ GITHUB_CLIENT_ID=your_github_client_id
 GITHUB_CLIENT_SECRET=your_github_client_secret
 GOOGLE_CLIENT_ID=your_google_client_id
 GOOGLE_CLIENT_SECRET=your_google_client_secret
-RESEND_API_KEY=...                       # magic links, codes, factor notices
+RESEND_API_KEY=...                       # magic links, codes, notices
 RESEND_FROM_EMAIL=auth@yourdomain.com
 ```
 

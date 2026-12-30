@@ -1,6 +1,6 @@
 import { normalizeIpKey } from '#lib/server/abuse/index.ts';
 import { createLimiter } from '#lib/server/http/rate-limit.ts';
-import { linkTelegramAccount, sendTelegramMessage } from '#lib/server/notifications/telegram-linking.ts';
+import { linkTelegramAccount, sendTelegramMessage } from '#lib/server/notifications/index.ts';
 import { secretsEqual } from '#lib/server/security/index.ts';
 import { TELEGRAM_BOT_TOKEN, TELEGRAM_WEBHOOK_SECRET } from '$app/env/private';
 import type { RequestHandler } from './$types';
@@ -71,6 +71,15 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 			botToken,
 			chatId,
 			'Token expired or invalid. Please generate a new link from notification settings.',
+		);
+		return Response.json({ ok: true });
+	}
+
+	if (result.status === 'already_linked') {
+		await sendTelegramMessage(
+			botToken,
+			chatId,
+			'Another Telegram chat is already connected to your account. Disconnect it in your notification settings first, then open this link again.',
 		);
 		return Response.json({ ok: true });
 	}

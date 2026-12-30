@@ -9,7 +9,7 @@ The notification system is designed for a **persistent Bun container** as the pr
 | Capability | Container (Primary) | Vercel Serverless |
 |---|---|---|
 | Real-time delivery | SSE + in-memory map | Polling + `invalidate()` |
-| Outbox processing | `setInterval` worker (muted in dev — shared prod DB) | the daily `/api/cron/due` sweep (Hobby-plan cron limit) |
+| Outbox processing | `setInterval` worker (muted in dev — shared prod DB) | the request itself, right after its response; the daily `/api/cron/due` sweep retries |
 | PG `LISTEN`/`NOTIFY` | Works (direct connection) | Blocked (pooled HTTP) |
 | Background workers | Native, persistent | Need external service |
 
@@ -30,8 +30,8 @@ Users connect their preferred channels and control which notification types go w
 │                    Notification Router                           │
 │   1. Create in-app notification (always)                        │
 │   2. Load user settings + connected channels                    │
-│   3. Send web push synchronously (bypasses outbox)              │
-│   4. Queue remaining external deliveries via outbox             │
+│   3. Queue the external messages in the outbox                  │
+│   4. After the response: send them, and web push beside them    │
 └──────────────────────────────┬──────────────────────────────────┘
                                │
          ┌───────────┬─────────┴─────────┬───────────┐
@@ -39,7 +39,7 @@ Users connect their preferred channels and control which notification types go w
     ┌─────────┐ ┌──────────┐      ┌──────────┐ ┌──────────┐
     │  Email  │ │ Telegram │      │ Discord  │ │ Web Push │
     │(Resend) │ │  (Bot)   │      │(Bot+OAuth)│ │ (VAPID)  │
-    │ Outbox  │ │  Outbox  │      │  Outbox  │ │   Sync   │
+    │ Outbox  │ │  Outbox  │      │  Outbox  │ │  Direct  │
     └─────────┘ └──────────┘      └──────────┘ └──────────┘
 ```
 
@@ -47,7 +47,7 @@ Users connect their preferred channels and control which notification types go w
 
 | File | Topics |
 |------|--------|
-| **[routing.md](./routing.md)** | • Notification router architecture<br>• Provider abstraction and rate limiting<br>• Outbox pattern with runtime-adaptive processing<br>• Web push outbox bypass (synchronous fan-out)<br>• Delivery lifecycle: atomic claim, exponential backoff, the `failed` vs `dead` split, stale-claim reclaim (mechanics in [architecture/workers.md](../architecture/workers.md)) |
+| **[routing.md](./routing.md)** | • Notification router architecture<br>• Provider abstraction and rate limiting<br>• Outbox pattern with runtime-adaptive processing<br>• Web push outbox bypass (sent beside the outbox)<br>• Delivery lifecycle: atomic claim, exponential backoff, the `failed` vs `dead` split, stale-claim reclaim (mechanics in [architecture/workers.md](../architecture/workers.md)) |
 | **[channels.md](./channels.md)** | • Telegram deep link connection flow<br>• Discord OAuth2 flow and DM limitations<br>• Web push subscriptions (VAPID, per-device)<br>• Credential storage and token refresh<br>• Channel health monitoring |
 | **[settings.md](./settings.md)** | • Route structure (`/account/notifications/settings`)<br>• Channel × Type settings matrix UI<br>• Per-device push card<br>• Connection management UX<br>• Mobile considerations |
 | **[schema.md](./schema.md)** | • `user_telegram_accounts` table<br>• `user_discord_accounts` table<br>• `push_subscriptions` table<br>• Extended settings columns<br>• Delivery tracking tables |
@@ -68,7 +68,7 @@ Users connect their preferred channels and control which notification types go w
 
 | Decision | Choice | Rationale |
 |----------|--------|-----------|
-| **Routing approach** | Outbox + runtime-adaptive worker | Container: direct `setInterval` worker. Vercel: cron sweep. Same outbox table either way. Web push is the exception: synchronous fan-out inside `sendNotification()`, no outbox rows — see [routing.md](./routing.md). |
+| **Routing approach** | Outbox + runtime-adaptive worker | Every platform sends right after the response. Retries: a `setInterval` worker in a container, the daily cron sweep on Vercel. Same outbox table either way. Web push is the exception: sent beside the outbox, no rows, no retry — see [routing.md](./routing.md). |
 | **Telegram delivery** | Raw `fetch()` to Bot API | Zero dependencies for outbound-only notifications. Add grammY only if bidirectional bot commands needed. |
 | **Rate limiting** | Dynamic header parsing | Discord rate limits are not hard-coded, must parse response headers |
 | **Token encryption** | AES-256-GCM + envelope | Industry standard; unique nonce per operation |
@@ -102,7 +102,7 @@ Web push later became the fourth channel and still fit the custom router cheaply
 | Component | Integration |
 |-----------|------------|
 | **In-app notifications** | [../app-shell/notifications.md](../app-shell/notifications.md) - Extends existing system |
-| **Background jobs** | Container: existing job runner (`setInterval`). Vercel: the daily `/api/cron/due` sweep. See [routing.md](./routing.md). |
+| **Background jobs** | Container: existing job runner (`setInterval`). Vercel: the daily `/api/cron/due` sweep, for retries and digests. See [routing.md](./routing.md). |
 | **Auth** | [../auth.md](../auth.md) - Discord OAuth uses same patterns |
 | **Rate limiting** | [../abuse/rate-limits.md](../abuse/rate-limits.md) - Per-provider limits |
 | **Error handling** | [../error-handling.md](../error-handling.md) - Delivery failure patterns |

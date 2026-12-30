@@ -171,6 +171,7 @@ describe('the keys of the ring', () => {
 
 		expect(files(/import[^;]*\bENCRYPTION_KEY\b[^;]*from '\$app\/env|env\??\.ENCRYPTION_KEY\b/)).toEqual([
 			'lib/server/security/encryption-key.ts',
+			'lib/server/test/vitest.setup.ts',
 		]);
 		expect(files(/\bgetEncryptionKeyRing\(\)/)).toEqual([
 			'lib/server/ai/connection-settings.ts',

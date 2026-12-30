@@ -26,7 +26,7 @@ TOTP or a backup code re-verifies the signed-in user right before a sensitive ac
 
 ## Avoid when
 
-- Every user must be challenged: accounts without TOTP enrolled pass the gate, so require enrolment first
+- Every user must be challenged: an account without TOTP is at most asked for a fresh sign-in, so require enrolment first
 - A stolen copy of the session itself is the threat: the proof belongs to the session, so the copy passes too while it is fresh. Bind the proof to the one action (current password or code sent with it) instead
 
 ## Docs
@@ -46,7 +46,7 @@ _What each check covers and its current result (generated ledger)._
 
 - unit-test `src/lib/server/auth/step-up.test.ts` — supports claims only (passed, current; covers no invariant) · claims: isStepUpFresh is false before and true after stampStepUp for that session only (key stepup:session:<id> with an expiry), and another session of the same account stays unverified; in production with Redis unconfigured or throwing it neither throws nor passes without a stamp, answering from this instance's own stamps; it passes in dev without Redis. requireStepUp passes users without TOTP enrolled without touching Redis and requires a fresh stamp for enrolled users. twoFactorVerifyLimitKey keys on the pending user id across IPs, then on the client IP, then on the constant anon. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/auth/step-up.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/auth/step-up.test.ts))
 - db-test `src/lib/server/auth/single-use-totp.pglite.test.ts` (2 selected test groups) — supports claims only (passed, current; covers no invariant) · claims: An accepted code is refused for every other session until it expires, one of several simultaneous uses succeeds, and a claim that cannot be stored refuses the code. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/auth/single-use-totp.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/auth/single-use-totp.pglite.test.ts))
-- db-test `src/lib/server/auth/step-up-gate.pglite.test.ts` — supports claims only (passed, current; covers no invariant) · claims: For an enrolled account, reading the TOTP secret, disabling TOTP, new backup codes and passkey registration answer 403 STEP_UP_REQUIRED to a session without its own proof; a wrong code gives none, and enrolling again cannot replace the secret. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/auth/step-up-gate.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/auth/step-up-gate.pglite.test.ts))
+- db-test `src/lib/server/auth/step-up-gate.pglite.test.ts` — supports claims only (passed, current; covers no invariant) · claims: For an enrolled account, reading the TOTP secret, enrolling, disabling TOTP, new backup codes, passkey registration and linking a provider answer 403 STEP_UP_REQUIRED to a session without its own proof; a wrong code gives none, and enrolling again cannot replace the secret. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/auth/step-up-gate.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/auth/step-up-gate.pglite.test.ts))
 
 ## Proof
 

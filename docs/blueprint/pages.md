@@ -153,6 +153,7 @@ No documentation drift. No stale examples. The template validates itself.
 │
 ├── /auth                            # Authentication
 │   ├── /login                       # Email entry + OAuth
+│   ├── /recovery                    # Recovery code entry
 │   └── /verify                      # OTP code entry
 │
 └── /docs                            # Static documentation
@@ -190,6 +191,7 @@ src/routes/
 ├── auth/
 │   ├── +error.svelte          # Auth-specific errors
 │   ├── login/+page.svelte
+│   ├── recovery/+page.svelte
 │   └── verify/+page.svelte
 │
 ├── (public)/
@@ -836,14 +838,14 @@ GDPR compliance routes.
 
 | Tests | Technology | Provider |
 |-------|------------|----------|
-| Magic link | Email link auth | Better Auth |
-| OTP | 6-digit code | Better Auth |
 | OAuth | OAuth 2.0 | Better Auth (20+ providers) |
+| Passkey | WebAuthn | Better Auth |
+| OTP | 6-digit code, on request | Better Auth |
 | Session creation | Database sessions | [Neon](../stack/vendors.md#neon) |
 | Redirect | URL handling | SvelteKit |
 | Rate limiting | Request limiting | Better Auth built-in |
 
-**Flow:** User enters email → receives email with both magic link AND OTP code → chooses how to authenticate.
+**Flow:** User picks Google, GitHub or a passkey; "Use email instead" opens the email field and sends a code.
 
 ### /auth/verify
 
@@ -1031,6 +1033,7 @@ src/routes/
 │
 ├── auth/
 │   ├── login/+page.svelte
+│   ├── recovery/+page.svelte
 │   └── verify/+page.svelte
 │
 └── docs/

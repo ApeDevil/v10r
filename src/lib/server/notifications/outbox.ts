@@ -6,11 +6,12 @@
  * lapsed claim is reclaimed by reclaimStaleDeliveries(). See
  * docs/blueprint/architecture/workers.md.
  */
-import { and, eq, inArray, sql } from 'drizzle-orm';
+import { and, eq, inArray, type SQL, sql } from 'drizzle-orm';
 import { db } from '#lib/server/db/index.ts';
 import { rowsOf } from '#lib/server/db/rows.ts';
-import { notificationDeliveries } from '#lib/server/db/schema/notifications/deliveries.ts';
+import { notificationChannelEnum, notificationDeliveries } from '#lib/server/db/schema/notifications/deliveries.ts';
 import type { NotificationParams } from '#lib/server/db/schema/notifications/notifications.ts';
+import type { NotificationType } from '#lib/types/db-enums.ts';
 import { backoffMs, decideFailure, type FailureDecision } from './backoff';
 import { DELIVERY_CLAIM_LEASE_MS, DELIVERY_MAX_ATTEMPTS } from './config';
 
@@ -30,6 +31,7 @@ export interface ClaimedDelivery {
 	 */
 	attempts: number;
 	userId: string;
+	type: NotificationType;
 	messageKey: string;
 	messageParams: NotificationParams;
 	/** Pre-rendered body (digests). Null → render `messageKey` as usual. */
@@ -86,7 +88,15 @@ export async function createDeliveries(notificationId: string, channels: Channel
  */
 export async function claimDeliveries(batchSize: number): Promise<ClaimedDelivery[]> {
 	if (batchSize <= 0) return [];
+	return claimDue(sql``, batchSize);
+}
 
+/** The same claim for the deliveries of one notification, so that a sender can deliver what it has just scheduled. */
+export async function claimDeliveriesOf(notificationId: string): Promise<ClaimedDelivery[]> {
+	return claimDue(sql`AND notification_id = ${notificationId}`, notificationChannelEnum.enumValues.length);
+}
+
+async function claimDue(onlyThose: SQL, batchSize: number): Promise<ClaimedDelivery[]> {
 	const result = await db.execute(sql`
 		UPDATE notifications.notification_deliveries AS d
 		SET status = 'processing',
@@ -97,6 +107,7 @@ export async function claimDeliveries(batchSize: number): Promise<ClaimedDeliver
 			FROM notifications.notification_deliveries
 			WHERE status = 'pending'
 			  AND next_attempt_at <= now()
+			  ${onlyThose}
 			ORDER BY next_attempt_at, created_at
 			LIMIT ${batchSize}
 			FOR UPDATE SKIP LOCKED
@@ -110,6 +121,7 @@ export async function claimDeliveries(batchSize: number): Promise<ClaimedDeliver
 			d.channel::text   AS "channel",
 			d.attempts        AS "attempts",
 			n.user_id         AS "userId",
+			n.type::text      AS "type",
 			n.message_key     AS "messageKey",
 			n.message_params  AS "messageParams",
 			d.body_override   AS "bodyOverride"
@@ -124,6 +136,7 @@ export async function claimDeliveries(batchSize: number): Promise<ClaimedDeliver
 		channel: string;
 		attempts: number | string;
 		userId: string;
+		type: string;
 		messageKey: string;
 		messageParams: NotificationParams | null;
 		bodyOverride: string | null;
@@ -135,6 +148,7 @@ export async function claimDeliveries(batchSize: number): Promise<ClaimedDeliver
 		// a stringy '2' would bind as text and silently never match the guard.
 		attempts: Number(r.attempts),
 		userId: r.userId,
+		type: r.type as NotificationType,
 		messageKey: r.messageKey,
 		messageParams: r.messageParams ?? {},
 		bodyOverride: r.bodyOverride ?? null,
@@ -143,10 +157,6 @@ export async function claimDeliveries(batchSize: number): Promise<ClaimedDeliver
 
 /**
  * Create one delivery carrying a pre-rendered body (a digest).
- *
- * Separate from `createDeliveries` because the body differs per channel — the
- * length budgets are an order of magnitude apart — so these cannot be batched
- * into one multi-channel insert.
  */
 export async function createDigestDelivery(notificationId: string, channel: Channel, body: string) {
 	const [row] = await db

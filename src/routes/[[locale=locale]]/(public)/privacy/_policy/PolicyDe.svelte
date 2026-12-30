@@ -98,7 +98,10 @@ const recipients = [
 		role: 'Dateispeicher (R2) für Dateien angemeldeter Nutzer; Umwandlung von Aufnahmen in Text (Workers AI), nur nach Ihrer Zustimmung',
 	},
 	{ name: 'Neo4j Inc., USA', role: 'Graphdatenbank (Aura) für Showcase-Daten' },
-	{ name: 'Resend Inc., USA', role: 'Versand von E-Mails (Anmeldelinks, Benachrichtigungen)' },
+	{
+		name: 'Resend Inc., USA',
+		role: 'Versand von E-Mails (Anmeldecodes, Sicherheitshinweise, von Ihnen eingeschaltete Zusammenfassungen)',
+	},
 	{
 		name: 'Discord Inc., USA; Telegram FZ-LLC, VAE',
 		role: 'Zustellung von Benachrichtigungen, nur wenn Sie das verknüpfen',
@@ -230,10 +233,13 @@ const recipients = [
 	<p>
 		Wenn Sie ein Konto anlegen, werden Ihre E-Mail-Adresse, ein Passwort-Hash (nie das Passwort
 		selbst), Ihre Sitzungen (mit IP-Adresse und Browserkennung) und ein Protokoll sicherheitsrelevanter Ereignisse (Anmeldung,
-		Abmeldung, Passwortänderung) gespeichert. Bei Anmeldung über GitHub oder Google erhalten wir von
-		dem Anbieter Ihre Kontokennung, Ihren Namen und Ihre E-Mail-Adresse. Verknüpfen Sie für
-		Benachrichtigungen ein Discord- oder Telegram-Konto, speichern wir dessen Kennung. Anmeldelinks und Benachrichtigungen
-		werden über Resend versendet. Inhalte, die Sie im Konto anlegen, bleiben gespeichert, bis Sie
+		Abmeldung, Passwortänderung) gespeichert. Bei Anmeldung über GitHub oder Google oder beim Verknüpfen eines
+		solchen Kontos erhalten wir von dem Anbieter Ihre Kontokennung, Ihren Namen und Ihre E-Mail-Adresse. Erstellen
+		Sie Wiederherstellungscodes, speichern wir von jedem unbenutzten Code nur einen Schlüssel-Hash. Verknüpfen Sie für
+		Benachrichtigungen ein Discord- oder Telegram-Konto, speichern wir dessen Kennung. Anmeldecodes,
+		Sicherheitshinweise und, nur wenn Sie sie einschalten, Zusammenfassungen Ihrer Benachrichtigungen werden per E-Mail
+		über Resend versendet. Sicherheitshinweise, etwa zu einem neuen Passkey oder einem entfernten Kanal, gehen auch an
+		jeden Kanal, den Sie verknüpft haben. Inhalte, die Sie im Konto anlegen, bleiben gespeichert, bis Sie
 		sie oder das Konto löschen. Nur mit Einwilligung in die Analyse (Abschnitt 5) werden die
 		aufgerufenen Konto- und Desk-Seiten und die dort ausgeführten Befehle unter Ihrem Konto als
 		Nutzungsstatistik erfasst.

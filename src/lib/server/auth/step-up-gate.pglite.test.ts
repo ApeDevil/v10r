@@ -1,5 +1,4 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { passkey } from '#lib/server/db/schema/auth/passkey.ts';
 import { AuthBrowser, totpCode } from './auth-browser.fixtures';
 
 const ORIGIN = 'https://www.v10r.test';
@@ -15,16 +14,15 @@ vi.mock('#lib/server/db/index.ts', async () => {
 });
 vi.mock('#lib/server/cache/index.ts', () => ({ redis: null }));
 vi.mock('$app/env', () => ({ dev: false, building: false, browser: false }));
-const mail = vi.hoisted(() => ({ codes: [] as string[], notices: [] as string[] }));
+const mail = vi.hoisted(() => ({ codes: [] as string[] }));
+vi.mock('#lib/server/notifications/index.ts', () => ({ sendNotification: vi.fn(async () => {}) }));
 vi.mock('./send-auth-email', () => ({
 	sendAuthEmail: vi.fn(async () => {}),
 	otpTemplate: (code: string) => mail.codes.push(code),
 	magicLinkTemplate: (url: string) => url,
-	factorChangeTemplate: (label: string) => mail.notices.push(label),
 }));
 
 const { auth } = await import('./index');
-const { db } = await import('#lib/server/db/index.ts');
 
 const openBrowser = () => new AuthBrowser(auth.handler, ORIGIN, mail.codes);
 
@@ -33,14 +31,19 @@ const FACTOR_SECRETS_AND_CHANGES = [
 	'/two-factor/disable',
 	'/two-factor/generate-backup-codes',
 	'/passkey/verify-registration',
+	'/link-social',
+	'/two-factor/enable',
 ];
-const passkeyAttestation = { response: {} };
+const BODIES: Record<string, unknown> = {
+	'/passkey/verify-registration': { response: {} },
+	'/link-social': { provider: 'github', callbackURL: '/account/security' },
+	'/two-factor/enable': { method: 'totp' },
+};
 
 let email: string;
 beforeEach(() => {
 	email = `${crypto.randomUUID()}@example.test`;
 	mail.codes.length = 0;
-	mail.notices.length = 0;
 });
 
 describe('a session alone cannot read or change the factors of an enrolled account', () => {
@@ -51,7 +54,7 @@ describe('a session alone cannot read or change the factors of an enrolled accou
 
 		const bystander = openBrowser();
 		await bystander.signIn(email);
-		const refused = await bystander.post(path, path.startsWith('/passkey') ? passkeyAttestation : {});
+		const refused = await bystander.post(path, BODIES[path] ?? {});
 		expect(refused.status).toBe(403);
 		const body = await refused.text();
 		expect(JSON.parse(body)).toMatchObject({ code: 'STEP_UP_REQUIRED' });
@@ -85,35 +88,10 @@ describe('a session alone cannot read or change the factors of an enrolled accou
 		expect((await laptop.post('/two-factor/disable')).status).toBe(403);
 	});
 
-	it('an enrolled secret cannot be replaced by enrolling again', async () => {
+	it('an enrolled secret cannot be replaced by enrolling again, even with a fresh proof', async () => {
 		const enrolled = openBrowser();
 		await enrolled.signIn(email);
 		await enrolled.enrolTotp();
-		const bystander = openBrowser();
-		await bystander.signIn(email);
-		expect((await bystander.post('/two-factor/enable', { method: 'totp' })).status).toBe(400);
-	});
-});
-
-describe('passkey registration', () => {
-	it('needs no step-up for the first factor and needs one once a passkey exists', async () => {
-		const browser = openBrowser();
-		const userId = await browser.signIn(email);
-		const first = await browser.post('/passkey/verify-registration', passkeyAttestation);
-		expect(first.status).toBe(400);
-		expect(await first.json()).toMatchObject({ code: 'CHALLENGE_NOT_FOUND' });
-
-		await db.insert(passkey).values({
-			id: `psk_${userId}`,
-			userId,
-			publicKey: 'public-key',
-			credentialID: `credential-${userId}`,
-			counter: 0,
-			deviceType: 'singleDevice',
-			backedUp: false,
-		});
-		const second = await browser.post('/passkey/verify-registration', passkeyAttestation);
-		expect(second.status).toBe(403);
-		expect(await second.json()).toMatchObject({ code: 'STEP_UP_REQUIRED' });
+		expect((await enrolled.post('/two-factor/enable', { method: 'totp' })).status).toBe(400);
 	});
 });

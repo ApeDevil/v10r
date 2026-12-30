@@ -6,7 +6,7 @@
 
 **Category:** Forms & Validation · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · 1/4 invariants verified, 3 partial · **Risk:** medium — authentication flow, delegated to Better Auth client
 
-Passwordless login (magic link + OTP) and OAuth forms built directly on the Better Auth client instead of Superforms, since Better Auth already handles rate limiting and token validation.
+Sign-in forms built directly on the Better Auth client instead of Superforms, since Better Auth already handles rate limiting and token validation: OAuth and passkey lead, an emailed code is the fallback the user opens.
 
 **When to use:** Use for any authentication entry point (email login, OTP verification, OAuth) instead of wiring the flow through Superforms.
 

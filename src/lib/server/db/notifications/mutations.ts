@@ -99,7 +99,7 @@ export async function createDigestCarrier(userId: string, count: number) {
 
 /**
  * Atomically claim the users whose digest is due, stamping `last_digest_at` in
- * the same statement that selects them.
+ * the same statement that selects them. Somebody with every email switch off is never due.
  *
  * IDEMPOTENCY, NOT A LOCK. The `last_digest_at < cutoff OR IS NULL` predicate
  * is the fence: a second cron fire within the same window matches zero rows and
@@ -127,6 +127,7 @@ export async function claimDigestRecipients(
 			SELECT user_id, last_digest_at
 			FROM notifications.notification_settings
 			WHERE digest_frequency = ${frequency}
+			  AND (email_mention OR email_comment OR email_system OR email_success OR email_follow)
 			  AND (last_digest_at IS NULL OR last_digest_at < ${cutoff})
 			FOR UPDATE
 		) AS prev
