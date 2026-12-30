@@ -11,6 +11,7 @@ from concurrent.futures import ThreadPoolExecutor
 import bpy
 import numpy as np
 from scipy.ndimage import gaussian_filter, maximum_filter, minimum_filter
+from scipy.sparse import csr_matrix, diags
 from scipy.spatial import cKDTree
 
 sys.path[:0] = [str(pathlib.Path(__file__).parents[1])]
@@ -194,6 +195,24 @@ def outward(v, f):
     return n / np.maximum(np.linalg.norm(n, axis=1), 1e-12)[:, None]
 
 
+def neighbours(f, n):
+    """Matrix that gives every point the mean of the points around it."""
+    e = np.concatenate([f[:, [k, (k + 1) % 4]] for k in range(4)])
+    e = np.concatenate([e, e[:, ::-1]])
+    m = csr_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), shape=(n, n))
+    return diags(1 / np.maximum(np.asarray(m.sum(1)).ravel(), 1)) @ m
+
+
+def even_lift(d, folded, around):
+    """Where a sleeve folds in on itself, neighbours face opposite ways, so it is lifted as one soft bulge."""
+    soft = d
+    for _ in range(40):
+        soft = 0.2 * soft + 0.8 * (around @ soft)
+    size = np.linalg.norm(soft, axis=1)
+    soft = soft * np.minimum(1, 0.04 / np.maximum(size, 1e-9))[:, None]
+    return np.where(folded[:, None], soft, d)
+
+
 def over_the_bones(rig, parts, keys):
     """Lifts the cloth wherever a bone would show through, in the neutral stance and in every pose."""
     worn = {n: np.concatenate([[[*c.co] for c in o.data.vertices]]) for n, o in bpy.data.objects.items() if n.split(".")[0] in UNDER + SLEEVED}
@@ -208,6 +227,7 @@ def over_the_bones(rig, parts, keys):
             part, f = parts[name], np.array(parts[name]["faces"])
             now = posed(part["points"] + keys[name][shape], part["weights"], m)
             sleeve = part["weights"][:, arm].sum(1)
+            around = neighbours(f, len(now))
             e = np.sort(np.concatenate([f[:, [k, (k + 1) % 4]] for k in range(4)]), axis=1)
             sides, count = np.unique(e, axis=0, return_counts=True)
             edge = cKDTree(part["points"][np.unique(sides[count == 1])]).query(part["points"])[0] < 0.10
@@ -231,7 +251,7 @@ def over_the_bones(rig, parts, keys):
                 pull = np.where(np.isfinite(far), np.r_[need[sore], 0][k] * (1 - cloth.smoothstep(0.03, 0.16, np.minimum(far, 1))), 0).max(1)
                 pull = np.maximum(cloth.relaxed(pull[:, None], f, 0.5)[:, 0], need)
                 lifted = max(lifted, pull.max())
-                now = now + n * pull[:, None]
+                now = now + even_lift(n * pull[:, None], sleeve > 0.6, around)
             keys[name][shape] = unposed(now, part["weights"], m) - part["points"]
             print(f"{name} {shape}: lifted off the bones by up to {lifted:.3f}", flush=True)
 

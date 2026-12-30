@@ -9,6 +9,7 @@ import sys
 import bpy
 import numpy as np
 from mathutils import Matrix, Vector
+from scipy.spatial import cKDTree
 
 sys.path[:0] = [str(pathlib.Path(__file__).parents[1])]
 import pointer  # noqa: E402
@@ -418,6 +419,17 @@ def add_bones(rig, folder):
     return n
 
 
+def thick_at_the_rims(o, part):
+    """The inner side shows only at the openings; further in, a thick sheet would push through its own folds."""
+    v, f = part["points"], np.array(part["faces"])
+    e, count = np.unique(np.sort(np.concatenate([f[:, [k, (k + 1) % 4]] for k in range(4)]), axis=1), axis=0, return_counts=True)
+    away = cKDTree(v[np.unique(e[count == 1])]).query(v)[0]
+    g = o.vertex_groups.new(name="thick")
+    for i, x in enumerate(1 - 0.9 * np.clip((away - 0.25) / 0.2, 0, 1)):
+        g.add([i], float(x), "REPLACE")
+    return g
+
+
 def add_clothes(rig, folder):
     data = pickle.load(open(folder / "garments.pkl", "rb"))
     home = collection("Clothes")
@@ -442,6 +454,8 @@ def add_clothes(rig, folder):
         if p["thick"]:
             t = o.modifiers.new("Cloth", "SOLIDIFY")
             t.thickness, t.offset, t.use_even_offset = p["thick"], -1.0 if name in ("Hoodie", "Shorts") else 1.0, False
+            if name == "Hoodie":
+                t.vertex_group = thick_at_the_rims(o, p).name
         if p["smooth"]:
             q = o.modifiers.new("Smooth", "SUBSURF")
             q.levels, q.render_levels = 0, p["smooth"]
