@@ -16,6 +16,20 @@ export const SSE_MAX_PER_USER = 3;
  */
 export const DISCORD_OAUTH_CALLBACK_PATH = '/account/notifications/settings/discord/callback';
 
+const DISCORD_RETURN_PATHS = {
+	settings: '/account/notifications/settings',
+	setup: '/account/overview',
+} as const;
+
+/** The page that linking started on travels in the state, which Discord hands back unchanged. */
+export function discordOAuthState(from: keyof typeof DISCORD_RETURN_PATHS): string {
+	return `${from}.${crypto.randomUUID()}`;
+}
+
+export function discordReturnPath(state: string | null): string {
+	return state?.startsWith('setup.') ? DISCORD_RETURN_PATHS.setup : DISCORD_RETURN_PATHS.settings;
+}
+
 export const DEFAULT_DELIVERY_INTERVAL_MS = 15_000;
 
 /**

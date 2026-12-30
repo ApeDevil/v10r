@@ -2017,6 +2017,15 @@
 		"webkitSpeechRecognition, Whisper, Deepgram, AssemblyAI, voice typing, hands hurt",
 		"talk to the chatbot, speak a note, say it in German"
 	],
+	"account-setup": [
+		"new members never finish securing their login, make it friendly",
+		"a ring that fills as somebody adds a passkey and saves backup codes",
+		"check that our Telegram bot really gets through after linking",
+		"people blocked our bot and we keep thinking they are reachable",
+		"Discord says cannot send messages to this user",
+		"show what a genuine alert looks like so phishing stands out",
+		"invite people to protect their account without nagging them"
+	],
 	"tribe": [
 		"let my readers rate each recipe and argue about it",
 		"people should be able to report a nasty post and it disappears until I looked",

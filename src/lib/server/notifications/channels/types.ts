@@ -6,6 +6,8 @@ export interface DeliveryPayload {
 	body: string;
 	/** The delivery's own id, repeated on every retry so a provider that deduplicates can drop a second copy. */
 	idempotencyKey?: string;
+	/** Web push only: this one device instead of all of the user's. */
+	endpoint?: string;
 	/** Web push only: same-origin, path-only click target. */
 	navigate?: string;
 	/** Web push only: recipient locale for the OS notification. */

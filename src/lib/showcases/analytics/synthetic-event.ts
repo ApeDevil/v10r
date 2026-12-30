@@ -13,6 +13,7 @@ const PAGE_PATHS = [
 	'/blog',
 	'/foundation',
 	'/studio',
+	'/trends',
 	'/workflows',
 ];
 

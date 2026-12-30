@@ -104,8 +104,8 @@ Security has no switch: the card says "Security notices always come here". The `
 2. Navigate to Discord OAuth URL (same window on mobile, new tab on desktop)
 3. User approves on Discord
 4. Discord redirects to `/discord/callback`
-5. Callback exchanges code, stores the Discord identity, redirects to settings with success param
-6. Settings page shows toast: "Discord connected!"
+5. Callback exchanges code, stores the Discord identity, sends a test message and redirects to the page that linking started on
+6. The page says "Discord connected!", or that Discord refused the test message
 
 ---
 

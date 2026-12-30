@@ -6,11 +6,11 @@ import { localizeHref } from '#lib/i18n/index.ts';
 import { SIGN_IN_PROVIDERS, type SignInProviderId } from '#lib/sign-in-providers.ts';
 import { forgetAccountShell } from '#lib/state/account-shell.svelte.ts';
 import { goto } from '$app/navigation';
-import type { WaysInCopy } from '../ways-in-copy.ts';
+import type { ProofCopy } from './way-in-copy.ts';
 
 interface Props {
 	open: boolean;
-	copy: WaysInCopy;
+	copy: ProofCopy;
 	hasPasskey: boolean;
 	providers: readonly SignInProviderId[];
 	/** The page that asked, without a language prefix. */

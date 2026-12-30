@@ -8,6 +8,9 @@ const data = (counts: { conversations: number; comments: number; feedback: numbe
 		{ id: 'name', label: 'Add your name', done: true, href: '/account/settings' },
 		{ id: 'passkey', label: 'Add a passkey', done: false, href: '/account/security' },
 	],
+	accountSetup: null,
+	resumeSetup: 'Show account setup',
+	linkError: null,
 	counts,
 	previousSignIn: '2026-12-20T09:30:00.000Z',
 	notifications: [
