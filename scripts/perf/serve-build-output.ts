@@ -6,12 +6,15 @@
  * A response says so (`x-answered-by: file | function | route`), and `/__build-output/stats`
  * counts both kinds, the bytes sent and the CPU the functions used.
  *
- *   bun run build && node --experimental-strip-types scripts/perf/serve-build-output.ts [--port 4180] [--conditional] [--files-only]
+ *   bun run build && node --experimental-strip-types scripts/perf/serve-build-output.ts [--port 4180] [--conditional] [--files-only] [--compressed]
  *
  * `--conditional` gives every file an ETag and answers a matching `If-None-Match` with 304, as the
  * platform does for a file; off by default, so the byte counts of the existing probes do not move.
  *
  * `--files-only` leaves the functions out, as a host without functions would.
+ *
+ * `--compressed` sends text as brotli to a browser that takes it, as the platform does; off by default
+ * for the same reason.
  *
  * It runs under Node, like the functions do on the platform.
  *
@@ -25,6 +28,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { join, resolve } from 'node:path';
+import { brotliCompressSync, constants } from 'node:zlib';
 import type { BuildOutputConfig, BuildOutputRoute as Route } from '../build/carry-vercel-json.ts';
 
 /** A `has` or `missing` condition: `value` is a regular expression the whole value must match. */
@@ -141,6 +145,7 @@ if (process.argv[1]?.endsWith('serve-build-output.ts')) {
 		if (!candidate.startsWith(STATIC)) return null;
 		return existsSync(candidate) && statSync(candidate).isFile() ? bare.slice(1) : null;
 	};
+	const compressed = process.argv.includes('--compressed');
 	const filesOnly = process.argv.includes('--files-only');
 	const functionAt = (path: string) => !filesOnly && existsSync(join(FUNCTIONS, `${path}.func`));
 
@@ -252,8 +257,15 @@ if (process.argv[1]?.endsWith('serve-build-output.ts')) {
 			for (const [name, value] of response.headers) if (name !== 'set-cookie') out[name] = value;
 			const cookies = response.headers.getSetCookie();
 			if (cookies.length > 0) out['set-cookie'] = cookies;
+			let sent: Buffer = Buffer.from(await response.arrayBuffer());
+			const isText = /^(text\/|application\/(json|javascript|manifest)|image\/svg)/.test(String(out['content-type']));
+			if (compressed && isText && sent.byteLength > 0 && headers.get('accept-encoding')?.includes('br')) {
+				sent = brotliCompressSync(sent, { params: { [constants.BROTLI_PARAM_QUALITY]: 5 } });
+				out['content-encoding'] = 'br';
+				delete out['content-length'];
+			}
 			res.writeHead(response.status, out);
-			res.end(Buffer.from(await response.arrayBuffer()));
+			res.end(sent);
 		} catch (error) {
 			console.error(req.url, error);
 			res.writeHead(500).end();

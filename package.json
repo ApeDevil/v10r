@@ -55,6 +55,7 @@
 		"a2a:interop": "bun run scripts/a2a/interop.ts",
 		"interop:scenario": "V10R_WRITE_SCENARIO=1 bunx vitest run src/lib/showcases/interop/cross-protocol-scenario.test.ts",
 		"test:browser": "playwright test",
+		"test:clicks": "playwright test --config tests/click-paths/playwright.config.ts",
 		"test:watch": "vitest",
 		"world:start": "bun run scripts/local-world/start.ts",
 		"world:stop": "bun run scripts/local-world/stop.ts",

@@ -103,7 +103,7 @@ if (recorded(places.runningSite) !== wantedSite || !(await siteAnswers())) {
 	}
 	const args =
 		mode === 'build'
-			? [inCopy('scripts/perf/serve-build-output.ts'), '--port', String(SITE_PORT)]
+			? [inCopy('scripts/perf/serve-build-output.ts'), '--port', String(SITE_PORT), '--compressed']
 			: [
 					inCopy('node_modules/vite/bin/vite.js'),
 					'dev',
