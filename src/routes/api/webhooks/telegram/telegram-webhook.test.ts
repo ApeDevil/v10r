@@ -12,7 +12,7 @@ vi.mock('$app/env/private', async () =>
 		name.startsWith('TELEGRAM_') ? settings[name] : process.env[name],
 	),
 );
-vi.mock('#lib/server/notifications/telegram-linking.ts', () => telegram);
+vi.mock('#lib/server/notifications/index.ts', () => telegram);
 vi.mock('#lib/server/http/rate-limit.ts', () => ({
 	createLimiter: () => ({ limit: async () => ({ success: true, reset: 0 }) }),
 }));

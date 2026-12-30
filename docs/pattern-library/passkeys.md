@@ -43,7 +43,7 @@ WebAuthn passkeys as a phishing-resistant first-factor sign-in credential on the
 _What each check covers and its current result (generated ledger)._
 
 - db-test `src/lib/server/auth/step-up-gate.pglite.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: Registering a further passkey without a fresh second-factor proof is refused; the first registration is not gated. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/auth/step-up-gate.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/auth/step-up-gate.pglite.test.ts))
-- unit-test `src/lib/server/auth/factor-changes.test.ts` — supports claims only (passed, current; covers no invariant) · claims: A factor change writes an audit row and emails the owner for notify-worthy actions; a failed email or session revocation does not lose the audit row. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/auth/factor-changes.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/auth/factor-changes.test.ts))
+- unit-test `src/lib/server/auth/factor-changes.test.ts` — supports claims only (passed, current; covers no invariant) · claims: A factor change writes an audit row and sends the owner a security notice for notify-worthy actions; a failed notice or session revocation does not lose the audit row. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/auth/factor-changes.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/auth/factor-changes.test.ts))
 
 ## Proof
 

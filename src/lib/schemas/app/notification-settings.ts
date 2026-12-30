@@ -16,28 +16,28 @@ const quietTime = v.pipe(
 	v.transform((val) => (val === '' ? null : val)),
 );
 
+/** No switch for security notices: they go to every connected channel, whatever is chosen here. */
 export const notificationSettingsSchema = v.object({
 	emailMention: v.optional(v.boolean(), false),
 	emailComment: v.optional(v.boolean(), false),
 	emailSystem: v.optional(v.boolean(), false),
 	emailSuccess: v.optional(v.boolean(), false),
-	emailSecurity: v.optional(v.boolean(), false),
 	emailFollow: v.optional(v.boolean(), false),
 	telegramMention: v.optional(v.boolean(), false),
 	telegramComment: v.optional(v.boolean(), false),
 	telegramSystem: v.optional(v.boolean(), false),
-	telegramSecurity: v.optional(v.boolean(), false),
+	telegramFollow: v.optional(v.boolean(), false),
 	discordMention: v.optional(v.boolean(), false),
 	discordComment: v.optional(v.boolean(), false),
 	discordSystem: v.optional(v.boolean(), false),
-	discordSecurity: v.optional(v.boolean(), false),
+	discordFollow: v.optional(v.boolean(), false),
 	pushMention: v.optional(v.boolean(), false),
 	pushComment: v.optional(v.boolean(), false),
 	pushSystem: v.optional(v.boolean(), false),
-	pushSecurity: v.optional(v.boolean(), false),
+	pushFollow: v.optional(v.boolean(), false),
 	digestFrequency: v.optional(
 		v.picklist(['instant', 'daily', 'weekly', 'never'], 'Select a digest frequency'),
-		'instant',
+		'daily',
 	),
 	quietStart: v.optional(quietTime, null),
 	quietEnd: v.optional(quietTime, null),

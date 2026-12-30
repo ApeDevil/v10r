@@ -14,7 +14,7 @@ _Index card — the docs below are the canonical explanation._
 
 **Category:** PWA · **Tier:** light · **Maturity (derived):** demonstrated · **Risk:** medium — no PII in the payload and subscriptions are capped and pruned, but the server posts to an endpoint the browser supplied, so check its host before storing it
 
-Web push uses one Declarative Web Push JSON payload carrying no PII (brand title, generic body, same-origin navigate path) so real content only loads after tap-through session auth, delivered synchronously and bypassing the outbox.
+Web push uses one Declarative Web Push JSON payload carrying no PII (brand title, generic body, same-origin navigate path) so real content only loads after tap-through session auth, sent once and bypassing the outbox.
 
 **When to use:** Use when adding browser push notifications that must render on iOS Safari without SW code while staying privacy-safe on lock screens.
 

@@ -31,7 +31,7 @@ export function createToastState() {
 
 	function add(type: ToastType, message: string, duration = 5000, action?: ToastAction) {
 		const id = crypto.randomUUID();
-		toasts.push({ id, type, message, duration, action });
+		untrack(() => toasts.push({ id, type, message, duration, action }));
 		return id;
 	}
 

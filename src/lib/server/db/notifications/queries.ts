@@ -1,4 +1,5 @@
-import { and, asc, count, desc, eq, sql } from 'drizzle-orm';
+import { and, asc, count, desc, eq, inArray, sql } from 'drizzle-orm';
+import type { NotificationType } from '#lib/types/db-enums.ts';
 import { db } from '../index';
 import { userDiscordAccounts } from '../schema/notifications/discord';
 import { notifications } from '../schema/notifications/notifications';
@@ -34,7 +35,12 @@ export async function getUnreadCount(userId: string): Promise<number> {
  * anyone who checked the app in between. `limit` bounds the render; the caller
  * reports the overflow rather than silently truncating.
  */
-export async function getNotificationsSince(userId: string, since: Date, limit: number) {
+export async function getNotificationsSince(
+	userId: string,
+	since: Date,
+	limit: number,
+	types: readonly NotificationType[],
+) {
 	return db
 		.select({
 			id: notifications.id,
@@ -48,6 +54,7 @@ export async function getNotificationsSince(userId: string, since: Date, limit: 
 			and(
 				eq(notifications.userId, userId),
 				sql`${notifications.createdAt} > ${since}`,
+				inArray(notifications.type, [...types]),
 				sql`${notifications.archivedAt} IS NULL`,
 			),
 		)
@@ -65,4 +72,34 @@ export async function getMessagingLinks(userId: string): Promise<{ telegram: boo
 		db.select({ value: count() }).from(userDiscordAccounts).where(eq(userDiscordAccounts.userId, userId)),
 	]);
 	return { telegram: (telegram?.value ?? 0) > 0, discord: (discord?.value ?? 0) > 0 };
+}
+
+/** Whether this browser already receives this user's pushes, so that registering it again is no change. */
+export async function hasPushSubscription(userId: string, endpoint: string): Promise<boolean> {
+	const known = await db
+		.select({ id: pushSubscriptions.id })
+		.from(pushSubscriptions)
+		.where(and(eq(pushSubscriptions.userId, userId), eq(pushSubscriptions.endpoint, endpoint)))
+		.limit(1);
+	return known.length > 0;
+}
+
+export type MessagingChannel = 'telegram' | 'discord';
+
+/** The chat channels a message can reach now: linked, and not refused by the provider since. */
+export async function getReachableMessagingChannels(userId: string): Promise<Set<MessagingChannel>> {
+	const [telegram, discord] = await Promise.all([
+		db
+			.select({ id: userTelegramAccounts.id })
+			.from(userTelegramAccounts)
+			.where(and(eq(userTelegramAccounts.userId, userId), eq(userTelegramAccounts.isActive, true))),
+		db
+			.select({ id: userDiscordAccounts.id })
+			.from(userDiscordAccounts)
+			.where(and(eq(userDiscordAccounts.userId, userId), eq(userDiscordAccounts.isActive, true))),
+	]);
+	const reachable = new Set<MessagingChannel>();
+	if (telegram.length > 0) reachable.add('telegram');
+	if (discord.length > 0) reachable.add('discord');
+	return reachable;
 }

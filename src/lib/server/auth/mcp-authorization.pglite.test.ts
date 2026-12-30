@@ -36,7 +36,6 @@ vi.mock('./send-auth-email', () => ({
 	}),
 	otpTemplate: (otp: string) => otp,
 	magicLinkTemplate: (url: string) => url,
-	factorChangeTemplate: (label: string) => label,
 }));
 
 const issuanceStorage = vi.hoisted(() => ({ take: vi.fn(), settle: vi.fn(), coverage: vi.fn() }));

@@ -16,11 +16,11 @@ vi.mock('#lib/server/db/index.ts', async () => {
 vi.mock('#lib/server/cache/index.ts', () => ({ redis: null }));
 vi.mock('$app/env', () => ({ dev: false, building: false, browser: false }));
 const mailedCodes = vi.hoisted(() => [] as string[]);
+vi.mock('#lib/server/notifications/index.ts', () => ({ sendNotification: vi.fn(async () => {}) }));
 vi.mock('#lib/server/auth/send-auth-email.ts', () => ({
 	sendAuthEmail: vi.fn(async () => {}),
 	otpTemplate: (code: string) => mailedCodes.push(code),
 	magicLinkTemplate: (url: string) => url,
-	factorChangeTemplate: (label: string) => label,
 }));
 
 const { auth } = await import('#lib/server/auth/index.ts');

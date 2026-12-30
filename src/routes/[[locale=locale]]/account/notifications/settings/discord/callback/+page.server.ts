@@ -1,9 +1,8 @@
 import { error, redirect } from '@sveltejs/kit';
 import { localizeHref } from '#lib/i18n/index.ts';
 import { siteUrl } from '#lib/server/auth/index.ts';
-import { db } from '#lib/server/db/index.ts';
-import { userDiscordAccounts } from '#lib/server/db/schema/notifications/discord.ts';
 import { DISCORD_OAUTH_CALLBACK_PATH } from '#lib/server/notifications/config.ts';
+import { linkDiscordAccount } from '#lib/server/notifications/index.ts';
 import { DISCORD_CLIENT_ID, DISCORD_CLIENT_SECRET } from '$app/env/private';
 import type { PageServerLoad } from './$types';
 
@@ -67,23 +66,14 @@ export const load: PageServerLoad = async ({ url, locals, cookies }) => {
 
 	// The code-exchange token served its one purpose (`/users/@me`); DMs go out with the bot
 	// token, so only the identity is kept.
-	await db
-		.insert(userDiscordAccounts)
-		.values({
-			id: crypto.randomUUID(),
-			userId: locals.user.id,
-			discordUserId: discordUser.id,
-			discordUsername: discordUser.username,
-		})
-		.onConflictDoUpdate({
-			target: userDiscordAccounts.userId,
-			set: {
-				discordUserId: discordUser.id,
-				discordUsername: discordUser.username,
-				isActive: true,
-				linkedAt: new Date(),
-			},
-		});
+	const { status } = await linkDiscordAccount({
+		userId: locals.user.id,
+		discordUserId: discordUser.id,
+		username: discordUser.username ?? null,
+	});
+	if (status !== 'linked') {
+		redirect(303, localizeHref(`/account/notifications/settings?error=discord_${status}`));
+	}
 
 	redirect(303, localizeHref('/account/notifications/settings?success=discord_connected'));
 };

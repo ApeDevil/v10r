@@ -5,6 +5,7 @@ import { user } from '#lib/server/db/schema/auth/_better-auth.ts';
 import { notificationDeliveries } from '#lib/server/db/schema/notifications/deliveries.ts';
 import { notificationSettings } from '#lib/server/db/schema/notifications/notification-settings.ts';
 import { notifications } from '#lib/server/db/schema/notifications/notifications.ts';
+import { userTelegramAccounts } from '#lib/server/db/schema/notifications/telegram.ts';
 import { makeUser } from '#lib/server/test/fixtures.ts';
 
 let testClient: PGlite;
@@ -22,6 +23,7 @@ vi.mock('#lib/server/platform/index.ts', async (importOriginal) => ({
 		deferred.push({ name, run });
 	},
 }));
+vi.mock('./deliver', () => ({ deliverNotification: async () => {} }));
 
 const { sendNotification } = await import('./send');
 const { claimDeliveries, createDeliveries, createDigestDelivery, markFailed, markSent } = await import('./outbox');
@@ -50,6 +52,9 @@ async function scheduledChannels(notificationId: string) {
 describe('delivery scheduling', () => {
 	beforeAll(async () => {
 		await db.insert(user).values([ANNA, BORIS]);
+		await db
+			.insert(userTelegramAccounts)
+			.values([ANNA, BORIS].map(({ id }) => ({ id, userId: id, telegramChatId: `chat-of-${id}` })));
 	});
 
 	afterAll(async () => {
@@ -66,6 +71,7 @@ describe('delivery scheduling', () => {
 				telegramMention: true,
 				discordMention: false,
 				pushMention: false,
+				digestFrequency: 'instant' as const,
 			})),
 		);
 	});
@@ -117,6 +123,13 @@ describe('delivery scheduling', () => {
 		for (const { route } of sent) await route();
 		for (const { id } of sent) expect(await scheduledChannels(id)).toEqual(['email', 'telegram']);
 		expect(await claimDeliveries(10)).toHaveLength(6);
+	});
+
+	it('schedules nothing for a chat channel that is switched on but not connected', async () => {
+		await db.update(notificationSettings).set({ discordMention: true });
+		const { id, route } = await notifyWithoutRouting(ANNA.id);
+		await route();
+		expect(await scheduledChannels(id)).toEqual(['email', 'telegram']);
 	});
 
 	it('schedules a digest once per channel and keeps its first body', async () => {
