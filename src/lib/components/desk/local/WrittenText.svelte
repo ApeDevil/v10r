@@ -5,14 +5,14 @@ A text with the tools for writing it. Markdown gets the ones that set marks as w
 <script lang="ts">
 import type { DocumentEditorProps } from './document-editors.ts';
 import type { EditedField } from './markdown-tools.ts';
-import type TextSource from './TextSource.svelte';
-import type TextTools from './TextTools.svelte';
+import TextSource from './TextSource.svelte';
+import TextTools from './TextTools.svelte';
 import { shownText } from './typed-text.ts';
 
 let { marks = false, ...editing }: DocumentEditorProps & { marks?: boolean } = $props();
 
-let source = $state<ReturnType<typeof TextSource>>();
-let tools = $state<ReturnType<typeof TextTools>>();
+let source = $state<ReturnType<typeof import('./TextSource.svelte').default>>();
+let tools = $state<ReturnType<typeof import('./TextTools.svelte').default>>();
 
 const field: EditedField = {
 	read: () => source?.selection() ?? null,

@@ -13,6 +13,8 @@ interface Props {
 
 let { text, field, readonly, onclose }: Props = $props();
 
+const SHOWN_AROUND = 40;
+
 let row = $state<HTMLElement>();
 let sought = $state('');
 let replacement = $state('');
@@ -21,6 +23,15 @@ let shownAt = $state<number | null>(null);
 
 const places = $derived(placesOf(text, sought));
 const current = $derived(places.findIndex(([start]) => start === shownAt));
+
+/** A field shows its selection only while it is typed in, so the line of the match stands here. */
+const line = $derived.by(() => {
+	if (current < 0) return null;
+	const [start, end] = places[current];
+	const before = text.slice(text.lastIndexOf('\n', start - 1) + 1, start).slice(-SHOWN_AROUND);
+	const [after] = text.slice(end, end + SHOWN_AROUND).split('\n', 1);
+	return { before, word: text.slice(start, end), after };
+});
 
 onMount(() => {
 	const selected = field.read();
@@ -63,10 +74,16 @@ function replaceEvery() {
 	shownAt = null;
 }
 
+/** The match stays selected in the text, where a person goes on. */
+function close() {
+	onclose();
+	if (current >= 0) field.select(...places[current]);
+}
+
 function onkeydown(event: KeyboardEvent) {
 	if (event.key !== 'Escape') return;
 	event.stopPropagation();
-	onclose();
+	close();
 }
 </script>
 
@@ -84,7 +101,8 @@ function onkeydown(event: KeyboardEvent) {
 		<Button size="sm" type="submit" variant="outline" disabled={readonly || places.length === 0}>{m.workspace_text_replace()}</Button>
 		<Button size="sm" type="button" variant="ghost" disabled={readonly || places.length === 0} onclick={replaceEvery}>{m.workspace_text_replace_all()}</Button>
 	</form>
-	<IconButton size="sm" icon="i-lucide-x" label={m.workspace_text_find_close()} title={m.workspace_text_find_close()} onclick={onclose} />
+	<IconButton size="sm" icon="i-lucide-x" label={m.workspace_text_find_close()} title={m.workspace_text_find_close()} onclick={close} />
+	{#if line}<p>{line.before}<mark>{line.word}</mark>{line.after}</p>{/if}
 </div>
 
 <style>
@@ -105,6 +123,15 @@ function onkeydown(event: KeyboardEvent) {
 
 	form :global(input) {
 		width: 11rem;
+	}
+
+	p {
+		flex-basis: 100%;
+		margin: 0;
+		overflow: hidden;
+		font-size: var(--text-fluid-xs);
+		text-overflow: ellipsis;
+		white-space: pre;
 	}
 
 	span {
