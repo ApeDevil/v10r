@@ -2,6 +2,8 @@
 
 Branch-only character study. Nothing here is used by the site, and `logo-hero.svg` is unchanged.
 
+The body, clothes and rig built on this head are in [`body/`](body/README.md).
+
 The model is sculpted in code as solid shapes, converted to an even quad mesh and assembled in Blender. The bones are drawn from published drawings of the fossil and then stretched into Velo's face. No existing 3D model, scan, photograph or picture is part of it.
 
 ## Build
