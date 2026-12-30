@@ -19,7 +19,7 @@ const tribeFetch = usedTribeFetch();
 
 const choices = Array.from({ length: MAX_STARS - MIN_STARS + 1 }, (_, index) => {
 	const count = MIN_STARS + index;
-	return { value: String(count), label: m.tribe_rating_stars({ count }), icon: 'i-lucide-star' };
+	return { value: String(count), label: m.tribe_rating_stars({ stars: count, max: MAX_STARS }), icon: 'i-lucide-star' };
 });
 
 // svelte-ignore state_referenced_locally
@@ -34,7 +34,7 @@ const isTooLong = $derived(words.trim().length > CRITIQUE_MAX_LENGTH);
 
 async function failureText(response: Response): Promise<string> {
 	const answer = (await response.json().catch(() => null)) as { error?: { code?: string } } | null;
-	if (response.status === 429) return m.tribe_rating_too_many();
+	if (response.status === 429) return m.tribe_rate_limited();
 	if (response.status === 401) return m.tribe_rating_signed_out();
 	if (answer?.error?.code === 'critique_moderated') return m.tribe_rating_words_locked();
 	return m.tribe_rating_failed();
@@ -103,7 +103,7 @@ function withdraw() {
 			</Button>
 		{/if}
 		<Button type="button" size="sm" variant="ghost" icon="i-lucide-x" disabled={isSending} onclick={oncancel}>
-			{m.tribe_rating_cancel()}
+			{m.tribe_cancel()}
 		</Button>
 	</div>
 </form>

@@ -96,7 +96,7 @@ async function send(method: 'PUT' | 'DELETE', vote: object) {
 			{/if}
 		</div>
 		<p role="status" class="m-0 text-fluid-sm text-error" class:sr-only={!hasFailed}>
-			{hasFailed ? m.tribe_age_failed() : ''}
+			{hasFailed ? m.tribe_failed() : ''}
 		</p>
 	{/if}
 </section>

@@ -33,7 +33,7 @@ const problemOf = (status: number) =>
 		? m.errors_rate_limited()
 		: status === 404 || status === 409
 			? m.tribe_reporting_gone()
-			: m.tribe_reporting_failed();
+			: m.tribe_failed();
 
 async function load() {
 	notice = null;
@@ -46,7 +46,7 @@ async function load() {
 			isOutdated = response.status === 404;
 		}
 	} catch {
-		problem = m.tribe_reporting_failed();
+		problem = m.tribe_failed();
 	}
 }
 
@@ -74,7 +74,7 @@ async function send(event: SubmitEvent) {
 			problem = problemOf(response.status);
 		}
 	} catch {
-		problem = m.tribe_reporting_failed();
+		problem = m.tribe_failed();
 	} finally {
 		sending = false;
 	}

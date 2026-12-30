@@ -29,7 +29,7 @@ function text(opening: Partial<TribeOpening>): string {
 describe('the rating of a seed', () => {
 	it('shows the average with the number of ratings, without a discussion', () => {
 		const shown = text({ summary, viewer });
-		expect(shown).toMatch(/4\.3 out of 5 · 12 ratings/);
+		expect(shown).toMatch(/4\.3 out of 5 · Ratings: 12/);
 		expect(shown).toContain('Rate');
 		expect(shown).toContain('Critiques');
 	});
@@ -41,7 +41,7 @@ describe('the rating of a seed', () => {
 	});
 
 	it('names the own stars, and asks a signed-out reader to sign in', () => {
-		expect(text({ summary, viewer: { ...viewer, stars: 1 } })).toContain('Your rating: 1 star. Change');
+		expect(text({ summary, viewer: { ...viewer, stars: 1 } })).toContain('Your rating: 1 out of 5. Change');
 		expect(text({ summary })).toContain('Sign in to rate');
 	});
 });

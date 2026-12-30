@@ -47,10 +47,10 @@ test('takes a comment and a rating without a request, and forgets both after a r
 	await expect(tribe.getByText('I like the ending')).toBeVisible();
 
 	await tribe.getByRole('button', { name: 'Rate', exact: true }).click();
-	await tribe.getByRole('radio', { name: '4 stars' }).click();
+	await tribe.getByRole('radio', { name: '4 out of 5' }).click();
 	await tribe.getByRole('textbox', { name: /Critique or praise/ }).fill('Short and good');
 	await tribe.getByRole('button', { name: 'Save rating' }).click();
-	await expect(tribe.getByRole('button', { name: /Your rating: 4 stars/ })).toBeVisible();
+	await expect(tribe.getByRole('button', { name: /Your rating: 4 out of 5/ })).toBeVisible();
 	await tribe.getByRole('button', { name: 'Critiques', exact: true }).click();
 	const critiques = tribe.getByRole('list', { name: 'Critiques' });
 	await expect(critiques.getByText('Short and good')).toBeVisible();

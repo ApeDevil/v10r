@@ -4412,7 +4412,6 @@
 	"tribe_reporting_report_sent": "Thank you, your report has arrived.",
 	"tribe_reporting_already_reported": "You have already reported this. One report per person counts.",
 	"tribe_reporting_gone": "This is no longer there.",
-	"tribe_reporting_failed": "That did not work. Please try again.",
 	"tribe_reporting_why_hidden": "Why is this hidden?",
 	"tribe_reporting_why_removed": "Why was this removed?",
 	"tribe_reporting_hidden_by_reports": "Several members reported this, so it was hidden for now. A person will review it.",
@@ -6528,7 +6527,7 @@
 	"tribe_drawer_members": "Members: {count}",
 	"tribe_drawer_join": "Join",
 	"tribe_drawer_leave": "Leave",
-	"tribe_drawer_retry": "Try again",
+	"tribe_retry": "Try again",
 	"tribe_drawer_failed_title": "The conversation did not load",
 	"tribe_drawer_failed_body": "Check your connection and try again.",
 	"tribe_drawer_age_restricted_title": "Not shown because of your age",
@@ -6547,8 +6546,8 @@
 	"tribe_discussion_sign_in": "Sign in",
 	"tribe_notice_signed_out": "You are signed out. Your text is still here.",
 	"tribe_notice_sign_in_new_tab": "Sign in in a new tab",
-	"tribe_notice_rate_limited": "That was a lot at once. Wait a moment and try again.",
-	"tribe_notice_failed": "That did not work. Please try again.",
+	"tribe_rate_limited": "That was a lot at once. Wait a moment and try again.",
+	"tribe_failed": "That did not work. Please try again.",
 	"tribe_notice_no_longer_editable": "You can no longer change this comment.",
 	"tribe_notice_post_gone": "This comment was deleted in the meantime.",
 	"tribe_notice_outdated": "This may be out of date. Close and open it again.",
@@ -6560,7 +6559,7 @@
 	"tribe_post_edit": "Edit",
 	"tribe_post_edit_field": "Edit your comment",
 	"tribe_post_save": "Save",
-	"tribe_post_cancel": "Cancel",
+	"tribe_cancel": "Cancel",
 	"tribe_post_delete": "Delete",
 	"tribe_post_delete_title": "Delete this comment?",
 	"tribe_post_delete_body": "It cannot be brought back.",
@@ -6616,27 +6615,8 @@
 	"tour_end_showcases": "See more of it working",
 	"tribe_rating_title": "Ratings",
 	"tribe_rating_none": "No ratings yet. Yours can be the first.",
-	"tribe_rating_average": "{average} out of {max}",
-	"tribe_rating_count": [
-		{
-			"declarations": ["input count", "local countPlural = count: plural"],
-			"selectors": ["countPlural"],
-			"match": {
-				"countPlural=one": "{count} rating",
-				"countPlural=other": "{count} ratings"
-			}
-		}
-	],
-	"tribe_rating_stars": [
-		{
-			"declarations": ["input count", "local countPlural = count: plural"],
-			"selectors": ["countPlural"],
-			"match": {
-				"countPlural=one": "{count} star",
-				"countPlural=other": "{count} stars"
-			}
-		}
-	],
+	"tribe_rating_count": "Ratings: {count}",
+	"tribe_rating_stars": "{stars} out of {max}",
 	"tribe_rating_rate": "Rate",
 	"tribe_rating_change": "Your rating: {stars}. Change",
 	"tribe_rating_sign_in": "Sign in to rate",
@@ -6645,13 +6625,11 @@
 	"tribe_rating_critique_label": "Critique or praise (optional)",
 	"tribe_rating_critique_hint": "Everyone can read it, with your name. Up to {max} characters.",
 	"tribe_rating_critique_too_long": "Shorten it to {max} characters.",
-	"tribe_rating_words_locked": "Your critique was hidden or removed, so its words cannot be changed. You can still change your stars or withdraw your rating.",
+	"tribe_rating_words_locked": "Your critique was hidden or removed. Its words stay as they are; you can change your stars or withdraw the rating.",
 	"tribe_rating_save": "Save rating",
 	"tribe_rating_withdraw": "Withdraw rating",
-	"tribe_rating_cancel": "Cancel",
 	"tribe_rating_saved": "Your rating is saved.",
 	"tribe_rating_withdrawn": "Your rating is withdrawn.",
-	"tribe_rating_too_many": "Too many changes in a short time. Wait a moment and try again.",
 	"tribe_rating_signed_out": "You are signed out. Sign in again to rate.",
 	"tribe_rating_failed": "That did not work. What you wrote is still here; try again.",
 	"tribe_rating_critiques": "Critiques",
@@ -6661,7 +6639,6 @@
 	"tribe_rating_hidden": "Hidden: only you can read this critique.",
 	"tribe_rating_removed": "Removed: the words of this critique are gone.",
 	"tribe_rating_read_failed": "The critiques could not be loaded.",
-	"tribe_rating_retry": "Try again",
 	"agent_start_title": "Use it with your agent",
 	"agent_start_lead": "An agent is an AI tool that writes code with you. Connect it once, and it can look things up in the pattern library while it works. No account, no key.",
 	"agent_start_connect_title": "1. Connect",
@@ -7205,10 +7182,9 @@
 	"tribe_age_suggest": "Suggest an age level",
 	"tribe_age_own": "Your suggestion: from {age} years",
 	"tribe_age_question": "From what age is this suitable?",
-	"tribe_age_rule": "The level rises only when enough members agree. Votes of new accounts count less, and no vote lowers the author’s own level.",
+	"tribe_age_rule": "The level rises once enough members agree. It never falls below the author’s own level.",
 	"tribe_age_send": "Send suggestion",
 	"tribe_age_withdraw": "Withdraw suggestion",
-	"tribe_age_failed": "That did not work. Please try again.",
 	"composites_voice_input_cloudflare_notice": "Through this website: up to one minute of your voice is recorded and sent through this website to Cloudflare, Inc. (USA), which turns it into text. This website does not keep the recording, and Cloudflare states that it does not either. The number of recordings per day is limited.",
 	"composites_voice_input_cloudflare_agree": "Agree and record for Cloudflare",
 	"composites_voice_input_cloudflare_use": "Record for Cloudflare",

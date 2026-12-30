@@ -37,7 +37,7 @@ const outcomeText = $derived.by(() => {
 	if (outcome === 'already_reported') return m.tribe_reporting_already_reported();
 	if (outcome === 'gone') return m.tribe_reporting_gone();
 	if (outcome === 'rate_limited') return m.errors_rate_limited();
-	return outcome === 'failed' ? m.tribe_reporting_failed() : '';
+	return outcome === 'failed' ? m.tribe_failed() : '';
 });
 
 function outcomeOf(status: number): Outcome {

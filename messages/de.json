@@ -4412,7 +4412,6 @@
 	"tribe_reporting_report_sent": "Danke, Ihre Meldung ist angekommen.",
 	"tribe_reporting_already_reported": "Sie haben das bereits gemeldet. Pro Person zählt eine Meldung.",
 	"tribe_reporting_gone": "Das gibt es nicht mehr.",
-	"tribe_reporting_failed": "Das hat nicht geklappt. Bitte versuchen Sie es noch einmal.",
 	"tribe_reporting_why_hidden": "Warum ist das ausgeblendet?",
 	"tribe_reporting_why_removed": "Warum wurde das entfernt?",
 	"tribe_reporting_hidden_by_reports": "Mehrere Mitglieder haben das gemeldet, deshalb ist es vorläufig ausgeblendet. Ein Mensch wird es prüfen.",
@@ -6528,7 +6527,7 @@
 	"tribe_drawer_members": "Mitglieder: {count}",
 	"tribe_drawer_join": "Beitreten",
 	"tribe_drawer_leave": "Verlassen",
-	"tribe_drawer_retry": "Noch einmal versuchen",
+	"tribe_retry": "Noch einmal versuchen",
 	"tribe_drawer_failed_title": "Das Gespräch wurde nicht geladen",
 	"tribe_drawer_failed_body": "Prüfe deine Verbindung und versuche es noch einmal.",
 	"tribe_drawer_age_restricted_title": "Wegen der Altersgrenze nicht sichtbar",
@@ -6547,8 +6546,8 @@
 	"tribe_discussion_sign_in": "Anmelden",
 	"tribe_notice_signed_out": "Du bist abgemeldet. Dein Text ist noch da.",
 	"tribe_notice_sign_in_new_tab": "In einem neuen Tab anmelden",
-	"tribe_notice_rate_limited": "Das war viel auf einmal. Warte kurz und versuche es noch einmal.",
-	"tribe_notice_failed": "Das hat nicht geklappt. Bitte noch einmal versuchen.",
+	"tribe_rate_limited": "Das war viel auf einmal. Warte kurz und versuche es noch einmal.",
+	"tribe_failed": "Das hat nicht geklappt. Bitte noch einmal versuchen.",
 	"tribe_notice_no_longer_editable": "Dieser Kommentar lässt sich nicht mehr ändern.",
 	"tribe_notice_post_gone": "Dieser Kommentar wurde inzwischen gelöscht.",
 	"tribe_notice_outdated": "Das ist vielleicht nicht mehr aktuell. Schließe und öffne es noch einmal.",
@@ -6560,7 +6559,7 @@
 	"tribe_post_edit": "Bearbeiten",
 	"tribe_post_edit_field": "Deinen Kommentar bearbeiten",
 	"tribe_post_save": "Speichern",
-	"tribe_post_cancel": "Abbrechen",
+	"tribe_cancel": "Abbrechen",
 	"tribe_post_delete": "Löschen",
 	"tribe_post_delete_title": "Diesen Kommentar löschen?",
 	"tribe_post_delete_body": "Er lässt sich nicht wiederherstellen.",
@@ -6616,27 +6615,8 @@
 	"tour_end_showcases": "Mehr davon live sehen",
 	"tribe_rating_title": "Bewertungen",
 	"tribe_rating_none": "Noch keine Bewertungen. Deine kann die erste sein.",
-	"tribe_rating_average": "{average} von {max}",
-	"tribe_rating_count": [
-		{
-			"declarations": ["input count", "local countPlural = count: plural"],
-			"selectors": ["countPlural"],
-			"match": {
-				"countPlural=one": "{count} Bewertung",
-				"countPlural=other": "{count} Bewertungen"
-			}
-		}
-	],
-	"tribe_rating_stars": [
-		{
-			"declarations": ["input count", "local countPlural = count: plural"],
-			"selectors": ["countPlural"],
-			"match": {
-				"countPlural=one": "{count} Stern",
-				"countPlural=other": "{count} Sterne"
-			}
-		}
-	],
+	"tribe_rating_count": "Bewertungen: {count}",
+	"tribe_rating_stars": "{stars} von {max}",
 	"tribe_rating_rate": "Bewerten",
 	"tribe_rating_change": "Deine Bewertung: {stars}. Ändern",
 	"tribe_rating_sign_in": "Zum Bewerten anmelden",
@@ -6645,13 +6625,11 @@
 	"tribe_rating_critique_label": "Kritik oder Lob (freiwillig)",
 	"tribe_rating_critique_hint": "Alle können es lesen, mit deinem Namen. Bis zu {max} Zeichen.",
 	"tribe_rating_critique_too_long": "Kürze den Text auf {max} Zeichen.",
-	"tribe_rating_words_locked": "Deine Kritik wurde ausgeblendet oder entfernt, deshalb lässt sich ihr Text nicht ändern. Deine Sterne kannst du weiterhin ändern oder deine Bewertung zurückziehen.",
+	"tribe_rating_words_locked": "Deine Kritik wurde ausgeblendet oder entfernt. Ihr Text bleibt, wie er ist; die Sterne kannst du ändern oder die Bewertung zurückziehen.",
 	"tribe_rating_save": "Bewertung speichern",
 	"tribe_rating_withdraw": "Bewertung zurückziehen",
-	"tribe_rating_cancel": "Abbrechen",
 	"tribe_rating_saved": "Deine Bewertung ist gespeichert.",
 	"tribe_rating_withdrawn": "Deine Bewertung ist zurückgezogen.",
-	"tribe_rating_too_many": "Zu viele Änderungen in kurzer Zeit. Warte einen Moment und versuche es erneut.",
 	"tribe_rating_signed_out": "Du bist abgemeldet. Melde dich zum Bewerten wieder an.",
 	"tribe_rating_failed": "Das hat nicht geklappt. Dein Text ist noch da; versuche es erneut.",
 	"tribe_rating_critiques": "Kritiken",
@@ -6661,7 +6639,6 @@
 	"tribe_rating_hidden": "Ausgeblendet: Nur du kannst diese Kritik lesen.",
 	"tribe_rating_removed": "Entfernt: Der Text dieser Kritik ist gelöscht.",
 	"tribe_rating_read_failed": "Die Kritiken konnten nicht geladen werden.",
-	"tribe_rating_retry": "Erneut versuchen",
 	"agent_start_title": "Mit Ihrem Agenten nutzen",
 	"agent_start_lead": "Ein Agent ist ein KI-Werkzeug, das mit Ihnen Code schreibt. Verbinden Sie es einmal, dann kann es beim Arbeiten in der Pattern-Bibliothek nachschlagen. Ohne Konto, ohne Schlüssel.",
 	"agent_start_connect_title": "1. Verbinden",
@@ -7205,10 +7182,9 @@
 	"tribe_age_suggest": "Altersstufe vorschlagen",
 	"tribe_age_own": "Ihr Vorschlag: ab {age} Jahren",
 	"tribe_age_question": "Ab welchem Alter ist das geeignet?",
-	"tribe_age_rule": "Die Stufe steigt nur, wenn genug Mitglieder zustimmen. Stimmen neuer Konten zählen weniger, und keine Stimme senkt die Stufe, die der Autor gesetzt hat.",
+	"tribe_age_rule": "Die Stufe steigt, sobald genug Mitglieder zustimmen. Unter die Stufe des Autors sinkt sie nie.",
 	"tribe_age_send": "Vorschlag senden",
 	"tribe_age_withdraw": "Vorschlag zurückziehen",
-	"tribe_age_failed": "Das hat nicht geklappt. Bitte versuchen Sie es erneut.",
 	"composites_voice_input_cloudflare_notice": "Über diese Website: Bis zu einer Minute Ihrer Stimme wird aufgenommen und über diese Website an Cloudflare, Inc. (USA) gesendet, das sie in Text umwandelt. Diese Website behält die Aufnahme nicht und Cloudflare nach eigener Angabe auch nicht. Die Zahl der Aufnahmen pro Tag ist begrenzt.",
 	"composites_voice_input_cloudflare_agree": "Zustimmen und für Cloudflare aufnehmen",
 	"composites_voice_input_cloudflare_use": "Für Cloudflare aufnehmen",

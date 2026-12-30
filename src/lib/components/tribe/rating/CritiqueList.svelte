@@ -3,7 +3,7 @@ import { Badge } from '#lib/components/primitives/index.ts';
 import { formatDate } from '#lib/i18n/index.ts';
 import * as m from '#lib/paraglide/messages.js';
 import { getLocale } from '#lib/paraglide/runtime.js';
-import type { PublicCritique } from '#lib/tribe/rating.ts';
+import { MAX_STARS, type PublicCritique } from '#lib/tribe/rating.ts';
 import type { TribeSeed } from '#lib/tribe/seed.ts';
 import ContentReporting from '../reporting/ContentReporting.svelte';
 import StarRow from './StarRow.svelte';
@@ -25,7 +25,7 @@ let { critiques, seed, isReportable, refresh }: Props = $props();
 				<strong>{authorName}</strong>
 				{#if isOwn}<Badge variant="secondary">{m.tribe_rating_own()}</Badge>{/if}
 				<StarRow {stars} />
-				<span class="sr-only">{m.tribe_rating_stars({ count: stars })}</span>
+				<span class="sr-only">{m.tribe_rating_stars({ stars, max: MAX_STARS })}</span>
 				<time class="text-muted" datetime={updatedAt}>{formatDate(new Date(updatedAt), getLocale())}</time>
 				{#if isReportable}
 					<ContentReporting {seed} target={{ kind: 'critique', ratingId }} {isOwn} {status} {refresh} />

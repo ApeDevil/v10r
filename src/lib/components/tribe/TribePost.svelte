@@ -72,7 +72,7 @@ function closeEditor() {
 					{m.tribe_post_save()}
 				</Button>
 				<Button type="button" variant="ghost" size="sm" icon="i-lucide-x" onclick={closeEditor}>
-					{m.tribe_post_cancel()}
+					{m.tribe_cancel()}
 				</Button>
 			</div>
 		</form>

@@ -89,7 +89,7 @@ $effect(() => {
 				title={m.tribe_drawer_failed_title()}
 				description={m.tribe_drawer_failed_body()}
 			>
-				<Button size="sm" icon="i-lucide-rotate-ccw" onclick={conversation.load}>{m.tribe_drawer_retry()}</Button>
+				<Button size="sm" icon="i-lucide-rotate-ccw" onclick={conversation.load}>{m.tribe_retry()}</Button>
 			</EmptyState>
 		{:else if conversation.opening}
 			<NoticeBar notice={conversation.notice} />

@@ -95,7 +95,7 @@ function returnHere(event: MouseEvent) {
 	<div class="flex flex-wrap items-center gap-2" role="alert">
 		<p class="m-0 text-fluid-sm text-error">{m.tribe_rating_read_failed()}</p>
 		<Button size="sm" variant="outline" icon="i-lucide-rotate-cw" onclick={() => readCritiques(read?.nextCursor ?? null)}>
-			{m.tribe_rating_retry()}
+			{m.tribe_retry()}
 		</Button>
 	</div>
 {/snippet}
@@ -109,8 +109,8 @@ function returnHere(event: MouseEvent) {
 		<p class="m-0 flex flex-wrap items-center gap-2 text-fluid-sm">
 			<StarRow stars={average} />
 			<span>
-				{m.tribe_rating_average({
-					average: formatNumber(average, getLocale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 }),
+				{m.tribe_rating_stars({
+					stars: formatNumber(average, getLocale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 }),
 					max: MAX_STARS,
 				})}
 				·
@@ -122,7 +122,7 @@ function returnHere(event: MouseEvent) {
 	<div class="flex flex-wrap gap-2">
 			{#if opening.viewer}
 				<Button bind:ref={rateButton} type="button" size="sm" variant="outline" icon="i-lucide-star" aria-expanded={isRating} onclick={toggleRating}>
-					{ownStars === null ? m.tribe_rating_rate() : m.tribe_rating_change({ stars: m.tribe_rating_stars({ count: ownStars }) })}
+					{ownStars === null ? m.tribe_rating_rate() : m.tribe_rating_change({ stars: m.tribe_rating_stars({ stars: ownStars, max: MAX_STARS }) })}
 				</Button>
 			{:else}
 				<Button href={localizeHref('/auth/login')} onclick={returnHere} size="sm" variant="outline" icon="i-lucide-log-in">
