@@ -43,8 +43,8 @@ site's own sources know it. A feature that needs its own ground in the local wor
 
 ## What it does not show
 
-- **Rate limits count, but start at zero** after a restart of Redis. Every visitor of the production build has
-  the address 127.0.0.1, so limits by address are shared by all of them.
+- **Rate limits count, but start at zero** after a restart of Redis. Visitors share the limits
+  by address when they connect from one address, as browsers here do; a script can use any `127.x.y.z`.
 - **No pgvector:** `vector` columns are text, so search by meaning does not work.
 - **No outside service:** mail, sign-in through a provider, AI answers, the graph and file storage fail as they
   would in an outage.
