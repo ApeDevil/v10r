@@ -148,6 +148,8 @@ const PUBLIC_ENDPOINTS: Record<string, string> = {
 		'GET only. Streamable HTTP makes the SSE channel optional and this one is unconditionally 405 — no auth, no tool metadata, no body — so bearer guessing has no path outside the rate-limited POST. The POST is bearer-guarded.',
 	'mcp/private/+server.ts':
 		'GET only. Same 405-without-body contract as mcp/admin: no auth, no tool metadata, so bearer guessing has no path outside the rate-limited POST, which is guarded by MCP_PRIVATE_TOKEN.',
+	'tribe/critiques/+server.ts':
+		"GET only. One bounded page of visible critiques about a seed that a registered seed type admits; limited per address in process memory before any query. Reads locals.user?.id solely to add the caller's own critique, also when it is hidden; no account id is returned.",
 	'tribe/+server.ts':
 		'What a tribe shows when opened: stored counts and one page of posts, for a seed the app admits. Anyone may read; a session adds only its own membership, follow, stars and vote. The words of a hidden or removed post reach nobody but their author. Never writes; read-limited per client and instance.',
 	'tribe/counts/+server.ts':

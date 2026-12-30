@@ -6565,6 +6565,58 @@
 	"tour_end_browse": "Найти паттерн",
 	"tour_end_agent": "Использовать с вашим агентом",
 	"tour_end_showcases": "Увидеть больше в работе",
+	"tribe_rating_title": "Оценки",
+	"tribe_rating_none": "Пока нет оценок. Ваша может стать первой.",
+	"tribe_rating_average": "{average} из {max}",
+	"tribe_rating_count": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} оценка",
+				"countPlural=few": "{count} оценки",
+				"countPlural=many": "{count} оценок",
+				"countPlural=other": "{count} оценки"
+			}
+		}
+	],
+	"tribe_rating_stars": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} звезда",
+				"countPlural=few": "{count} звезды",
+				"countPlural=many": "{count} звёзд",
+				"countPlural=other": "{count} звезды"
+			}
+		}
+	],
+	"tribe_rating_rate": "Оценить",
+	"tribe_rating_change": "Ваша оценка: {stars}. Изменить",
+	"tribe_rating_sign_in": "Войти, чтобы оценить",
+	"tribe_rating_legend": "Ваши звёзды",
+	"tribe_rating_choose": "Выберите от одной до пяти звёзд.",
+	"tribe_rating_critique_label": "Критика или похвала (необязательно)",
+	"tribe_rating_critique_hint": "Это увидят все, вместе с вашим именем. До {max} символов.",
+	"tribe_rating_critique_too_long": "Сократите текст до {max} символов.",
+	"tribe_rating_words_locked": "Ваш отзыв скрыт или удалён, поэтому изменить его текст нельзя. Вы по-прежнему можете изменить звёзды или отозвать оценку.",
+	"tribe_rating_save": "Сохранить оценку",
+	"tribe_rating_withdraw": "Отозвать оценку",
+	"tribe_rating_cancel": "Отмена",
+	"tribe_rating_saved": "Ваша оценка сохранена.",
+	"tribe_rating_withdrawn": "Ваша оценка отозвана.",
+	"tribe_rating_too_many": "Слишком много изменений за короткое время. Подождите немного и попробуйте снова.",
+	"tribe_rating_signed_out": "Вы вышли из аккаунта. Войдите снова, чтобы оценить.",
+	"tribe_rating_failed": "Не получилось. Ваш текст сохранился; попробуйте ещё раз.",
+	"tribe_rating_critiques": "Отзывы",
+	"tribe_rating_no_critiques": "Пока никто не добавил слова к своим звёздам.",
+	"tribe_rating_more": "Ещё отзывы",
+	"tribe_rating_own": "Вы",
+	"tribe_rating_hidden": "Скрыто: этот отзыв видите только вы.",
+	"tribe_rating_removed": "Удалено: текста этого отзыва больше нет.",
+	"tribe_rating_read_failed": "Не удалось загрузить отзывы.",
+	"tribe_rating_retry": "Попробовать снова",
 	"agent_start_title": "Использовать с вашим агентом",
 	"agent_start_lead": "Агент — это ИИ-инструмент, который пишет код вместе с вами. Подключите его один раз, и он сможет искать в библиотеке паттернов во время работы. Без аккаунта и без ключа.",
 	"agent_start_connect_title": "1. Подключите",
