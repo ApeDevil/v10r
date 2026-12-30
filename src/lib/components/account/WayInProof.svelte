@@ -38,7 +38,7 @@ export function settleCode(code: string | undefined, again: () => void): boolean
 	return true;
 }
 
-export function settle(result: ActionResult, form: HTMLFormElement): boolean {
+export function askForProof(result: ActionResult, form: HTMLFormElement): boolean {
 	if (result.type !== 'failure') return false;
 	const { stepUpRequired, freshSignInRequired } = (result.data ?? {}) as Record<string, unknown>;
 	const code = stepUpRequired ? 'STEP_UP_REQUIRED' : freshSignInRequired ? 'FRESH_SIGN_IN_REQUIRED' : undefined;

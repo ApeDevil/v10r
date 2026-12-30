@@ -10738,7 +10738,7 @@
 					"note": "Whether a linked chat takes messages, by its service's last answer"
 				},
 				{
-					"path": "src/lib/server/notifications/offered-channels.ts",
+					"path": "src/lib/server/notifications/offered-channels.adapter.ts",
 					"kind": "file",
 					"note": "Only the channels that this deployment can send on"
 				},

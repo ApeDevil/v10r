@@ -84,7 +84,7 @@ const createCodes: SubmitFunction = ({ formElement }) => {
 		if (result.type === 'success' && result.data) {
 			freshCodes = result.data.recoveryCodes as string[];
 			await refreshAll();
-		} else if (!(await proofDialogs())?.settle(result, formElement)) {
+		} else if (!(await proofDialogs())?.askForProof(result, formElement)) {
 			moveProblem = result.type === 'failure' && result.data?.problem === 'too-many' ? copy.tooMany : copy.failed;
 		}
 	};

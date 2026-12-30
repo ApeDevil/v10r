@@ -86,7 +86,7 @@ const REMOVAL_PROBLEMS = $derived<Record<string, string>>({
 const removeWayIn: SubmitFunction = ({ formElement }) => {
 	const way = leaving;
 	return async ({ result }) => {
-		if (proof.settle(result, formElement)) return;
+		if (proof.askForProof(result, formElement)) return;
 		if (result.type === 'success') {
 			toast.success(way?.action === 'unlinkProvider' ? copy.providerUnlinked : m.account_security_passkey_deleted());
 		} else {
@@ -465,7 +465,7 @@ function formatPasskeyDate(iso: string | null): string {
 		left={data.recoveryCodes.left}
 		createdOn={formatPasskeyDate(data.recoveryCodes.createdAt)}
 		postedCodes={form && 'recoveryCodes' in form ? (form.recoveryCodes ?? null) : null}
-		settleRefusal={(result, refused) => proof.settle(result, refused)}
+		settleRefusal={(result, refused) => proof.askForProof(result, refused)}
 	/>
 
 	<LinkedProvidersCard
@@ -508,7 +508,7 @@ function formatPasskeyDate(iso: string | null): string {
 							use:enhance={({ formElement }) => {
 								revoking = sess.id;
 								return async ({ result, update }) => {
-									if (!proof.settle(result, formElement)) await update();
+									if (!proof.askForProof(result, formElement)) await update();
 									revoking = null;
 								};
 							}}

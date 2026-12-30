@@ -4,7 +4,7 @@
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Identity & Access · **Tier:** deep · **Maturity (derived):** implemented (health: 4 not-run · 1 unverified-showcase) · 0/6 invariants verified · **Risk:** low: it adds no way in of its own. A test message is one more request to a chat service per press, bounded per person. Real Telegram and Discord accounts and a real phone have not been tried here yet.
+**Category:** Identity & Access · **Tier:** deep · **Maturity (derived):** demonstrated · 0/6 invariants verified, 6 partial · **Risk:** low: it adds no way in of its own. A test message is one more request to a chat service per press, bounded per person. Real Telegram and Discord accounts and a real phone have not been tried here yet.
 
 Three steps that make an account safe without email, shown as a ring that fills: a passkey, recovery codes and one linked channel. Progress is read from what the account has, so a lost factor opens its step again. A linked channel counts only after its service accepted a test message, which shows what a real alert looks like. The invitation can be hidden and never pushes.
 
@@ -40,7 +40,7 @@ Three steps that make an account safe without email, shown as a ring that fills:
 - `src/lib/components/account/RaptorBadge.svelte` — The artwork to replace with your own ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/components/account/RaptorBadge.svelte) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/components/account/RaptorBadge.svelte))
 - `src/lib/server/notifications/channel-test.ts` — sendChannelTest: one message, its answer, never a throw ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/notifications/channel-test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/notifications/channel-test.ts))
 - `src/lib/server/notifications/channel-reach.ts` — Whether a linked chat takes messages, by its service's last answer ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/notifications/channel-reach.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/notifications/channel-reach.ts))
-- `src/lib/server/notifications/offered-channels.ts` — Only the channels that this deployment can send on ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/notifications/offered-channels.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/notifications/offered-channels.ts))
+- `src/lib/server/notifications/offered-channels.adapter.ts` — Only the channels that this deployment can send on ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/notifications/offered-channels.adapter.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/notifications/offered-channels.adapter.ts))
 - `src/routes/[[locale=locale]]/account/overview/_components/AccountSetup.svelte` — The real moves behind the card ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/routes/[[locale=locale]]/account/overview/_components/AccountSetup.svelte) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/routes/[[locale=locale]]/account/overview/_components/AccountSetup.svelte))
 - `src/lib/showcases/account-setup/pretend-account.ts` — The pretend moves behind the same card ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/showcases/account-setup/pretend-account.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/showcases/account-setup/pretend-account.ts))
 - `src/routes/[[locale=locale]]/(public)/showcases/account-setup/+page.svelte` — The showcase ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/routes/[[locale=locale]]/(public)/showcases/account-setup/+page.svelte) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/routes/[[locale=locale]]/(public)/showcases/account-setup/+page.svelte))
@@ -49,10 +49,10 @@ Three steps that make an account safe without email, shown as a ring that fills:
 
 _What each check covers and its current result (generated ledger)._
 
-- unit-test `src/lib/account-setup/account-setup.test.ts` — not executed · covers progress-from-the-account (partly), accepted-not-linked (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/account-setup/account-setup.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/account-setup/account-setup.test.ts))
-- db-test `src/lib/server/notifications/channel-test.pglite.test.ts` — not executed · covers accepted-not-linked (partly), refusal-is-said (partly), message-shows-its-rule (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/notifications/channel-test.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/notifications/channel-test.pglite.test.ts))
-- db-test `src/routes/[[locale=locale]]/account/overview/account-setup.pglite.test.ts` — not executed · covers progress-from-the-account (partly), refusal-is-said (partly), invitation-not-demand (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/routes/[[locale=locale]]/account/overview/account-setup.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/routes/[[locale=locale]]/account/overview/account-setup.pglite.test.ts))
-- browser-test `tests/browser/account-setup-showcase.spec.ts` — not executed · covers progress-from-the-account (partly), refusal-is-said (partly), said-in-text (partly) · claims: In Chromium, a signed-out visitor finishes all three steps, breaks two of them again and fits a phone's width in three languages, and the page sends nothing. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/tests/browser/account-setup-showcase.spec.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/tests/browser/account-setup-showcase.spec.ts))
+- unit-test `src/lib/account-setup/account-setup.test.ts` — partially verifies (passed, current) · covers progress-from-the-account (partly), accepted-not-linked (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/account-setup/account-setup.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/account-setup/account-setup.test.ts))
+- db-test `src/lib/server/notifications/channel-test.pglite.test.ts` — partially verifies (passed, current) · covers accepted-not-linked (partly), refusal-is-said (partly), message-shows-its-rule (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/notifications/channel-test.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/notifications/channel-test.pglite.test.ts))
+- db-test `src/routes/[[locale=locale]]/account/overview/account-setup.pglite.test.ts` — partially verifies (passed, current) · covers progress-from-the-account (partly), refusal-is-said (partly), invitation-not-demand (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/routes/[[locale=locale]]/account/overview/account-setup.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/routes/[[locale=locale]]/account/overview/account-setup.pglite.test.ts))
+- browser-test `tests/browser/account-setup-showcase.spec.ts` — partially verifies (passed, current) · covers progress-from-the-account (partly), refusal-is-said (partly), said-in-text (partly) · claims: In Chromium, a signed-out visitor finishes all three steps, breaks two of them again and fits a phone's width in three languages, and the page sends nothing. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/tests/browser/account-setup-showcase.spec.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/tests/browser/account-setup-showcase.spec.ts))
 
 ## Proof
 
@@ -60,12 +60,12 @@ _What each check covers and its current result (generated ledger)._
 
 ## Invariants
 
-- `progress-from-the-account` [not verified] Progress is derived from what the account has at that moment and never stored, so a step that comes undone opens again.
-- `accepted-not-linked` [not verified] A linked channel counts only after its service accepted a message. Linking another account starts over.
-- `refusal-is-said` [not verified] When a service refuses the message, the step says so in plain words with what helps, the link stays, and the test can be sent again.
-- `message-shows-its-rule` [not verified] The test message carries no link and no code request, and says that a real alert never does either.
-- `invitation-not-demand` [not verified] The invitation can be hidden, stays hidden on every device, blocks nothing and comes back only on request.
-- `said-in-text` [not verified] The ring is decoration: the same progress stands beside it as text, and with reduced motion nothing moves.
+- `progress-from-the-account` [partially verified] Progress is derived from what the account has at that moment and never stored, so a step that comes undone opens again.
+- `accepted-not-linked` [partially verified] A linked channel counts only after its service accepted a message. Linking another account starts over.
+- `refusal-is-said` [partially verified] When a service refuses the message, the step says so in plain words with what helps, the link stays, and the test can be sent again.
+- `message-shows-its-rule` [partially verified] The test message carries no link and no code request, and says that a real alert never does either.
+- `invitation-not-demand` [partially verified] The invitation can be hidden, stays hidden on every device, blocks nothing and comes back only on request.
+- `said-in-text` [partially verified] The ring is decoration: the same progress stands beside it as text, and with reduced motion nothing moves.
 
 ## Emulation notes
 
