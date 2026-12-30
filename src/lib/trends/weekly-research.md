@@ -43,8 +43,9 @@ If you cannot read that page or cannot search the web, change nothing and report
    forecast, an outcome, or a fact the text rests on. A new article that confirms the assessment is not a change. Put
    the draft outside the repository and import it as the README says. A refusal is fixed by correcting the draft, never by
    editing a published edition or the rules.
-6. **Verify and push.** Run `bunx vitest run src/lib/trends`. The diff against `main` may contain only new files in
-   `editions/`. Commit and push the branch.
+6. **Verify and push.** Run `bun run mcp:excerpts:build`, because the snapshot counts the files under `src/`, then
+   `bunx vitest run src/lib/trends`. The diff against `main` may contain only new files in `editions/` and
+   `mcp/public-excerpts.snapshot.json`. Commit and push the branch.
 7. **Report** in the thread, in this order: the outcome from the table below, thresholds reached or lost, what changed
    with its sources, trends that could not be checked, and the branch with its commit.
 
