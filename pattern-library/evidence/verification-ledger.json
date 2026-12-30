@@ -25356,15 +25356,15 @@
 					"chromium"
 				]
 			},
-			"executedAt": "2026-12-30T11:10:47.729Z",
-			"contentIdentity": "a13e96cea95febed6104fff41808cab8",
+			"executedAt": "2026-12-30T12:17:41.514Z",
+			"contentIdentity": "82e5d59b8dc50ed96661a39a694fea28",
 			"packages": {},
 			"invariantDigests": {},
 			"provenance": {
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "7d7a7e70-f34e-4a4b-b80f-391af38ad73f"
+			"run": "f0c4af34-0c1d-494f-a6aa-373e374cc85f"
 		},
 		{
 			"evidence": "portable-workspace/backup-round-trip",
@@ -25638,17 +25638,19 @@
 			"record": "portable-workspace",
 			"kind": "browser-test",
 			"lane": "playwright",
-			"result": "passed",
+			"result": "failed",
 			"counts": {
-				"passed": 8,
-				"failed": 0,
+				"passed": 7,
+				"failed": 1,
 				"expectedFailures": 0,
 				"unexpectedPasses": 0,
 				"skipped": 0,
 				"missing": 0
 			},
 			"missing": [],
-			"failures": [],
+			"failures": [
+				"fits a phone in ru: Error: locator.click: Timeout 1000ms exceeded."
+			],
 			"covers": [
 				{
 					"invariant": "copy-compared-before-switch",
@@ -25667,8 +25669,8 @@
 					"chromium"
 				]
 			},
-			"executedAt": "2026-12-30T11:10:47.729Z",
-			"contentIdentity": "cd49524d088b0db20d95824725a659f5",
+			"executedAt": "2026-12-30T12:17:41.514Z",
+			"contentIdentity": "9349892ce75f76e5a59cb698434806cd",
 			"packages": {},
 			"invariantDigests": {
 				"portable-workspace#copy-compared-before-switch": "84517aea8cf96ae5"
@@ -25677,7 +25679,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "7d7a7e70-f34e-4a4b-b80f-391af38ad73f"
+			"run": "f0c4af34-0c1d-494f-a6aa-373e374cc85f"
 		},
 		{
 			"evidence": "portable-workspace/desk-local-browser",
@@ -25721,8 +25723,8 @@
 					"chromium"
 				]
 			},
-			"executedAt": "2026-12-30T11:10:47.729Z",
-			"contentIdentity": "8dc673b96790c044a3c867c873e1ce02",
+			"executedAt": "2026-12-30T12:17:41.514Z",
+			"contentIdentity": "a55d4f3973fef45b16dd27460503819f",
 			"packages": {},
 			"invariantDigests": {
 				"portable-workspace#codes-not-content": "ba66d4ce01cfba5d",
@@ -25733,7 +25735,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "7d7a7e70-f34e-4a4b-b80f-391af38ad73f"
+			"run": "f0c4af34-0c1d-494f-a6aa-373e374cc85f"
 		},
 		{
 			"evidence": "portable-workspace/document-status",
@@ -26053,8 +26055,8 @@
 					"chromium"
 				]
 			},
-			"executedAt": "2026-12-30T11:10:47.729Z",
-			"contentIdentity": "3bb79a08f578add3b39c1186de688455",
+			"executedAt": "2026-12-30T12:17:41.514Z",
+			"contentIdentity": "c38167d9d7682303cde32804d9bd8f9a",
 			"packages": {},
 			"invariantDigests": {
 				"portable-workspace#identity-before-writing": "2e75a3fa7d8e0137"
@@ -26063,7 +26065,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "7d7a7e70-f34e-4a4b-b80f-391af38ad73f"
+			"run": "f0c4af34-0c1d-494f-a6aa-373e374cc85f"
 		},
 		{
 			"evidence": "portable-workspace/tab-only",
@@ -26144,8 +26146,8 @@
 					"chromium"
 				]
 			},
-			"executedAt": "2026-12-30T11:10:47.729Z",
-			"contentIdentity": "2d95a9fe92abe18d0c77076dff7b43e6",
+			"executedAt": "2026-12-30T12:17:41.514Z",
+			"contentIdentity": "49cc1fd4b1cab60807d2fb866014301e",
 			"packages": {},
 			"invariantDigests": {
 				"portable-workspace#copy-compared-before-switch": "84517aea8cf96ae5"
@@ -26154,7 +26156,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "7d7a7e70-f34e-4a4b-b80f-391af38ad73f"
+			"run": "f0c4af34-0c1d-494f-a6aa-373e374cc85f"
 		},
 		{
 			"evidence": "prerendered-docs-site/published-docs",

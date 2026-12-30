@@ -10,16 +10,17 @@
 			"proven": 6
 		},
 		"health": {
+			"failed": 1,
 			"not-run": 5,
-			"stale": 32,
+			"stale": 27,
 			"unscoped": 9,
-			"unverified-showcase": 186
+			"unverified-showcase": 185
 		},
 		"invariants": {
 			"verified": 142,
-			"partial": 350,
-			"unverified": 70,
-			"failing": 0
+			"partial": 353,
+			"unverified": 66,
+			"failing": 1
 		}
 	},
 	"records": {
@@ -22256,14 +22257,20 @@
 				{
 					"invariant": "portable-workspace#saved-means-confirmed",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"portable-workspace/desk-local-browser"
+					],
+					"gap": "The Desk's status line."
 				},
 				{
 					"invariant": "portable-workspace#no-silent-overwrite",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"portable-workspace/desk-local-browser"
+					],
+					"gap": "The question for one document."
 				},
 				{
 					"invariant": "portable-workspace#interrupted-save-recoverable",
@@ -22300,21 +22307,27 @@
 					"inherited": false,
 					"status": "partial",
 					"by": [
-						"portable-workspace/contract-outside-the-desk"
+						"portable-workspace/contract-outside-the-desk",
+						"portable-workspace/setup-dialog-browser"
 					],
-					"gap": "A folder that is gone is refused and not made again."
+					"gap": "A folder that is gone is refused and not made again.; A deleted folder is noticed after a reload."
 				},
 				{
 					"invariant": "portable-workspace#copy-compared-before-switch",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "failing",
+					"by": [
+						"portable-workspace/controls-browser"
+					]
 				},
 				{
 					"invariant": "portable-workspace#codes-not-content",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"portable-workspace/desk-local-browser"
+					],
+					"gap": "Requests and browser storage of one page in Chromium, with a folder in the browser's private storage."
 				},
 				{
 					"invariant": "portable-workspace#one-contract-every-place",
@@ -22382,34 +22395,9 @@
 					"detail": "the files, packages or declaration it verified changed since it ran"
 				},
 				{
-					"evidence": "portable-workspace/desk-local-browser",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "portable-workspace/setup-dialog-browser",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "portable-workspace/backup-dialog-browser",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "portable-workspace/transfer-browser",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
 					"evidence": "portable-workspace/controls-browser",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "portable-workspace/showcase-showcases-desk",
-					"state": "unverified-showcase",
-					"detail": "its check portable-workspace/desk-local-browser has no applicable passing result"
+					"state": "failed",
+					"detail": "fits a phone in ru: Error: locator.click: Timeout 1000ms exceeded."
 				}
 			],
 			"evidence": [
@@ -22556,53 +22544,71 @@
 				{
 					"evidence": "portable-workspace/desk-local-browser",
 					"kind": "browser-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"portable-workspace#saved-means-confirmed",
+						"portable-workspace#no-silent-overwrite",
+						"portable-workspace#codes-not-content"
+					],
+					"observed": [
+						"browser",
+						"chromium"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "portable-workspace/setup-dialog-browser",
 					"kind": "browser-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"portable-workspace#identity-before-writing"
+					],
+					"observed": [
+						"browser",
+						"chromium"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "portable-workspace/backup-dialog-browser",
 					"kind": "browser-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"browser",
+						"chromium"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "portable-workspace/transfer-browser",
 					"kind": "browser-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "unscoped",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"browser",
+						"chromium"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "portable-workspace/controls-browser",
 					"kind": "browser-test",
-					"decision": "stale",
+					"decision": "failed",
 					"counts": false,
-					"result": "passed",
+					"result": "failed",
 					"verifies": [],
 					"partial": [],
 					"observed": [],
@@ -22611,12 +22617,12 @@
 				{
 					"evidence": "portable-workspace/showcase-showcases-desk",
 					"kind": "showcase",
-					"decision": "unverified-showcase",
-					"counts": false,
+					"decision": "demonstrates",
+					"counts": true,
 					"result": "none",
 					"via": {
 						"evidence": "portable-workspace/desk-local-browser",
-						"decision": "stale"
+						"decision": "partially-verifies"
 					},
 					"verifies": [],
 					"partial": [],

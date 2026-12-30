@@ -10,7 +10,7 @@ category: "Databases & Storage"
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Databases & Storage · **Tier:** deep · **Maturity (derived):** demonstrated (health: 16 stale · 1 unverified-showcase) · 1/10 invariants verified, 3 partial · **Risk:** high: the folder can be the only copy of a person's work, so a wrong saved, an unchecked overwrite or a missing backup hint loses it for good
+**Category:** Databases & Storage · **Tier:** deep · **Maturity (derived):** demonstrated (health: 11 stale · 1 failed) · 1/10 invariants verified, 6 partial, 1 FAILING · **Risk:** high: the folder can be the only copy of a person's work, so a wrong saved, an unchecked overwrite or a missing backup hint loses it for good
 
 People keep documents in a place they choose: a folder on their disk, one browser tab, or a service. Ordinary files with a small manifest, one storage contract behind every place, and an interface that says saved only after the storage confirmed it. Conflicts are shown, projects leave as a backup file or a compared copy, and no name, path or text goes to a server unasked.
 
@@ -95,11 +95,11 @@ _What each check covers and its current result (generated ledger)._
 - unit-test `src/lib/workspace/backup.test.ts` (4 selected test groups) — stale · covers untrusted-files (partly), ordinary-files (partly) · claims: A restore only adds: a project that is there stays, and an interrupted restore leaves nothing listed. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/workspace/backup.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/workspace/backup.test.ts))
 - unit-test `src/lib/workspace/tab-workspace.test.ts` (1 selected test group) — stale · covers saved-means-confirmed (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/workspace/tab-workspace.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/workspace/tab-workspace.test.ts))
 - unit-test `src/lib/workspace/project-transfer.test.ts` (7 selected test groups) — stale · covers copy-compared-before-switch (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/workspace/project-transfer.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/workspace/project-transfer.test.ts))
-- browser-test `tests/browser/desk-local.spec.ts` — stale · covers codes-not-content (partly), saved-means-confirmed (partly), no-silent-overwrite (partly) · claims: The view fits a phone's width in English and German. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/tests/browser/desk-local.spec.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/tests/browser/desk-local.spec.ts))
-- browser-test `tests/browser/workspace-setup.spec.ts` — stale · covers identity-before-writing (partly) · claims: The dialog says what can be lost before the folder window, goes on in a folder it was given before or forgets it, and works with the keyboard alone. The folder window itself is pretended. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/tests/browser/workspace-setup.spec.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/tests/browser/workspace-setup.spec.ts))
-- browser-test `tests/browser/workspace-backup.spec.ts` — stale · claims: A folder workspace goes into a fresh one byte for byte through a real download, and the dialog names what a backup leaves out. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/tests/browser/workspace-backup.spec.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/tests/browser/workspace-backup.spec.ts))
-- browser-test `tests/browser/project-transfer.spec.ts` — stale · covers copy-compared-before-switch (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/tests/browser/project-transfer.spec.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/tests/browser/project-transfer.spec.ts))
-- browser-test `tests/browser/workspace-controls.spec.ts` — stale · covers copy-compared-before-switch (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/tests/browser/workspace-controls.spec.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/tests/browser/workspace-controls.spec.ts))
+- browser-test `tests/browser/desk-local.spec.ts` — partially verifies (passed, current) · covers codes-not-content (partly), saved-means-confirmed (partly), no-silent-overwrite (partly) · claims: The view fits a phone's width in English and German. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/tests/browser/desk-local.spec.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/tests/browser/desk-local.spec.ts))
+- browser-test `tests/browser/workspace-setup.spec.ts` — partially verifies (passed, current) · covers identity-before-writing (partly) · claims: The dialog says what can be lost before the folder window, goes on in a folder it was given before or forgets it, and works with the keyboard alone. The folder window itself is pretended. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/tests/browser/workspace-setup.spec.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/tests/browser/workspace-setup.spec.ts))
+- browser-test `tests/browser/workspace-backup.spec.ts` — supports claims only (passed, current; covers no invariant) · claims: A folder workspace goes into a fresh one byte for byte through a real download, and the dialog names what a backup leaves out. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/tests/browser/workspace-backup.spec.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/tests/browser/workspace-backup.spec.ts))
+- browser-test `tests/browser/project-transfer.spec.ts` — passed, scope not established (counts for nothing) · covers copy-compared-before-switch (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/tests/browser/project-transfer.spec.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/tests/browser/project-transfer.spec.ts))
+- browser-test `tests/browser/workspace-controls.spec.ts` — FAILED · covers copy-compared-before-switch (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/tests/browser/workspace-controls.spec.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/tests/browser/workspace-controls.spec.ts))
 
 ## Proof
 
@@ -107,15 +107,15 @@ _What each check covers and its current result (generated ledger)._
 
 ## Invariants
 
-- `saved-means-confirmed` [not verified] The interface says saved only after the storage confirmed exactly this text, and never where the storage ends with the page.
-- `no-silent-overwrite` [not verified] A save names the revision it started from. If the document is at another one, nothing changes and the person sees both texts and chooses. A folder can check only just before it writes, and says so.
+- `saved-means-confirmed` [partially verified] The interface says saved only after the storage confirmed exactly this text, and never where the storage ends with the page.
+- `no-silent-overwrite` [partially verified] A save names the revision it started from. If the document is at another one, nothing changes and the person sees both texts and chooses. A folder can check only just before it writes, and says so.
 - `interrupted-save-recoverable` [not verified] Where files are replaced whole, a save that is cut off leaves the old or the new document whole. It is found afterwards, and nothing is put back unasked.
 - `ordinary-files` [partially verified] Documents are ordinary files under their own names. Without the manifest every document can still be read by any program.
 - `untrusted-files` [not verified] Manifests and backup files are untrusted input: read whole and checked, or refused with one code before anything is written. No path leads out of the workspace.
 - `foreign-files-untouched` [partially verified] A file or folder the workspace did not make is never opened, changed or deleted unless the person adopts it.
 - `identity-before-writing` [partially verified] The workspace's identity is checked before writing. A moved, replaced or withdrawn folder is refused as lost, never written to.
-- `copy-compared-before-switch` [not verified] A project is copied to another place after consent, all or nothing, and read back. Only an equal copy may be opened in place of the source, which is never changed.
-- `codes-not-content` [not verified] Refusals carry codes, never a path, name or text. Working in a folder sends no document content or name to a server.
+- `copy-compared-before-switch` [FAILING] A project is copied to another place after consent, all or nothing, and read back. Only an equal copy may be opened in place of the source, which is never changed.
+- `codes-not-content` [partially verified] Refusals carry codes, never a path, name or text. Working in a folder sends no document content or name to a server.
 - `one-contract-every-place` [verified] Every storage passes the same suite and names what it cannot do. A missing ability is refused, never replaced by browser storage.
 
 ## Emulation notes
