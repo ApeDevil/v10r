@@ -1,7 +1,9 @@
 import * as m from '#lib/paraglide/messages.js';
+import { accountRecoveryCodeSummary } from '#lib/server/auth/account-recovery-codes.ts';
 import { passkeysEnabled } from '#lib/server/auth/index.ts';
+import { waysBesidesEmail } from '#lib/server/auth/ways-in.ts';
 import { getNotifications } from '#lib/server/db/notifications/queries.ts';
-import { countPasskeys, getUserSessions } from '#lib/server/db/user/index.ts';
+import { countPasskeys, getUserSessions, listLinkedProviders } from '#lib/server/db/user/index.ts';
 import { requireAuth } from '#lib/server/http/guards.ts';
 import { renderNotification } from '#lib/server/notifications/render-message.ts';
 import { countUserContent } from '#lib/server/privacy/index.ts';
@@ -13,11 +15,13 @@ export const load: PageServerLoad = async ({ locals, url, setHeaders }) => {
 	const { user, session } = requireAuth(locals, url.pathname);
 	setHeaders({ 'Cache-Control': 'no-store, private' });
 
-	const [counts, passkeyCount, sessions, notifications] = await Promise.all([
+	const [counts, passkeyCount, sessions, notifications, providers, recoveryCodes] = await Promise.all([
 		countUserContent(user.id),
 		passkeysEnabled ? countPasskeys(user.id) : Promise.resolve(0),
 		getUserSessions(user.id),
 		getNotifications(user.id, RECENT_NOTIFICATIONS, 0),
+		listLinkedProviders(user.id),
+		accountRecoveryCodeSummary(user.id),
 	]);
 
 	const previousSignIn = sessions
@@ -40,6 +44,23 @@ export const load: PageServerLoad = async ({ locals, url, setHeaders }) => {
 			id: 'two-factor',
 			label: m.account_overview_setup_two_factor(),
 			done: !!user.twoFactorEnabled,
+			href: '/account/security',
+		},
+		{
+			id: 'recovery-codes',
+			label: m.account_overview_setup_recovery_codes(),
+			done: recoveryCodes.left > 0,
+			href: '/account/security',
+		},
+		{
+			id: 'second-way-in',
+			label: m.account_overview_setup_second_way_in(),
+			done:
+				waysBesidesEmail({
+					passkeys: passkeyCount,
+					providers: providers.length,
+					recoveryCodesLeft: recoveryCodes.left,
+				}) > 1,
 			href: '/account/security',
 		},
 	];

@@ -1,4 +1,5 @@
 export * from './_better-auth';
+export * from './account-recovery-code';
 export * from './actor-attribution';
 export * from './device-sign-in';
 export * from './grant';
