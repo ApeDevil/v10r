@@ -52,7 +52,10 @@ A *portable workspace* is not the Desk's `Workspace`, which is a saved panel lay
 | `create-backup.ts` | Projects of any storage into one backup file |
 | `open-backup.ts` | Checking a backup file as untrusted input, and restoring a project from it |
 | `tab-workspace.ts` | A workspace in memory that knows whether something in it is in no file yet |
-| `loose-documents.ts` | Single files into a project, and one document as a file |
+| `loose-files.ts` | Files from elsewhere into a project, and one document as a file |
+| `dropped-files.ts` | What was dropped or pasted in a browser, with everything in dropped folders |
+| `pictures.ts` | Which files are pictures, and their media types |
+| `program-folders.ts` | Folders and files that belong to programs, such as `node_modules`, and are left out |
 | `start-download.ts` | Handing a file to the browser, under a name that says nothing about its content |
 | `project-transfer.ts` | Copying one project from any storage to any other: disclosure, consent, copy, comparison |
 | `document-links.ts` | The relative links of a Markdown document, where they lead, and the same text after a move |
@@ -70,7 +73,7 @@ A *portable workspace* is not the Desk's `Workspace`, which is a saved panel lay
 - A **workspace** holds projects. It has an identity, so a page that reconnects can tell whether the folder at that place is still the same one.
 - A **project** is the unit that travels. Its folder contains everything it needs and refers to nothing outside.
 - A **document** is text a person edits. It has revisions.
-- An **asset** is a file of any kind that is never edited in place. A new picture is a new asset, so its SHA-256 stays valid.
+- An **asset** is a file of any kind that is never edited here. What another program made of it is refused as `damaged` until `adoptAsset` takes it under the same identity.
 
 The caller makes every identity (`newDocumentId()`), not the storage. A copy to another storage therefore keeps identities,
 and a repeated request is refused as `identity-taken` instead of creating a second document.
@@ -87,6 +90,7 @@ projects/<folder>/.workspace/history/<document id>/<revision>.txt
 projects/<folder>/.workspace/recovery/<document id>/<writer>.json
 projects/<folder>/.workspace/saves/<document id>/last.json      text of the last save that was begun
 projects/<folder>/.workspace/deleted/<time>-<document id>/<path>   a deleted document
+projects/<folder>/.workspace/deleted/<time>-asset_<id>/<path>      a deleted asset
 projects/<folder>/.workspace/project.json                       copy of the list of files
 projects/<folder>/.workspace/project.format-<n>.json            the list before an upgrade
 projects/<folder>/.workspace/project.damaged.json               the list that a restored one replaced
@@ -204,8 +208,8 @@ characters of it, always leaves the text behind: deleting everything by mistake 
 Words that only moved do not count. An empty text is never kept. A save that names `keepReplaced`, as restoring an earlier version does, always
 keeps what it replaces.
 
-A deleted document stays 30 days, at most 100 of them per project, with its identity and its earlier revisions.
-`undeleteDocument` brings it back under its own path or another one.
+A deleted file stays 30 days, at most 100 of them per project, with its identity, and a document with its earlier
+revisions. `undeleteDocument` and `undeleteAsset` bring it back under its own path or another one.
 
 ## A folder on the person's disk
 

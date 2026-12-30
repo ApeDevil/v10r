@@ -613,6 +613,7 @@ export class LocalWorkspaceSession implements WorkspaceSession {
 
 	/** Without it, a backup would leave out every picture that another program has changed. */
 	async takeChangedPictures(): Promise<void> {
+		if (!this.place) return;
 		const { projects, storage } = this;
 		for (const project of projects) {
 			if (project.state !== 'ready') continue;
@@ -970,7 +971,9 @@ export class LocalWorkspaceSession implements WorkspaceSession {
 				);
 				if (answer.status === 'refused') break;
 				done += 1;
+				if (found.length > 1) this.importing = { done, total: found.length };
 			}
+			this.importing = null;
 			await this.#readAgain();
 			if (done > 0 && done < found.length) this.problem = { kind: 'partly', done, wanted: found.length };
 		});

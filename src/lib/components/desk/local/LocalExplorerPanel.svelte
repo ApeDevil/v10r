@@ -301,7 +301,7 @@ $effect(() => panelMenus.register(panelId, { menuBar: menus }));
 			<FileInput size="sm" variant="ghost" label={m.workspace_local_import()} multiple disabled={session.busy} onchange={takeChosenFiles} />
 		</div>
 		<div class="row find">
-			<Input class="h-9 flex-1" type="search" aria-label={m.workspace_local_find()} placeholder={m.workspace_local_find()} autocomplete="off" maxlength={200} bind:value={words} />
+			<Input class="h-9 flex-1" type="search" aria-label={m.workspace_local_find()} placeholder={m.workspace_local_find()} autocomplete="off" maxlength={200} onfocus={() => void session.findDocuments('')} bind:value={words} />
 			<IconButton size="sm" icon="i-lucide-folder-plus" label={m.desk_explorer_new_folder()} title={m.desk_explorer_new_folder()} disabled={session.busy} onclick={() => createFolder(chosen())} />
 			<IconButton size="sm" icon="i-lucide-refresh-cw" label={m.desk_menu_refresh()} title={m.desk_menu_refresh()} disabled={session.busy} onclick={() => session.refresh()} />
 		</div>
