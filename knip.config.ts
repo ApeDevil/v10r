@@ -95,6 +95,7 @@ const config: KnipConfig = {
 		'tests/browser/mcp-apps-host/host.ts',
 		'tests/browser/shared-trip/editor.ts',
 		'tests/click-paths/require-build.ts',
+		'tests/scouts/scout-browser.ts',
 		'tests/workspace-consumer/field-notes.ts',
 	],
 
