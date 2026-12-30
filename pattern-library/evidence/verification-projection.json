@@ -11,21 +11,21 @@
 		},
 		"health": {
 			"not-run": 5,
-			"stale": 18,
+			"stale": 16,
 			"unscoped": 9,
 			"unverified-showcase": 185
 		},
 		"invariants": {
-			"verified": 148,
+			"verified": 149,
 			"partial": 349,
-			"unverified": 65,
+			"unverified": 64,
 			"failing": 0
 		}
 	},
 	"records": {
 		"multi-client-core": {
 			"maturity": "demonstrated",
-			"reason": "shown working; 4 of 4 invariants not verified",
+			"reason": "shown working; 3 of 4 invariants not verified",
 			"invariants": [
 				{
 					"invariant": "multi-client-core#domains-framework-free",
@@ -39,8 +39,11 @@
 				{
 					"invariant": "multi-client-core#tools-return-errors",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"multi-client-core/multi-client-tool-adapter"
+					],
+					"gap": "Every manifest tool that calls a domain is run with that domain rejecting: all return { error } without the driver text. Tools that reach no domain are not run."
 				},
 				{
 					"invariant": "multi-client-core#manifest-fail-closed",
@@ -54,24 +57,14 @@
 				{
 					"invariant": "multi-client-core#userid-by-closure",
 					"inherited": false,
-					"status": "partial",
+					"status": "verified",
 					"by": [
+						"multi-client-core/multi-client-tool-adapter",
 						"multi-client-core/signed-out-turn"
-					],
-					"gap": "No route builds a tool without a session."
+					]
 				}
 			],
 			"health": [
-				{
-					"evidence": "multi-client-core/csrf-transport-gate",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "multi-client-core/multi-client-tool-adapter",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
 				{
 					"evidence": "multi-client-core/showcase-showcases-cycle-form",
 					"state": "unverified-showcase",
@@ -105,12 +98,14 @@
 				{
 					"evidence": "multi-client-core/csrf-transport-gate",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
@@ -179,24 +174,30 @@
 				{
 					"evidence": "multi-client-core/multi-client-tool-adapter",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "verifies",
+					"counts": true,
 					"result": "passed",
-					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"verifies": [
+						"multi-client-core#userid-by-closure"
+					],
+					"partial": [
+						"multi-client-core#tools-return-errors"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "multi-client-core/signed-out-turn",
 					"kind": "db-test",
-					"decision": "partially-verifies",
+					"decision": "verifies",
 					"counts": true,
 					"result": "passed",
-					"verifies": [],
-					"partial": [
+					"verifies": [
 						"multi-client-core#userid-by-closure"
 					],
+					"partial": [],
 					"observed": [
 						"node",
 						"pglite"
