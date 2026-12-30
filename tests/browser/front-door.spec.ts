@@ -103,6 +103,7 @@ test('the menu leads to Patterns, and the footer to the blog', async ({ page }) 
 		'Foundation',
 		'Workflows',
 		'Studio',
+		'Trends',
 		'Docs',
 	]);
 	await expect(menu.locator('[aria-current="page"]')).toHaveText('Patterns');
