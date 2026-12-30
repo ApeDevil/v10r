@@ -14,6 +14,7 @@ interface Option {
 	value: string;
 	label: string;
 	description?: string;
+	icon?: string;
 	disabled?: boolean;
 }
 
@@ -68,7 +69,10 @@ const groupId = $props.id();
 					{/snippet}
 				</RadioGroupPrimitive.Item>
 				<label id="{itemId}-label" for={itemId} class="flex cursor-pointer flex-col text-fluid-sm text-fg">
-					<span>{option.label}</span>
+					<span class="inline-flex items-center gap-1">
+						{#if option.icon}<span class={option.icon} aria-hidden="true"></span>{/if}
+						{option.label}
+					</span>
 					{#if option.description}<span class="text-fluid-xs text-muted">{option.description}</span>{/if}
 				</label>
 			</div>

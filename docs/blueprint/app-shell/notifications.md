@@ -11,7 +11,7 @@ In-app notification system with a full-page notification center, preference mana
 ├── +page.svelte             # Notification center (inbox)
 ├── +page.server.ts          # Load notifications, mark as read
 └── settings/
-    ├── +page.svelte         # Email & push channel settings
+    ├── +page.svelte         # Channel settings
     └── +page.server.ts      # Save settings
 ```
 
@@ -162,49 +162,7 @@ In-app notification system with a full-page notification center, preference mana
 
 ## Notification Settings
 
-**Route:** `/account/notifications/settings`
-
-### Wireframe
-
-```
-┌─────────────────────────────────────────┐
-│ Notification Settings                   │
-├─────────────────────────────────────────┤
-│                                         │
-│ Email Notifications                     │
-│                                         │
-│ ☑ Mentions and replies                  │
-│ ☑ Project updates                       │
-│ ☑ System announcements                  │
-│ ☑ Security alerts (required)  ← locked  │
-│                                         │
-│ Frequency                               │
-│ ○ Real-time                             │
-│ ● Daily digest                          │
-│ ○ Weekly digest                         │
-│                                         │
-│ Push Notifications                      │
-│                                         │
-│ ☑ Mentions and replies                  │
-│ ☑ Security alerts (required)  ← locked  │
-│                                         │
-│ Quiet Hours                             │
-│                                         │
-│ ☐ Enable quiet hours                    │
-│ From: [22:00] To: [08:00]               │
-│                                         │
-│ [Cancel]  [Save Settings]               │
-└─────────────────────────────────────────┘
-```
-
-### Key Decisions
-
-| Decision | Rationale |
-|----------|-----------|
-| Security alerts cannot be disabled | Critical for account security |
-| Quiet hours option | Reduce notification fatigue |
-| Digest frequency | Batch emails for less inbox clutter |
-| Per-channel toggles | Granular control over email vs push |
+**Route:** `/account/notifications/settings`. Cards, defaults and flows: [../notifications/settings.md](../notifications/settings.md).
 
 ---
 
@@ -474,41 +432,7 @@ WHERE is_read = false;
 
 ### Notification Settings Table
 
-Notification channel configuration is a **Setting** (affects functionality) per [../../foundation/user-data.md](../../foundation/user-data.md).
-
-```typescript
-export const digestFrequencyEnum = pgEnum('digest_frequency', [
-  'instant', 'daily', 'weekly', 'never'
-]);
-
-export const notificationSettings = pgTable('notification_settings', {
-  userId: text('user_id').primaryKey()
-    .references(() => user.id, { onDelete: 'cascade' }),
-
-  // Email preferences per type
-  emailMention: boolean('email_mention').notNull().default(true),
-  emailComment: boolean('email_comment').notNull().default(true),
-  emailSecurity: boolean('email_security').notNull().default(true), // Cannot disable
-  emailSystem: boolean('email_system').notNull().default(true),
-
-  // Telegram + Discord columns added in schema extension
-  // See ../notifications/schema.md for telegram_* and discord_* columns
-
-  // Digest settings
-  emailDigestFrequency: digestFrequencyEnum('email_digest_frequency')
-    .notNull().default('instant'),
-
-  // Quiet hours
-  quietHoursEnabled: boolean('quiet_hours_enabled').notNull().default(false),
-  quietHoursStart: text('quiet_hours_start').default('22:00'),
-  quietHoursEnd: text('quiet_hours_end').default('08:00'),
-
-  // Global mute (vacation mode)
-  mutedUntil: timestamp('muted_until', { withTimezone: true }),
-
-  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow()
-});
-```
+`notifications.notification_settings`, one row per user: one switch per channel and type, digest frequency, mute and quiet hours. Columns and defaults: [../notifications/schema.md](../notifications/schema.md).
 
 ---
 

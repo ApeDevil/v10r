@@ -4,7 +4,7 @@ description: "v10r reference patterns for Features in SvelteKit + TypeScript app
 license: MIT
 metadata:
   source: "v10r pattern-library registry"
-  registry-digest: "3eb30d883a6f0b0d"
+  registry-digest: "39fb8af336a0f5ce"
   generated: "true"
 ---
 
@@ -44,7 +44,7 @@ Maturity is derived from the evidence, never declared: **proven** = every declar
 
 ### Notifications
 
-- Notification router, outbox and delivery worker (`notification-outbox`, **demonstrated**) — sendNotification() writes an in-app record, evaluates the settings matrix per channel, then queues…
+- Notification router, outbox and delivery worker (`notification-outbox`, **demonstrated**) — sendNotification() writes an in-app record and evaluates the settings matrix. After the response…
 - Channel providers (`notification-channels`, **demonstrated**) — Email (Resend), Telegram (bot API), Discord (bot DMs after an OAuth2 link) and Web Push each…
 - In-app SSE stream & notification center (`notification-stream`, **demonstrated**) — One SSE route serves notifications in real time over two transports: an in-memory connection map…
 - Settings matrix (`notification-settings-matrix`, **demonstrated**) — The settings UI renders a channel-by-notification-type matrix backed by a form schema, letting a…

@@ -59,9 +59,9 @@ On iOS there is no sound wrapper at all: **the installed PWA is the iOS app.**
 
 - **One payload shape — Declarative Web Push JSON** (`{web_push: 8030, notification: {title, body, navigate, lang}}`): Safari/iOS 18.4+ renders it with no SW code; the SW `push` handler parses the identical JSON for Chrome/Android. Field-validation caveat: declarative rendering has little public field evidence — verify on-device before relying on it (the classic SW path is the guaranteed floor everywhere).
 - **No PII in payloads** (lock screens): title = brand, body = generic localized category line (`notif_push_*` keys), `navigate` = same-origin path (`/account/notifications?n=<id>`); real content loads behind session auth after the tap.
-- **Delivery is synchronous** — fanned out beside SSE in `sendNotification`, *bypassing the outbox*: the outbox drain is cron-driven on Vercel (`notification-delivery` cron, daily on the Hobby plan — Vercel rejects sub-daily crons there; the 15s interval scheduler only runs on persistent platforms). A push send is one fast HTTPS POST per device, so push is unaffected by the drain cadence.
+- **Delivery is synchronous** — sent beside the outbox in `sendNotification`: one fast HTTPS POST per device, no row and no retry.
 - **Subscription lifecycle:** per user+device rows (`notifications.push_subscriptions`, endpoint unique), created only under a session, capped at 10/user (oldest evicted), pruned on push-service 404/410, removed for the device on sign-out, cascade-deleted with the account.
-- **Types without a push settings column (`success`, `follow`) never route to push** — this mirrors telegram/discord (4-column precedent) and is intentional, not a bug: the router's `key in settings` guard skips absent columns.
+- **`success` has no push settings column** and never routes to push. The others are on for a new account, on every device that allowed push.
 - **Env:** `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` (sensitive) — generate with `bunx web-push generate-vapid-keys`; the same pair must exist in Vercel env for prod. `VAPID_SUBJECT` is optional: it defaults to the https site URL (`BETTER_AUTH_URL`).
 
 ## Production-hardening verdicts (research pass, 2026-07-03)
@@ -78,7 +78,7 @@ A resy (specs/vendor docs) + scout (field reports) pass audited the update and p
 
 ## Standalone login ladder
 
-In `display-mode: standalone` (installed app) the login page reorders: **email OTP primary** (completes fully in-app) → **passkey** (conditional-UI autofill already makes it effectively-first for enrolled users) → magic link demoted with a caveat → GitHub/Google visible-but-demoted ("opens in your browser"). Browser-mode login is unchanged.
+In a browser the login page leads with Google, GitHub and passkey. In `display-mode: standalone` (installed app) the **passkey** moves to the top, since it completes in-app, and Google/GitHub follow with a caveat ("opens in your browser"). In both, a small "Use email instead" opens the **email code**, which also completes in-app; the page offers no magic link.
 
 Why: on iOS the emailed magic link opens in **Safari's cookie jar**, not the installed app's — the user gets logged into the wrong container (Outline hit exactly this in production; their fix converged on OTP). The verify page uses `OneTimeCodeInput`: one box per digit drawn over ONE `<input autocomplete="one-time-code">` — separate inputs with a per-box `maxlength` truncate iOS QuickType's code *insertion* (it is not a paste event). An interrupted flow leaves a 10-minute `localStorage` marker; the login page offers a resume card.
 

@@ -24,9 +24,13 @@ const USER = makeUser({ id: 'user-digest' });
 
 const HOUR = 60 * 60 * 1000;
 
-async function seedNotification(createdAt: Date, messageKey = 'notif_mention') {
+async function seedNotification(
+	createdAt: Date,
+	messageKey = 'notif_mention',
+	type: 'mention' | 'comment' | 'security' = 'mention',
+) {
 	const id = crypto.randomUUID();
-	await db.insert(notifications).values({ id, userId: USER.id, type: 'mention', messageKey, createdAt });
+	await db.insert(notifications).values({ id, userId: USER.id, type, messageKey, createdAt });
 	return id;
 }
 
@@ -57,8 +61,8 @@ describe('notification digest', () => {
 		await db.delete(notificationSettings);
 	});
 
-	it('enqueues one delivery per routed channel, carrying a pre-rendered body', async () => {
-		await setSettings({ digestFrequency: 'daily', emailSystem: true, telegramSystem: true, lastDigestAt: null });
+	it('schedules one email and nothing for the channels that never wait, carrying a pre-rendered body', async () => {
+		await setSettings({ digestFrequency: 'daily', emailMention: true, telegramMention: true, lastDigestAt: null });
 		await seedNotification(new Date(Date.now() - 2 * HOUR));
 		await seedNotification(new Date(Date.now() - 1 * HOUR));
 
@@ -66,7 +70,7 @@ describe('notification digest', () => {
 		expect(result).toMatchObject({ claimed: 1, sent: 1, empty: 0, failed: 0 });
 
 		const rows = await deliveries();
-		expect(rows.map((r) => r.channel).sort()).toEqual(['email', 'telegram']);
+		expect(rows.map((r) => r.channel)).toEqual(['email']);
 		// The body is rendered ONCE at digest time — the worker sends it verbatim.
 		for (const r of rows) {
 			expect(r.bodyOverride).toContain('•');
@@ -75,7 +79,7 @@ describe('notification digest', () => {
 	});
 
 	it('the carrier notification is archived so it never shows in the inbox', async () => {
-		await setSettings({ digestFrequency: 'daily', emailSystem: true, lastDigestAt: null });
+		await setSettings({ digestFrequency: 'daily', emailMention: true, lastDigestAt: null });
 		await seedNotification(new Date(Date.now() - HOUR));
 
 		await runDigest('daily');
@@ -86,7 +90,7 @@ describe('notification digest', () => {
 	});
 
 	it('is idempotent — a second run in the same window claims nobody', async () => {
-		await setSettings({ digestFrequency: 'daily', emailSystem: true, lastDigestAt: null });
+		await setSettings({ digestFrequency: 'daily', emailMention: true, lastDigestAt: null });
 		await seedNotification(new Date(Date.now() - HOUR));
 
 		const first = await runDigest('daily');
@@ -98,7 +102,7 @@ describe('notification digest', () => {
 	});
 
 	it('claims a user with nothing to report but sends nothing', async () => {
-		await setSettings({ digestFrequency: 'daily', emailSystem: true, lastDigestAt: null });
+		await setSettings({ digestFrequency: 'daily', emailMention: true, lastDigestAt: null });
 
 		const result = await runDigest('daily');
 		expect(result).toMatchObject({ claimed: 1, sent: 0, empty: 1 });
@@ -106,16 +110,16 @@ describe('notification digest', () => {
 	});
 
 	it('does not touch instant or never subscribers', async () => {
-		await setSettings({ digestFrequency: 'instant', emailSystem: true });
+		await setSettings({ digestFrequency: 'instant', emailMention: true });
 		await seedNotification(new Date(Date.now() - HOUR));
 		expect(await runDigest('daily')).toMatchObject({ claimed: 0 });
 
-		await setSettings({ digestFrequency: 'never', emailSystem: true });
+		await setSettings({ digestFrequency: 'never', emailMention: true });
 		expect(await runDigest('daily')).toMatchObject({ claimed: 0 });
 	});
 
 	it('weekly subscribers are not claimed by the daily pass', async () => {
-		await setSettings({ digestFrequency: 'weekly', emailSystem: true, lastDigestAt: null });
+		await setSettings({ digestFrequency: 'weekly', emailMention: true, lastDigestAt: null });
 		await seedNotification(new Date(Date.now() - HOUR));
 
 		expect(await runDigest('daily')).toMatchObject({ claimed: 0 });
@@ -126,7 +130,7 @@ describe('notification digest', () => {
 		// Sent 2 days ago — inside the 7-day window, so not yet due.
 		await setSettings({
 			digestFrequency: 'weekly',
-			emailSystem: true,
+			emailMention: true,
 			lastDigestAt: new Date(Date.now() - 2 * 24 * HOUR),
 		});
 		await seedNotification(new Date(Date.now() - HOUR));
@@ -137,7 +141,7 @@ describe('notification digest', () => {
 	it('only aggregates notifications newer than the previous digest', async () => {
 		// 30h ago: older than the 24h cutoff, so this user IS due again.
 		const lastDigestAt = new Date(Date.now() - 30 * HOUR);
-		await setSettings({ digestFrequency: 'daily', emailSystem: true, lastDigestAt });
+		await setSettings({ digestFrequency: 'daily', emailMention: true, lastDigestAt });
 		// Predates the last digest — already reported, must not repeat. Note this
 		// also predates the 24h cutoff, so the lower bound has to be the stored
 		// `lastDigestAt`, not the window.
@@ -153,11 +157,34 @@ describe('notification digest', () => {
 		expect(row?.bodyOverride?.split('•')).toHaveLength(2); // intro + one item
 	});
 
-	it('routes nothing when every channel is off', async () => {
-		await setSettings({ digestFrequency: 'daily', emailSystem: false, lastDigestAt: null });
+	it('never claims somebody with every email switch off', async () => {
+		await setSettings({ digestFrequency: 'daily', emailMention: false, lastDigestAt: null });
 		await seedNotification(new Date(Date.now() - HOUR));
 
-		expect(await runDigest('daily')).toMatchObject({ claimed: 1, sent: 0, empty: 1 });
+		expect(await runDigest('daily')).toMatchObject({ claimed: 0 });
 		expect(await deliveries()).toHaveLength(0);
+	});
+
+	it('reports only the types whose email switch is on, and no security notice', async () => {
+		await setSettings({ digestFrequency: 'daily', emailMention: false, emailComment: true, lastDigestAt: null });
+		await seedNotification(new Date(Date.now() - HOUR));
+		await seedNotification(new Date(Date.now() - HOUR), 'notif_comment', 'comment');
+		await seedNotification(new Date(Date.now() - HOUR), 'notif_security', 'security');
+
+		await runDigest('daily');
+		const [row] = await deliveries();
+		expect(row?.bodyOverride?.split('•')).toHaveLength(2);
+		expect(row?.bodyOverride).toContain('New comment on your post');
+	});
+
+	it('looks back two windows at most after a long time without a digest', async () => {
+		const lastDigestAt = new Date(Date.now() - 90 * 24 * HOUR);
+		await setSettings({ digestFrequency: 'daily', emailMention: true, lastDigestAt });
+		await seedNotification(new Date(Date.now() - 60 * 24 * HOUR));
+		await seedNotification(new Date(Date.now() - 40 * HOUR));
+
+		await runDigest('daily');
+		const [row] = await deliveries();
+		expect(row?.bodyOverride?.split('•')).toHaveLength(2);
 	});
 });

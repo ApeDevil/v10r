@@ -5,7 +5,7 @@ import { db } from '#lib/server/db/index.ts';
 import { userPreferences } from '#lib/server/db/schema/personalization/user-preferences.ts';
 import { tribe, tribeFollow } from '#lib/server/db/schema/tribe/index.ts';
 import { describeFailure } from '#lib/server/errors/index.ts';
-import { sendNotification } from '#lib/server/notifications/index.ts';
+import { type NotificationMessageKey, sendNotification } from '#lib/server/notifications/index.ts';
 import { effectiveAgeLevel } from '#lib/tribe/age.ts';
 import type { TribeSeed } from '#lib/tribe/seed.ts';
 import { registeredSeedTypes } from '../registered-seed-types.ts';
@@ -46,7 +46,13 @@ async function localesOf(userIds: string[]): Promise<Map<string, Locale>> {
 	return new Map(chosen.map(({ userId, locale }) => [userId, isLocale(locale) ? locale : baseLocale]));
 }
 
-function noticeOf(description: SeedDescription, isForEveryReader: boolean, locale: Locale) {
+interface FollowNotice {
+	messageKey: NotificationMessageKey;
+	messageParams?: { title: string };
+	actionUrl: string;
+}
+
+function noticeOf(description: SeedDescription, isForEveryReader: boolean, locale: Locale): FollowNotice {
 	if (!isForEveryReader) {
 		return { messageKey: 'tribe_follow_notice_unnamed', actionUrl: localizeHref('/account/tribes', { locale }) };
 	}

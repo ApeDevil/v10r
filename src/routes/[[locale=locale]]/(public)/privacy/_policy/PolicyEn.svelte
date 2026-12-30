@@ -97,7 +97,7 @@ const recipients = [
 		role: 'file storage (R2) for files of signed-in users; turning recordings into text (Workers AI), only after you agree',
 	},
 	{ name: 'Neo4j Inc., USA', role: 'graph database (Aura) for showcase data' },
-	{ name: 'Resend Inc., USA', role: 'sending emails (sign-in links, notifications)' },
+	{ name: 'Resend Inc., USA', role: 'sending emails (sign-in codes, security notices, summaries you switched on)' },
 	{ name: 'Discord Inc., USA; Telegram FZ-LLC, UAE', role: 'delivering notifications, only if you link them' },
 	{ name: 'Groq Inc., OpenAI LLC, Google LLC (all USA)', role: 'processing AI requests' },
 	{ name: 'Render Services Inc., USA (servers in Frankfurt)', role: 'running a sample service; receives no user data' },
@@ -219,8 +219,10 @@ const recipients = [
 		If you create an account, your email address, a password hash (never the password itself), your sessions
 		(with IP address and browser identifier) and a log of security-relevant events (sign-in, sign-out, password change) are stored. If you sign in with
 		GitHub or Google, we receive your account identifier, name and email address from that provider. If you
-		link a Discord or Telegram account for notifications, we store its identifier. Sign-in links and
-		notifications are sent through Resend. Content you create in your account stays stored until you delete it
+		link a Discord or Telegram account for notifications, we store its identifier. Sign-in codes,
+		security notices and, only if you switch them on, summaries of your notifications are sent by email through
+		Resend. Security notices, for example about a new passkey or a removed channel, also go to every channel you
+		linked. Content you create in your account stays stored until you delete it
 		or the account. Only with analytics consent (section 5) are the account and desk pages you open and the
 		commands you run there recorded under your account, as usage statistics.
 	</p>
@@ -256,7 +258,7 @@ const recipients = [
 		{retention.aiTurnBodies} days, the remaining metadata is deleted after {retention.aiTurns} days.
 	</p>
 	<p>
-		Voice input: when you press the microphone in the chat, your browser asks for access to the microphone and
+		Voice input: when you press the microphone in the chat or on the "Voice Input" showcase, your browser asks for access to the microphone and
 		turns your speech into text. Where the browser can do that on your device, the audio stays there; it may first
 		download a language package from its maker. Otherwise, and only after you agree in the notice, your browser sends
 		the audio to its own online service, run by its maker (for example Google for Chrome, Apple for Safari), which
@@ -268,7 +270,7 @@ const recipients = [
 	</p>
 	<p class="basis">
 		Legal basis: Art. 6(1)(f) GDPR (providing the input you requested); for an online service, your consent given in
-		the notice (Art. 6(1)(a) GDPR). You withdraw it under "Voice input settings" in the chat, with effect for the
+		the notice (Art. 6(1)(a) GDPR). You withdraw it under "Voice input settings" in either place, with effect for the
 		future.
 	</p>
 	{#if PROVISIONING_STAGE === 'public'}

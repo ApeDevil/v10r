@@ -1,5 +1,6 @@
 import * as m from '#lib/paraglide/messages.js';
 import type { NotificationParams } from '#lib/server/db/schema/notifications/notifications.ts';
+import type { NotificationType } from '#lib/types/db-enums.ts';
 
 type AnyMessageFn = (params?: Record<string, unknown>, options?: { locale?: string }) => string;
 
@@ -24,10 +25,23 @@ const NOTIFICATION_MESSAGES = {
 	notif_tribe_child_safety: m.notif_tribe_child_safety,
 	tribe_follow_notice: m.tribe_follow_notice,
 	tribe_follow_notice_unnamed: m.tribe_follow_notice_unnamed,
-} as unknown as Record<string, AnyMessageFn | undefined>;
+	notif_push_follow: m.notif_push_follow,
+	notif_security_2fa_disabled: m.notif_security_2fa_disabled,
+	notif_security_2fa_enabled: m.notif_security_2fa_enabled,
+	notif_security_advice: m.notif_security_advice,
+	notif_security_channel_linked: m.notif_security_channel_linked,
+	notif_security_channel_unlinked: m.notif_security_channel_unlinked,
+	notif_security_passkey_added: m.notif_security_passkey_added,
+	notif_security_passkey_removed: m.notif_security_passkey_removed,
+	notif_security_push_device_added: m.notif_security_push_device_added,
+	notif_security_subject: m.notif_security_subject,
+};
+
+export type NotificationMessageKey = keyof typeof NOTIFICATION_MESSAGES;
 
 export function renderNotification(messageKey: string, params: NotificationParams, locale: string): string {
-	const fn = Object.hasOwn(NOTIFICATION_MESSAGES, messageKey) ? NOTIFICATION_MESSAGES[messageKey] : undefined;
+	const messages = NOTIFICATION_MESSAGES as unknown as Record<string, AnyMessageFn | undefined>;
+	const fn = Object.hasOwn(messages, messageKey) ? messages[messageKey] : undefined;
 	if (typeof fn !== 'function') {
 		// Unknown key — surface the key so the missing translation is visible.
 		return messageKey;
@@ -35,20 +49,28 @@ export function renderNotification(messageKey: string, params: NotificationParam
 	return fn(params, { locale });
 }
 
+/**
+ * One notification as a channel message. A security notice about the reader's own account says what happened and what to do; it
+ * names no link, because a message that asks to be clicked cannot be told from a forged one.
+ */
+export function messageOf(
+	{ type, messageKey, messageParams }: DigestItem & { type: NotificationType },
+	locale: string,
+): { subject: string; body: string } {
+	const text = renderNotification(messageKey, messageParams, locale);
+	if (type !== 'security' || !messageKey.startsWith('notif_security')) return { subject: text, body: text };
+	return {
+		subject: renderNotification('notif_security_subject', {}, locale),
+		body: `${text} ${renderNotification('notif_security_advice', {}, locale)}`,
+	};
+}
+
 export interface DigestItem {
 	messageKey: string;
 	messageParams: NotificationParams;
 }
 
-/**
- * Per-channel body budget, in characters.
- *
- * Telegram hard-caps a sendMessage at 4096 and Discord an embed description at
- * 4096 (2000 for plain content) — exceeding either is a rejected send, not a
- * truncated one. Email has no such limit. `maxChars` is deliberately a caller
- * argument: the renderer must not know which channel it is feeding.
- */
-export const DIGEST_BODY_LIMITS = { email: 100_000, telegram: 3500, discord: 1800 } as const;
+export const DIGEST_BODY_MAX_CHARS = 100_000;
 
 /**
  * Render N notifications as one message.
@@ -61,7 +83,7 @@ export const DIGEST_BODY_LIMITS = { email: 100_000, telegram: 3500, discord: 180
 export function renderDigest(
 	items: DigestItem[],
 	locale: string,
-	maxChars: number = DIGEST_BODY_LIMITS.email,
+	maxChars: number = DIGEST_BODY_MAX_CHARS,
 ): { body: string } {
 	// Routed through renderNotification so the locale stays a plain string —
 	// the generated message functions take a narrowed locale union. The subject is the

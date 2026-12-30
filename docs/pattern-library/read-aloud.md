@@ -120,6 +120,7 @@ _What each check covers and its current result (generated ledger)._
 - [Static delivery](/docs/pattern-library/static-delivery) — Narrated pages stay prerendered files: the controls are in the response, decided in the build and hidden until script runs, and reading sends no request but the page's own narration script.
 - [Data Computation Efficiency](/docs/pattern-library/data-computation-efficiency) — Eligibility is computed once, at the cheapest stage that knows the text: while the pipeline renders the document in the build, never by scanning the page in every browser.
 - [Data Movement Efficiency](/docs/pattern-library/data-movement-efficiency) — Nothing crosses a boundary to narrate: no speech endpoint or network voice, and the bytes the controls add to each page are measured against the HTML ceilings.
+- [Voice input](/docs/pattern-library/voice-input) — The sibling that listens instead of speaking. Both follow the same audio rules, and each stops the other.
 
 **Applies (principles to review the work against)**
 
@@ -129,6 +130,10 @@ _What each check covers and its current result (generated ledger)._
 
 - [Multi-client core](/docs/pattern-library/multi-client-core) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs).
 - [Component-first UI system](/docs/pattern-library/component-system) — UI records are built from the layered component system (component-first).
+
+**Referenced by**
+
+- [Voice input](/docs/pattern-library/voice-input)
 
 
 ---

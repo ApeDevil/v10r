@@ -1,12 +1,15 @@
 import * as v from 'valibot';
 import { createPushSubscription, deletePushSubscription } from '#lib/server/db/notifications/mutations.ts';
+import { hasPushSubscription } from '#lib/server/db/notifications/queries.ts';
 import { guardApiUser } from '#lib/server/http/guards.ts';
 import { createLimiter, rateLimitResponse } from '#lib/server/http/rate-limit.ts';
 import { apiError, apiOk } from '#lib/server/http/response.ts';
+import { announceNewPushDevice } from '#lib/server/notifications/index.ts';
 import { VAPID_PUBLIC_KEY } from '$app/env/private';
 import type { RequestHandler } from './$types';
 
-const limiter = createLimiter('rl:notifications:push', 10, '1 m');
+const removeLimiter = createLimiter('rl:notifications:push', 10, '1 m');
+const registerLimiter = createLimiter('rl:notifications:push-register', 10, '1 h');
 
 const subscribeSchema = v.object({
 	endpoint: v.pipe(v.string(), v.url(), v.startsWith('https://')),
@@ -37,11 +40,14 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 	if ('error' in guard) return guard.error;
 	const { user } = guard;
 
-	const { success, reset } = await limiter.limit(user.id);
+	const { success, reset } = await registerLimiter.limit(user.id);
 	if (!success) return rateLimitResponse(reset);
 
 	const parsed = v.safeParse(subscribeSchema, await request.json().catch(() => null));
 	if (!parsed.success) return apiError(400, 'invalid_subscription', 'Invalid push subscription payload');
+
+	const isNewDevice = !(await hasPushSubscription(user.id, parsed.output.endpoint));
+	if (isNewDevice) await announceNewPushDevice(user.id);
 
 	await createPushSubscription(user.id, {
 		endpoint: parsed.output.endpoint,
@@ -59,7 +65,7 @@ export const DELETE: RequestHandler = async ({ request, locals }) => {
 	if ('error' in guard) return guard.error;
 	const { user } = guard;
 
-	const { success, reset } = await limiter.limit(user.id);
+	const { success, reset } = await removeLimiter.limit(user.id);
 	if (!success) return rateLimitResponse(reset);
 
 	const parsed = v.safeParse(unsubscribeSchema, await request.json().catch(() => null));

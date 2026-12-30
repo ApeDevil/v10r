@@ -94,6 +94,13 @@
 		<g fill="var(--color-primary)" fill-opacity=".18"><rect x="122" y="42" width="64" height="12" rx="2"/></g>
 		<path stroke="var(--color-muted)" stroke-opacity=".6" stroke-width="3" d="M126 48h52"/>
 	</symbol>
+	<symbol id="voice-input" viewBox="0 0 200 88" fill="none" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
+		<g fill="var(--color-primary)" fill-opacity=".18"><rect x="26" y="18" width="16" height="30" rx="8"/></g>
+		<g stroke="var(--color-primary)" stroke-width="1.75"><rect x="26" y="18" width="16" height="30" rx="8"/><path d="M20 40a14 14 0 0 0 28 0M34 54v10M27 64h14"/><path d="M62 40v8M70 32v24M78 24v40M86 36v16"/></g>
+		<g stroke="var(--color-muted)" stroke-opacity=".55"><rect x="106" y="16" width="76" height="56" rx="4"/></g>
+		<path stroke="var(--color-muted)" stroke-opacity=".6" stroke-width="3" d="M116 30h54M116 42h42M116 54h22"/>
+		<g stroke="var(--color-fg)"><path d="M146 48v12"/></g>
+	</symbol>
 	<symbol id="cycle" viewBox="0 0 200 88" fill="none" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
 		<g stroke="var(--color-muted)" stroke-opacity=".55"><path d="M46 44h20M88 44h20M130 44h20"/><rect x="14" y="32" width="32" height="24" rx="4"/><rect x="66" y="32" width="22" height="24" rx="4"/><rect x="108" y="32" width="22" height="24" rx="4"/></g>
 		<g fill="var(--color-primary)" fill-opacity=".18"><rect x="14" y="32" width="32" height="24" rx="4"/></g>

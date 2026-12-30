@@ -151,6 +151,28 @@ A `403` with the code `age_restricted` empties the drawer down to a short explan
 keeps its words, and a repeated one keeps its `clientNonce`. After its own act a control calls
 `refresh`, which reads again as many pages as the reader had open.
 
+## Ratings
+
+`src/lib/server/tribe/rating/` changes a rating and the tribe's `rating_count` and `rating_total` in
+one transaction, under the row lock of rule 2. The average is `averageStars` of those two numbers, so
+a read never touches the rating rows. `rating-totals.postgres.test.ts` runs ratings, changes,
+withdrawals and an account erasure at once and compares the totals with the rows; a control without
+the lock drifts.
+
+| Request | Effect |
+|---|---|
+| `PUT` | The whole rating as sent: without a critique, a stored one is cleared. Sending the same again writes nothing |
+| `PUT` for a hidden or removed critique | The stars change and count, the words and their state stay; other words are refused (409 `critique_moderated`) |
+| `DELETE` | Deletes the rating with its critique, its reports and decisions. The person stays a member. Nothing to withdraw is not an error |
+
+Only a first critique moves `last_activity_at`; stars alone do not. The critique list is newest first,
+one keyset page at a time, and holds visible critiques. A signed-in reader finds their own in front of
+the first page, also when it is hidden or removed.
+
+Rating and the critique list ask `admitTribeReader` first ([age.md](age.md)). Withdrawing asks neither
+the gate nor the seed type, so a person can take their rating back after a seed was withheld,
+switched off or removed.
+
 ## News and notices
 
 `src/lib/server/tribe/follow/` owns both. The routes of the discussion call it after their response:
@@ -214,6 +236,8 @@ post and rating rows refuse a plain delete of the account, because that would le
 ## Known limits
 
 - An author who deletes a reported post takes its words with them. The report stays.
+- Withdrawing a rating takes the reports and decisions about its critique with it, because they point
+  at the row; the person can then write a new critique.
 - My tribes sorts one person's own memberships in memory; the index finds them by person.
 - A follower gets one notice until the next visit (`notice_sent_at`), not one per post.
 - One post notifies at most 100 followers (`NOTICES_PER_POST`); the others hear of the next one.

@@ -11,8 +11,8 @@ Email is always connected via the user's account email. No connection flow neede
 | Aspect | Detail |
 |--------|--------|
 | **Connection** | Automatic (uses account email) |
-| **Preferences** | Only per-type toggles |
-| **Disconnection** | Cannot disconnect (but can disable per-type) |
+| **Preferences** | Off until the user switches a type on, then one digest a day |
+| **Disconnection** | Cannot disconnect: security notices always come here |
 
 ---
 
@@ -189,7 +189,7 @@ Unlike Telegram/Discord, there's no account-linking flow. The subscription lives
 
 | Aspect | Detail |
 |--------|--------|
-| **Connection** | Browser permission prompt (must be a user gesture) → `PushManager.subscribe()` → `POST /api/notifications/push` stores the subscription |
+| **Connection** | Browser permission prompt (must be a user gesture) → `PushManager.subscribe()` → `POST /api/notifications/push` tells every channel, then stores the subscription |
 | **Scope** | Per-device, not per-account — one row per browser/device, capped at 10/user (oldest evicted) |
 | **Env** | `VAPID_PUBLIC_KEY` (ships to the client), `VAPID_PRIVATE_KEY` (server secret), optional `VAPID_SUBJECT` (contact URI; defaults to the site URL when it is https, so production sets none) — generate with `bunx web-push generate-vapid-keys` |
 | **Payload** | Declarative Web Push JSON, no PII in the payload: title = brand name, body = a generic category line |
@@ -219,7 +219,19 @@ The settings page shows an *Inactive* badge and the connect button again. Linkin
 
 ## Disconnection
 
-There is no disconnect button for Telegram or Discord yet: a user turns the channel's types off, or blocks the bot, which marks the account inactive on the next send. Push is switched off per device.
+`DELETE /api/notifications/channels/{telegram|discord}` removes the link. Push is switched off per device, without a notice: signing out does the same, and it takes the device itself.
+
+### A changed channel is a security event
+
+`channel-linking.ts` records `channel.linked` / `channel.unlinked` in the audit log and sends a security notice:
+
+| Change | Who is told | When |
+|--------|-------------|------|
+| Telegram or Discord linked | Every channel but the new one | After the link |
+| Telegram or Discord unlinked | Every channel, the leaving one included | Before the link is removed; a channel that does not answer cannot hold it up |
+| Push allowed on a new device | Every channel and the other devices | Before the device is stored |
+
+A working link is never replaced, so nobody can swap the owner's chat for their own in silence: it has to be disconnected first. A link the provider has refused (`is_active = false`) may be replaced.
 
 ---
 

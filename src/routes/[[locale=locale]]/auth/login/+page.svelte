@@ -23,11 +23,9 @@ const standalone = $derived(
 	displayModeStandalone.current || (browser && (navigator as Navigator & { standalone?: boolean }).standalone === true),
 );
 
-type FlowState = 'idle' | 'sending' | 'magic-link-sent' | 'error';
-
 let email = $state('');
-let flowState = $state<FlowState>('idle');
-let sendingMethod = $state<'magic-link' | 'otp' | null>(null);
+let emailOpen = $state(false);
+let sendingCode = $state(false);
 let loadingProvider = $state<string | null>(null);
 // Seeded when the auth rate limiter bounced a full-page navigation (e.g. an
 // OAuth callback) here via ?error=rate_limited.
@@ -54,10 +52,10 @@ let pendingOtp = $state<PendingOtp | null>(null);
 // Remembered choice: the method this browser last signed in with gets a
 // "Last used" badge — never a reorder, the install-mode arrangement above
 // decides which group is primary. Written when a method is STARTED
-// successfully (link/code sent, OAuth redirect issued, passkey resolved); a
+// successfully (code sent, OAuth redirect issued, passkey resolved); a
 // method, not an identity, so a shared device leaks nothing worth guarding.
-type LoginMethod = 'magic-link' | 'otp' | 'github' | 'google' | 'passkey';
-const LOGIN_METHODS: readonly LoginMethod[] = ['magic-link', 'otp', 'github', 'google', 'passkey'];
+type LoginMethod = 'otp' | 'github' | 'google' | 'passkey';
+const LOGIN_METHODS: readonly LoginMethod[] = ['otp', 'github', 'google', 'passkey'];
 const LAST_METHOD_KEY = 'v10r:last-login-method';
 
 let lastMethod = $state<LoginMethod | null>(null);
@@ -87,7 +85,7 @@ function dismissPendingOtp() {
 	} catch {}
 }
 
-let isBusy = $derived(flowState === 'sending' || !!loadingProvider);
+let isBusy = $derived(sendingCode || !!loadingProvider);
 let canSubmit = $derived(!isBusy && !!email.trim() && !!altchaToken);
 
 function consumeCaptcha(): string | null {
@@ -97,42 +95,42 @@ function consumeCaptcha(): string | null {
 	return t;
 }
 
-async function handleMagicLink() {
-	const token = consumeCaptcha();
-	if (!email.trim() || !token) return;
-	flowState = 'sending';
-	sendingMethod = 'magic-link';
-	error = null;
+let passkeyAutofillOffered = false;
 
+/**
+ * Conditional UI: surface passkeys in the email field's autofill dropdown, which needs that field
+ * on the page. A pending conditional request is auto-preempted by simplewebauthn's internal abort
+ * service when the explicit passkey button (or any modal ceremony) runs.
+ */
+async function offerPasskeyAutofill() {
+	if (passkeyAutofillOffered || !data.passkeysEnabled || !window.PublicKeyCredential) return;
+	passkeyAutofillOffered = true;
 	try {
-		const result = await authClient.signIn.magicLink({
-			email: email.trim(),
-			callbackURL: data.returnTo,
-			fetchOptions: { headers: { 'x-altcha-token': token } },
-		});
-		if (result.error) {
-			error = authErrorMessage(result.error, m.auth_login_error_magic_link_failed);
-			flowState = 'error';
-		} else {
-			// The emailed link completes in the browser, not necessarily in this
-			// window (installed PWA) — let the wake-time revalidation pick it up.
-			setAuthPendingMarker();
-			rememberMethod('magic-link');
-			flowState = 'magic-link-sent';
+		if (!(await PublicKeyCredential.isConditionalMediationAvailable?.())) return;
+		const result = await authClient.signIn.passkey({ autoFill: true });
+		if (result && !result.error) {
+			rememberMethod('passkey');
+			continueAfterSignIn(data.returnTo);
 		}
 	} catch {
-		error = m.auth_login_error_magic_link_failed();
-		flowState = 'error';
-	} finally {
-		sendingMethod = null;
+		// Aborted/preempted conditional request — expected, ignore.
 	}
 }
 
-async function handleOtp() {
+function toggleEmail() {
+	emailOpen = !emailOpen;
+	if (emailOpen) void offerPasskeyAutofill();
+}
+
+function focusOnOpen(field: HTMLElement) {
+	field.focus();
+}
+
+async function handleOtp(event: SubmitEvent) {
+	event.preventDefault();
 	const token = consumeCaptcha();
 	if (!email.trim() || !token) return;
-	flowState = 'sending';
-	sendingMethod = 'otp';
+	sendingCode = true;
 	error = null;
 
 	try {
@@ -143,8 +141,7 @@ async function handleOtp() {
 		});
 		if (result.error) {
 			error = authErrorMessage(result.error, m.auth_login_error_otp_failed);
-			flowState = 'error';
-			sendingMethod = null;
+			sendingCode = false;
 		} else {
 			try {
 				localStorage.setItem(
@@ -161,8 +158,7 @@ async function handleOtp() {
 		}
 	} catch {
 		error = m.auth_login_error_otp_failed();
-		flowState = 'error';
-		sendingMethod = null;
+		sendingCode = false;
 	}
 }
 
@@ -246,28 +242,6 @@ onMount(() => {
 			}
 		}
 	} catch {}
-
-	// Conditional UI: surface passkeys in the email field's autofill dropdown.
-	// The WebAuthn ceremony is browser-only, so this is the one legitimate
-	// onMount call — it is a credential ceremony, not data loading. A pending
-	// conditional request is auto-preempted by simplewebauthn's internal abort
-	// service when the explicit passkey button (or any modal ceremony) runs.
-	if (!data.passkeysEnabled || !window.PublicKeyCredential) return;
-
-	PublicKeyCredential.isConditionalMediationAvailable?.().then((available) => {
-		if (!available) return;
-		authClient.signIn
-			.passkey({ autoFill: true })
-			.then(async (result) => {
-				if (result && !result.error) {
-					rememberMethod('passkey');
-					continueAfterSignIn(data.returnTo);
-				}
-			})
-			.catch(() => {
-				// Aborted/preempted conditional request — expected, ignore.
-			});
-	});
 });
 </script>
 {#snippet lastUsed(method: LoginMethod)}
@@ -277,7 +251,7 @@ onMount(() => {
 {/snippet}
 
 {#snippet passkeyButton()}
-	<div class="login-actions">
+	{#if data.passkeysEnabled}
 		<Button
 			variant="outline"
 			size="lg"
@@ -293,7 +267,43 @@ onMount(() => {
 			{m.auth_login_passkey()}
 			{@render lastUsed('passkey')}
 		</Button>
-	</div>
+	{/if}
+{/snippet}
+
+{#snippet oauthButtons()}
+	<Button
+		variant="outline"
+		size="lg"
+		class="w-full justify-center"
+		disabled={isBusy}
+		onclick={() => handleOAuth('google')}
+	>
+		{#if loadingProvider === 'google'}
+			<Spinner size="sm" class="mr-3" />
+		{:else}
+			<svg class="mr-3" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+				<path d="M12.48 10.92v3.28h7.84c-.24 1.84-.853 3.187-1.787 4.133-1.147 1.147-2.933 2.4-6.053 2.4-4.827 0-8.6-3.893-8.6-8.72s3.773-8.72 8.6-8.72c2.6 0 4.507 1.027 5.907 2.347l2.307-2.307C18.747 1.44 16.133 0 12.48 0 5.867 0 .307 5.387.307 12s5.56 12 12.173 12c3.573 0 6.267-1.173 8.373-3.36 2.16-2.16 2.84-5.213 2.84-7.667 0-.76-.053-1.467-.173-2.053H12.48z"/>
+			</svg>
+		{/if}
+		Google
+		{@render lastUsed('google')}
+	</Button>
+
+	<Button
+		variant="outline"
+		size="lg"
+		class="w-full justify-center"
+		disabled={isBusy}
+		onclick={() => handleOAuth('github')}
+	>
+		{#if loadingProvider === 'github'}
+			<Spinner size="sm" class="mr-3" />
+		{:else}
+			<span class="i-lucide-github text-xl mr-3" aria-hidden="true"></span>
+		{/if}
+		GitHub
+		{@render lastUsed('github')}
+	</Button>
 {/snippet}
 
 <div class="login-page">
@@ -316,196 +326,88 @@ onMount(() => {
 			</div>
 		{/if}
 
-		{#if flowState === 'magic-link-sent'}
-			<div class="success-alert" role="status">
-				<span class="i-lucide-mail-check text-lg" aria-hidden="true"></span>
-				<div>
-					<p class="font-medium">{m.auth_login_check_email_title()}</p>
-					<p class="text-sm">{m.auth_login_check_email_body()} <strong>{email}</strong></p>
+		{#if pendingOtp}
+			<div class="resume-card" role="status">
+				<span class="i-lucide-mail-open text-lg" aria-hidden="true"></span>
+				<div class="resume-text">
+					<p class="font-medium">{m.auth_login_pending_code_title()}</p>
+					<p class="text-sm">{pendingOtp.email}</p>
+				</div>
+				<div class="resume-actions">
+					<Button size="sm" icon="i-lucide-arrow-right" onclick={resumeOtp}>{m.auth_login_pending_code_continue()}</Button>
+					<Button size="sm" variant="ghost" icon="i-lucide-x" onclick={dismissPendingOtp}>{m.auth_login_pending_code_dismiss()}</Button>
 				</div>
 			</div>
+		{/if}
 
-			<Button variant="ghost" class="mt-4 w-full justify-center" onclick={() => { flowState = 'idle'; error = null; }}>
-				{m.auth_login_use_different_email()}
-			</Button>
-		{:else}
-			{#if pendingOtp}
-				<div class="resume-card" role="status">
-					<span class="i-lucide-mail-open text-lg" aria-hidden="true"></span>
-					<div class="resume-text">
-						<p class="font-medium">{m.auth_login_pending_code_title()}</p>
-						<p class="text-sm">{pendingOtp.email}</p>
-					</div>
-					<div class="resume-actions">
-						<Button size="sm" onclick={resumeOtp}>{m.auth_login_pending_code_continue()}</Button>
-						<Button size="sm" variant="ghost" onclick={dismissPendingOtp}>{m.auth_login_pending_code_dismiss()}</Button>
-					</div>
-				</div>
+		<div class="login-actions">
+			{#if standalone}
+				{@render passkeyButton()}
+				{@render oauthButtons()}
+				<p class="standalone-caveat">{m.auth_login_standalone_oauth_caveat()}</p>
+			{:else}
+				{@render oauthButtons()}
+				{@render passkeyButton()}
 			{/if}
+		</div>
 
-			<div class="email-section">
-				<Input
-					type="email"
-					placeholder={m.auth_login_email_placeholder()}
-					bind:value={email}
-					disabled={isBusy}
-					autocomplete="username webauthn"
-					aria-label={m.auth_login_email_aria_label()}
-				/>
+		<div class="divider">
+			<span>{m.auth_login_or()}</span>
+		</div>
+		<DeviceSignInRequest
+			copy={data.deviceSignIn.copy}
+			approvalPage={data.deviceSignIn.approvalPage}
+			returnTo={data.returnTo}
+		/>
 
-				<div class="captcha-row">
-					{#key captchaKey}
-						<Altcha onverified={(payload) => (altchaToken = payload)} onexpired={() => (altchaToken = null)} />
-					{/key}
-				</div>
+		<div class="email-section">
+			<Button
+				variant="ghost"
+				size="sm"
+				class="w-full justify-center"
+				aria-expanded={emailOpen}
+				aria-controls="email-sign-in"
+				disabled={isBusy}
+				icon="i-lucide-mail"
+				onclick={toggleEmail}
+			>
+				{m.auth_login_use_email()}
+				{@render lastUsed('otp')}
+			</Button>
 
-				{#if standalone}
-					<!-- Installed app: the code flow completes in-app; the emailed magic
-						link opens in the BROWSER's separate session (iOS cookie jars),
-						so OTP is primary and the link is demoted with a caveat. -->
-					<div class="email-actions">
-						<Button
-							variant="default"
-							size="md"
-							class="flex-1 min-w-0 justify-center whitespace-nowrap"
-							disabled={!canSubmit}
-							onclick={handleOtp}
-						>
-							{#if sendingMethod === 'otp'}
-								<Spinner size="sm" class="mr-2" />
-							{:else}
-								<span class="i-lucide-hash text-base mr-2" aria-hidden="true"></span>
-							{/if}
-							{m.auth_login_send_code()}
-							{@render lastUsed('otp')}
-						</Button>
+			<form id="email-sign-in" class="email-form" hidden={!emailOpen} onsubmit={handleOtp}>
+				{#if emailOpen}
+					<Input
+						{@attach focusOnOpen}
+						type="email"
+						placeholder={m.auth_login_email_placeholder()}
+						bind:value={email}
+						disabled={isBusy}
+						autocomplete="username webauthn"
+						aria-label={m.auth_login_email_aria_label()}
+					/>
+
+					<div class="captcha-row">
+						{#key captchaKey}
+							<Altcha onverified={(payload) => (altchaToken = payload)} onexpired={() => (altchaToken = null)} />
+						{/key}
 					</div>
-					<Button
-						variant="ghost"
-						size="sm"
-						class="w-full justify-center"
-						disabled={!canSubmit}
-						onclick={handleMagicLink}
-					>
-						{#if sendingMethod === 'magic-link'}
+
+					<Button type="submit" size="md" class="w-full justify-center" disabled={!canSubmit}>
+						{#if sendingCode}
 							<Spinner size="sm" class="mr-2" />
 						{:else}
-							<span class="i-lucide-link text-base mr-2" aria-hidden="true"></span>
+							<span class="i-lucide-hash text-base mr-2" aria-hidden="true"></span>
 						{/if}
-						{m.auth_login_magic_link()}
-						{@render lastUsed('magic-link')}
+						{m.auth_login_send_code()}
 					</Button>
-					<p class="standalone-caveat">{m.auth_login_standalone_magic_link_caveat()}</p>
-				{:else}
-					<div class="email-actions">
-						<Button
-							variant="default"
-							size="md"
-							class="flex-1 justify-center whitespace-nowrap"
-							disabled={!canSubmit}
-							onclick={handleMagicLink}
-						>
-							{#if sendingMethod === 'magic-link'}
-								<Spinner size="sm" class="mr-2" />
-							{:else}
-								<span class="i-lucide-link text-base mr-2" aria-hidden="true"></span>
-							{/if}
-							{m.auth_login_magic_link()}
-							{@render lastUsed('magic-link')}
-						</Button>
-
-						<Button
-							variant="outline"
-							size="md"
-							class="flex-1 justify-center whitespace-nowrap"
-							disabled={!canSubmit}
-							onclick={handleOtp}
-						>
-							{#if sendingMethod === 'otp'}
-								<Spinner size="sm" class="mr-2" />
-							{:else}
-								<span class="i-lucide-hash text-base mr-2" aria-hidden="true"></span>
-							{/if}
-							{m.auth_login_send_code()}
-							{@render lastUsed('otp')}
-						</Button>
-					</div>
 				{/if}
-			</div>
+			</form>
+		</div>
 
-			{#if standalone && data.passkeysEnabled}
-				<!-- Passkeys promoted above OAuth in the installed app: native Face/Touch
-					ID, no redirect dance, origin matches the prod domain. -->
-				<div class="divider">
-					<span>{m.auth_login_or()}</span>
-				</div>
-				{@render passkeyButton()}
-			{/if}
-
-			<div class="divider">
-				<span>{m.auth_login_or_continue_with()}</span>
-			</div>
-
-			<div class="login-actions">
-				<Button
-					variant="outline"
-					size="lg"
-					class="w-full justify-center"
-					disabled={isBusy}
-					onclick={() => handleOAuth('github')}
-				>
-					{#if loadingProvider === 'github'}
-						<Spinner size="sm" class="mr-3" />
-					{:else}
-						<span class="i-lucide-github text-xl mr-3" aria-hidden="true"></span>
-					{/if}
-					GitHub
-					{@render lastUsed('github')}
-				</Button>
-
-				<Button
-					variant="outline"
-					size="lg"
-					class="w-full justify-center"
-					disabled={isBusy}
-					onclick={() => handleOAuth('google')}
-				>
-					{#if loadingProvider === 'google'}
-						<Spinner size="sm" class="mr-3" />
-					{:else}
-						<svg class="mr-3" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-							<path d="M12.48 10.92v3.28h7.84c-.24 1.84-.853 3.187-1.787 4.133-1.147 1.147-2.933 2.4-6.053 2.4-4.827 0-8.6-3.893-8.6-8.72s3.773-8.72 8.6-8.72c2.6 0 4.507 1.027 5.907 2.347l2.307-2.307C18.747 1.44 16.133 0 12.48 0 5.867 0 .307 5.387.307 12s5.56 12 12.173 12c3.573 0 6.267-1.173 8.373-3.36 2.16-2.16 2.84-5.213 2.84-7.667 0-.76-.053-1.467-.173-2.053H12.48z"/>
-						</svg>
-					{/if}
-					Google
-					{@render lastUsed('google')}
-				</Button>
-			</div>
-
-			{#if standalone}
-				<p class="standalone-caveat">{m.auth_login_standalone_oauth_caveat()}</p>
-			{/if}
-
-			{#if !standalone && data.passkeysEnabled}
-				<div class="divider">
-					<span>{m.auth_login_or()}</span>
-				</div>
-				{@render passkeyButton()}
-			{/if}
-
-			<div class="divider">
-				<span>{m.auth_login_or()}</span>
-			</div>
-			<DeviceSignInRequest
-				copy={data.deviceSignIn.copy}
-				approvalPage={data.deviceSignIn.approvalPage}
-				returnTo={data.returnTo}
-			/>
-
-			<p class="text-xs text-center mt-6">
-				<a href={localizeHref('/showcases/privacy/data')} class="text-fg underline transition-colors duration-fast hover:text-primary focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">{m.auth_login_privacy_link()}</a>
-			</p>
-		{/if}
+		<p class="text-xs text-center mt-6">
+			<a href={localizeHref('/showcases/privacy/data')} class="text-fg underline transition-colors duration-fast hover:text-primary focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">{m.auth_login_privacy_link()}</a>
+		</p>
 
 		<div class="login-footer">
 			<Button href={localizeHref('/')} variant="ghost" size="sm">
@@ -581,12 +483,13 @@ onMount(() => {
 		display: flex;
 		flex-direction: column;
 		gap: var(--spacing-3);
+		margin-top: var(--spacing-6);
 	}
 
-	.email-actions {
+	.email-form:not([hidden]) {
 		display: flex;
-		flex-wrap: wrap;
-		gap: var(--spacing-2);
+		flex-direction: column;
+		gap: var(--spacing-3);
 	}
 
 	.captcha-row {
