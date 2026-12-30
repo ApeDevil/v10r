@@ -5,8 +5,8 @@ draft: true
 # Tribe
 
 A small community around one thing in an app: a pattern, an article, a recipe. This document is
-the contract that the pieces of program #648 build on. The tables, types and input schemas exist;
-the endpoints, the interface and the behaviour of the actions do not yet.
+the contract that the pieces of program #648 build on. The tables, types, input schemas, entry point,
+drawer, discussion, age levels, following and reporting exist; ratings do not yet.
 
 | Owner of the fact | Where |
 |---|---|
@@ -14,14 +14,16 @@ the endpoints, the interface and the behaviour of the actions do not yet.
 | Shapes both sides read | `src/lib/tribe/`, one file per action |
 | Input of every endpoint | `src/lib/schemas/tribe/`, one file per action |
 | Opening, joining, erasing, seed types | `src/lib/server/tribe/` |
+| Reading, posting, membership | `src/lib/server/tribe/discussion/` |
 | Words | [naming.md](../../naming.md) |
 
 ## Seeds
 
 A tribe seed is a type and an id, nothing else. Tribe never reads the app's own tables. The app
 registers each type in `registered-seed-types.ts`: which actions are on, and how to `describe`
-seeds (title, address, author, the author's age level). Every write calls
-`registeredSeedTypes.admit(seed, action, locale)` first. It refuses an unknown type (400), an
+seeds (title, address, author, the author's age level). Every write that adds something calls
+`registeredSeedTypes.admit(seed, action, locale)` first; deleting one's own post and leaving do not,
+so a person can withdraw from a seed that is gone. It refuses an unknown type (400), an
 action that is off (403) and a seed that does not exist (404), so nobody can open a tribe about
 nothing. One seed has one tribe in all languages.
 
@@ -51,7 +53,42 @@ nothing. One seed has one tribe in all languages.
 | `PublicTribePost.body` | hidden or removed, and the reader is not its author |
 | `JoinedTribe.link` | the seed is gone, or its age level withholds it |
 
+## Discussion
+
+- The first post opens the tribe, adds its author as first member and counts itself, in one
+  transaction. Joining adds nothing to a seed without a tribe: it is refused (`tribe_not_open`).
+- A repeated `clientNonce` answers the first post again (200 instead of 201). It does not rejoin an
+  author who left, and it does not bring back a post that was deleted.
+- Posts come newest first. The cursor carries the creation time in microseconds and the id; a
+  JavaScript date would lose the microseconds and skip posts.
+- A hidden or removed post stays in the list with its status and without its words, except for its
+  author.
+- An author can edit for `TRIBE_POST_EDIT_WINDOW_MS`, while the post is visible: afterwards people
+  have answered it, or moderation has to judge what was reported.
+- Reading, posting, editing and joining pass the age gate. Deleting one's own post and leaving do not.
+  Counts stay open: they are numbers, the same for everyone.
+- Leaving keeps the person's posts, rating and vote.
+
+What one request costs at most, whatever the size of the tribe:
+
+| Request | Database | Limit |
+|---|---|---|
+| Opening | 3 statements, 21 posts | 120 a minute per client, 1,200 per instance, shared by all reads |
+| Page of posts | 2 statements, 21 posts | same |
+| Counts | 1 statement, 50 tribes; one CDN copy for everyone, 60 s | same, only past the CDN |
+| New post | 1 statement, 1 transaction | 5 a minute, 30 an hour per person |
+| Edit, delete, join, leave | 1 transaction and 1 statement, or 4 statements | 20 a minute per person, together |
+
+After the answer, an opening by a signed-in person adds two updates that mostly match nothing, and a
+new post adds the notices below.
+
+`describe` comes on top and is the app's own cost. The read limits count in process memory, so
+reading spends nothing of the Redis allowance.
+
 ## Endpoints
+
+A seed in a query is `type` and `id`; counts repeat `id`. A refusal answers
+`{ error: { code } }` with the kind of the error as its code.
 
 Planned addresses. Each piece builds its own and declares its cost and rate limit.
 
@@ -68,6 +105,7 @@ Planned addresses. Each piece builds its own and declares its cost and rate limi
 | `/api/admin/tribe/age` | POST | `undoAgeRaiseSchema` | #653 |
 | `/api/tribe/reports` | POST | `fileTribeReportSchema` | #654 |
 | `/api/tribe/appeals` | POST | `appealDecisionSchema` | #654 |
+| `/api/tribe/decisions` | GET | `decisionNoticeQuerySchema` → `AuthorDecisionNotice` | #654 |
 | `/api/admin/tribe/decisions` | POST | `decideReportSchema` | #654 |
 | `/api/tribe/follow` | PUT | `followTribeSchema` | #655 |
 
@@ -93,6 +131,26 @@ No piece edits a line another piece edits.
 
 An action without a control is simply absent, so each works without the others.
 
+## The entry point and its drawer
+
+`TribeEntry` (`#lib/components/tribe/index.ts`) is what a page places on a seed: an icon with the count
+the page already has. It takes `seed`, the `actions` the app switched on, `postCount` and an own
+`label`. Before a press it loads no tribe code and sends no request. Opening costs one
+`GET /api/tribe`, every older page one more, and the conversation is read again after a post, a
+deletion, joining and leaving.
+
+| Place in the drawer, from the top | Who fills it |
+|---|---|
+| Name, close | the app's `label` |
+| Members, join or leave | `discussion`, once the tribe exists |
+| Controls about the seed: rating, age, follow, reporting | each action's `SeedControl.svelte` |
+| Writing, then the posts, newest first | `discussion` |
+| Controls on a post, after edit and delete | each action's `PostControl.svelte` |
+
+A `403` with the code `age_restricted` empties the drawer down to a short explanation. A refused post
+keeps its words, and a repeated one keeps its `clientNonce`. After its own act a control calls
+`refresh`, which reads again as many pages as the reader had open.
+
 ## News and notices
 
 `src/lib/server/tribe/follow/` owns both. The routes of the discussion call it after their response:
@@ -113,6 +171,37 @@ row that is never rewritten: what happened, who decided (`system` for an automat
 person) and why. The tables refuse an automatic removal, a hide or removal without a reason, and a
 person's decision without an explanation. The author reads it as `AuthorDecisionNotice` and can
 appeal a hide or a removal once. Nobody is appointed leader by a computed score.
+
+**Whose report counts** (`report-trust.ts`). A report by someone who is not a member, or joined less
+than 7 days ago, waits for a person and never hides anything. A member's report weighs 1, or 2 after
+three upheld reports, or 0 once dismissed reports exceed upheld ones by more than two. Weights that
+add up to 3 hide a post or critique. The weight is worked out when a report arrives, is shown to
+nobody and gives no title.
+
+**An automatic hide is provisional.** It stays in the review queue until a person decides. After a
+person has decided, reports alone do not hide the same words again; an edit makes them count again.
+
+**Child safety does not wait.** The first such report about something tells every administrator at
+once and leads the queue. It does not hide the content by itself, because one false report would
+then be enough to silence anyone. Someone who already reported for another reason may still raise
+their report to child safety.
+
+**A person decides** on `/admin/tribe`. Every ruling needs an explanation, is a `tribe.decision` row
+and an audit event in one transaction, and can be reversed: a removal keeps the words, and only their
+author and administrators can read them. Restoring turns the reports behind the hide into dismissed ones,
+which is what corrects a reporter's weight.
+
+**Seed types do not gate the way back.** Filing calls `admit`; appeals, notices and rulings do not,
+so they still work when a seed is gone or its type is turned off. None of them asks the age gate:
+withheld content stays reportable, and no answer shows any of it.
+
+| Endpoint | Limit | Most work per request |
+|---|---|---|
+| `POST /api/tribe/reports` | 10 an hour per person; 10 alerts an hour in all | 50 trusted reports weighed |
+| `POST /api/tribe/appeals` | 10 an hour per person | one decision |
+| `GET /api/tribe/decisions` | 30 a minute per person, asked only on a click | one notice |
+| `POST /api/admin/tribe/decisions` | 60 a minute per administrator | one target's reports |
+| `/admin/tribe` | administrators | 25 cases, 5 reports and 5 decisions each |
 
 ## Personal data
 

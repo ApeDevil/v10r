@@ -127,6 +127,7 @@ $effect(() => {
 						turnError={(message as { metadata?: { turnError?: TurnError } }).metadata?.turnError}
 						inspectHref={inspectPath && localizeHref(inspectPath)}
 						{surfaceViews}
+						unfinished={isLoading && message === messages.at(-1)}
 						onsurfaceaction={(action, renderId) => void session.submitSurfaceAction(action, renderId, page.route.id ?? undefined)}
 					/>
 				{/each}

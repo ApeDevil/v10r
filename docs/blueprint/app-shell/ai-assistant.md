@@ -97,6 +97,7 @@ src/lib/
     ├── composites/chatbot/
     │   ├── Chatbot.svelte               # Non-modal panel; binds to chatbotConversation.chat
     │   ├── ChatMessage.svelte           # Message bubble
+    │   ├── AnswerReading.svelte         # Read aloud under a finished answer
     │   ├── ChatInput.svelte             # Input, microphone and send button
     │   ├── VoiceInput.svelte            # Voice input, loaded by the first press of the microphone
     │   ├── PlanCard.svelte              # Plan/proposal card
@@ -122,6 +123,7 @@ in `VoiceInput.svelte`.
 |---|---|---|
 | `on-device` | nowhere (`processLocally = true`) | on the press, once the language is there |
 | `browser-service` | to the browser's maker | after an agreement kept in this browser, which can be withdrawn |
+| `site-service` | through this site to Cloudflare | after the same agreement; absent until configured (`src/lib/server/transcription/README.md`) |
 
 - No path starts because another failed.
 - `available()` says `downloadable` until this site has called `install()` once, even for a language

@@ -1,6 +1,7 @@
 import { tc } from '#lib/i18n/translate.ts';
 import { getActiveAnnouncements, type ResolvedAnnouncement } from '#lib/server/admin/index.ts';
 import { isAdmin } from './guards.ts';
+import { transcriptionOffered } from './transcription.ts';
 
 /**
  * What the application shell shows of the signed-in account: who is signed in, until when, whether
@@ -12,6 +13,7 @@ export interface AccountShell {
 	session: {
 		expiresAt: Date;
 		user: { id: string; email: string; name: string; image: string | null };
+		transcriptionOffered: boolean;
 	} | null;
 	isAdmin: boolean;
 	announcements: ResolvedAnnouncement[];
@@ -50,6 +52,7 @@ export function renderedAccount(
 		session: {
 			expiresAt: session.expiresAt,
 			user: { id: user.id, email: user.email, name: user.name, image: user.image ?? null },
+			transcriptionOffered: transcriptionOffered(),
 		},
 		isAdmin: isAdmin(user),
 		staticDelivery: false,
