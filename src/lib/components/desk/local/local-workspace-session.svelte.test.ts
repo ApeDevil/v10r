@@ -317,7 +317,7 @@ describe('files from elsewhere', () => {
 			[
 				new File(['one'], 'Monday.md'),
 				new File(['two'], 'Monday.markdown'),
-				new File(['three'], 'letter.docx'),
+				new File(['three'], 'letter.odt'),
 				new File([new Uint8Array([0xfc, 0x3b])], 'table.csv'),
 			].map((file) => ({ file, path: file.name })),
 			'In',
@@ -328,7 +328,7 @@ describe('files from elsewhere', () => {
 		expect(session.problem).toEqual({
 			kind: 'not-imported',
 			files: [
-				{ name: 'letter.docx', reason: 'invalid-path' },
+				{ name: 'letter.odt', reason: 'invalid-path' },
 				{ name: 'table.csv', reason: 'invalid-content' },
 			],
 		});

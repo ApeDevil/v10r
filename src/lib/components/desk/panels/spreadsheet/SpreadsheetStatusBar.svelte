@@ -1,4 +1,5 @@
 <script lang="ts">
+import { Button } from '#lib/components/primitives/index.ts';
 import * as m from '#lib/paraglide/messages.js';
 import { remarkText } from './sheet-remarks.ts';
 import type { SheetRefusal, SpreadsheetState } from './spreadsheet.state.svelte';
@@ -12,6 +13,9 @@ let { sheet }: Props = $props();
 const REFUSALS: Record<SheetRefusal, () => string> = {
 	'no-room': m.workspace_sheet_no_room,
 	clipboard: m.workspace_sheet_paste_by_key,
+	'rows-hidden': m.workspace_sheet_rows_hidden,
+	'nothing-to-sort': m.workspace_sheet_nothing_to_sort,
+	'nothing-to-draw': m.workspace_sheet_nothing_to_draw,
 };
 
 const stats = $derived(sheet.selectionStats);
@@ -31,6 +35,10 @@ const message = $derived.by(() => {
 			<span class="sheet-stat">{m.workspace_sheet_stats_text()} <strong>{stats.text}</strong></span>
 		{/if}
 	{/if}
+	{#if sheet.hiddenRows.size > 0}
+		<span class="sheet-stat">{m.workspace_sheet_hidden_rows({ count: sheet.hiddenRows.size })}</span>
+		<Button size="sm" variant="ghost" onclick={() => sheet.showAllRows()}>{m.workspace_sheet_all_rows()}</Button>
+	{/if}
 	<span class="sheet-message" role="status">{message}</span>
 </div>
 
@@ -38,6 +46,7 @@ const message = $derived.by(() => {
 	.sheet-status-bar {
 		display: flex;
 		flex-wrap: wrap;
+		align-items: center;
 		gap: 0 16px;
 		min-height: 25px;
 		padding: 4px 12px;

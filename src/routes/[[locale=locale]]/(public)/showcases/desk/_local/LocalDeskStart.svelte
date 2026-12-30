@@ -15,6 +15,7 @@ import {
 	reconnectWorkspace,
 } from '#lib/workspace/folder-connection.ts';
 import { type RememberedFolder, rememberedFolders, rememberFolder } from '#lib/workspace/remembered-folders.ts';
+import BetaNote from './BetaNote.svelte';
 import type { OfflineReadiness } from './offline-readiness.svelte.ts';
 
 interface Props {
@@ -57,6 +58,7 @@ async function goOn({ folder, workspace }: RememberedFolder) {
 </script>
 
 <div class="start">
+	<BetaNote />
 	<h2>{folders ? m.workspace_setup_title() : m.workspace_local_tab_heading()}</h2>
 	{#if folders}
 		{#if last}

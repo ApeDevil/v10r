@@ -23,6 +23,7 @@ import {
 	localWorkspaceSession,
 	nameOf,
 	problemText,
+	provideSheetDrawing,
 	shownName,
 } from '#lib/components/desk/local/index.ts';
 import { Button, IconButton } from '#lib/components/primitives/index.ts';
@@ -33,6 +34,7 @@ import { getToast } from '#lib/state/toast.svelte.ts';
 import { canWorkInFolder } from '#lib/workspace/folder-connection.ts';
 import type { DocumentId } from '#lib/workspace/identity.ts';
 import { rememberedFolder, rememberFolder } from '#lib/workspace/remembered-folders.ts';
+import BetaNote from './BetaNote.svelte';
 import LocalDeskStart from './LocalDeskStart.svelte';
 import { OfflineReadiness } from './offline-readiness.svelte.ts';
 
@@ -46,6 +48,8 @@ const EXPLORER: PanelDefinition = {
 };
 const START: LayoutNode = { type: 'leaf', id: 'local-start', tabs: ['explorer'], activeTab: 'explorer' };
 const EXPLORER_SHARE: [number, number] = [28, 72];
+
+provideSheetDrawing(() => import('./SheetDrawing.svelte'));
 
 const session = localWorkspaceSession();
 const toast = getToast();
@@ -280,6 +284,7 @@ const workspaceMenu = $derived<DropdownItem[]>([
 			<WorkspaceTabNotice tab={session.tab} onsave={openBackups} onread={() => (session.tabNoticeRead = true)} />
 		{/if}
 		<header>
+			<BetaNote />
 			<p>
 				<strong>{session.connection?.name ?? m.workspace_local_only_in_tab()}</strong>
 				{#if hiddenInNeed}

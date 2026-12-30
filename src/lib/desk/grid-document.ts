@@ -1,3 +1,4 @@
+import type { SheetChart } from './sheet-chart.ts';
 import type { SpreadsheetCells } from './spreadsheet-cells.ts';
 
 export const MAX_SHEET_COLUMNS = 26;
@@ -10,6 +11,8 @@ export interface CellEdit {
 	col: number;
 	row: number;
 	raw: string;
+	/** How the cell looks from now on, in the words of `cell-look.ts`. Left out, it looks as before. */
+	look?: string;
 }
 
 /** Rows or columns added before `at`, or removed from there on. */
@@ -26,13 +29,18 @@ export type ColumnWidths = Readonly<Record<number, number>>;
 export type GridChange =
 	| { kind: 'cells'; edits: readonly CellEdit[] }
 	| { kind: 'lines'; lines: LineChange }
-	| { kind: 'width'; col: number; width: number | undefined };
+	| { kind: 'width'; col: number; width: number | undefined }
+	| { kind: 'first-row'; fixed: boolean }
+	| { kind: 'chart'; chart: SheetChart | undefined };
 
 /** One file as a grid: what it shows, how it changes, and the text that keeps everything else as it was. */
 export interface GridDocument {
 	readonly cells: SpreadsheetCells;
 	readonly reading: CellReading;
 	readonly columnWidths: ColumnWidths;
+	/** The first row stays in sight while the others scroll. */
+	readonly fixesFirstRow?: boolean;
+	readonly chart?: SheetChart;
 	with(change: GridChange): GridDocument;
 	toText(): string;
 }

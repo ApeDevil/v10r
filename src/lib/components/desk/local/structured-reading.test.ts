@@ -38,7 +38,7 @@ describe('which editor a file gets', () => {
 		['{"kind":', 'broken'],
 		['[1]', 'no-fit'],
 		['{"name":"x"}', 'no-fit'],
-		['{"kind":"desk-sheet","format":2,"cells":{}}', 'newer-format'],
+		['{"kind":"desk-sheet","format":3,"cells":{}}', 'newer-format'],
 		['{"kind":"desk-sheet","format":1,"cells":{"A1":{"v":12345678901234567890}}}', 'no-fit'],
 		['{"kind":"desk-sheet","format":1,"cells":{"A1":{"v":1},"A1":{"v":2}}}', 'no-fit'],
 		['{"kind":"desk-sheet","format":1,"cells":{},"charts":[]}', 'no-fit'],

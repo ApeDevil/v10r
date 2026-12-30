@@ -1,7 +1,7 @@
 <script lang="ts">
 import * as m from '#lib/paraglide/messages.js';
 import type { DocumentEditorProps } from './document-editors.ts';
-import TextSource from './TextSource.svelte';
+import WrittenText from './WrittenText.svelte';
 
 let { previewing, ...editing }: DocumentEditorProps = $props();
 
@@ -28,7 +28,7 @@ $effect(() => {
 
 <div class="markdown-editor">
 	<div class="views" class:previewing>
-		<TextSource {...editing} />
+		<WrittenText marks {previewing} {...editing} />
 		{#if previewing}
 			<section aria-label={m.showcase_desk_guest_notes_preview()}>
 				{#if unloadable}

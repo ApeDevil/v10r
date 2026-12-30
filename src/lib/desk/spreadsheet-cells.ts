@@ -12,7 +12,7 @@ export interface PersistedCell {
 	v: CellValue;
 	/** The formula text — present exactly when the cell is one. */
 	f?: string;
-	/** Format type; omitted for 'auto'. */
+	/** How it looks, in the words of `cell-look.ts`; omitted for a plain cell. */
 	t?: string;
 }
 
