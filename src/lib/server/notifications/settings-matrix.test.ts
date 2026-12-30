@@ -18,16 +18,13 @@ function cell(toggle: string) {
 }
 
 describe('settings matrix: form, stored row and router describe the same cells', () => {
-	it('every stored toggle is offered by the form, and the form offers no other', () => {
-		expect(formToggles.sort()).toEqual(storedToggles.sort());
+	it('the form offers every stored toggle but security, and no other', () => {
+		expect(formToggles.sort()).toEqual(storedToggles.filter((toggle) => !toggle.endsWith('Security')).sort());
 	});
 
 	it.each(formToggles)('%s switches exactly its own channel for its own type', (toggle) => {
 		const { channel, type } = cell(toggle);
-		const forced = type === 'security' ? ['email'] : [];
-		expect(channelsForSettings(allOff, type)).toEqual(forced);
-		expect(channelsForSettings({ ...allOff, [toggle]: true }, type).sort()).toEqual(
-			[...new Set([...forced, channel])].sort(),
-		);
+		expect(channelsForSettings(allOff, type)).toEqual([]);
+		expect(channelsForSettings({ ...allOff, [toggle]: true }, type)).toEqual([channel]);
 	});
 });

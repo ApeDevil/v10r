@@ -26,7 +26,7 @@ A small community around one thing in an app: an article, a recipe, a pattern. P
 
 - **Plain moderated comments under your own articles (comments)** — prefer when nobody needs ratings, reports, age levels or notices
 - **A hosted comment service** — prefer when readers' data may go to another company and you want no tables of your own
-- **A forum product beside the app** — prefer when conversations matter more than the things they are about
+- **A forum product beside the app** — prefer when the talk matters more than the things it is about
 
 ## Docs
 

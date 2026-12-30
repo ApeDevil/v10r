@@ -11,7 +11,7 @@ Multi-channel notification system with user-controlled routing. Users connect th
 ├──────────────┬──────────────┬──────────────┬──────────────┬──────────────────┤
 │    Email     │   Telegram   │   Discord    │   Web Push   │     In-App       │
 │   (Resend)   │    (Bot)     │  (Bot+OAuth) │   (VAPID)    │   (Database)     │
-│   Primary    │   Optional   │   Optional   │   Optional   │   Always On      │
+│  On request  │   Optional   │   Optional   │   Optional   │   Always On      │
 └──────────────┴──────────────┴──────────────┴──────────────┴──────────────────┘
 ```
 
@@ -29,16 +29,16 @@ Web push delivers synchronously (no outbox row) — see [../../blueprint/pwa.md]
 
 ## User Settings Model
 
-Users control notifications through a **Channel × Type Matrix** (notification channels are **Settings** per [../../foundation/user-data.md](../../foundation/user-data.md)). Email has a per-type toggle for all 6 types; Telegram, Discord, and Push only cover `mention`, `comment`, `system`, `security`:
+Users control notifications through a **Channel × Type Matrix** (notification channels are **Settings** per [../../foundation/user-data.md](../../foundation/user-data.md)). `security` has no toggle and goes to every connected channel:
 
 |              | Email | Telegram | Discord | Push |
 |--------------|:-----:|:--------:|:-------:|:----:|
 | **mention**  |   ✓   |    ✓     |    ✓    |  ✓   |
 | **comment**  |   ✓   |    ✓     |    ✓    |  ✓   |
 | **system**   |   ✓   |    ✓     |    ✓    |  ✓   |
-| **security** |  ✓*   |    ✓     |    ✓    |  ✓   |
+| **security** |  ✓*   |    ✓*    |   ✓*    |  ✓*  |
 | **success**  |   ✓   |    -     |    -    |  -   |
-| **follow**   |   ✓   |    -     |    -    |  -   |
+| **follow**   |   ✓   |    ✓     |    ✓    |  ✓   |
 
 *\*Required - cannot be disabled*
 
@@ -54,7 +54,7 @@ The `notificationTypeEnum` has 6 values:
 | **comment** | Replies and comments |
 | **system** | System status, announcements |
 | **success** | Completed actions, confirmations |
-| **security** | Logins, security events (email required) |
+| **security** | Logins, security events |
 | **follow** | New follower |
 
 ## Channel Connection Flow
@@ -81,7 +81,7 @@ The `notificationTypeEnum` has 6 values:
 | Table | Purpose |
 |-------|---------|
 | `user_telegram_accounts` | Telegram chat_id per user |
-| `user_discord_accounts` | Discord user_id + OAuth tokens |
+| `user_discord_accounts` | Discord user_id |
 | `push_subscriptions` | Per-device Web Push subscription (endpoint + keys), N rows per user |
 | `notification_settings` | Per-type channel toggles |
 
@@ -96,14 +96,13 @@ The `notificationTypeEnum` has 6 values:
 | Complexity | Simpler for 3-4 channels |
 | Stack alignment | Matches our serverless-first approach |
 
-**Decision**: Custom routing with an in-process `setInterval` delivery worker on the persistent container (`jobs/delivery-scheduler.ts` + `jobs/notification-delivery.ts`), plus the daily `/api/cron/due` sweep on serverless. Inngest is design-intent only — not a dependency. See [../../blueprint/notifications/](../../blueprint/notifications/) for implementation.
+**Decision**: Custom routing that delivers right after the response, with retries by an in-process `setInterval` worker on the persistent container (`jobs/delivery-scheduler.ts` + `jobs/notification-delivery.ts`) or the daily `/api/cron/due` sweep on serverless. Inngest is design-intent only — not a dependency. See [../../blueprint/notifications/](../../blueprint/notifications/) for implementation.
 
-### Why Email is Primary?
+### Why Email Only on Request?
 
-- **Universal** - Everyone has email
-- **Reliable** - No app required, works offline
-- **Required for security** - Password resets, 2FA
-- **Legal compliance** - GDPR requires communication channel
+- **Metered** - Resend's free tier ends at 100 emails a day; the other channels are free
+- **Interrupting** - One digest a day replaces an email per event
+- **Still the floor for security** - Everyone has an address, so security notices always go there
 
 ### Why Not SMS?
 

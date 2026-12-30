@@ -2,15 +2,15 @@
  * Factor-change side-effect contracts:
  * 1. Every change writes an audit row (action, targetType, targetId).
  * 2. revokeSiblings deletes sessions; without it, none are touched.
- * 3. Email/revocation failures degrade — the audit write still lands and
+ * 3. Notice/revocation failures degrade — the audit write still lands and
  *    onFactorChanged never throws.
- * 4. Notification emails fire only for the notify-worthy actions
+ * 4. Security notices go out only for the notify-worthy actions
  *    (rename and backup-code rotation are audit-only).
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const recordAuditEvent = vi.fn(async (_input: unknown) => {});
-const sendAuthEmail = vi.fn(async (_params: unknown) => {});
+const sendNotification = vi.fn(async (_input: unknown) => {});
 const deleteWhere = vi.fn(async (_condition: unknown) => []);
 const redisSet = vi.fn(async (..._args: unknown[]) => 'OK');
 
@@ -18,9 +18,8 @@ vi.mock('#lib/server/admin/audit.ts', () => ({ recordAuditEvent: (input: unknown
 vi.mock('#lib/server/db/index.ts', () => ({
 	db: { delete: vi.fn(() => ({ where: deleteWhere })) },
 }));
-vi.mock('./send-auth-email', () => ({
-	sendAuthEmail: (params: unknown) => sendAuthEmail(params),
-	factorChangeTemplate: (label: string) => `<html>${label}</html>`,
+vi.mock('#lib/server/notifications/index.ts', () => ({
+	sendNotification: (input: unknown) => sendNotification(input),
 }));
 // Without this, the revokeSiblings path falls through stampRevocation() to the
 // REAL Upstash client — an unbounded network call that hangs the test whenever
@@ -77,18 +76,22 @@ describe('onFactorChanged', () => {
 		expect(redisSet).toHaveBeenCalledOnce();
 	});
 
-	it('sends a notification email for notify-worthy actions only', async () => {
+	it('sends a security notice for notify-worthy actions only', async () => {
 		await onFactorChanged({ ...BASE, action: '2fa.enabled' });
-		expect(sendAuthEmail).toHaveBeenCalledOnce();
+		expect(sendNotification).toHaveBeenCalledExactlyOnceWith({
+			userId: 'usr_1',
+			type: 'security',
+			messageKey: 'notif_security_2fa_enabled',
+		});
 
-		sendAuthEmail.mockClear();
+		sendNotification.mockClear();
 		await onFactorChanged({ ...BASE, action: 'passkey.renamed' });
 		await onFactorChanged({ ...BASE, action: '2fa.backup_codes_regenerated' });
-		expect(sendAuthEmail).not.toHaveBeenCalled();
+		expect(sendNotification).not.toHaveBeenCalled();
 	});
 
-	it('still records the audit event when the email send fails', async () => {
-		sendAuthEmail.mockRejectedValueOnce(new Error('mail outage'));
+	it('still records the audit event when the notice fails', async () => {
+		sendNotification.mockRejectedValueOnce(new Error('notification outage'));
 
 		await expect(onFactorChanged({ ...BASE, action: '2fa.disabled', revokeSiblings: true })).resolves.toBeUndefined();
 		expect(recordAuditEvent).toHaveBeenCalledOnce();

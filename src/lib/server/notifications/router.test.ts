@@ -1,15 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { channelsForSettings } from './router';
+import { channelsForSettings, emailWaitsForDigest, typesInDigest } from './router';
 
 describe('channelsForSettings', () => {
-	it('returns ["email"] for security type (always forced)', () => {
-		const settings = {
-			emailSecurity: false, // even when explicitly off, security forces email
-			mutedUntil: null,
-		};
-
-		const channels = channelsForSettings(settings, 'security');
-		expect(channels).toContain('email');
+	it('sends a security notice to every channel, whatever is switched off', () => {
+		const settings = { emailSecurity: false, telegramSecurity: false, pushSecurity: false, mutedUntil: null };
+		expect(channelsForSettings(settings, 'security')).toEqual(['email', 'telegram', 'discord', 'push']);
 	});
 
 	it('respects email setting per type', () => {
@@ -65,17 +60,15 @@ describe('channelsForSettings', () => {
 	});
 
 	it('excludes push when the push setting is false', () => {
-		const settings = {
-			emailSecurity: true,
-			pushSecurity: false,
-			mutedUntil: null,
-		};
-
-		const channels = channelsForSettings(settings, 'security');
-		expect(channels).not.toContain('push');
+		expect(channelsForSettings({ emailMention: true, pushMention: false }, 'mention')).toEqual(['email']);
 	});
 
-	it('never routes push for types without a push column (success/follow)', () => {
+	it('gives a new follower the same channels as a mention', () => {
+		const settings = { telegramFollow: true, discordFollow: true, pushFollow: true, emailFollow: false };
+		expect(channelsForSettings(settings, 'follow')).toEqual(['telegram', 'discord', 'push']);
+	});
+
+	it('never routes push for a type without a push column (success)', () => {
 		const settings = {
 			emailSuccess: true,
 			mutedUntil: null,
@@ -136,5 +129,20 @@ describe('channelsForSettings', () => {
 
 			expect(channelsForSettings(settings, 'mention')).toEqual([]);
 		});
+	});
+});
+
+describe('the email digest', () => {
+	it('holds email back for daily and weekly only', () => {
+		const waiting = ['instant', 'daily', 'weekly', 'never'].filter((digestFrequency) =>
+			emailWaitsForDigest({ digestFrequency }),
+		);
+		expect(waiting).toEqual(['daily', 'weekly']);
+	});
+
+	it('reports the types whose email switch is on, and never security', () => {
+		const settings = { emailMention: true, emailComment: false, emailSecurity: true, telegramComment: true };
+		expect(typesInDigest(settings)).toEqual(['mention']);
+		expect(typesInDigest({ ...settings, mutedUntil: new Date(Date.now() + 60_000) })).toEqual([]);
 	});
 });

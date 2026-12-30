@@ -14,7 +14,7 @@ _Index card — the docs below are the canonical explanation._
 
 **Category:** Notifications · **Tier:** light · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · **Risk:** low — user-scoped preference writes only
 
-The settings UI renders a channel-by-notification-type matrix backed by a form schema, letting a user toggle which channels receive which notification types.
+The settings UI renders a channel-by-notification-type matrix backed by a form schema, letting a user toggle which channels receive which notification types. Push starts on, chat and email start off, and security notices have no switch.
 
 **When to use:** Use when users need granular per-channel, per-type control over which notifications they receive.
 
@@ -42,8 +42,9 @@ The settings UI renders a channel-by-notification-type matrix backed by a form s
 
 _What each check covers and its current result (generated ledger)._
 
-- unit-test `src/lib/server/notifications/settings-matrix.test.ts` — supports claims only (passed, current; covers no invariant) · claims: Form, stored row and router describe the same cells, and each toggle switches exactly its own channel for its own type. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/notifications/settings-matrix.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/notifications/settings-matrix.test.ts))
-- unit-test `src/lib/server/notifications/router.test.ts` — supports claims only (passed, current; covers no invariant) · claims: Security alerts always route to email, through a global mute and the never digest as well; types without a push column never route to push. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/notifications/router.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/notifications/router.test.ts))
+- unit-test `src/lib/server/notifications/settings-matrix.test.ts` — supports claims only (passed, current; covers no invariant) · claims: Form, stored row and router describe the same cells except security, which has no switch, and each toggle switches exactly its own channel for its own type. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/notifications/settings-matrix.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/notifications/settings-matrix.test.ts))
+- unit-test `src/lib/server/notifications/router.test.ts` — supports claims only (passed, current; covers no invariant) · claims: Security alerts route to every channel, through a global mute and the never digest as well; types without a push column never route to push. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/notifications/router.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/notifications/router.test.ts))
+- db-test `src/lib/server/notifications/new-account-emails.pglite.test.ts` — supports claims only (passed, current; covers no invariant) · claims: A new account that signs in with Google, GitHub or a passkey and receives a notice of every type is sent an email for the security notice only. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/notifications/new-account-emails.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/notifications/new-account-emails.pglite.test.ts))
 
 ## Proof
 

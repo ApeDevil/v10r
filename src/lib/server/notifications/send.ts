@@ -7,17 +7,18 @@ import { eq } from 'drizzle-orm';
 import { BRAND_NAME } from '#lib/branding.ts';
 import { db } from '#lib/server/db/index.ts';
 import { createNotification, getOrCreateSettings } from '#lib/server/db/notifications/mutations.ts';
-import { user } from '#lib/server/db/schema/auth/_better-auth.ts';
+import { getReachableMessagingChannels } from '#lib/server/db/notifications/queries.ts';
 import type { NotificationParams } from '#lib/server/db/schema/notifications/notifications.ts';
 import { userPreferences } from '#lib/server/db/schema/personalization/user-preferences.ts';
 import { describeFailure } from '#lib/server/errors/index.ts';
 import { deferAfterResponse } from '#lib/server/platform/index.ts';
 import type { NotificationType } from '#lib/types/db-enums.ts';
 import { getChannel } from './channels';
+import { deliverNotification } from './deliver';
 import { createDeliveries } from './outbox';
 import { isQuietNow } from './quiet-hours';
-import { renderNotification } from './render-message';
-import { channelsForSettings } from './router';
+import { type NotificationMessageKey, renderNotification } from './render-message';
+import { channelsForSettings, emailWaitsForDigest, type NotificationChannel } from './router';
 import { notifyUser } from './stream';
 
 interface SendInput {
@@ -25,17 +26,29 @@ interface SendInput {
 	actorId?: string;
 	type: NotificationType;
 	/** Paraglide message key — rendered at viewer/delivery time using the recipient's locale. */
-	messageKey: string;
+	messageKey: NotificationMessageKey;
 	messageParams?: NotificationParams;
 	actionUrl?: string;
+	/** A channel this very event has just added: the notice goes to those that were there before. */
+	exceptChannel?: NotificationChannel;
 }
 
-async function routeExternal(notificationId: string, userId: string, type: NotificationType) {
+async function reachableChannels(userId: string, channels: NotificationChannel[]): Promise<NotificationChannel[]> {
+	if (!channels.includes('telegram') && !channels.includes('discord')) return channels;
+	const messaging = await getReachableMessagingChannels(userId);
+	return channels.filter((channel) => (channel !== 'telegram' && channel !== 'discord') || messaging.has(channel));
+}
+
+async function routeExternal(notificationId: string, { userId, type, exceptChannel }: SendInput) {
 	const settings = await getOrCreateSettings(userId);
 	if (!settings) return;
 
-	const channels = channelsForSettings(settings, type);
-	if (channels.length === 0) return;
+	const wanted = channelsForSettings(settings, type).filter(
+		(channel) =>
+			channel !== exceptChannel && !(channel === 'email' && type !== 'security' && emailWaitsForDigest(settings)),
+	);
+	if (wanted.length === 0) return;
+	const channels = await reachableChannels(userId, wanted);
 
 	// Recipient preferences, read ONCE here rather than inside sendPushNow —
 	// quiet hours needs the timezone and push needs the locale, from the same
@@ -59,35 +72,18 @@ async function routeExternal(notificationId: string, userId: string, type: Notif
 		return;
 	}
 
-	// Web push bypasses the outbox: the delivery drain is cron-dependent on
-	// serverless, while a push send is one fast HTTPS POST per device — deliver
-	// it now, synchronously with routing. Partition it out BEFORE the outbox
-	// cast below, or the cast would silently funnel push into pending rows.
-	if (channels.includes('push')) {
-		// Awaited so the whole send stays inside the deferred envelope send() opens
-		// below — a dangling promise here would escape it and get frozen with the
-		// function instance. Caught so a push failure can't block the outbox insert.
-		await sendPushNow(notificationId, userId, type, locale).catch((err) =>
-			console.error('[notifications] push send failed:', describeFailure(err)),
-		);
+	const messageChannels = channels.filter((channel) => channel !== 'push');
+	const outcomes = await Promise.allSettled([
+		channels.includes('push') ? sendPushNow(notificationId, userId, type, locale) : undefined,
+		messageChannels.length > 0
+			? createDeliveries(notificationId, messageChannels).then(() => deliverNotification(notificationId, locale))
+			: undefined,
+	]);
+	for (const outcome of outcomes) {
+		if (outcome.status === 'rejected') {
+			console.error('[notifications] external send failed:', describeFailure(outcome.reason));
+		}
 	}
-
-	const outboxChannels = channels.filter((channel): channel is 'email' | 'telegram' | 'discord' => channel !== 'push');
-	if (outboxChannels.length === 0) return;
-
-	// Digest users get no instant outbox row — the digest job builds their
-	// deliveries from the notification window instead. Push above is unaffected:
-	// it has no outbox row to batch, and a batched push is a contradiction.
-	// Security is exempt: an alert must not wait for tomorrow's digest.
-	if (type !== 'security' && (settings.digestFrequency === 'daily' || settings.digestFrequency === 'weekly')) {
-		return;
-	}
-
-	const [u] = await db.select({ email: user.email }).from(user).where(eq(user.id, userId)).limit(1);
-
-	if (!u) return;
-
-	await createDeliveries(notificationId, outboxChannels);
 }
 
 /**
@@ -119,13 +115,8 @@ async function sendPushNow(notificationId: string, userId: string, type: Notific
 	}
 }
 
-export async function sendNotification(input: SendInput) {
+async function recordNotification({ exceptChannel: _, ...input }: SendInput) {
 	const notification = await createNotification(input);
-
-	// The notification ROW is the critical work — it is what the caller asked for
-	// and what the UI reads. Delivery is its tail: `notifyUser` is a Redis PUBLISH
-	// over the network on serverless, and `routeExternal` fans out to email and
-	// chat transports. Neither belongs in the caller's wait.
 	deferAfterResponse('notifications:live-notify', () =>
 		notifyUser(input.userId, {
 			type: 'new',
@@ -139,8 +130,18 @@ export async function sendNotification(input: SendInput) {
 			},
 		}),
 	);
-
-	deferAfterResponse('notifications:route-external', () => routeExternal(notification.id, input.userId, input.type));
-
 	return notification;
+}
+
+/** The in-app row is what the caller waits for; every other channel leaves right after the response. */
+export async function sendNotification(input: SendInput) {
+	const notification = await recordNotification(input);
+	deferAfterResponse('notifications:route-external', () => routeExternal(notification.id, input));
+	return notification;
+}
+
+/** For a notice that has to be out before the caller goes on, because the next step removes a channel. */
+export async function sendNotificationAndWait(input: SendInput): Promise<void> {
+	const notification = await recordNotification(input);
+	await routeExternal(notification.id, input);
 }

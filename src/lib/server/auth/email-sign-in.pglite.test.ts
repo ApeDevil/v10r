@@ -23,7 +23,6 @@ vi.mock('./send-auth-email', () => ({
 	}),
 	otpTemplate: (code: string) => mail.codes.push(code),
 	magicLinkTemplate: (url: string) => mail.links.push(url),
-	factorChangeTemplate: (label: string) => label,
 }));
 
 const { auth } = await import('./index');

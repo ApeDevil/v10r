@@ -196,17 +196,20 @@ Extend existing table with per-channel toggles. Notification channel configurati
 | `telegram_mention` | boolean | false | Mentions via Telegram |
 | `telegram_comment` | boolean | false | Comments via Telegram |
 | `telegram_system` | boolean | false | System via Telegram |
-| `telegram_security` | boolean | true | Security via Telegram |
+| `telegram_follow` | boolean | false | New followers via Telegram |
+| `telegram_security` | boolean | true | Stored, not read |
 | `discord_mention` | boolean | false | Mentions via Discord |
 | `discord_comment` | boolean | false | Comments via Discord |
 | `discord_system` | boolean | false | System via Discord |
-| `discord_security` | boolean | true | Security via Discord |
-| `push_mention` | boolean | false | Mentions via Web Push |
-| `push_comment` | boolean | false | Comments via Web Push |
-| `push_system` | boolean | false | System via Web Push |
-| `push_security` | boolean | true | Security via Web Push |
+| `discord_follow` | boolean | false | New followers via Discord |
+| `discord_security` | boolean | true | Stored, not read |
+| `push_mention` | boolean | true | Mentions via Web Push |
+| `push_comment` | boolean | true | Comments via Web Push |
+| `push_system` | boolean | true | System via Web Push |
+| `push_follow` | boolean | true | New followers via Web Push |
+| `push_security` | boolean | true | Stored, not read |
 
-Email covers all 6 notification types (`mention`, `comment`, `system`, `success`, `security`, `follow`); Telegram, Discord, and Push cover only the 4 above. There are deliberately no `push_success`/`push_follow` columns — this mirrors the telegram/discord precedent, and the router's `key in settings` guard means those two types simply never route to push.
+Email covers all 6 types and every switch but `email_security` starts off; `digest_frequency` starts at `daily`. Telegram, Discord and Push have no `success` column, so that type never routes there. Security notices ignore every switch, see [routing.md](./routing.md).
 
 **Why columns, not junction table?**
 - Fixed channel/type matrix, stored as flat columns
@@ -327,14 +330,17 @@ ALTER TABLE notification_settings
 ADD COLUMN telegram_mention BOOLEAN NOT NULL DEFAULT false,
 ADD COLUMN telegram_comment BOOLEAN NOT NULL DEFAULT false,
 ADD COLUMN telegram_system BOOLEAN NOT NULL DEFAULT false,
+ADD COLUMN telegram_follow BOOLEAN NOT NULL DEFAULT false,
 ADD COLUMN telegram_security BOOLEAN NOT NULL DEFAULT true,
 ADD COLUMN discord_mention BOOLEAN NOT NULL DEFAULT false,
 ADD COLUMN discord_comment BOOLEAN NOT NULL DEFAULT false,
 ADD COLUMN discord_system BOOLEAN NOT NULL DEFAULT false,
+ADD COLUMN discord_follow BOOLEAN NOT NULL DEFAULT false,
 ADD COLUMN discord_security BOOLEAN NOT NULL DEFAULT true,
-ADD COLUMN push_mention BOOLEAN NOT NULL DEFAULT false,
-ADD COLUMN push_comment BOOLEAN NOT NULL DEFAULT false,
-ADD COLUMN push_system BOOLEAN NOT NULL DEFAULT false,
+ADD COLUMN push_mention BOOLEAN NOT NULL DEFAULT true,
+ADD COLUMN push_comment BOOLEAN NOT NULL DEFAULT true,
+ADD COLUMN push_system BOOLEAN NOT NULL DEFAULT true,
+ADD COLUMN push_follow BOOLEAN NOT NULL DEFAULT true,
 ADD COLUMN push_security BOOLEAN NOT NULL DEFAULT true;
 ```
 

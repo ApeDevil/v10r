@@ -4,7 +4,7 @@ description: "v10r reference patterns for Foundations in SvelteKit + TypeScript 
 license: MIT
 metadata:
   source: "v10r pattern-library registry"
-  registry-digest: "698566c3d63ad594"
+  registry-digest: "fc81730c91573a27"
   generated: "true"
 ---
 
@@ -116,7 +116,7 @@ Maturity is derived from the evidence, never declared: **proven** = every declar
   - Avoid when: A command that only names its target (delete, approve) — read it with commandFields instead of a form schema
 - Validation timing (`validation-timing`, **demonstrated**) — Demonstrates the three Superforms validation timing strategies: realtime (oninput), debounced…
 - Multi-step and dynamic forms (`multi-step-forms`, **demonstrated**) — Wizard (per-step schema validation), dynamic array fields, and dependent/cascading field patterns…
-- **[Auth forms](references/auth-forms.md)** (**demonstrated**) — Passwordless login (magic link + OTP) and OAuth forms built directly on the Better Auth client instead of Superforms, since…
+- **[Auth forms](references/auth-forms.md)** (**demonstrated**) — Sign-in forms built directly on the Better Auth client instead of Superforms, since Better Auth already handles rate limiting…
   - Avoid when: The app sits behind a company sign-in page: redirect there and build no form
 - **[File uploads](references/file-uploads.md)** (**demonstrated** · needs required object-storage · v10r's implementation uses relational-db) — Direct-to-storage uploads: the server checks type and size, signs a one-object address and a ticket, and records the file only…
   - Avoid when: Anonymous uploads, or files whose content must be verified: the type is the client's signed claim, not read from the bytes.

@@ -1,13 +1,7 @@
-import type { NotificationType } from '#lib/types/db-enums.ts';
+import { NOTIFICATION_TYPES, type NotificationType } from '#lib/types/db-enums.ts';
 
-const emailSettingsMap: Record<NotificationType, string> = {
-	mention: 'emailMention',
-	comment: 'emailComment',
-	system: 'emailSystem',
-	success: 'emailSuccess',
-	security: 'emailSecurity',
-	follow: 'emailFollow',
-};
+const NOTIFICATION_CHANNELS = ['email', 'telegram', 'discord', 'push'] as const;
+export type NotificationChannel = (typeof NOTIFICATION_CHANNELS)[number];
 
 /** The settings fields this module reads. Widened so callers can pass a row. */
 type RoutableSettings = Record<string, unknown> & {
@@ -15,46 +9,30 @@ type RoutableSettings = Record<string, unknown> & {
 	digestFrequency?: string | null;
 };
 
+const toggleOf = (channel: NotificationChannel, type: NotificationType) =>
+	`${channel}${type.charAt(0).toUpperCase()}${type.slice(1)}`;
+
 /**
- * Pure channel selection over an already-loaded settings row — the callers (send, digest)
- * hold the row, so this never reads the database.
+ * Pure channel selection over an already-loaded settings row.
  *
- * SECURITY ALERTS ALWAYS DELIVER. `type === 'security'` bypasses the per-type
- * email toggle, the global mute, and the digest suppression alike. Checking
- * `mutedUntil` BEFORE the security force-send would let a global mute silently
- * suppress security alerts while an explicit `emailSecurity: false` did not —
- * two mutes disagreeing about the one category that matters most.
+ * A security notice goes to every channel whatever the row says: whoever holds a stolen
+ * session could otherwise switch the alarm off first.
  */
-export function channelsForSettings(settings: RoutableSettings, type: NotificationType): string[] {
-	const channels: string[] = [];
-	const isSecurity = type === 'security';
+export function channelsForSettings(settings: RoutableSettings, type: NotificationType): NotificationChannel[] {
+	if (type === 'security') return [...NOTIFICATION_CHANNELS];
+	if (settings.mutedUntil && settings.mutedUntil > new Date()) return [];
+	if (settings.digestFrequency === 'never') return [];
+	return NOTIFICATION_CHANNELS.filter((channel) => settings[toggleOf(channel, type)] === true);
+}
 
-	if (!isSecurity) {
-		if (settings.mutedUntil && settings.mutedUntil > new Date()) return [];
-		// `digestFrequency: 'never'` is a permanent opt-out of external delivery.
-		if (settings.digestFrequency === 'never') return [];
-	}
+/** Whether email waits for the digest job instead of leaving with the event. No other channel ever waits. */
+export function emailWaitsForDigest(settings: RoutableSettings): boolean {
+	return settings.digestFrequency === 'daily' || settings.digestFrequency === 'weekly';
+}
 
-	const emailKey = emailSettingsMap[type];
-	if (isSecurity || settings[emailKey] === true) {
-		channels.push('email');
-	}
-
-	const telegramKey = `telegram${type.charAt(0).toUpperCase() + type.slice(1)}`;
-	if (telegramKey in settings && settings[telegramKey] === true) {
-		channels.push('telegram');
-	}
-
-	const discordKey = `discord${type.charAt(0).toUpperCase() + type.slice(1)}`;
-	if (discordKey in settings && settings[discordKey] === true) {
-		channels.push('discord');
-	}
-
-	// Types without a push column (success/follow) never route here.
-	const pushKey = `push${type.charAt(0).toUpperCase() + type.slice(1)}`;
-	if (pushKey in settings && settings[pushKey] === true) {
-		channels.push('push');
-	}
-
-	return channels;
+/** The types a digest email reports. Security notices are left out: they were sent on their own at once. */
+export function typesInDigest(settings: RoutableSettings): NotificationType[] {
+	return NOTIFICATION_TYPES.filter(
+		(type) => type !== 'security' && channelsForSettings(settings, type).includes('email'),
+	);
 }

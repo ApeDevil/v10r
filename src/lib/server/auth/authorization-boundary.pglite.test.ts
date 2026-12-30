@@ -55,7 +55,6 @@ vi.mock('./send-auth-email', () => ({
 	sendAuthEmail: vi.fn(async () => {}),
 	otpTemplate: (code: string) => store.codes.push(code),
 	magicLinkTemplate: (url: string) => url,
-	factorChangeTemplate: (label: string) => label,
 }));
 
 const { with_request_store: withRequestStore } = (await import('@sveltejs/kit/internal/server' as string)) as {

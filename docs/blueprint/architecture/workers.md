@@ -85,7 +85,7 @@ None to worry about. `src/service-worker/index.ts` treats `/_app/immutable/` as 
 
 ## Queue worker — the notification outbox
 
-`notifications.notification_deliveries` is a queue table. `notificationDelivery()` is its consumer.
+`notifications.notification_deliveries` is a queue table. A notice is delivered by the request that raised it (`deliverNotification`), with the same claim; `notificationDelivery()` consumes what is left.
 
 ### The claim
 
@@ -152,6 +152,8 @@ One run claims batch after batch until the queue is empty or `DELIVERY_DRAIN_BUD
 ### Platform behaviour
 
 The same code, two very different lives:
+
+`sendNotification()` claims and sends its own rows right after the response on every platform (`notifications/deliver.ts`). The drain below picks up what that attempt left: retries, digests and rows of a process that died.
 
 | Platform | `platform.persistent` | Drain cadence |
 |----------|----------------------|---------------|

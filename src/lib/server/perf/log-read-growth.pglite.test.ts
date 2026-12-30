@@ -1,6 +1,7 @@
 import type { PGlite } from '@electric-sql/pglite';
 import type { Logger } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { NOTIFICATION_TYPES } from '#lib/types/db-enums.ts';
 import {
 	costsOfScreen,
 	isTotal,
@@ -76,7 +77,7 @@ const SCREENS: Record<string, () => Promise<unknown>> = {
 	'audit log of one target type': () => queryAuditLog({ pageSize: PAGE, targetType: 'user' }),
 	notifications: () => getNotifications(OWNER, PAGE, 0),
 	'notifications, third page': () => getNotifications(OWNER, PAGE, 2 * PAGE),
-	'notification digest': () => getNotificationsSince(OWNER, new Date('2026-01-01T00:05:00Z'), PAGE),
+	'notification digest': () => getNotificationsSince(OWNER, new Date('2026-01-01T00:05:00Z'), PAGE, NOTIFICATION_TYPES),
 	'dead deliveries': () => getDeadDeliveries(),
 	'failed deliveries': () => getDeliveryLog({ status: 'failed', pageSize: PAGE }),
 	'sent emails': () => getDeliveryLog({ status: 'sent', channel: 'email', pageSize: PAGE }),
@@ -201,7 +202,9 @@ describe('pages of a log whose rows share dates', () => {
 		expect((await getDeadDeliveries()).map((row) => row.id)).toEqual(dead.slice(0, 20));
 
 		const digest = await idsFrom(INBOX, `user_id = '${OWNER}' AND archived_at IS NULL`, 'created_at, id');
-		expect((await getNotificationsSince(OWNER, new Date(0), PAGE)).map((row) => row.id)).toEqual(digest.slice(0, PAGE));
+		expect((await getNotificationsSince(OWNER, new Date(0), PAGE, NOTIFICATION_TYPES)).map((row) => row.id)).toEqual(
+			digest.slice(0, PAGE),
+		);
 
 		const timeline = await idsFrom('analytics.sessions', 'true', 'started_at DESC, id DESC');
 		expect((await getSessionTimeline({ limit: PAGE })).map((row) => row.id)).toEqual(timeline.slice(0, PAGE));
