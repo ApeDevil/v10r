@@ -4,7 +4,7 @@
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Admin & Privacy · **Tier:** deep · **Maturity (derived):** implemented (health: 6 not-run · 1 unverified-showcase) · 0/4 invariants verified · **Risk:** high — a surface that forgets to ask shows adult content to children, and withholding alone does not meet the law where proof of age is required
+**Category:** Admin & Privacy · **Tier:** deep · **Maturity (derived):** demonstrated · 0/4 invariants verified, 3 partial · **Risk:** high — a surface that forgets to ask shows adult content to children, and withholding alone does not meet the law where proof of age is required
 
 Content carries an age level, and the server withholds 18+ from everyone whose age a verification service has not proven, before anything about it is written into a page, preview, list or answer. A checkbox or a typed date of birth proves nothing. A community may raise a level by votes, never lower it. It is not age verification in the legal sense.
 
@@ -45,12 +45,12 @@ Content carries an age level, and the server withholds 18+ from everyone whose a
 
 _What each check covers and its current result (generated ledger)._
 
-- unit-test `src/lib/server/age-gate/age-gate.test.ts` — not executed · covers adult-content-needs-proof (partly), withheld-before-written (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/age-gate/age-gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/age-gate/age-gate.test.ts))
-- unit-test `src/lib/server/age-gate/connected-age-proof.test.ts` — not executed · covers adult-content-needs-proof (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/age-gate/connected-age-proof.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/age-gate/connected-age-proof.test.ts))
-- unit-test `src/lib/server/tribe/age/age-route-coverage.gate.test.ts` — not executed · covers withheld-before-written (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/tribe/age/age-route-coverage.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/tribe/age/age-route-coverage.gate.test.ts))
-- unit-test `src/lib/tribe/raise-rule.test.ts` — not executed · covers votes-only-raise (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/tribe/raise-rule.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/tribe/raise-rule.test.ts))
-- db-test `src/routes/api/tribe/age-vote/age-vote.pglite.test.ts` — not executed · covers votes-only-raise (partly), withheld-before-written (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/routes/api/tribe/age-vote/age-vote.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/routes/api/tribe/age-vote/age-vote.pglite.test.ts))
-- browser-test `tests/browser/tribe-showcase.spec.ts` — not executed · claims: In Chromium, the tenth vote for 18 closes the showcase's tribe, and a switch that pretends a proven age opens it. No verification service was asked. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/tests/browser/tribe-showcase.spec.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/tests/browser/tribe-showcase.spec.ts))
+- unit-test `src/lib/server/age-gate/age-gate.test.ts` — partially verifies (passed, current) · covers adult-content-needs-proof (partly), withheld-before-written (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/age-gate/age-gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/age-gate/age-gate.test.ts))
+- unit-test `src/lib/server/age-gate/connected-age-proof.test.ts` — partially verifies (passed, current) · covers adult-content-needs-proof (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/age-gate/connected-age-proof.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/age-gate/connected-age-proof.test.ts))
+- unit-test `src/lib/server/tribe/age/age-route-coverage.gate.test.ts` — partially verifies (passed, current) · covers withheld-before-written (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/tribe/age/age-route-coverage.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/tribe/age/age-route-coverage.gate.test.ts))
+- unit-test `src/lib/tribe/raise-rule.test.ts` — partially verifies (passed, current) · covers votes-only-raise (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/tribe/raise-rule.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/tribe/raise-rule.test.ts))
+- db-test `src/routes/api/tribe/age-vote/age-vote.pglite.test.ts` — partially verifies (passed, current) · covers votes-only-raise (partly), withheld-before-written (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/routes/api/tribe/age-vote/age-vote.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/routes/api/tribe/age-vote/age-vote.pglite.test.ts))
+- browser-test `tests/browser/tribe-showcase.spec.ts` — supports claims only (passed, current; covers no invariant) · claims: In Chromium, the tenth vote for 18 closes the showcase's tribe, and a switch that pretends a proven age opens it. No verification service was asked. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/tests/browser/tribe-showcase.spec.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/tests/browser/tribe-showcase.spec.ts))
 
 ## Proof
 
@@ -58,10 +58,10 @@ _What each check covers and its current result (generated ledger)._
 
 ## Invariants
 
-- `adult-content-needs-proof` [not verified] Content at 18+ is withheld from everyone without a proven age, administrators and authors included, and also while the proof service fails.
-- `withheld-before-written` [not verified] The server decides before anything about the content is written into an answer. A refusal names nothing, and lists leave withheld items out.
+- `adult-content-needs-proof` [partially verified] Content at 18+ is withheld from everyone without a proven age, administrators and authors included, and also while the proof service fails.
+- `withheld-before-written` [partially verified] The server decides before anything about the content is written into an answer. A refusal names nothing, and lists leave withheld items out.
 - `no-claim-counts` [not verified] Only the connected proof counts. The gate has no input for a checkbox, a cookie or a typed date of birth.
-- `votes-only-raise` [not verified] Votes can raise a level and never lower it. Only an administrator undoes a raise, with an explanation, and the author's own level stays in force.
+- `votes-only-raise` [partially verified] Votes can raise a level and never lower it. Only an administrator undoes a raise, with an explanation, and the author's own level stays in force.
 
 ## Emulation notes
 
