@@ -6,7 +6,7 @@ import * as authSchema from '#lib/server/db/schema/auth/index.ts';
 import * as tribeTables from '#lib/server/db/schema/tribe/index.ts';
 import { makeUser } from '#lib/server/test/fixtures.ts';
 import { type PostgresServer, startLocalPostgres } from '#lib/server/test/local-postgres.fixture.ts';
-import { eraseTribeParticipation } from '../erase-participation.ts';
+import { eraseTribeParticipation, lockAccountForErasure } from '../erase-participation.ts';
 import { countedAndActual } from './discussion.fixture.ts';
 import { createTribePost, deleteOwnTribePost, joinOpenTribe, leaveTribe } from './mutations.ts';
 
@@ -81,6 +81,24 @@ describe('people who write at the same moment over several connections', () => {
 		);
 		expect(refusals).toEqual(['post_not_found']);
 		expect(await countedAndActual(db)).toEqual(countsOf(6, 8));
+	});
+
+	it('erase an account whose owner is still posting, without a deadlock', async () => {
+		const leaver = { id: 'leaver', name: 'Leaver' };
+		for (let round = 0; round < 10; round++) {
+			await db.insert(user).values(makeUser(leaver));
+			await post(leaver, 'first-post');
+			const [erased] = await Promise.allSettled([
+				db.transaction(async (tx) => {
+					await lockAccountForErasure(tx, leaver.id);
+					await eraseTribeParticipation(tx, leaver.id);
+					await tx.delete(user).where(eq(user.id, leaver.id));
+				}),
+				...PEOPLE.map((_, n) => post(leaver, `last-words-${n}`)),
+			]);
+			expect(erased).toMatchObject({ status: 'fulfilled' });
+		}
+		expect(await db.select().from(tribePost)).toEqual([]);
 	});
 
 	it('would show a count that a read followed by a write has lost', async () => {

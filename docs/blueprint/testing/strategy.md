@@ -21,6 +21,9 @@ and how much evidence a change needs for its risk, is the
 A guarantee between two connections is proved only by `bun run test:postgres`, outside `validate`:
 `src/lib/server/test/README.md`.
 
+What many signed-in people do to the running site at the same moment is played by
+`bun run test:crowd` in the local world, also outside `validate`: `tests/crowd/README.md`.
+
 ```bash
 podman exec v10r bunx vitest run                  # both
 podman exec v10r bunx vitest run --project unit   # the fast inner loop
