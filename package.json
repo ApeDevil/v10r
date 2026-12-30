@@ -47,6 +47,7 @@
 		"format": "biome format --write .",
 		"test": "vitest run",
 		"audio": "bun run scripts/audio/run.ts",
+		"audio:read-aloud": "node --experimental-strip-types --no-warnings scripts/audio/read-aloud/run.ts",
 		"test:audio": "bun test scripts/audio",
 		"test:mcp": "bun run scripts/patterns/bun-evidence.ts",
 		"test:neo4j": "V10R_NEO4J_LANE=1 vitest run --project neo4j",
