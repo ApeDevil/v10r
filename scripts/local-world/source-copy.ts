@@ -5,7 +5,7 @@ import { dirname, join } from 'node:path';
 import type { WorldPlaces } from './world-places.ts';
 
 const SEED_TYPES = 'src/lib/server/tribe/registered-seed-types.ts';
-const NOT_PART_OF_THE_SITE = /^(tests|\.claude|\.github)\/|\.test\.ts$/;
+const NOT_PART_OF_THE_SITE = /^(tests|scripts\/audio|\.claude|\.github)\/|\.test\.ts$/;
 const APP_SEED_TYPES = 'src/lib/server/tribe/app-seed-types.ts';
 
 function sourceFiles(checkout: string): string[] {
