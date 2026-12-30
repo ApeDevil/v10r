@@ -6,6 +6,7 @@
  */
 
 import { SvelteMap } from 'svelte/reactivity';
+import { type CellLook, lookWords, readLook } from '#lib/desk/cell-look.ts';
 import type { CellNotation } from '#lib/desk/cell-notation.ts';
 import { widthsAfterLines, withWidth } from '#lib/desk/column-widths.ts';
 import { readFields } from '#lib/desk/csv-grid.ts';
@@ -31,6 +32,8 @@ import {
 	type LineChange,
 	MAX_SHEET_COLUMNS,
 } from '#lib/desk/grid-document.ts';
+import { areaLabel, type ChartKind, chartAfterLines, type SheetChart } from '#lib/desk/sheet-chart.ts';
+import { readsRange, sortedRows } from '#lib/desk/sort-rows.ts';
 import { persistedCell, rawText, type SpreadsheetCells } from '#lib/desk/spreadsheet-cells.ts';
 import { personalNotation } from './personal-notation.ts';
 
@@ -75,19 +78,31 @@ export interface GridStep {
 /** `before` when a step was taken back, `after` when it was made or repeated. */
 export type GridStepSide = 'before' | 'after';
 
+/** What belongs to a whole sheet of a file. */
+export interface SheetPage {
+	fixesFirstRow?: boolean;
+	chart?: SheetChart;
+}
+
 interface RememberedStep extends GridStep {
 	cells: Record<GridStepSide, readonly CellEdit[]>;
 	widths: Record<GridStepSide, ColumnWidths>;
+	page: Record<GridStepSide, SheetPage>;
 	selection: SelectionRange | null;
 }
 
 /** Why the last command did nothing. */
-export type SheetRefusal = 'no-room' | 'clipboard';
+export type SheetRefusal = 'no-room' | 'clipboard' | 'rows-hidden' | 'nothing-to-sort' | 'nothing-to-draw';
 
 const MOST_STEPS = 100;
 
 /** What was last copied from a sheet of this tab. The clipboard itself holds results, not formulas. */
-let copied: { text: string; rows: string[][]; from: { col: number; row: number }; cut: boolean } | null = null;
+let copied: {
+	text: string;
+	rows: { raw: string; look: string }[][];
+	from: { col: number; row: number };
+	cut: boolean;
+} | null = null;
 
 const withPlainBreaks = (text: string) => text.replace(/\r\n?/g, '\n').replace(/\n$/, '');
 
@@ -129,11 +144,16 @@ export function createSpreadsheetState(
 	colCount = 26,
 	reading: CellReading = 'values',
 	notation: CellNotation = personalNotation(),
+	/** A sheet of a file also keeps a fixed first row and a drawing. */
+	keepsPage = false,
 ) {
 	// Sparse storage: key = "col,row" (0-indexed). A plain Map is not proxied by `$state`,
 	// so a recalculation that rewrites a dependent cell would leave its `<td>` showing the
 	// old value; SvelteMap makes every `get` a subscription to that key.
 	let cells = $state(new SvelteMap<string, SpreadsheetCell>());
+	const looks = new SvelteMap<string, string>();
+	let page = $state.raw<SheetPage>({});
+	let hiddenRows = $state.raw<ReadonlySet<number>>(new Set());
 	let activeCell = $state<{ col: number; row: number } | null>(null);
 	let selectionRange = $state<SelectionRange | null>(null);
 	let editing = $state(false);
@@ -164,6 +184,8 @@ export function createSpreadsheetState(
 		return cells.get(key(col, row))?.raw;
 	}
 
+	const lookAt = (col: number, row: number) => looks.get(key(col, row)) ?? '';
+
 	/** The grid's height: `rowCount`, or down to the last filled cell a writer without a grid stored. */
 	function rows(): number {
 		let count = rowCount + grownRows;
@@ -178,7 +200,9 @@ export function createSpreadsheetState(
 	const written = (raw: string) => (reading === 'text' ? raw : notation.write(raw));
 
 	function put(edits: readonly CellEdit[]): void {
-		for (const { col, row, raw } of edits) {
+		for (const { col, row, raw, look } of edits) {
+			if (look) looks.set(key(col, row), look);
+			else if (look === '' || raw === '') looks.delete(key(col, row));
 			if (raw === '') cells.delete(key(col, row));
 			// Stored without a value: the pass below is the only writer of evaluated values.
 			else cells.set(key(col, row), { raw, value: null, error: null, uncounted: 0 });
@@ -189,17 +213,23 @@ export function createSpreadsheetState(
 
 	function editsOfLines(lines: LineChange): CellEdit[] {
 		const next = new Map<string, CellEdit>();
-		for (const [k, { raw }] of cells) {
+		const filled = new Set([...cells.keys(), ...looks.keys()]);
+		for (const k of filled) {
+			const raw = cells.get(k)?.raw ?? '';
 			const [col, row] = k.split(',').map(Number);
 			const line = movedLine(lines.axis === 'row' ? row : col, lines);
 			if (line === null) continue;
 			const at = lines.axis === 'row' ? { col, row: line } : { col: line, row };
 			const isFormula = reading === 'values' && raw.startsWith('=');
-			next.set(key(at.col, at.row), { ...at, raw: isFormula ? formulaAfterLines(raw, lines) : raw });
+			next.set(key(at.col, at.row), {
+				...at,
+				raw: isFormula ? formulaAfterLines(raw, lines) : raw,
+				look: looks.get(k) ?? '',
+			});
 		}
-		for (const k of cells.keys()) {
+		for (const k of filled) {
 			const [col, row] = k.split(',').map(Number);
-			if (!next.has(k)) next.set(k, { col, row, raw: '' });
+			if (!next.has(k)) next.set(k, { col, row, raw: '', look: '' });
 		}
 		return [...next.values()];
 	}
@@ -207,11 +237,16 @@ export function createSpreadsheetState(
 	function change(next: GridChange): boolean {
 		if (readonly) return false;
 		const edits = next.kind === 'cells' ? next.edits : next.kind === 'lines' ? editsOfLines(next.lines) : [];
-		const after = edits.filter(({ col, row, raw }) => raw !== (rawAt(col, row) ?? ''));
+		const after = edits.filter(
+			({ col, row, raw, look }) => raw !== (rawAt(col, row) ?? '') || (look !== undefined && look !== lookAt(col, row)),
+		);
 		if (next.kind === 'cells' && after.length === 0) return false;
 		const step: RememberedStep = {
 			change: next.kind === 'cells' ? { kind: 'cells', edits: after } : next,
-			cells: { before: after.map(({ col, row }) => ({ col, row, raw: rawAt(col, row) ?? '' })), after },
+			cells: {
+				before: after.map(({ col, row }) => ({ col, row, raw: rawAt(col, row) ?? '', look: lookAt(col, row) })),
+				after,
+			},
 			widths: {
 				before: columnWidths,
 				after:
@@ -221,6 +256,7 @@ export function createSpreadsheetState(
 							? widthsAfterLines(columnWidths, next.lines)
 							: columnWidths,
 			},
+			page: { before: page, after: pageAfter(next) },
 			selection: area && { startCol: area.left, startRow: area.top, endCol: area.right, endRow: area.bottom },
 		};
 		past = [...past, step].slice(-MOST_STEPS);
@@ -229,10 +265,18 @@ export function createSpreadsheetState(
 		return true;
 	}
 
+	function pageAfter(next: GridChange): SheetPage {
+		if (next.kind === 'first-row') return { ...page, fixesFirstRow: next.fixed };
+		if (next.kind === 'chart') return { ...page, chart: next.chart };
+		return next.kind === 'lines' ? { ...page, chart: chartAfterLines(page.chart, next.lines) } : page;
+	}
+
 	function show(step: RememberedStep, side: GridStepSide): void {
 		refusal = null;
 		columnWidths = step.widths[side];
+		page = step.page[side];
 		if (step.change.kind === 'lines') lastEdited = null;
+		if (step.change.kind === 'lines' || step.cells[side].some(({ row }) => hiddenRows.has(row))) hiddenRows = new Set();
 		put(step.cells[side]);
 		changed?.(toJSON(), step, side);
 	}
@@ -254,10 +298,21 @@ export function createSpreadsheetState(
 		if (selection) selectArea(selection);
 	}
 
+	/** A number typed below others of one kind is one of them. */
+	function lookOfTyped(col: number, row: number, raw: string): string | undefined {
+		if (reading === 'text' || row === 0 || looks.has(key(col, row)) || rawAt(col, row) !== undefined) return undefined;
+		if (typeof parseLiteral(raw) !== 'number' || !/^[-\d.]+$/.test(raw)) return undefined;
+		return lookWords({ ...readLook(lookAt(col, row - 1)), bold: false }) || undefined;
+	}
+
 	function setCellRaw(col: number, row: number, raw: string): void {
 		if (readonly) return;
 		const next = stored(raw);
-		if (raw === rawAt(col, row) || !change({ kind: 'cells', edits: [{ col, row, raw: next }] })) staged?.(null);
+		if (
+			raw === rawAt(col, row) ||
+			!change({ kind: 'cells', edits: [{ col, row, raw: next, look: lookOfTyped(col, row, next) }] })
+		)
+			staged?.(null);
 		else lastEdited = key(col, row);
 	}
 
@@ -311,9 +366,9 @@ export function createSpreadsheetState(
 	function cellsOfArea<T>(read: (col: number, row: number) => T): T[][] {
 		if (!area) return [];
 		const { left, right, top, bottom } = area;
-		return Array.from({ length: bottom - top + 1 }, (_, r) =>
-			Array.from({ length: right - left + 1 }, (_, c) => read(left + c, top + r)),
-		);
+		return Array.from({ length: bottom - top + 1 }, (_, r) => top + r)
+			.filter((row) => !hiddenRows.has(row))
+			.map((row) => Array.from({ length: right - left + 1 }, (_, c) => read(left + c, row)));
 	}
 
 	function lastFilled(): { col: number; row: number } {
@@ -334,7 +389,8 @@ export function createSpreadsheetState(
 	}
 
 	function clearSelection(): void {
-		change({ kind: 'cells', edits: cellsOfArea((col, row) => ({ col, row, raw: '' })).flat() });
+		const edits = cellsOfArea((col, row) => ({ col, row, raw: '', look: lookAt(col, row) || undefined })).flat();
+		change({ kind: 'cells', edits });
 	}
 
 	/** The selected cells as text for the clipboard. */
@@ -353,7 +409,7 @@ export function createSpreadsheetState(
 				? null
 				: {
 						text,
-						rows: cellsOfArea((col, row) => rawAt(col, row) ?? ''),
+						rows: cellsOfArea((col, row) => ({ raw: rawAt(col, row) ?? '', look: lookAt(col, row) })),
 						from: { col: area.left, row: area.top },
 						cut,
 					};
@@ -365,11 +421,16 @@ export function createSpreadsheetState(
 		if (readonly || !area || text === '') return;
 		const { left, top } = area;
 		const own = reading === 'values' && copied?.text === withPlainBreaks(text) ? copied : null;
-		const table = own?.rows ?? pastedRows(text);
+		const table: { raw: string; look?: string }[][] =
+			own?.rows ?? pastedRows(text).map((fields) => fields.map((raw) => ({ raw })));
 		const width = Math.max(...table.map((fields) => fields.length));
 		const isOne = table.length === 1 && width === 1;
 		const right = isOne ? area.right : left + width - 1;
 		const bottom = isOne ? area.bottom : top + table.length - 1;
+		if (hiddenRows.size > 0 && bottom > top) {
+			refusal = 'rows-hidden';
+			return;
+		}
 		if (right >= MAX_SHEET_COLUMNS || bottom >= MAX_SHEET_ROWS) {
 			refusal = 'no-room';
 			return;
@@ -378,10 +439,10 @@ export function createSpreadsheetState(
 		for (let row = top; row <= bottom; row++) {
 			for (let col = left; col <= right; col++) {
 				const [r, c] = isOne ? [0, 0] : [row - top, col - left];
-				const field = table[r][c] ?? '';
+				const { raw: field, look } = table[r][c] ?? { raw: '' };
 				if (!own) edits.push({ col, row, raw: typed(field) });
-				else if (own.cut || !field.startsWith('=')) edits.push({ col, row, raw: field });
-				else edits.push({ col, row, raw: copiedFormula(field, col - own.from.col - c, row - own.from.row - r) });
+				else if (own.cut || !field.startsWith('=')) edits.push({ col, row, raw: field, look });
+				else edits.push({ col, row, raw: copiedFormula(field, col - own.from.col - c, row - own.from.row - r), look });
 			}
 		}
 		change({ kind: 'cells', edits });
@@ -414,9 +475,109 @@ export function createSpreadsheetState(
 	function deleteLines(axis: LineChange['axis']): void {
 		commitEdit();
 		if (!area) return;
+		if (axis === 'row' && hiddenRows.size > 0) {
+			refusal = 'rows-hidden';
+			return;
+		}
 		const [at, last] = axis === 'row' ? [area.top, area.bottom] : [area.left, area.right];
 		if (change({ kind: 'lines', lines: { kind: 'delete', axis, at, count: last - at + 1 } }))
 			select(area.left, area.top);
+	}
+
+	/** What every selected cell gets to look like. A whole row or column ends with its last filled cell. */
+	function changeLook(next: (look: CellLook) => CellLook): void {
+		commitEdit();
+		selectContent();
+		const edits = cellsOfArea((col, row) => ({
+			col,
+			row,
+			raw: rawAt(col, row) ?? '',
+			look: lookWords(next(readLook(lookAt(col, row)))),
+		})).flat();
+		change({ kind: 'cells', edits });
+	}
+
+	const lineOf = (row: number) => Array.from({ length: lastFilled().col + 1 }, (_, col) => ({ col, row }));
+	const isFilledRow = (row: number) => lineOf(row).some(({ col }) => rawAt(col, row) !== undefined);
+	const amountAt = (col: number, row: number): CellValue =>
+		reading === 'text' ? parseLiteral(rawAt(col, row) ?? '') : (getCell(col, row)?.value ?? null);
+
+	/** Headings stand above numbers without being any, or are written in bold. */
+	function isHeading(row: number, below: number): boolean {
+		if (row === 0 && page.fixesFirstRow) return true;
+		const line = lineOf(row).filter(({ col }) => rawAt(col, row) !== undefined);
+		const isBold = line.every(({ col }) => readLook(lookAt(col, row)).bold);
+		return (
+			isBold ||
+			line.some(({ col }) => typeof amountAt(col, row) === 'string' && typeof amountAt(col, below) === 'number')
+		);
+	}
+
+	const isTotal = (row: number) => lineOf(row).some(({ col }) => readsRange(rawAt(col, row) ?? ''));
+
+	/** The selected rows, or all around the active cell without their heading and the row that adds them up. */
+	function rowsToSort(): { top: number; bottom: number } | null {
+		if (!area || !activeCell) return null;
+		const { top, bottom } = area;
+		if (bottom > top && !(top === 0 && bottom === rows() - 1)) return { top, bottom };
+		const last = lastFilled().row;
+		let [from, to] = [activeCell.row, activeCell.row];
+		if (!isFilledRow(from)) return null;
+		while (from > 0 && isFilledRow(from - 1)) from--;
+		while (to < last && isFilledRow(to + 1)) to++;
+		if (to > from && isHeading(from, from + 1)) from++;
+		while (to > from && isTotal(to)) to--;
+		return to > from ? { top: from, bottom: to } : null;
+	}
+
+	function sortRows(descending: boolean): void {
+		commitEdit();
+		const found = rowsToSort();
+		if (!found || !area || !activeCell) {
+			refusal = 'nothing-to-sort';
+			return;
+		}
+		const { left, right } = area;
+		hiddenRows = new Set();
+		const edits = sortedRows({
+			...found,
+			lastColumn: Math.max(lastFilled().col, ...[...looks.keys()].map((k) => Number(k.split(',')[0]))),
+			by: activeCell.col,
+			descending,
+			cellAt: (col, row) => ({ raw: rawAt(col, row) ?? '', value: amountAt(col, row), look: lookAt(col, row) }),
+			compareText: notation.compareText,
+		});
+		change({ kind: 'cells', edits });
+		selectArea({ startCol: left, startRow: found.top, endCol: right, endRow: found.bottom });
+	}
+
+	const shownAt = (col: number, row: number) => {
+		const cell = getCell(col, row);
+		if (!cell) return '';
+		return reading === 'text' ? cell.raw : (cell.error ?? notation.show(cell.raw, cell.value, lookAt(col, row)));
+	};
+
+	/** Hides every row below the first filled one that shows something else in the active cell's column. */
+	function showOnlyLikeActive(): void {
+		commitEdit();
+		if (!activeCell) return;
+		const { col, row: chosen } = activeCell;
+		const wanted = shownAt(col, chosen);
+		const last = lastFilled().row;
+		let first = 0;
+		while (first < last && !isFilledRow(first)) first++;
+		const others = Array.from({ length: last - first }, (_, at) => first + 1 + at);
+		hiddenRows = new Set(others.filter((row) => row !== chosen && shownAt(col, row) !== wanted));
+	}
+
+	function drawSelection(kind: ChartKind): void {
+		commitEdit();
+		selectContent();
+		const hasNumbers = cellsOfArea((col, row) => typeof getCell(col, row)?.value === 'number')
+			.flat()
+			.some(Boolean);
+		if (!area || !hasNumbers) refusal = 'nothing-to-draw';
+		else change({ kind: 'chart', chart: { kind, range: areaLabel(area) } });
 	}
 
 	function selectLines(axis: LineChange['axis'], from: number, to: number): void {
@@ -482,8 +643,9 @@ export function createSpreadsheetState(
 		const draft = toJSON();
 		const label = cellLabel(activeCell.col, activeCell.row);
 		const raw = typed(text);
+		const look = lookAt(activeCell.col, activeCell.row) || undefined;
 		if (!raw.trim()) delete draft[label];
-		else draft[label] = persistedCell(raw, raw.startsWith('=') ? null : parseLiteral(raw));
+		else draft[label] = persistedCell(raw, raw.startsWith('=') ? null : parseLiteral(raw), look);
 		staged(draft);
 	}
 
@@ -532,7 +694,8 @@ export function createSpreadsheetState(
 			return;
 		}
 		const newCol = Math.max(0, Math.min(cols() - 1, activeCell.col + dCol));
-		const newRow = Math.max(0, Math.min(rows() - 1, activeCell.row + dRow));
+		let newRow = Math.max(0, Math.min(rows() - 1, activeCell.row + dRow));
+		while (hiddenRows.has(newRow) && newRow > 0 && newRow < rows() - 1) newRow += Math.sign(dRow) || 1;
 		activeCell = { col: newCol, row: newRow };
 		selectionRange = null;
 		editing = false;
@@ -584,22 +747,31 @@ export function createSpreadsheetState(
 		const result: SpreadsheetCells = {};
 		for (const [k, cell] of cells) {
 			const [colStr, rowStr] = k.split(',');
-			result[cellLabel(parseInt(colStr, 10), parseInt(rowStr, 10))] = persistedCell(cell.raw, cell.value);
+			result[cellLabel(parseInt(colStr, 10), parseInt(rowStr, 10))] = persistedCell(cell.raw, cell.value, looks.get(k));
+		}
+		for (const [k, look] of looks) {
+			const [col, row] = k.split(',').map(Number);
+			result[cellLabel(col, row)] ??= { v: null, t: look };
 		}
 		return result;
 	}
 
 	/** Load from JSONB sparse map */
-	function fromJSON(data: SpreadsheetCells, widths: ColumnWidths = columnWidths): void {
+	function fromJSON(data: SpreadsheetCells, widths: ColumnWidths = columnWidths, stored: SheetPage = {}): void {
 		editing = false;
 		lastEdited = null;
 		// A fresh map, so cells the old sheet had and the new one lacks vanish in one step.
 		const next = new SvelteMap<string, SpreadsheetCell>();
+		looks.clear();
+		hiddenRows = new Set();
+		page = { fixesFirstRow: stored.fixesFirstRow, chart: stored.chart };
 		for (const [label, persisted] of Object.entries(data)) {
 			const ref = parseCellRef(label.toUpperCase());
 			if (!ref) continue;
 			// Only the raw text is restored. A stored value is another writer's answer to a
 			// question whose inputs may have changed since — the grid re-derives its own.
+			if (persisted.t) looks.set(key(ref.col, ref.row), persisted.t);
+			if (rawText(persisted) === '') continue;
 			next.set(key(ref.col, ref.row), { raw: rawText(persisted), value: null, error: null, uncounted: 0 });
 		}
 		// Assign first so the resolver reads from the populated Map
@@ -762,6 +934,27 @@ export function createSpreadsheetState(
 			return dirty;
 		},
 		getCell,
+		lookAt,
+		changeLook,
+		keepsPage,
+		get fixesFirstRow() {
+			return page.fixesFirstRow ?? false;
+		},
+		fixFirstRow: (fixed: boolean) => void change({ kind: 'first-row', fixed }),
+		get chart() {
+			return page.chart;
+		},
+		drawSelection,
+		removeChart: () => void change({ kind: 'chart', chart: undefined }),
+		sortRows,
+		showOnlyLikeActive,
+		showAllRows() {
+			hiddenRows = new Set();
+			refusal = null;
+		},
+		get hiddenRows() {
+			return hiddenRows;
+		},
 		onChange(onChange: typeof changed, onStage: typeof staged) {
 			changed = onChange;
 			staged = onStage;

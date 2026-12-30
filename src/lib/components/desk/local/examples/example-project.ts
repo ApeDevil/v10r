@@ -1,4 +1,4 @@
-import { readSheetGrid, SHEET_FILE_FORMAT, SHEET_FILE_KIND } from '#lib/desk/sheet-file.ts';
+import { emptySheet } from '#lib/desk/sheet-file.ts';
 import type { JsonValue } from '#lib/dynamic-attributes/index.ts';
 import type { LooseFile } from '#lib/workspace/loose-files.ts';
 
@@ -20,11 +20,9 @@ export interface ExampleProject {
 const LONG_TEXT = 60;
 
 function sheetText(rows: readonly (readonly string[])[], widths: readonly number[]): string {
-	let grid = readSheetGrid({ kind: SHEET_FILE_KIND, format: SHEET_FILE_FORMAT, cells: {} });
 	const edits = rows.flatMap((cells, row) => cells.map((raw, col) => ({ col, row, raw })));
-	grid = grid?.with({ kind: 'cells', edits }) ?? null;
-	for (const [col, width] of widths.entries()) grid = grid?.with({ kind: 'width', col, width }) ?? null;
-	return grid?.toText() ?? '';
+	const filled = emptySheet().with({ kind: 'cells', edits });
+	return widths.reduce((grid, width, col) => grid.with({ kind: 'width', col, width }), filled).toText();
 }
 
 function fieldOf([label, value]: readonly [string, string | number], at: number): { [name: string]: JsonValue } {

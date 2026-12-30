@@ -2,11 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { readCsvGrid } from './csv-grid.ts';
 import type { GridDocument } from './grid-document.ts';
 import { changedCells, withBothChanges } from './sheet-changes.ts';
-import { readSheetGrid } from './sheet-file.ts';
+import { readSheets } from './sheet-file.ts';
 import type { SpreadsheetCells } from './spreadsheet-cells.ts';
 
 function sheet(cells: SpreadsheetCells, columnMeta?: object): GridDocument {
-	const grid = readSheetGrid({ kind: 'desk-sheet', format: 1, cells, ...(columnMeta && { columnMeta }) });
+	const grid = readSheets({ kind: 'desk-sheet', format: 1, cells, ...(columnMeta && { columnMeta }) })?.[0].grid;
 	if (!grid) throw new Error('No sheet.');
 	return grid;
 }
