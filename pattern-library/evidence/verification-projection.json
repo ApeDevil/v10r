@@ -4,85 +4,67 @@
 	"registry": "4c6056e551f0e8e8",
 	"summary": {
 		"maturity": {
-			"planned": 6,
-			"implemented": 15,
-			"demonstrated": 176,
+			"planned": 5,
+			"implemented": 6,
+			"demonstrated": 186,
 			"proven": 6
 		},
 		"health": {
 			"not-run": 5,
-			"stale": 83,
+			"stale": 16,
 			"unscoped": 9,
-			"unverified-showcase": 186
+			"unverified-showcase": 185
 		},
 		"invariants": {
-			"verified": 129,
-			"partial": 329,
-			"unverified": 104,
+			"verified": 149,
+			"partial": 349,
+			"unverified": 64,
 			"failing": 0
 		}
 	},
 	"records": {
 		"multi-client-core": {
-			"maturity": "implemented",
-			"reason": "code exists; no applicable evidence with a stated scope",
+			"maturity": "demonstrated",
+			"reason": "shown working; 3 of 4 invariants not verified",
 			"invariants": [
 				{
 					"invariant": "multi-client-core#domains-framework-free",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"multi-client-core/architecture-gate-framework-free"
+					],
+					"gap": "Static import scan (static and dynamic specifiers) of src/lib/server: no @sveltejs/kit (any entry point) or $app/ import outside the adapter shapes (server/http/**, *.hook.ts, *.adapter.ts), with an empty ratchet and planted violations. $app/env variable reads are ratcheted separately (26 recorded) and the dev/building flags are allowed, so the literal 'nothing from $app/' is not asserted; a re-export through a non-domain module is not followed."
 				},
 				{
 					"invariant": "multi-client-core#tools-return-errors",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"multi-client-core/multi-client-tool-adapter"
+					],
+					"gap": "Every manifest tool that calls a domain is run with that domain rejecting: all return { error } without the driver text. Tools that reach no domain are not run."
 				},
 				{
 					"invariant": "multi-client-core#manifest-fail-closed",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"multi-client-core/profile-manifest-equivalence"
+					],
+					"gap": "Each profile, fully granted, mounts exactly the TOOL_MANIFEST tools of its surface (infrastructure tools set aside), so a tool absent from the manifest is not mounted; that AI tools get a narrower permission set than the human UI is not asserted."
 				},
 				{
 					"invariant": "multi-client-core#userid-by-closure",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "verified",
+					"by": [
+						"multi-client-core/multi-client-tool-adapter",
+						"multi-client-core/signed-out-turn"
+					]
 				}
 			],
 			"health": [
-				{
-					"evidence": "multi-client-core/handle-chain-order",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "multi-client-core/csrf-transport-gate",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "multi-client-core/architecture-gate-framework-free",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "multi-client-core/profile-manifest-equivalence",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "multi-client-core/multi-client-tool-adapter",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "multi-client-core/signed-out-turn",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
 				{
 					"evidence": "multi-client-core/showcase-showcases-cycle-form",
 					"state": "unverified-showcase",
@@ -103,45 +85,57 @@
 				{
 					"evidence": "multi-client-core/handle-chain-order",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "multi-client-core/csrf-transport-gate",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "multi-client-core/architecture-gate-framework-free",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"multi-client-core#domains-framework-free"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "multi-client-core/profile-manifest-equivalence",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"multi-client-core#manifest-fail-closed"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
@@ -180,23 +174,34 @@
 				{
 					"evidence": "multi-client-core/multi-client-tool-adapter",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "verifies",
+					"counts": true,
 					"result": "passed",
-					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"verifies": [
+						"multi-client-core#userid-by-closure"
+					],
+					"partial": [
+						"multi-client-core#tools-return-errors"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "multi-client-core/signed-out-turn",
 					"kind": "db-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "verifies",
+					"counts": true,
 					"result": "passed",
-					"verifies": [],
+					"verifies": [
+						"multi-client-core#userid-by-closure"
+					],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node",
+						"pglite"
+					],
 					"unobserved": []
 				}
 			]
@@ -3151,32 +3156,45 @@
 			]
 		},
 		"explosive-discovery": {
-			"maturity": "planned",
-			"reason": "stated; no applicable conformance evidence",
+			"maturity": "demonstrated",
+			"reason": "conformance evidence shows an implementation following it; a principle is applied, never \"implemented\" or \"proven\"",
 			"invariants": [
 				{
 					"invariant": "explosive-discovery#availability-not-visibility",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"explosive-discovery/explorer-declared-keys"
+					],
+					"gap": "An item the node cannot perform is left out together with its key; other menus are not tested."
 				},
 				{
 					"invariant": "explosive-discovery#same-set-every-projection",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"explosive-discovery/compose-menus-projection"
+					],
+					"gap": "One composePanelMenus array serves both projections, and only the View menu differs, by whether the projection passes one; the desktop and mobile components and the keyboard matcher are not rendered or compared."
 				},
 				{
 					"invariant": "explosive-discovery#expert-path-beside-item",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"explosive-discovery/compose-menus-projection",
+						"explosive-discovery/explorer-declared-keys"
+					],
+					"gap": "View toggle rows take their shortcut from the bar item that declares the chord, and the shortcut table is derived from the composed menus; the DeskShortcuts matcher is not tested.; F2 and M are declared on the menu items and the tree reads the same declaration; explorer menu only."
 				},
 				{
 					"invariant": "explosive-discovery#context-promotion-temporary",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"explosive-discovery/compose-menus-projection"
+					],
+					"gap": "Switch-to rows appear when siblings exist and the floor has no switch rows without siblings (compared across separate inputs); no state transition back to the base depth is driven."
 				},
 				{
 					"invariant": "explosive-discovery#choice-count-review-trigger",
@@ -3187,17 +3205,7 @@
 			],
 			"health": [
 				{
-					"evidence": "explosive-discovery/compose-menus-projection",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
 					"evidence": "explosive-discovery/ui-showcases",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "explosive-discovery/explorer-declared-keys",
 					"state": "stale",
 					"detail": "the files, packages or declaration it verified changed since it ran"
 				},
@@ -3216,12 +3224,18 @@
 				{
 					"evidence": "explosive-discovery/compose-menus-projection",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"explosive-discovery#same-set-every-projection",
+						"explosive-discovery#expert-path-beside-item",
+						"explosive-discovery#context-promotion-temporary"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
@@ -3264,12 +3278,17 @@
 				{
 					"evidence": "explosive-discovery/explorer-declared-keys",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"explosive-discovery#availability-not-visibility",
+						"explosive-discovery#expert-path-beside-item"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				}
 			]
@@ -5009,20 +5028,24 @@
 			]
 		},
 		"translated-messages": {
-			"maturity": "implemented",
-			"reason": "code exists; no applicable evidence with a stated scope",
+			"maturity": "demonstrated",
+			"reason": "shown working; 1 of 3 invariants not verified",
 			"invariants": [
 				{
 					"invariant": "translated-messages#every-plural-form",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "verified",
+					"by": [
+						"translated-messages/plural-forms"
+					]
 				},
 				{
 					"invariant": "translated-messages#no-foreign-syntax",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "verified",
+					"by": [
+						"translated-messages/plural-forms"
+					]
 				},
 				{
 					"invariant": "translated-messages#locale-is-passed",
@@ -5032,11 +5055,6 @@
 				}
 			],
 			"health": [
-				{
-					"evidence": "translated-messages/plural-forms",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
 				{
 					"evidence": "translated-messages/showcase-showcases-i18n",
 					"state": "unverified-showcase",
@@ -5058,12 +5076,17 @@
 				{
 					"evidence": "translated-messages/plural-forms",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "verifies",
+					"counts": true,
 					"result": "passed",
-					"verifies": [],
+					"verifies": [
+						"translated-messages#every-plural-form",
+						"translated-messages#no-foreign-syntax"
+					],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				}
 			]
@@ -13197,8 +13220,8 @@
 			]
 		},
 		"desk-workspace": {
-			"maturity": "implemented",
-			"reason": "code exists; no applicable evidence with a stated scope",
+			"maturity": "demonstrated",
+			"reason": "shown working; 5 of 6 invariants not verified",
 			"invariants": [
 				{
 					"invariant": "desk-workspace#desktop-tree-persisted",
@@ -13209,92 +13232,54 @@
 				{
 					"invariant": "desk-workspace#one-focused-panel",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"desk-workspace/focus-derivation"
+					],
+					"gap": "Asserts one derived focused panel per createDockState instance and focus moves for addPanel/ensurePanelType/focusPanel/openOrCycle; that menus, AI page context and the mobile visible panel derive from it, and that every activation path goes through focusPanel(), are not asserted."
 				},
 				{
 					"invariant": "desk-workspace#schema-field-parity",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"desk-workspace/schema-parity"
+					],
+					"gap": "Compares top-level keys of one fixture typed Required<DockLayoutState> (so a new optional field forces a typecheck error first); nested fields of PanelDefinition and LayoutNode (e.g. indicator, meta, sizes) are not round-tripped, and \"same commit\" is enforced only as far as the gate runs on that commit."
 				},
 				{
 					"invariant": "desk-workspace#no-module-state",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"desk-workspace/menu-registry-isolation",
+						"desk-workspace/mobile-surface-isolation"
+					],
+					"gap": "asserts separate registries for panel menus only; other per-dock state and the context wiring are not asserted; asserts separate mobile surface state for two instances; the context wiring is not asserted"
 				},
 				{
 					"invariant": "desk-workspace#same-menu-array",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "verified",
+					"by": [
+						"desk-workspace/menu-composition",
+						"desk-workspace/menu-parity"
+					]
 				},
 				{
 					"invariant": "desk-workspace#effect-leaves-visible",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"desk-workspace/focus-seq",
+						"desk-workspace/effect-on-real-dock"
+					],
+					"gap": "Asserts only that focusSeq bumps on setFocusedLeaf; no test runs a desk effect and checks that an overlay auto-closes and the panel is left visible.; asserts the focused panel in the dock; that a phone overlay closes is not run"
 				}
 			],
 			"health": [
 				{
-					"evidence": "desk-workspace/focus-derivation",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "desk-workspace/focus-seq",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "desk-workspace/dock-algebra",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "desk-workspace/schema-parity",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "desk-workspace/menu-composition",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "desk-workspace/menu-parity",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
 					"evidence": "desk-workspace/ui-showcases",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "desk-workspace/panel-conservation",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "desk-workspace/layout-restore",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "desk-workspace/menu-registry-isolation",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "desk-workspace/mobile-surface-isolation",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "desk-workspace/effect-on-real-dock",
 					"state": "stale",
 					"detail": "the files, packages or declaration it verified changed since it ran"
 				},
@@ -13323,67 +13308,90 @@
 				{
 					"evidence": "desk-workspace/focus-derivation",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"desk-workspace#one-focused-panel"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "desk-workspace/focus-seq",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"desk-workspace#effect-leaves-visible"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "desk-workspace/dock-algebra",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "desk-workspace/schema-parity",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"desk-workspace#schema-field-parity"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "desk-workspace/menu-composition",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "verifies",
+					"counts": true,
 					"result": "passed",
-					"verifies": [],
+					"verifies": [
+						"desk-workspace#same-menu-array"
+					],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "desk-workspace/menu-parity",
 					"kind": "browser-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "verifies",
+					"counts": true,
 					"result": "passed",
-					"verifies": [],
+					"verifies": [
+						"desk-workspace#same-menu-array"
+					],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"browser",
+						"chromium"
+					],
 					"unobserved": []
 				},
 				{
@@ -13426,56 +13434,72 @@
 				{
 					"evidence": "desk-workspace/panel-conservation",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "desk-workspace/layout-restore",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "desk-workspace/menu-registry-isolation",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"desk-workspace#no-module-state"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "desk-workspace/mobile-surface-isolation",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"desk-workspace#no-module-state"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "desk-workspace/effect-on-real-dock",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"desk-workspace#effect-leaves-visible"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
@@ -13503,30 +13527,10 @@
 			]
 		},
 		"desk-spreadsheet-panel": {
-			"maturity": "implemented",
-			"reason": "code exists; no applicable evidence with a stated scope",
+			"maturity": "demonstrated",
+			"reason": "shown working by applicable evidence; it declares no invariant, so it cannot be proven",
 			"invariants": [],
 			"health": [
-				{
-					"evidence": "desk-spreadsheet-panel/cell-derivation",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "desk-spreadsheet-panel/ai-write-path",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "desk-spreadsheet-panel/formula-evaluator",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "desk-spreadsheet-panel/sheet-state",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
 				{
 					"evidence": "desk-spreadsheet-panel/showcase-showcases-desk",
 					"state": "unverified-showcase",
@@ -13537,23 +13541,28 @@
 				{
 					"evidence": "desk-spreadsheet-panel/cell-derivation",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "desk-spreadsheet-panel/ai-write-path",
 					"kind": "db-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node",
+						"pglite"
+					],
 					"unobserved": []
 				},
 				{
@@ -13570,23 +13579,27 @@
 				{
 					"evidence": "desk-spreadsheet-panel/formula-evaluator",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "desk-spreadsheet-panel/sheet-state",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				}
 			]
@@ -13745,25 +13758,10 @@
 			]
 		},
 		"desk-explorer": {
-			"maturity": "implemented",
-			"reason": "code exists; no applicable evidence with a stated scope",
+			"maturity": "demonstrated",
+			"reason": "shown working by applicable evidence; it declares no invariant, so it cannot be proven",
 			"invariants": [],
 			"health": [
-				{
-					"evidence": "desk-explorer/actions",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "desk-explorer/intents",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "desk-explorer/menu-items",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
 				{
 					"evidence": "desk-explorer/showcase-showcases-desk",
 					"state": "unverified-showcase",
@@ -13785,34 +13783,40 @@
 				{
 					"evidence": "desk-explorer/actions",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "desk-explorer/intents",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "desk-explorer/menu-items",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				}
 			]
@@ -18235,26 +18239,37 @@
 			"evidence": []
 		},
 		"derivation-key": {
-			"maturity": "implemented",
-			"reason": "code exists; no applicable evidence with a stated scope",
+			"maturity": "demonstrated",
+			"reason": "shown working; 5 of 5 invariants not verified",
 			"invariants": [
 				{
 					"invariant": "derivation-key#inputs-declared",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"derivation-key/derivation-key-fn",
+						"derivation-key/chunker-fingerprint",
+						"derivation-key/ingest-transform-pin"
+					],
+					"gap": "Shows the key reacts to the transform version and to every input passed; it cannot show that every output-affecting input is passed.; Pins one transform (the chunker) on one fixture and one option set to its version; the embedder and other ingest inputs are not covered.; Pins the 50-paragraph cap and the prefix to the ingest transform version; other ingest behaviour is not pinned."
 				},
 				{
 					"invariant": "derivation-key#key-with-output",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"derivation-key/docs-corpus-commit"
+					],
+					"gap": "Docs lane: key, chunks and retirement commit or roll back together."
 				},
 				{
 					"invariant": "derivation-key#missing-means-stale",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"derivation-key/ingest-transform-pin"
+					],
+					"gap": "derivationDecision answers derive for a null key."
 				},
 				{
 					"invariant": "derivation-key#one-input-builder",
@@ -18265,107 +18280,106 @@
 				{
 					"invariant": "derivation-key#success-only-key",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"derivation-key/deskbot-sync",
+						"derivation-key/docs-corpus-commit"
+					],
+					"gap": "Asserts that for a copy with status error the prior key passed to ingestIfChanged is null and markDocumentCurrent is not called; only the desk lane, with ingestIfChanged mocked, and not the docs ingest lane.; Docs lane: a failed store leaves no keyed row and keeps the prior copy."
 				}
 			],
-			"health": [
-				{
-					"evidence": "derivation-key/derivation-key-fn",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "derivation-key/chunker-fingerprint",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "derivation-key/chunker-behaviour",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "derivation-key/deskbot-sync",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "derivation-key/docs-corpus-commit",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "derivation-key/ingest-transform-pin",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				}
-			],
+			"health": [],
 			"evidence": [
 				{
 					"evidence": "derivation-key/derivation-key-fn",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"derivation-key#inputs-declared"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "derivation-key/chunker-fingerprint",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"derivation-key#inputs-declared"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "derivation-key/chunker-behaviour",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "derivation-key/deskbot-sync",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"derivation-key#success-only-key"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "derivation-key/docs-corpus-commit",
 					"kind": "db-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"derivation-key#key-with-output",
+						"derivation-key#success-only-key"
+					],
+					"observed": [
+						"node",
+						"pglite"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "derivation-key/ingest-transform-pin",
 					"kind": "db-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"derivation-key#inputs-declared",
+						"derivation-key#missing-means-stale"
+					],
+					"observed": [
+						"node",
+						"pglite"
+					],
 					"unobserved": []
 				}
 			]
@@ -19812,179 +19826,181 @@
 			]
 		},
 		"untrusted-content-boundary": {
-			"maturity": "implemented",
-			"reason": "code exists; no applicable evidence with a stated scope",
+			"maturity": "demonstrated",
+			"reason": "shown working; 1 of 4 invariants not verified",
 			"invariants": [
 				{
 					"invariant": "untrusted-content-boundary#origin-reach-declared",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "verified",
+					"by": [
+						"untrusted-content-boundary/leg1-this-turn"
+					]
 				},
 				{
 					"invariant": "untrusted-content-boundary#user-results-escaped",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "verified",
+					"by": [
+						"untrusted-content-boundary/leg1-composed-turn",
+						"untrusted-content-boundary/real-turn"
+					]
 				},
 				{
 					"invariant": "untrusted-content-boundary#egress-needs-approval",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"untrusted-content-boundary/leg2-egress-gated",
+						"untrusted-content-boundary/egress-turn"
+					],
+					"gap": "Tool declarations and all imports. Search queries go to the embedding provider without approval.; An MCP call and a delegation send nothing before the approval."
 				},
 				{
 					"invariant": "untrusted-content-boundary#no-image-unlisted-link",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "verified",
+					"by": [
+						"untrusted-content-boundary/leg3-link-policy"
+					]
 				}
 			],
-			"health": [
-				{
-					"evidence": "untrusted-content-boundary/leg1-this-turn",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "untrusted-content-boundary/leg1-history",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "untrusted-content-boundary/leg2-egress-gated",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "untrusted-content-boundary/leg3-renderer",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "untrusted-content-boundary/prompt-delimiter-escaping",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "untrusted-content-boundary/leg1-composed-turn",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "untrusted-content-boundary/leg3-link-policy",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "untrusted-content-boundary/real-turn",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "untrusted-content-boundary/egress-turn",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				}
-			],
+			"health": [],
 			"evidence": [
 				{
 					"evidence": "untrusted-content-boundary/leg1-this-turn",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "verifies",
+					"counts": true,
 					"result": "passed",
-					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"verifies": [
+						"untrusted-content-boundary#origin-reach-declared"
+					],
+					"partial": [
+						"untrusted-content-boundary#user-results-escaped"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "untrusted-content-boundary/leg1-history",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"untrusted-content-boundary#user-results-escaped"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "untrusted-content-boundary/leg2-egress-gated",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"untrusted-content-boundary#egress-needs-approval"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "untrusted-content-boundary/leg3-renderer",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"untrusted-content-boundary#no-image-unlisted-link"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "untrusted-content-boundary/prompt-delimiter-escaping",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "untrusted-content-boundary/leg1-composed-turn",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "verifies",
+					"counts": true,
 					"result": "passed",
-					"verifies": [],
+					"verifies": [
+						"untrusted-content-boundary#user-results-escaped"
+					],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "untrusted-content-boundary/leg3-link-policy",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "verifies",
+					"counts": true,
 					"result": "passed",
-					"verifies": [],
+					"verifies": [
+						"untrusted-content-boundary#no-image-unlisted-link"
+					],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "untrusted-content-boundary/real-turn",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "verifies",
+					"counts": true,
 					"result": "passed",
-					"verifies": [],
+					"verifies": [
+						"untrusted-content-boundary#user-results-escaped"
+					],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "untrusted-content-boundary/egress-turn",
 					"kind": "db-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"untrusted-content-boundary#egress-needs-approval"
+					],
+					"observed": [
+						"node",
+						"pglite"
+					],
 					"unobserved": []
 				}
 			]
@@ -22234,359 +22250,391 @@
 			]
 		},
 		"portable-workspace": {
-			"maturity": "implemented",
-			"reason": "code exists; no applicable evidence with a stated scope",
+			"maturity": "demonstrated",
+			"reason": "shown working; 2 of 10 invariants not verified",
 			"invariants": [
 				{
 					"invariant": "portable-workspace#saved-means-confirmed",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "verified",
+					"by": [
+						"portable-workspace/document-status"
+					]
 				},
 				{
 					"invariant": "portable-workspace#no-silent-overwrite",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "verified",
+					"by": [
+						"portable-workspace/contract-in-memory",
+						"portable-workspace/document-status",
+						"portable-workspace/desk-local-browser"
+					]
 				},
 				{
 					"invariant": "portable-workspace#interrupted-save-recoverable",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"portable-workspace/folder-interruptions"
+					],
+					"gap": "A pretend disk that stops after every change; a killed Chrome was tried by hand on Linux, and no power loss."
 				},
 				{
 					"invariant": "portable-workspace#ordinary-files",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "verified",
+					"by": [
+						"portable-workspace/contract-outside-the-desk",
+						"portable-workspace/backup-round-trip"
+					]
 				},
 				{
 					"invariant": "portable-workspace#untrusted-files",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "verified",
+					"by": [
+						"portable-workspace/manifest-reading",
+						"portable-workspace/path-rules",
+						"portable-workspace/backup-round-trip"
+					]
 				},
 				{
 					"invariant": "portable-workspace#foreign-files-untouched",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "verified",
+					"by": [
+						"portable-workspace/contract-in-memory",
+						"portable-workspace/contract-in-folder",
+						"portable-workspace/folder-connecting",
+						"portable-workspace/contract-outside-the-desk"
+					]
 				},
 				{
 					"invariant": "portable-workspace#identity-before-writing",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "verified",
+					"by": [
+						"portable-workspace/contract-in-folder",
+						"portable-workspace/folder-connecting",
+						"portable-workspace/contract-outside-the-desk"
+					]
 				},
 				{
 					"invariant": "portable-workspace#copy-compared-before-switch",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"portable-workspace/project-copy",
+						"portable-workspace/transfer-browser",
+						"portable-workspace/controls-browser"
+					],
+					"gap": "The service is a stand-in in memory; no real one was tried.; A round trip and a page closed while it copies, in Chromium.; A copy into another folder, and the switch that has to be asked for, in Chromium."
 				},
 				{
 					"invariant": "portable-workspace#codes-not-content",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "verified",
+					"by": [
+						"portable-workspace/contract-in-memory",
+						"portable-workspace/desk-local-browser"
+					]
 				},
 				{
 					"invariant": "portable-workspace#one-contract-every-place",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "verified",
+					"by": [
+						"portable-workspace/contract-in-memory",
+						"portable-workspace/contract-in-folder",
+						"portable-workspace/contract-outside-the-desk"
+					]
 				}
 			],
-			"health": [
-				{
-					"evidence": "portable-workspace/contract-in-memory",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "portable-workspace/contract-in-folder",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "portable-workspace/contract-on-service",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "portable-workspace/contract-outside-the-desk",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "portable-workspace/folder-interruptions",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "portable-workspace/folder-connecting",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "portable-workspace/document-status",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "portable-workspace/manifest-reading",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "portable-workspace/path-rules",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "portable-workspace/backup-round-trip",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "portable-workspace/tab-only",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "portable-workspace/project-copy",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "portable-workspace/desk-local-browser",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "portable-workspace/setup-dialog-browser",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "portable-workspace/backup-dialog-browser",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "portable-workspace/transfer-browser",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "portable-workspace/controls-browser",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "portable-workspace/showcase-showcases-desk",
-					"state": "unverified-showcase",
-					"detail": "its check portable-workspace/desk-local-browser has no applicable passing result"
-				}
-			],
+			"health": [],
 			"evidence": [
 				{
 					"evidence": "portable-workspace/contract-in-memory",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "verifies",
+					"counts": true,
 					"result": "passed",
-					"verifies": [],
+					"verifies": [
+						"portable-workspace#no-silent-overwrite",
+						"portable-workspace#foreign-files-untouched",
+						"portable-workspace#codes-not-content",
+						"portable-workspace#one-contract-every-place"
+					],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "portable-workspace/contract-in-folder",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "verifies",
+					"counts": true,
 					"result": "passed",
-					"verifies": [],
+					"verifies": [
+						"portable-workspace#foreign-files-untouched",
+						"portable-workspace#identity-before-writing",
+						"portable-workspace#one-contract-every-place"
+					],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "portable-workspace/contract-on-service",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"portable-workspace#one-contract-every-place"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "portable-workspace/contract-outside-the-desk",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "verifies",
+					"counts": true,
 					"result": "passed",
-					"verifies": [],
+					"verifies": [
+						"portable-workspace#ordinary-files",
+						"portable-workspace#foreign-files-untouched",
+						"portable-workspace#identity-before-writing",
+						"portable-workspace#one-contract-every-place"
+					],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "portable-workspace/folder-interruptions",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"portable-workspace#no-silent-overwrite",
+						"portable-workspace#interrupted-save-recoverable"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "portable-workspace/folder-connecting",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "verifies",
+					"counts": true,
 					"result": "passed",
-					"verifies": [],
+					"verifies": [
+						"portable-workspace#foreign-files-untouched",
+						"portable-workspace#identity-before-writing"
+					],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "portable-workspace/document-status",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "verifies",
+					"counts": true,
 					"result": "passed",
-					"verifies": [],
+					"verifies": [
+						"portable-workspace#saved-means-confirmed",
+						"portable-workspace#no-silent-overwrite"
+					],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "portable-workspace/manifest-reading",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "verifies",
+					"counts": true,
 					"result": "passed",
-					"verifies": [],
+					"verifies": [
+						"portable-workspace#untrusted-files"
+					],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "portable-workspace/path-rules",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "verifies",
+					"counts": true,
 					"result": "passed",
-					"verifies": [],
+					"verifies": [
+						"portable-workspace#untrusted-files"
+					],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "portable-workspace/backup-round-trip",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "verifies",
+					"counts": true,
 					"result": "passed",
-					"verifies": [],
+					"verifies": [
+						"portable-workspace#ordinary-files",
+						"portable-workspace#untrusted-files"
+					],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "portable-workspace/tab-only",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"portable-workspace#saved-means-confirmed"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "portable-workspace/project-copy",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"portable-workspace#copy-compared-before-switch"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "portable-workspace/desk-local-browser",
 					"kind": "browser-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "verifies",
+					"counts": true,
 					"result": "passed",
-					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"verifies": [
+						"portable-workspace#no-silent-overwrite",
+						"portable-workspace#codes-not-content"
+					],
+					"partial": [
+						"portable-workspace#saved-means-confirmed"
+					],
+					"observed": [
+						"browser",
+						"chromium"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "portable-workspace/setup-dialog-browser",
 					"kind": "browser-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"portable-workspace#identity-before-writing"
+					],
+					"observed": [
+						"browser",
+						"chromium"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "portable-workspace/backup-dialog-browser",
 					"kind": "browser-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"browser",
+						"chromium"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "portable-workspace/transfer-browser",
 					"kind": "browser-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"portable-workspace#copy-compared-before-switch"
+					],
+					"observed": [
+						"browser",
+						"chromium"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "portable-workspace/controls-browser",
 					"kind": "browser-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"portable-workspace#copy-compared-before-switch"
+					],
+					"observed": [
+						"browser",
+						"chromium"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "portable-workspace/showcase-showcases-desk",
 					"kind": "showcase",
-					"decision": "unverified-showcase",
-					"counts": false,
+					"decision": "demonstrates",
+					"counts": true,
 					"result": "none",
 					"via": {
 						"evidence": "portable-workspace/desk-local-browser",
-						"decision": "stale"
+						"decision": "verifies"
 					},
 					"verifies": [],
 					"partial": [],
@@ -22596,93 +22644,70 @@
 			]
 		},
 		"consented-remote-run": {
-			"maturity": "implemented",
-			"reason": "code exists; no applicable evidence with a stated scope",
+			"maturity": "demonstrated",
+			"reason": "shown working; 2 of 7 invariants not verified",
 			"invariants": [
 				{
 					"invariant": "consented-remote-run#no-fallback-between-places",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"consented-remote-run/place-decision"
+					],
+					"gap": "The decision; what the page starts is in choice-browser."
 				},
 				{
 					"invariant": "consented-remote-run#remote-off-by-default",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "verified",
+					"by": [
+						"consented-remote-run/stored-choice"
+					]
 				},
 				{
 					"invariant": "consented-remote-run#consent-covers-one-disclosure",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "verified",
+					"by": [
+						"consented-remote-run/place-decision"
+					]
 				},
 				{
 					"invariant": "consented-remote-run#sent-as-disclosed",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "verified",
+					"by": [
+						"consented-remote-run/remote-sending"
+					]
 				},
 				{
 					"invariant": "consented-remote-run#unknown-admits-nothing",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "verified",
+					"by": [
+						"consented-remote-run/remote-sending"
+					]
 				},
 				{
 					"invariant": "consented-remote-run#counted-once",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "verified",
+					"by": [
+						"consented-remote-run/use-counting"
+					]
 				},
 				{
 					"invariant": "consented-remote-run#examples-marked",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"consented-remote-run/use-counting",
+						"consented-remote-run/example-figures"
+					],
+					"gap": "The figures, not how they are shown.; The example plans."
 				}
 			],
 			"health": [
-				{
-					"evidence": "consented-remote-run/place-decision",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "consented-remote-run/stored-choice",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "consented-remote-run/remote-sending",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "consented-remote-run/use-counting",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "consented-remote-run/example-figures",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "consented-remote-run/fits-or-not",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "consented-remote-run/local-job",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "consented-remote-run/choice-outside-the-desk",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
 				{
 					"evidence": "consented-remote-run/choice-browser",
 					"state": "stale",
@@ -22698,89 +22723,129 @@
 				{
 					"evidence": "consented-remote-run/place-decision",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "verifies",
+					"counts": true,
 					"result": "passed",
-					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"verifies": [
+						"consented-remote-run#consent-covers-one-disclosure"
+					],
+					"partial": [
+						"consented-remote-run#no-fallback-between-places"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "consented-remote-run/stored-choice",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "verifies",
+					"counts": true,
 					"result": "passed",
-					"verifies": [],
+					"verifies": [
+						"consented-remote-run#remote-off-by-default"
+					],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "consented-remote-run/remote-sending",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "verifies",
+					"counts": true,
 					"result": "passed",
-					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"verifies": [
+						"consented-remote-run#sent-as-disclosed",
+						"consented-remote-run#unknown-admits-nothing"
+					],
+					"partial": [
+						"consented-remote-run#consent-covers-one-disclosure"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "consented-remote-run/use-counting",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "verifies",
+					"counts": true,
 					"result": "passed",
-					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"verifies": [
+						"consented-remote-run#counted-once"
+					],
+					"partial": [
+						"consented-remote-run#unknown-admits-nothing",
+						"consented-remote-run#examples-marked"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "consented-remote-run/example-figures",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"consented-remote-run#examples-marked"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "consented-remote-run/fits-or-not",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"consented-remote-run#unknown-admits-nothing"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "consented-remote-run/local-job",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "consented-remote-run/choice-outside-the-desk",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"consented-remote-run#consent-covers-one-disclosure",
+						"consented-remote-run#sent-as-disclosed",
+						"consented-remote-run#unknown-admits-nothing"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
