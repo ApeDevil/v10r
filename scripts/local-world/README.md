@@ -24,6 +24,7 @@ people. A changed database schema starts an empty database. `world:residents --h
 | It refuses to start when `.env*` or the shell names an address outside the machine; the copy gets no `.env*` file | [`outside-addresses.ts`](outside-addresses.ts), [`world-environment.ts`](world-environment.ts) |
 | Once running, every Node process of the site refuses a connection that leaves the machine | [`loopback-only.ts`](loopback-only.ts) |
 | The production drivers for Neon and Upstash talk to the local servers, so the app is not told anything | [`service-bridge.ts`](service-bridge.ts) |
+| Recordings for Cloudflare go to `127.0.0.1:5192`; `bun run audio chat` listens there, otherwise transcription is out | [`loopback-only.ts`](loopback-only.ts) |
 | People are written to the database with their age, consent and a session; no mail, no provider | [`residents.ts`](residents.ts) |
 
 `world:residents` prints each resident with a `cookie` in the shape of Playwright's `context.addCookies`:

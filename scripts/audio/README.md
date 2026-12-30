@@ -9,11 +9,40 @@ bun run audio say en "The door is open." door.wav     # text to clip
 bun run audio hear en door.wav                        # clip to text
 bun run audio check en door.wav "The door is open."   # score a clip; exit 1 above the limit
 bun run audio selftest                                # do the tools still tell good clips from bad ones?
+bun run audio chat                                    # speak to the chat of the site and score what arrives
 bun run audio room -- <command>                       # run a command with a private speaker and speech service
 bun run test:audio                                    # unit tests of the scoring, no installation needed
 ```
 
 Outside a cloud session `setup` changes nothing unless it is called with `--here`.
+
+## Speaking to the chat
+
+`bun run audio chat` starts the production build in the [local world](../local-world/README.md), opens a page as a
+signed-in person, types a few words, agrees to the Cloudflare notice, speaks a clip into the microphone button and
+reads the composer. It takes about 70 s, and about 2.5 minutes more when the site has to be built first.
+
+| Case | Must happen |
+|---|---|
+| en, de and ru, four sentences each | the words arrive within the limit; the clean clip is scored beside them |
+| en, recorded at 48 kHz but sent as 16 kHz | the same check fails |
+| a silent microphone | "No speech was heard", and the service is not asked |
+| a failing service, a used-up allowance | the message of each; the next person is refused without asking the service |
+
+In every case the typed text stays and nothing is sent by itself. On 2026-12-30 the chat heard exactly as well as the
+clean clip: en 0.0 %, de 6.0 %, ru 3.1 % wrong words. The wrong rate gave 104 %.
+
+**Real:** the production build, Chromium's recorder, `/api/transcription`, the sign-in check, the agreement and the
+counters. **Replaced:** Cloudflare Workers AI by [`stand-in-workers-ai.ts`](stand-in-workers-ai.ts), which answers in the
+documented shape with Whisper small instead of large-v3-turbo; the microphone by the clip; Neon and Upstash by local
+servers; the way through a sign-in provider by a session written to the database. The day's count of the site in the
+local Redis is cleared before and after.
+
+No setting of the site can name another address than Cloudflare's: the calls are redirected by `loopback-only.ts`, which
+only the local world loads into its processes. `workers-ai-address.test.ts` beside it holds that.
+
+The browser's own recognition cannot be tested here. Tried once on 2026-12-30: the download of the language did not
+finish, and the online service ended with `not-allowed`.
 
 ## What it installs
 
