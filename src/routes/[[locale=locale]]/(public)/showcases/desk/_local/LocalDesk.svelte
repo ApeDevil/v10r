@@ -33,6 +33,7 @@ import { getToast } from '#lib/state/toast.svelte.ts';
 import { canWorkInFolder } from '#lib/workspace/folder-connection.ts';
 import type { DocumentId } from '#lib/workspace/identity.ts';
 import { rememberedFolder, rememberFolder } from '#lib/workspace/remembered-folders.ts';
+import BetaNote from './BetaNote.svelte';
 import LocalDeskStart from './LocalDeskStart.svelte';
 import { OfflineReadiness } from './offline-readiness.svelte.ts';
 
@@ -280,6 +281,7 @@ const workspaceMenu = $derived<DropdownItem[]>([
 			<WorkspaceTabNotice tab={session.tab} onsave={openBackups} onread={() => (session.tabNoticeRead = true)} />
 		{/if}
 		<header>
+			<BetaNote />
 			<p>
 				<strong>{session.connection?.name ?? m.workspace_local_only_in_tab()}</strong>
 				{#if hiddenInNeed}

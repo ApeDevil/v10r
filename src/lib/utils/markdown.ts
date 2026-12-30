@@ -149,13 +149,16 @@ export type LinkedPicture = (target: string) => string | null;
 
 const WORDS_ONLY: sanitizeHtml.Transformer = () => ({ tagName: 'span', attribs: {} });
 
+/** The sign of a checkbox, on or off. */
+export const taskSign = (isDone: boolean) => (isDone ? '☑' : '☐');
+
 function documentOptions(linkedDocument: LinkedDocument, linkedPicture: LinkedPicture): sanitizeHtml.IOptions {
 	return {
 		...UNTRUSTED_OPTIONS,
 		allowedTags: [...ALLOWED_TAGS, 'button', 'img'],
 		allowedAttributes: {
 			a: ['href', 'target', 'rel'],
-			button: ['type', 'data-document'],
+			button: ['type', 'data-document', 'data-task', 'role', 'aria-checked'],
 			img: ['alt', 'data-asset'],
 			span: ['data-picture'],
 			ol: ['start'],
@@ -180,11 +183,15 @@ function documentOptions(linkedDocument: LinkedDocument, linkedPicture: LinkedPi
 					? { tagName: 'span', attribs: { 'data-picture': '' }, text: alt || src }
 					: { tagName: 'img', attribs: { alt, 'data-asset': linked } };
 			},
-			input: (_tagName, attribs) => ({
-				tagName: 'span',
-				attribs: {},
-				text: attribs.type !== 'checkbox' ? '' : 'checked' in attribs ? '☑' : '☐',
-			}),
+			input: (_tagName, attribs): sanitizeHtml.Tag => {
+				if (attribs.type !== 'checkbox') return { tagName: 'span', attribs: {}, text: '' };
+				const isDone = 'checked' in attribs;
+				return {
+					tagName: 'button',
+					attribs: { type: 'button', role: 'checkbox', 'aria-checked': String(isDone), 'data-task': '' },
+					text: taskSign(isDone),
+				};
+			},
 		},
 	};
 }
@@ -192,7 +199,8 @@ function documentOptions(linkedDocument: LinkedDocument, linkedPicture: LinkedPi
 /**
  * A person's own document, which may come from anybody. Showing it asks no server for anything, also not when the
  * pointer rests on a link: only links to other sites stay links, and they wait for a click. An `img` names a
- * picture of the project and has no address, because the reader has to be given the file by whoever draws this.
+ * picture of the project and has no address, because the reader has to be given the file by whoever draws this. A
+ * checkbox is a button with `data-task`, and does nothing unless whoever draws this makes it.
  */
 export const renderDocument = (
 	source: string,

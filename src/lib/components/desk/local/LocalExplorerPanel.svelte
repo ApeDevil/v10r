@@ -8,6 +8,7 @@ import type { ContextMenuCallbacks } from '../panels/explorer/context-menu-items
 import ExplorerTree from '../panels/explorer/ExplorerTree.svelte';
 import MoveToDialog from '../panels/explorer/MoveToDialog.svelte';
 import type { ExplorerNode } from '../panels/explorer/node.ts';
+import CopiedFiles from './CopiedFiles.svelte';
 import { shownName } from './document-kind.ts';
 import ExampleChoice from './ExampleChoice.svelte';
 import ImportRefusal from './ImportRefusal.svelte';
@@ -328,6 +329,12 @@ $effect(() => panelMenus.register(panelId, { menuBar: menus }));
 					<p>{problemText(session.problem)}</p>
 				{/if}
 				{@render close(() => session.dismissMessage())}
+			</div>
+		{/if}
+		{#if session.copied}
+			<div class="message closable" role="status">
+				<div><CopiedFiles {...session.copied} /></div>
+				{@render close(() => (session.copied = null))}
 			</div>
 		{/if}
 		{#if removalOf && removalOf.name === session.contents?.name}

@@ -2,6 +2,7 @@
 import { tick } from 'svelte';
 import { Textarea } from '#lib/components/primitives/index.ts';
 import type { DocumentEditorProps } from './document-editors.ts';
+import type { TextChange } from './markdown-tools.ts';
 import { placeAfterChange, shownText, typedInto } from './typed-text.ts';
 
 let {
@@ -10,8 +11,9 @@ let {
 	label,
 	onedit,
 	takeFiles,
+	onkeydown,
 }: Pick<DocumentEditorProps, 'content' | 'readonly' | 'label' | 'onedit'> &
-	Partial<Pick<DocumentEditorProps, 'takeFiles'>> = $props();
+	Partial<Pick<DocumentEditorProps, 'takeFiles'>> & { onkeydown?: (event: KeyboardEvent) => void } = $props();
 
 let field = $state<HTMLTextAreaElement | null>(null);
 
@@ -38,6 +40,29 @@ function insert(text: string) {
 	if (document.execCommand('insertText', false, text)) return;
 	field.setRangeText(text, field.selectionStart, field.selectionEnd, 'end');
 	onedit(typedInto(content, field.value));
+}
+
+export const selection = () => field && { text: field.value, start: field.selectionStart, end: field.selectionEnd };
+
+/** Browsers bring the cursor of a field into view only when the field gets the focus. */
+export function select(start: number, end: number) {
+	if (!field) return;
+	field.setSelectionRange(start, start);
+	field.blur();
+	field.focus();
+	field.setSelectionRange(start, end);
+}
+
+export function change({ from, to, text, selected }: TextChange) {
+	if (!field || readonly) return;
+	field.focus();
+	field.setSelectionRange(from, to);
+	if (text) insert(text);
+	else if (!document.execCommand('delete')) {
+		field.setRangeText('', from, to, 'end');
+		onedit(typedInto(content, field.value));
+	}
+	field.setSelectionRange(...selected);
 }
 
 function dragOver(event: DragEvent) {
@@ -72,6 +97,7 @@ async function pasteFiles(event: ClipboardEvent) {
 	ondragover={dragOver}
 	ondrop={dropFiles}
 	onpaste={pasteFiles}
+	{onkeydown}
 	bind:ref={field}
 	bind:value={() => shownText(content), (typed) => onedit(typedInto(content, typed))}
 />

@@ -1,4 +1,6 @@
 import { SvelteMap } from 'svelte/reactivity';
+import type { OfficeCopies } from '#lib/desk/office/copy-office-files.ts';
+import type { OfficeFileProblem } from '#lib/desk/office/unpack-office-file.ts';
 import { linkTo, type MovedDocument, relativeLink, relinkedText } from '#lib/workspace/document-links.ts';
 import { droppedFiles } from '#lib/workspace/dropped-files.ts';
 import {
@@ -45,6 +47,7 @@ import { LOCAL_ROOT } from './local-nodes.ts';
 import { NEW_DOCUMENTS } from './new-documents.ts';
 import {
 	adoptabilityOf,
+	baseNameOf,
 	endingOf,
 	folderOf,
 	foldersOf,
@@ -64,7 +67,13 @@ import {
 	type RearrangeProblem,
 	visibleUnlisted,
 	withParents,
+	writtenEnding,
 } from './project-tree.ts';
+
+const OFFICE_FILE = /\.(?:docx|xls[xm])$/i;
+
+/** A file that an import left out: one the storage did not take, or a Word or Excel file that cannot be read. */
+export type LeftOutFile = RefusedFile | { name: string; reason: OfficeFileProblem };
 
 /** Why the last thing a person asked for did not happen, or happened only in part. */
 export type LocalProblem =
@@ -72,7 +81,7 @@ export type LocalProblem =
 	| { kind: 'name'; problem: RearrangeProblem }
 	| { kind: 'reconnect'; problem: FolderProblem }
 	| { kind: 'partly'; done: number; wanted: number }
-	| { kind: 'not-imported'; files: readonly RefusedFile[] }
+	| { kind: 'not-imported'; files: readonly LeftOutFile[] }
 	/** A file in the folder that no editor here opens. */
 	| { kind: 'not-openable'; name: string };
 
@@ -97,8 +106,6 @@ const MAX_KINDS_READ = 200;
 type ConnectedFolder = Omit<FolderConnection, 'status'>;
 
 /** The ending as it is written, and the name without it. */
-const writtenEnding = (path: string) => path.slice(path.length - (endingOf(path) ?? '').length);
-const baseNameOf = (path: string) => nameOf(path).slice(0, nameOf(path).length - writtenEnding(path).length);
 
 const sameMove = (a: MovedFile, b: MovedFile) => a.id === b.id && a.to === b.to;
 
@@ -126,6 +133,8 @@ export class LocalWorkspaceSession implements WorkspaceSession {
 	justDeleted = $state.raw<JustDeleted | null>(null);
 	/** How far an import of several files has come. */
 	importing = $state.raw<{ done: number; total: number } | null>(null);
+	/** Word and Excel files that the last import made documents of. */
+	copied = $state.raw<OfficeCopies | null>(null);
 	linksToUpdate = $state.raw<LinksToUpdate | null>(null);
 	/** Files that another program probably renamed or moved. One question covers all of them. */
 	movedFiles = $state.raw<readonly MovedFile[]>([]);
@@ -216,6 +225,7 @@ export class LocalWorkspaceSession implements WorkspaceSession {
 	dismissMessage() {
 		this.problem = null;
 		this.justDeleted = null;
+		this.copied = null;
 	}
 
 	/** Text that is still unsaved belongs to the old folder, so it survives only when this is the same workspace. */
@@ -350,6 +360,7 @@ export class LocalWorkspaceSession implements WorkspaceSession {
 		this.#operations += 1;
 		this.problem = null;
 		this.justDeleted = null;
+		this.copied = null;
 		this.linksToUpdate = null;
 		try {
 			await work();
@@ -696,15 +707,25 @@ export class LocalWorkspaceSession implements WorkspaceSession {
 	}
 
 	/**
-	 * Copies files into a folder of the project, a dropped folder under a name of its own. The files themselves are only
-	 * read. Shows what was added.
+	 * Copies files into a folder of the project, a dropped folder under a name of its own. Word and Excel files become
+	 * documents of the Desk. The files themselves are only read. Shows what was added.
 	 */
-	async importFiles(files: readonly LooseFile[], folder: string): Promise<readonly ImportedFile[]> {
+	async importFiles(given: readonly LooseFile[], folder: string): Promise<readonly ImportedFile[]> {
 		let added: readonly ImportedFile[] = [];
-		if (files.length === 0) return added;
+		if (given.length === 0) return added;
 		await this.#operate(async () => {
 			const { tree } = this;
 			if (!tree) return;
+			const office = given.some(({ path }) => OFFICE_FILE.test(path))
+				? await import('#lib/desk/office/copy-office-files.ts')
+						.then(({ copyOfficeFiles }) => copyOfficeFiles(given))
+						.catch(() => 'unloadable' as const)
+				: null;
+			if (office === 'unloadable') {
+				this.problem = { kind: 'refused', reason: 'failed', doubtful: false };
+				return;
+			}
+			const files = office?.files ?? given;
 			const { contents } = tree;
 			const documents = [...contents.documents];
 			const filled = { ...tree, contents: { ...contents, documents } };
@@ -730,7 +751,9 @@ export class LocalWorkspaceSession implements WorkspaceSession {
 			added = imported;
 			this.emptyFolders = this.emptyFolders.filter((empty) => !imported.some(({ path }) => isInFolder(path, empty)));
 			await this.#readAgain();
-			if (refused.length > 0) this.problem = { kind: 'not-imported', files: refused };
+			const leftOut = [...(office?.refused ?? []), ...refused];
+			if (leftOut.length > 0) this.problem = { kind: 'not-imported', files: leftOut };
+			if (office && office.names.length > 0) this.copied = office;
 			this.#reveal(imported);
 		});
 		return added;
