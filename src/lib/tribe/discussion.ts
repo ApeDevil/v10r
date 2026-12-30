@@ -21,3 +21,10 @@ export interface TribePostPage {
 	posts: PublicTribePost[];
 	nextCursor: string | null;
 }
+
+export interface TribeCounts {
+	memberCount: number;
+	postCount: number;
+}
+
+export type TribeCountsBySeedId = Record<string, TribeCounts>;

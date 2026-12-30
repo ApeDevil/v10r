@@ -844,6 +844,7 @@ src/
 | **Blog domains** | `GET /api/blog/domains` | `guardApiBlogAuthor` |
 | **Blog preview** | `POST /api/blog/preview` | `guardApiBlogAuthor` |
 | **Blog comments** | `GET/POST /api/blog/posts/[id]/comments`, `PATCH/DELETE /api/blog/comments/[id]`, `POST .../hide`, `POST .../unhide`, `POST .../remove` (admin) | GET public; POST session; admin actions `guardApiAdmin` |
+| **Tribe discussion** | `GET /api/tribe`, `GET /api/tribe/counts`, `GET/POST /api/tribe/posts`, `PATCH/DELETE /api/tribe/posts/[id]`, `POST/DELETE /api/tribe/membership` | GET public; the rest session |
 | **Grant requests** | `POST/GET/DELETE /api/grant-requests` | session (own) |
 | **Grant notifications** | `POST /api/grant-notifications/acknowledge` (idempotent; marks the "you now have access" Toast seen) | session (own) |
 | **Admin grant requests** | `GET /api/admin/grant-requests`, `POST .../[id]/approve`, `POST .../[id]/deny` | `guardApiAdmin` |
