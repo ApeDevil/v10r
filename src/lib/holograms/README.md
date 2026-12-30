@@ -37,4 +37,11 @@ data and pure functions: no Three.js, no Svelte, no clock.
 3. Add it to `velo-talks.ts`. The tests there check the words, that every gesture finds its
    hologram, that lines grow at the pointer's light, and that the stage is empty at the end.
 
+## Changing the figure
+
+`velo-presenter.ts` looks up joints, pointer parts and movements by name and refuses a file that lacks
+one. Velo's own movements carry him between touches; while he touches something, the left arm is
+solved, his right hand stays where the pocket is, and the head turns by where it already looks.
+The pictures inside the file load as image elements, so a page needs `blob:` for images only.
+
 `/velo` shows the talks on the development server. The route does not exist in production.
