@@ -1,11 +1,12 @@
 <script lang="ts">
-import { apiFetch } from '#lib/api.ts';
 import { Button, RadioGroup } from '#lib/components/primitives/index.ts';
 import * as m from '#lib/paraglide/messages.js';
 import type { SeedControlProps } from '#lib/tribe/action-control.ts';
 import { VOTABLE_AGE_LEVELS } from '#lib/tribe/age.ts';
+import { usedTribeFetch } from '../tribe-fetch.ts';
 
 let { seed, opening, refresh }: SeedControlProps = $props();
+const tribeFetch = usedTribeFetch();
 
 const panelId = $props.id();
 const ownVote = $derived(opening.viewer?.ageVote ?? null);
@@ -24,7 +25,7 @@ async function send(method: 'PUT' | 'DELETE', vote: object) {
 	isSending = true;
 	hasFailed = false;
 	try {
-		const response = await apiFetch('/api/tribe/age-vote', {
+		const response = await tribeFetch('/api/tribe/age-vote', {
 			method,
 			headers: { 'Content-Type': 'application/json' },
 			body: JSON.stringify({ seed, ...vote }),
@@ -95,7 +96,7 @@ async function send(method: 'PUT' | 'DELETE', vote: object) {
 			{/if}
 		</div>
 		<p role="status" class="m-0 text-fluid-sm text-error" class:sr-only={!hasFailed}>
-			{hasFailed ? m.tribe_age_failed() : ''}
+			{hasFailed ? m.tribe_failed() : ''}
 		</p>
 	{/if}
 </section>

@@ -27,18 +27,18 @@ import { describeFailure } from '#lib/server/errors/index.ts';
 import { dev } from '$app/env';
 import { STEPUP_TTL } from './config';
 
-type Proof = 'stepup' | 'signin';
+type Proof = 'stepup' | 'signin' | 'signin-without-email';
 
 const proofKey = (proof: Proof, sessionId: string) => `${proof}:session:${sessionId}`;
 
 const SECOND_FACTOR_PATHS = new Set(['/two-factor/verify-totp', '/two-factor/verify-backup-code']);
 
+const EMAIL_FREE_SIGN_IN_PATHS = new Set(['/callback/:id', '/sign-in/social', '/passkey/verify-authentication']);
+
 const SIGN_IN_PATHS = new Set([
-	'/callback/:id',
-	'/sign-in/social',
+	...EMAIL_FREE_SIGN_IN_PATHS,
 	'/magic-link/verify',
 	'/sign-in/email-otp',
-	'/passkey/verify-authentication',
 	...SECOND_FACTOR_PATHS,
 ]);
 
@@ -109,6 +109,13 @@ export async function recordAuthentication(
 	if (!path) return;
 	if (SECOND_FACTOR_PATHS.has(path)) await stampStepUp(sessionId);
 	if (created && SIGN_IN_PATHS.has(path)) await stamp(proofKey('signin', sessionId));
+	if (created && EMAIL_FREE_SIGN_IN_PATHS.has(path)) await stamp(proofKey('signin-without-email', sessionId));
+}
+
+/** Record that a recovery code created this session: a sign-in and a second factor at once. */
+export async function recordAccountRecovery(sessionId: string): Promise<void> {
+	await stampStepUp(sessionId);
+	await stamp(proofKey('signin', sessionId));
 }
 
 /** True when a second factor was verified on this session within the freshness window. */
@@ -123,6 +130,11 @@ export async function isStepUpFresh(sessionId: string): Promise<boolean> {
 /** True when this session verified a second factor or was signed in interactively within the window. */
 export async function isSessionFreshlyAuthenticated(sessionId: string): Promise<boolean> {
 	return isStamped([proofKey('stepup', sessionId), proofKey('signin', sessionId)]);
+}
+
+/** True when this session proved, within the window, something an email inbox alone cannot. */
+export async function isSessionProvenWithoutEmail(sessionId: string): Promise<boolean> {
+	return isStamped([proofKey('stepup', sessionId), proofKey('signin-without-email', sessionId)]);
 }
 
 /**

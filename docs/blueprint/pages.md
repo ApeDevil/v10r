@@ -153,6 +153,7 @@ No documentation drift. No stale examples. The template validates itself.
 │
 ├── /auth                            # Authentication
 │   ├── /login                       # Email entry + OAuth
+│   ├── /recovery                    # Recovery code entry
 │   └── /verify                      # OTP code entry
 │
 └── /docs                            # Static documentation
@@ -190,6 +191,7 @@ src/routes/
 ├── auth/
 │   ├── +error.svelte          # Auth-specific errors
 │   ├── login/+page.svelte
+│   ├── recovery/+page.svelte
 │   └── verify/+page.svelte
 │
 ├── (public)/
@@ -1031,6 +1033,7 @@ src/routes/
 │
 ├── auth/
 │   ├── login/+page.svelte
+│   ├── recovery/+page.svelte
 │   └── verify/+page.svelte
 │
 └── docs/

@@ -33,7 +33,11 @@ const NOTIFICATION_MESSAGES = {
 	notif_security_channel_unlinked: m.notif_security_channel_unlinked,
 	notif_security_passkey_added: m.notif_security_passkey_added,
 	notif_security_passkey_removed: m.notif_security_passkey_removed,
+	notif_security_provider_linked: m.notif_security_provider_linked,
+	notif_security_provider_unlinked: m.notif_security_provider_unlinked,
 	notif_security_push_device_added: m.notif_security_push_device_added,
+	notif_security_recovery_code_used: m.notif_security_recovery_code_used,
+	notif_security_recovery_codes_created: m.notif_security_recovery_codes_created,
 	notif_security_subject: m.notif_security_subject,
 };
 

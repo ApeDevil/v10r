@@ -218,13 +218,21 @@ const recipients = [
 	<p>
 		If you create an account, your email address, a password hash (never the password itself), your sessions
 		(with IP address and browser identifier) and a log of security-relevant events (sign-in, sign-out, password change) are stored. If you sign in with
-		GitHub or Google, we receive your account identifier, name and email address from that provider. If you
+		GitHub or Google, or link such an account, we receive your account identifier, name and email address from
+		that provider. If you create recovery codes, we store only a keyed fingerprint of each unused code. If you
 		link a Discord or Telegram account for notifications, we store its identifier. Sign-in codes,
 		security notices and, only if you switch them on, summaries of your notifications are sent by email through
 		Resend. Security notices, for example about a new passkey or a removed channel, also go to every channel you
 		linked. Content you create in your account stays stored until you delete it
 		or the account. Only with analytics consent (section 5) are the account and desk pages you open and the
 		commands you run there recorded under your account, as usage statistics.
+	</p>
+	<p>
+		If you take part in a tribe, the community on a pattern page, we store what you write, your stars and critiques, what
+		you joined and follow, your reports and your appeals. Posts and critiques are public under your name, except
+		where they were hidden or removed. Whom you reported stays between you and the administrators. You can delete a
+		post, withdraw a rating and leave at any time. Deleting your account deletes all of this; a report you sent stays
+		open without your name and note.
 	</p>
 	<p class="basis">
 		Legal basis: Art. 6(1)(b) GDPR (providing the account); for the security log, Art. 6(1)(f) GDPR; for usage

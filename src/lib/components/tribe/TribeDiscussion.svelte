@@ -41,7 +41,7 @@ async function remove(id: string) {
 <section class="discussion" aria-label={m.tribe_discussion_title()}>
 	{#if isEmpty}
 		<div class="invitation">
-			<span class="i-lucide-message-circle-plus" aria-hidden="true"></span>
+			<span class="i-lucide-plus" aria-hidden="true"></span>
 			<p>{m.tribe_discussion_empty()}</p>
 		</div>
 	{/if}

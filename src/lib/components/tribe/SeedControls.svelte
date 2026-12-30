@@ -6,13 +6,13 @@ interface Props extends SeedControlProps {
 	controls: ActionControl<SeedControlProps>[];
 }
 
-let { controls, seed, opening, refresh }: Props = $props();
+let { controls, seed, actions, opening, refresh }: Props = $props();
 </script>
 
 {#if controls.length > 0}
 	<div class="seed-controls">
 		{#each controls as { action, Control } (action)}
-			<div data-tribe-action={action}><Control {seed} {opening} {refresh} /></div>
+			<div data-tribe-action={action}><Control {seed} {actions} {opening} {refresh} /></div>
 		{/each}
 	</div>
 {/if}

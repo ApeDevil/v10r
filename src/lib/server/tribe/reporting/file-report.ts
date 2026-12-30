@@ -3,9 +3,9 @@ import type { FileTribeReportInput } from '#lib/schemas/tribe/reporting.ts';
 import { createId } from '#lib/server/db/id.ts';
 import { type DbHandle, db } from '#lib/server/db/index.ts';
 import { tribeDecision, tribeMember, tribeReport } from '#lib/server/db/schema/tribe/index.ts';
+import { reasonToHide, reportWeight, TRUSTED_AFTER_DAYS } from '#lib/tribe/report-trust.ts';
 import type { TribeContentTarget } from '#lib/tribe/reporting.ts';
 import { openTribe } from '../open-tribe.ts';
-import { reasonToHide, reportWeight, TRUSTED_AFTER_DAYS } from './report-trust.ts';
 import {
 	aboutTarget,
 	changeContentStatus,

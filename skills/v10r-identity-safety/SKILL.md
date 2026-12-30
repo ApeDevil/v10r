@@ -1,10 +1,10 @@
 ---
 name: v10r-identity-safety
-description: "v10r reference patterns for Identity & Safety in SvelteKit + TypeScript apps (Identity & Access; Anti-Abuse; Admin & Privacy). Use when designing, building or reviewing: magic link, oauth sign-in, authorization guards, capability grants, passkeys, step-up totp, cross-device sign-in, proof-of-work, hidden field trap, sliding window, token budget, decision aggregation, admin area layout, data aggregation, consent state, scheduled purge, pairing code, audit log, caller class from validated identity, criticality per operation, key rotation — before writing it from scratch, read the matching pattern's contraindications, invariants and emulation notes. 22 patterns, 9 with full emulation cards."
+description: "v10r reference patterns for Identity & Safety in SvelteKit + TypeScript apps (Identity & Access; Anti-Abuse; Admin & Privacy). Use when designing, building or reviewing: magic link, oauth sign-in, authorization guards, capability grants, passkeys, step-up totp, cross-device sign-in, proof-of-work, hidden field trap, sliding window, token budget, decision aggregation, admin area layout, data aggregation, consent state, scheduled purge, pairing code, audit log, age levels on content, caller class from validated identity — before writing it from scratch, read the matching pattern's contraindications, invariants and emulation notes. 23 patterns, 10 with full emulation cards."
 license: MIT
 metadata:
   source: "v10r pattern-library registry"
-  registry-digest: "3b7710815a0c9ea3"
+  registry-digest: "4c6056e551f0e8e8"
   generated: "true"
 ---
 
@@ -73,6 +73,9 @@ Maturity is derived from the evidence, never declared: **proven** = every declar
 - Data retention policy & purge jobs (`data-retention`, **demonstrated**) — One schedule states how long each kind of record is kept; the jobs that delete, the privacy page…
 - Cross-device debug pairing (`debug-pairing`, **demonstrated**) — A short-lived, single-use pairing code and QR flow that attributes a phone's anonymous pageviews…
 - Audit log (`audit-log`, **demonstrated**) — An audit trail of privileged admin actions: who did what to which record, when. A change and its…
+- **[Age gate](references/age-gate.md)** (**demonstrated** · needs conditional external-api, relational-db) — Content carries an age level, and the server withholds 18+ from everyone whose age a verification service has not proven, before…
+  - Use when some content or goods in an app are for adults, or parents should see from what age something is suitable. Connect a…
+  - Avoid when: You need legal age verification out of the box: this withholds, but proves nobody's age
 - **[Encryption key ring](references/encryption-key-ring.md)** (**demonstrated** · needs required relational-db, scheduler) — Stored credentials are AES-256-GCM envelopes that name the key sealing them (a derived key id), opened by a ring of current and…
   - Use when the app stores third-party credentials or other secrets encrypted under a deployment key that must be rotatable.
   - Avoid when: The secrets can live in a managed KMS or secret store that does the envelope encryption and rotation for you

@@ -28,6 +28,7 @@ export const variables = defineEnvVars({
 	BLOG_UPLOAD_TICKET_SECRET: { schema: optional },
 	PAIRING_SECRET: { schema: optional },
 	AG_UI_RESULT_TICKET_SECRET: { schema: optional },
+	ACCOUNT_RECOVERY_CODE_SECRET: { schema: optional },
 	ENCRYPTION_KEY: { schema: optional },
 	ENCRYPTION_KEY_PREVIOUS: { schema: optional },
 	ALTCHA_HMAC_KEY: { schema: optional },
