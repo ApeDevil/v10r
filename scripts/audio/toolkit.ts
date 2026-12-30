@@ -48,6 +48,8 @@ export function voiceModel(language: SpokenLanguage): string {
 	return join(folderOf(voice), model.path);
 }
 
+export const voiceName = (language: SpokenLanguage) => sources.voices[language].name;
+
 export function missingPackages(): string[] {
 	return sources.systemPackages.names.filter((name) => {
 		const state = spawnSync('dpkg-query', ['--status', name], { encoding: 'utf8' });
