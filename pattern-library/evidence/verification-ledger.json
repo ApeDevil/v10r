@@ -6857,8 +6857,8 @@
 					"chromium"
 				]
 			},
-			"executedAt": "2026-12-26T14:10:26.055Z",
-			"contentIdentity": "8291a14d4b9aca671c076af99ce0302a",
+			"executedAt": "2026-12-30T08:31:49.003Z",
+			"contentIdentity": "18cf2aa426f36d675223cf09d43b6b95",
 			"packages": {},
 			"invariantDigests": {
 				"auth-forms#code-entry-takes-a-paste": "489173c5462a7ef9"
@@ -6867,7 +6867,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "f1a02a89-e1b0-467a-bf77-64d5230f0ba5"
+			"run": "7830f5be-14bb-450a-9d64-a3453dd53219"
 		},
 		{
 			"evidence": "auth-forms/resumed-request",

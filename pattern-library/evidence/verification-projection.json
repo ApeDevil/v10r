@@ -11,14 +11,14 @@
 		},
 		"health": {
 			"not-run": 5,
-			"stale": 37,
+			"stale": 36,
 			"unscoped": 9,
 			"unverified-showcase": 184
 		},
 		"invariants": {
-			"verified": 142,
+			"verified": 143,
 			"partial": 334,
-			"unverified": 74,
+			"unverified": 73,
 			"failing": 0
 		}
 	},
@@ -4708,7 +4708,7 @@
 		},
 		"auth-forms": {
 			"maturity": "demonstrated",
-			"reason": "shown working; 4 of 4 invariants not verified",
+			"reason": "shown working; 3 of 4 invariants not verified",
 			"invariants": [
 				{
 					"invariant": "auth-forms#return-stays-on-site",
@@ -4728,8 +4728,10 @@
 				{
 					"invariant": "auth-forms#code-entry-takes-a-paste",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "verified",
+					"by": [
+						"auth-forms/code-entry"
+					]
 				},
 				{
 					"invariant": "auth-forms#server-decides",
@@ -4742,11 +4744,6 @@
 				}
 			],
 			"health": [
-				{
-					"evidence": "auth-forms/code-entry",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
 				{
 					"evidence": "auth-forms/return-address",
 					"state": "stale",
@@ -4773,12 +4770,17 @@
 				{
 					"evidence": "auth-forms/code-entry",
 					"kind": "browser-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "verifies",
+					"counts": true,
 					"result": "passed",
-					"verifies": [],
+					"verifies": [
+						"auth-forms#code-entry-takes-a-paste"
+					],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"browser",
+						"chromium"
+					],
 					"unobserved": []
 				},
 				{
