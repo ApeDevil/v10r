@@ -1,0 +1,20 @@
+{
+	"en": [
+		"The library opens early in the morning and closes late in the evening.",
+		"Please send the invoice to the customer before the end of the week.",
+		"A small boat crossed the quiet lake while the sun was going down.",
+		"Every page should load quickly, even on an old phone with a slow connection."
+	],
+	"de": [
+		"Die Bibliothek öffnet früh am Morgen und schließt spät am Abend.",
+		"Bitte schicken Sie die Rechnung noch vor dem Ende der Woche an den Kunden.",
+		"Ein kleines Boot fuhr über den ruhigen See, während die Sonne unterging.",
+		"Jede Seite soll schnell laden, auch auf einem alten Telefon mit langsamer Verbindung."
+	],
+	"ru": [
+		"Библиотека открывается рано утром и закрывается поздно вечером.",
+		"Пожалуйста, отправьте счёт клиенту до конца недели.",
+		"Маленькая лодка пересекла тихое озеро, пока садилось солнце.",
+		"Каждая страница должна быстро загружаться даже на старом телефоне."
+	]
+}

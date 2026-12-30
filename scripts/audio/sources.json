@@ -1,0 +1,111 @@
+{
+	"checkedOn": "2026-12-30",
+	"hosts": ["huggingface.co", "us.aws.cdn.hf.co", "us.gcp.cdn.hf.co", "cdn-lfs-us-1.hf.co"],
+	"python": "3.13",
+	"systemPackages": {
+		"source": "Ubuntu 24.04 archive, signed by Ubuntu",
+		"names": ["pulseaudio", "pulseaudio-utils", "speech-dispatcher", "speech-dispatcher-espeak-ng", "espeak-ng"],
+		"testedVersions": {
+			"pulseaudio": "1:16.1+dfsg1-2ubuntu10.1",
+			"pulseaudio-utils": "1:16.1+dfsg1-2ubuntu10.1",
+			"speech-dispatcher": "0.12.0~rc2-2build3",
+			"speech-dispatcher-espeak-ng": "0.12.0~rc2-2build3",
+			"espeak-ng": "1.51+dfsg-12build1"
+		}
+	},
+	"hearing": {
+		"name": "Whisper small, half precision, CTranslate2 format",
+		"repository": "Systran/faster-whisper-small",
+		"revision": "536b0662742c02347bc0e980a01041f333bce120",
+		"license": "MIT",
+		"credit": "OpenAI (weights), SYSTRAN (format)",
+		"trainedFrom": "openai/whisper-small at 973afd24965f72e36ca33b3055d56a652f456b4d (Apache-2.0)",
+		"files": [
+			{
+				"path": "config.json",
+				"bytes": 2370,
+				"sha256": "b55496ac7940a7ae47d2c01eab40edfd8701feec1229d9cce3b40014383fb828"
+			},
+			{
+				"path": "model.bin",
+				"bytes": 483546902,
+				"sha256": "3e305921506d8872816023e4c273e75d2419fb89b24da97b4fe7bce14170d671"
+			},
+			{
+				"path": "tokenizer.json",
+				"bytes": 2203239,
+				"sha256": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab"
+			},
+			{
+				"path": "vocabulary.txt",
+				"bytes": 459861,
+				"sha256": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913"
+			}
+		]
+	},
+	"voices": {
+		"en": {
+			"repository": "rhasspy/piper-voices",
+			"revision": "b35e8d70c72a6e090b48d2886a80bce91d8a9593",
+			"name": "en_GB-cori-medium",
+			"license": "CC BY 4.0",
+			"credit": "Cori Samuel; Hi-Fi Multi-Speaker English TTS Dataset, NVIDIA",
+			"trainedFrom": "hifi_tts_92 base voice, same recordings",
+			"limit": 0.05,
+			"files": [
+				{
+					"path": "en/en_GB/cori/medium/en_GB-cori-medium.onnx",
+					"bytes": 63221984,
+					"sha256": "2e0a55e140de672aa19b182602b407607bd2e6c35fc6020c0b1516053c02e995"
+				},
+				{
+					"path": "en/en_GB/cori/medium/en_GB-cori-medium.onnx.json",
+					"bytes": 6354,
+					"sha256": "7204f5ead17759278419129290e51ebb414f09f7ac6cd0e567532592956bbbac"
+				}
+			]
+		},
+		"de": {
+			"repository": "Thorsten-Voice/Piper-Thorsten-CC0",
+			"revision": "f452178c9105bdcbd662c219756dc3a177b4f6d5",
+			"name": "de_DE-thorsten_cc0-medium",
+			"license": "CC0 1.0",
+			"credit": "Thorsten Müller",
+			"trainedFrom": "own recordings only",
+			"limit": 0.1,
+			"files": [
+				{
+					"path": "onnx/de_DE-thorsten_cc0-medium.onnx",
+					"bytes": 63516051,
+					"sha256": "3fb6d89734bba7b995e398955722a1aae8ccd237bf64ed67f5256f79300fb62f"
+				},
+				{
+					"path": "onnx/de_DE-thorsten_cc0-medium.onnx.json",
+					"bytes": 5033,
+					"sha256": "d5909431612ff35daa899ed89c26fffa0de037a64559a9e4aecd80c7fddb9c41"
+				}
+			]
+		},
+		"ru": {
+			"repository": "rhasspy/piper-voices",
+			"revision": "b35e8d70c72a6e090b48d2886a80bce91d8a9593",
+			"name": "ru_RU-natasha-medium",
+			"license": "CC BY 4.0",
+			"credit": "SOVA TTS, natasha dataset",
+			"trainedFrom": "hifi_tts_92 base voice (CC BY 4.0)",
+			"limit": 0.1,
+			"files": [
+				{
+					"path": "ru/ru_RU/natasha/medium/ru_RU-natasha-medium.onnx",
+					"bytes": 63221984,
+					"sha256": "e8b6fda373e043e0e45d806c92eb782aec3b92e7c04633f44eecde6cd9538b7e"
+				},
+				{
+					"path": "ru/ru_RU/natasha/medium/ru_RU-natasha-medium.onnx.json",
+					"bytes": 6205,
+					"sha256": "f3d579337ceba34873c7ef473c522eb83d00587e09863b7991afdc886846e64c"
+				}
+			]
+		}
+	}
+}
