@@ -72,6 +72,13 @@ assessments.
 `happened` and `did-not-happen` need a primary or independent source. A forecast can only be given up after its first
 deadline. An outcome recorded by mistake is taken back by a later one; both stay on record.
 
+### The page
+
+`/trends` shows the newest assessment of every technology, `/trends/<date>` one edition as published. Both are files
+written by the build. `trend-horizon.ts` turns the reader's own date into the four periods, so a page built in December
+says the right years in January. The next one, five and ten years start with the coming January; this year is the running
+calendar year. A forecast is listed in every period its window touches. The findings stay in English in every language.
+
 ### Adding an edition
 
 ```bash

@@ -461,6 +461,8 @@ For *translation* vocabulary (en/de/ru term lock, voice per locale) see
 | Whether a trend assessment asks for a decision | its **trend readiness** (`trendReadiness`: `worth-a-decision`, `watch`), computed from four **readiness criteria** (`READINESS_CRITERIA`), each `met`, `unmet` or `unknown` | `score`, `verdict`, `recommendation`; `maturity` (how finished the technology is, one field of the assessment) |
 | A later trend assessment of the same technology | a **reassessment** (`reassessment`), whose `cause` is a `development` or a `correction` | `revision` (a file's or a blog post's), `update` |
 | What became of a trend forecast | its **forecast outcome** (`ForecastOutcome`), recorded in a later edition; the **forecast status** (`ForecastStatus`) is computed from it and the first deadline | `verdict`, `result` alone, `accuracy` |
+| A stretch of calendar years the reader looks ahead | a **trend horizon** (`TrendHorizon`: `this-year`, `next-year`, `next-five-years`, `next-ten-years`; `trend-horizon.ts`). A forecast has a **window**, a horizon has a **period** | `range`, `timeframe` |
+| What the Trends page shows of all editions together | the **trend outlook** (`TrendOutlook`); one edition alone is an **edition report** (`EditionReport`) | `summary`, `dashboard` |
 | Who is speaking in a trend source | its **standing** (`primary`, `independent`, `relayed`) | `trust`, `quality`, `tier` |
 
 Two of these deserve their reasoning spelled out, because the losing name looked fine:
