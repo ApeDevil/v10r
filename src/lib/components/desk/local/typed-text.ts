@@ -11,6 +11,17 @@ function mostUsed(lineEnds: readonly string[]): string {
 	return ['\n', '\r\n', '\r'].reduce((most, other) => (count(other) > count(most) ? other : most));
 }
 
+/** Where a place in the text lies after something else in the text was changed. */
+export function placeAfterChange(before: string, after: string, place: number): number {
+	const rest = Math.min(before.length, after.length);
+	let start = 0;
+	while (start < rest && before[start] === after[start]) start++;
+	if (place <= start) return place;
+	let end = 0;
+	while (end < rest - start && before.at(-1 - end) === after.at(-1 - end)) end++;
+	return place >= before.length - end ? place + after.length - before.length : start;
+}
+
 /** What to store after typing: lines nobody touched keep their line ends, and new ones get the file's usual one. */
 export function typedInto(stored: string, typed: string): string {
 	const shown = shownText(stored);

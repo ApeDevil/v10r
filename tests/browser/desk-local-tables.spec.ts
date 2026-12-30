@@ -19,12 +19,7 @@ const SECRET = /secret/i;
 test.beforeEach(({ page }) => pretendFolderPicker(page));
 
 const cell = (page: Page, column: number, line: number) =>
-	desk(page)
-		.getByRole('grid')
-		.locator('tbody tr')
-		.nth(line)
-		.locator('td')
-		.nth(column + 1);
+	desk(page).getByRole('grid').locator('tbody tr').nth(line).getByRole('gridcell').nth(column);
 
 async function typeInCell(page: Page, column: number, line: number, text: string) {
 	await cell(page, column, line).click();
@@ -93,7 +88,7 @@ test('changes one field of a CSV file and leaves every other byte', async ({ pag
 	expect((await files(page))['Preise.csv']).toBe(before.replace('1,50', '"2;75"'));
 
 	await cell(page, 0, 2).click();
-	const bar = desk(page).getByRole('textbox', { name: 'A3' });
+	const bar = desk(page).getByRole('textbox', { name: 'Content of A3' });
 	await bar.click();
 	await page.keyboard.press('ControlOrMeta+End');
 	await page.keyboard.type('!');
@@ -127,6 +122,42 @@ test('puts the stored table back on the screen when another program changed it',
 	await desk(page).getByRole('button', { name: 'Discard mine, use the file' }).click();
 	await expect(cell(page, 0, 0)).toHaveText('theirs');
 	expect((await files(page))['Table.csv']).toBe('theirs\n');
+});
+
+test('compares two versions of a sheet cell by cell, takes both changes and shows an earlier one as a table', async ({
+	page,
+}) => {
+	await openLocalDesk(page);
+	await connect(page);
+	await choose(page, 'Secret diary', 'New spreadsheet');
+	await typeInCell(page, 0, 0, 'Rent');
+	await typeInCell(page, 1, 0, '900');
+	await save(page);
+	const stored = JSON.parse((await files(page))['Sheet.json']);
+	stored.cells.C1 = { v: 'paid' };
+	await writeFile(page, 'Sheet.json', JSON.stringify(stored));
+	await typeInCell(page, 1, 0, '950');
+	await desk(page).getByRole('button', { name: 'Save now' }).click();
+	const question = desk(page).getByRole('alert').filter({ hasText: 'nothing was overwritten' });
+	const differences = question.getByTestId('cell-difference').getByRole('row');
+	await expect(differences).toHaveText([/Cell/, /B1\s*900\s*950/, /C1\s*paid\s*empty/]);
+	await expect(question).not.toContainText('"v"');
+	await question.getByRole('button', { name: 'Take both changes' }).click();
+	await expect(cell(page, 2, 0)).toHaveText('paid');
+	await expect(cell(page, 1, 0)).toHaveText('950');
+	await expect(status(page)).toHaveText('Saved in Velociraptor');
+	expect(JSON.parse((await files(page))['Sheet.json']).cells).toMatchObject({ B1: { v: 950 }, C1: { v: 'paid' } });
+
+	await choose(page, 'Sheet', 'Earlier versions');
+	const dialog = page.getByRole('dialog');
+	await dialog.getByRole('listitem').getByRole('button').first().click();
+	const earlier = dialog.getByTestId('earlier-sheet').getByRole('gridcell');
+	await expect(earlier.filter({ hasText: 'Rent' })).toBeVisible();
+	await earlier.filter({ hasText: 'Rent' }).click();
+	await page.keyboard.type('x');
+	await expect(earlier.filter({ hasText: 'Rent' })).toBeVisible();
+	await dialog.getByRole('button', { name: 'Restore' }).click();
+	await expect(cell(page, 1, 0)).toHaveText('900');
 });
 
 test('edits a record in the folder without a draft in the browser', async ({ page }) => {
@@ -244,8 +275,110 @@ test('makes a column wider with the mouse and keeps the width in the file', asyn
 	expect(width).toBeGreaterThan(box.width + 90);
 });
 
+/** What keyboards with an Option or AltGr key, dead keys and input methods hand over: the text without a plain key. */
+const insertText = async (page: Page, text: string) => {
+	const session = await page.context().newCDPSession(page);
+	await session.send('Input.insertText', { text });
+	await session.detach();
+};
+
+test('keeps the first character whichever way it was typed', async ({ page }) => {
+	await newSheet(page);
+	for (const [line, first, rest] of [
+		[0, '€', '12'],
+		[1, '@', 'anna'],
+		[2, 'é', 'cole'],
+		[3, '日本', ''],
+	] as const) {
+		await cell(page, 0, line).click();
+		await insertText(page, first);
+		await page.keyboard.type(rest);
+		await page.keyboard.press('Enter');
+		await expect(cell(page, 0, line)).toHaveText(`${first}${rest}`);
+	}
+	await page.keyboard.type('x');
+	await page.keyboard.press('Escape');
+	await expect(cell(page, 0, 4)).toHaveText('');
+	await cell(page, 0, 1).dblclick();
+	await page.keyboard.type('!');
+	await page.keyboard.press('ArrowLeft');
+	await page.keyboard.type('?');
+	await page.keyboard.press('Enter');
+	await expect(cell(page, 0, 1)).toHaveText('@anna?!');
+});
+
+test('puts cells into a formula by clicking and dragging', async ({ page }) => {
+	await newSheet(page);
+	for (const [line, amount] of ['$20', '12.50', '5'].entries()) await typeInCell(page, 0, line, amount);
+	await cell(page, 1, 0).click();
+	await page.keyboard.type('=A1+');
+	await cell(page, 0, 1).click();
+	await cell(page, 0, 2).click();
+	await page.keyboard.type('*2');
+	await page.keyboard.press('Enter');
+	await expect(cell(page, 1, 0)).toHaveText('30');
+
+	await page.keyboard.type('=SUM(');
+	await cell(page, 0, 0).hover();
+	await page.mouse.down();
+	await cell(page, 0, 2).hover();
+	await page.mouse.up();
+	await page.keyboard.press('Enter');
+	await expect(cell(page, 1, 1)).toHaveText('37.5');
+
+	await cell(page, 1, 2).click();
+	await desk(page).getByRole('textbox', { name: 'Content of B3' }).click();
+	await page.keyboard.type('=');
+	await cell(page, 1, 1).click();
+	await page.keyboard.type('/2');
+	await page.keyboard.press('Enter');
+	await expect(cell(page, 1, 2)).toHaveText('18.75');
+	await save(page);
+	expect(JSON.parse((await files(page))['Sheet.json']).cells).toMatchObject({
+		B1: { f: '=A1+A3*2' },
+		B2: { f: '=SUM(A1:A3)' },
+		B3: { f: '=B2/2' },
+	});
+});
+
+test('moves the keyboard with the selected cell and says where it is', async ({ page }) => {
+	await newSheet(page);
+	await typeInCell(page, 1, 1, '$20');
+	await page.keyboard.press('ArrowUp');
+	const grid = desk(page).getByRole('grid', { name: 'Sheet' });
+	await expect(grid.getByRole('textbox', { name: 'B2 $20' })).toBeFocused();
+	await expect(grid.getByRole('gridcell', { selected: true })).toHaveCount(1);
+	for (let step = 0; step < 40; step++) await page.keyboard.press('ArrowDown');
+	await expect(grid.getByRole('textbox', { name: 'B42' })).toBeInViewport();
+	await expect(grid.getByRole('rowheader', { name: '42', exact: true })).toBeInViewport();
+});
+
+test('reads days in the order of the browser’s region and shows the month as a word', async ({ page }) => {
+	await newSheet(page);
+	await typeInCell(page, 0, 0, '5/12/2026');
+	await typeInCell(page, 0, 1, '12/25/26');
+	await expect(cell(page, 0, 0)).toHaveText('May 12, 2026');
+	await expect(cell(page, 0, 1)).toHaveText('Dec 25, 2026');
+});
+
 test.describe('for a person who writes numbers the German way', () => {
 	test.use({ locale: 'de-DE' });
+
+	test('adds up a bank list with euros and short dates', async ({ page }) => {
+		await newSheet(page);
+		await cell(page, 0, 0).click();
+		await pasteText(page, '29.12.26\t-12,50 €\n30.12.26\t1.250,00 €\n31.12.26\t€ 3,20');
+		await typeInCell(page, 1, 3, '=SUMME(B1:B3)');
+		await expect(cell(page, 1, 3)).toHaveText('1.240,7');
+		await expect(cell(page, 1, 1)).toHaveText('1.250,00 €');
+		await expect(cell(page, 0, 0)).toHaveText('29. Dez. 2026');
+		await save(page);
+		expect(JSON.parse((await files(page))['Sheet.json']).cells).toMatchObject({
+			A1: { v: '2026-12-29' },
+			B1: { v: '-12.50 €' },
+			B4: { v: 1240.7, f: '=SUM(B1:B3)' },
+		});
+	});
 
 	test('builds a household budget with sums, a difference and a percentage', async ({ page }) => {
 		await newSheet(page);
@@ -274,8 +407,8 @@ test.describe('for a person who writes numbers the German way', () => {
 		await expect(cell(page, 2, 0)).toHaveText('#VALUE!');
 		await expect(desk(page).getByText('A2')).toBeVisible();
 		await cell(page, 2, 1).click();
-		await desk(page).getByRole('button', { name: 'Functions' }).click();
-		await page.getByRole('menuitem', { name: /^=SUM\(/ }).click();
+		await desk(page).getByRole('button', { name: 'fx Functions' }).click();
+		await page.getByRole('menuitem', { name: /^=SUMME\(/ }).click();
 		await page.keyboard.type('B1:B3');
 		await page.keyboard.press('Enter');
 		await expect(cell(page, 2, 1)).toHaveText('3.750,5');

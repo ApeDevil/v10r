@@ -7,7 +7,7 @@ import {
 	freeFolderPath,
 	freePathLike,
 	type ProjectTree,
-	planDocumentMove,
+	planFileMove,
 	planFolderMove,
 	typedName,
 	visibleUnlisted,
@@ -91,24 +91,45 @@ describe('moving a document', () => {
 		['.hidden.md', 'hidden-name'],
 		['a.md/inside.md', null],
 	])('to %s answers %s', (path, problem) => {
-		const plan = planDocumentMove(tree(['a.md', 'b/x.md']), id('a.md'), path);
+		const plan = planFileMove(tree(['a.md', 'b/x.md']), { kind: 'document', id: id('a.md') }, path);
 		expect(plan.status === 'refused' ? plan.problem : null).toBe(problem);
 	});
 
+	it('leaves a picture a picture', () => {
+		const picture = { kind: 'asset', id: id('p.png') as string as AssetId } as const;
+		const move = (path: string) => planFileMove(tree(['a.md'], { assets: ['p.png'] }), picture, path);
+		expect(move('b/cat.JPG')).toMatchObject({ status: 'planned', moves: [{ ...picture, path: 'b/cat.JPG' }] });
+		expect(typedName('cat', 'p.png')).toBe('cat.png');
+		expect(move('A.MD').status).toBe('refused');
+	});
+
 	it('uses up the empty folder it goes into', () => {
-		const plan = planDocumentMove(tree(['a.md'], { emptyFolders: ['b', 'c'] }), id('a.md'), 'b/a.md');
-		expect(plan).toEqual({ status: 'planned', moves: [{ document: id('a.md'), path: 'b/a.md' }], emptyFolders: ['c'] });
+		const plan = planFileMove(
+			tree(['a.md'], { emptyFolders: ['b', 'c'] }),
+			{ kind: 'document', id: id('a.md') },
+			'b/a.md',
+		);
+		expect(plan).toEqual({
+			status: 'planned',
+			moves: [{ kind: 'document', id: id('a.md'), path: 'b/a.md' }],
+			emptyFolders: ['c'],
+		});
 	});
 });
 
 describe('moving a folder', () => {
+	it('takes its pictures along', () => {
+		const plan = planFolderMove(tree(['a/x.md'], { assets: ['a/p.png', 'q.png'] }), 'a', 'c');
+		expect(plan).toMatchObject({ status: 'planned', moves: [{ path: 'c/x.md' }, { kind: 'asset', path: 'c/p.png' }] });
+	});
+
 	it('moves every document in it and the empty folders below', () => {
 		const project = tree(['a/x.md', 'a/b/y.md', 'ab/z.md'], { emptyFolders: ['a/empty'] });
 		expect(planFolderMove(project, 'a', 'c/a')).toEqual({
 			status: 'planned',
 			moves: [
-				{ document: id('a/x.md'), path: 'c/a/x.md' },
-				{ document: id('a/b/y.md'), path: 'c/a/b/y.md' },
+				{ kind: 'document', id: id('a/x.md'), path: 'c/a/x.md' },
+				{ kind: 'document', id: id('a/b/y.md'), path: 'c/a/b/y.md' },
 			],
 			emptyFolders: ['c/a/empty'],
 		});
@@ -122,7 +143,6 @@ describe('moving a folder', () => {
 		['into itself', tree(['a/x.md']), 'a/b', 'into-itself'],
 		['onto another folder', tree(['a/x.md', 'b/y.md']), 'B', 'path-taken'],
 		['onto a file', tree(['a/x.md', 'b.md']), 'b.md', 'path-taken'],
-		['with a picture inside', tree(['a/x.md'], { assets: ['a/p.png'] }), 'c', 'holds-other-files'],
 		['with a file the project does not list', tree(['a/x.md'], { unlisted: ['a/u'] }), 'c', 'holds-other-files'],
 		['with a missing document', tree(['a/x.md'], { missing: ['a/x.md'] }), 'c', 'holds-other-files'],
 		['to a name some systems refuse', tree(['a/x.md']), 'con', 'reserved-name'],

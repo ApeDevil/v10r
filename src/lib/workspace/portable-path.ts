@@ -53,8 +53,8 @@ export function documentPathProblem(path: string): PathProblem | null {
 	return DOCUMENT_ENDINGS.some((ending) => path.toLowerCase().endsWith(ending)) ? null : 'not-a-document-ending';
 }
 
-/** The nearest path a document can have, null when its ending says that it is none. `Cafe\u0301.markdown` becomes `Café.md`. */
-export function usableDocumentPath(path: string): string | null {
+/** The nearest path that works everywhere, null when nothing of the name is left. */
+export function usablePath(path: string): string | null {
 	const usable = path
 		.normalize('NFC')
 		.replace(/\.markdown$/i, '.md')
@@ -63,7 +63,13 @@ export function usableDocumentPath(path: string): string | null {
 			segment.replace(new RegExp(UNSAFE_CHARACTER.source, 'gu'), ' ').replace(/^ +| +(?=\.[a-z]+$)|[. ]+$/g, ''),
 		)
 		.join('/');
-	return documentPathProblem(usable) === null ? usable : null;
+	return pathProblem(usable) === null ? usable : null;
+}
+
+/** The nearest path a document can have, null when its ending says that it is none. `Cafe\u0301.markdown` becomes `Café.md`. */
+export function usableDocumentPath(path: string): string | null {
+	const usable = usablePath(path);
+	return usable !== null && documentPathProblem(usable) === null ? usable : null;
 }
 
 /** Two paths with the same key are one file on a disk that ignores case or normalizes Unicode. */

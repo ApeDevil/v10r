@@ -1,4 +1,5 @@
 import type { RevisionToken } from './identity.ts';
+import { isProgramFolder } from './program-folders.ts';
 import {
 	createTurns,
 	HELPER_FOLDER_NAME,
@@ -127,7 +128,7 @@ export function createFolderFiles(root: FileSystemDirectoryHandle, inTurn = crea
 		const found: string[] = [];
 		for await (const [name, entry] of folder.entries()) {
 			if (entry.kind === 'file' && !UNFINISHED_COPY.test(name)) found.push(prefix + name);
-			if (entry.kind === 'directory' && !name.startsWith('.'))
+			if (entry.kind === 'directory' && !isProgramFolder(name))
 				found.push(...(await namesBelow(entry as FileSystemDirectoryHandle, `${prefix}${name}/`)));
 		}
 		return found;
@@ -166,6 +167,12 @@ export function createFolderFiles(root: FileSystemDirectoryHandle, inTurn = crea
 			}),
 
 		bytes: (path) => attempt(async () => (await snapshotOf(path))?.size ?? null),
+
+		measure: (path) =>
+			attempt(async () => {
+				const file = await snapshotOf(path);
+				return file && { bytes: file.size, writtenAt: file.lastModified };
+			}),
 
 		create,
 

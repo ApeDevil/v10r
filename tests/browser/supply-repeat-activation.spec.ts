@@ -90,7 +90,7 @@ test.describe('Repeated activation of loaded code', () => {
 				const press = (selector: string) => document.querySelector<HTMLElement>(selector)?.click();
 				const step = () => new Promise((done) => setTimeout(done));
 				for (let turn = 0; turn < 10; turn += 1) {
-					press('[role="button"][aria-label="Close Budget sheet"]');
+					press('button[aria-label="Close Budget sheet"]');
 					await step();
 					press('[aria-label="Activity bar"] button[aria-label="Budget sheet"]');
 					await step();

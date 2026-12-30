@@ -20,6 +20,7 @@ function stuckIndexer(): DocumentIndexer & { closed: boolean } {
 	const indexer = {
 		closed: false,
 		add: () => new Promise<never>(() => {}),
+		remove: async () => {},
 		search: async () => [],
 		close: () => {
 			indexer.closed = true;

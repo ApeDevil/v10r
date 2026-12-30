@@ -28,10 +28,12 @@ export class OfflineReadiness {
 		if (this.state !== 'preparing') this.#readiness = await offlineDeskState();
 	};
 
-	prepare = () => {
+	/** `onsettled` is told once how it ended. */
+	prepare = (onsettled: (ready: boolean) => void) => {
 		this.#readiness = { state: 'preparing', done: 0, total: 0 };
 		prepareOfflineDesk((progress) => {
 			this.#readiness = progress;
+			if (progress.state === 'ready' || progress.state === 'failed') onsettled(progress.state === 'ready');
 		});
 	};
 }

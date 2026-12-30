@@ -49,6 +49,8 @@ const filesOf = (disk: PretendDisk) =>
 beforeEach(() => void vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'], shouldAdvanceTime: true }));
 afterEach(() => void vi.useRealTimers());
 
+const documentOf = (id: DocumentId) => ({ kind: 'document', id }) as const;
+
 describe('saving', () => {
 	it('says saved only when the text is in the file', async () => {
 		const { disk, session, document } = await writing();
@@ -80,8 +82,39 @@ describe('saving', () => {
 		}
 		expect(save).toHaveBeenCalledTimes(2);
 		await save.mock.results[1].value;
-		await expect(document.earlierVersions()).resolves.toHaveLength(1);
+		const versions = await document.earlierVersions();
+		expect(versions).toHaveLength(1);
 		expect(session.unsaved).toEqual([]);
+	});
+
+	it('gives back a text that was deleted by mistake half a minute after it was begun', async () => {
+		const { session, id, document } = await writing();
+		for (const text of ['A trip', 'A trip to the sea', 'A trip to the sea in May', '']) {
+			document.edit(text);
+			await document.save();
+			vi.advanceTimersByTime(8000);
+		}
+		await session.closeDocument(id, () => false);
+		const again = await opened(session, id);
+		const versions = (await again.earlierVersions()) ?? [];
+		expect(await Promise.all(versions.map(again.earlierText.bind(again)))).toEqual([
+			'A trip to the sea in May',
+			'A trip',
+		]);
+	});
+
+	it('keeps the text a document had when it was closed, however soon it changes again', async () => {
+		const { session, id, document } = await writing();
+		document.edit('one two three');
+		await document.save();
+		document.edit('one two three four');
+		await document.save();
+		await session.closeDocument(id, () => false);
+		const again = await opened(session, id);
+		again.edit('one two three four five');
+		await again.save();
+		const [version] = (await again.earlierVersions()) ?? [];
+		expect(await again.earlierText(version)).toBe('one two three four');
 	});
 
 	it('keeps the text when the disk is full, and saves it later', async () => {
@@ -121,6 +154,61 @@ describe('saving', () => {
 		await document.writeAgain(document.text?.content ?? '');
 		expect(document.status).toBe('saved');
 		expect(disk.contents()[`${PROJECT}/Monday.md`]).toBe('still here');
+	});
+});
+
+describe('files that another program renamed or moved', () => {
+	async function renamedInFinder() {
+		const start = await writing();
+		start.document.edit('first words of a longer text');
+		await start.document.save();
+		start.document.edit('other words');
+		await start.document.save();
+		start.disk.rename(`${PROJECT}/Monday.md`, 'Tuesday.md');
+		await start.session.lookAgain();
+		await vi.waitFor(() => expect(start.session.movedFiles).toHaveLength(1));
+		return start;
+	}
+
+	it('says at once that the file is gone, and asks one question', async () => {
+		const { session, document } = await renamedInFinder();
+		expect([document.fileIsGone, document.text?.content]).toEqual([true, 'other words']);
+		expect(session.movedFiles).toMatchObject([{ from: 'Monday.md', to: 'Tuesday.md', sameContent: true }]);
+		expect([session.unlisted, session.adoptable]).toEqual([[], []]);
+	});
+
+	it('goes on with it, with the open document and its versions', async () => {
+		const { disk, session, id, document } = await renamedInFinder();
+		await session.followMoved();
+		await vi.waitFor(() => expect(document.fileIsGone).toBe(false));
+		expect([paths(session), session.contents?.missing, session.movedFiles]).toEqual([['Tuesday.md'], [], []]);
+		expect([document.path, document.status]).toEqual(['Tuesday.md', 'saved']);
+		document.edit('more words');
+		await document.save();
+		expect(disk.contents()[`${PROJECT}/Tuesday.md`]).toBe('more words');
+		expect(filesOf(disk)).toEqual(['Tuesday.md', 'project.json']);
+		expect((await document.earlierVersions())?.length).toBeGreaterThan(1);
+		expect(session.documents.get(id)).toBe(document);
+	});
+
+	it('does not ask again after a no, and lists both', async () => {
+		const { session } = await renamedInFinder();
+		session.keepMovedApart();
+		await session.lookAgain();
+		expect([session.movedFiles, session.unlisted]).toEqual([[], ['Tuesday.md']]);
+	});
+
+	it('follows a whole folder, and what is linked from it', async () => {
+		const { disk, session } = await started();
+		await session.createDocument('Trip', 'a', 'the first');
+		await session.createDocument('Trip', 'b', 'the second');
+		await session.createDocument('', 'index', '[a](Trip/a.md)');
+		disk.rename(`${PROJECT}/Trip`, 'Journey');
+		await session.lookAgain();
+		await vi.waitFor(() => expect(session.movedFiles).toHaveLength(2));
+		await session.followMoved();
+		expect(paths(session)).toEqual(['Journey/a.md', 'Journey/b.md', 'index.md']);
+		await vi.waitFor(() => expect(session.linksToUpdate?.documents).toHaveLength(1));
 	});
 });
 
@@ -200,21 +288,21 @@ describe('deleting by mistake', () => {
 		const { disk, session, id, document } = await writing();
 		document.edit('precious');
 		await document.save();
-		await session.deleteDocument(id);
-		expect(session.justDeleted?.documents).toEqual([{ id, path: 'Monday.md' }]);
+		await session.deleteFile(documentOf(id));
+		expect(session.justDeleted?.files).toEqual([{ kind: 'document', id, path: 'Monday.md' }]);
 		await session.undoDelete();
 		expect([paths(session), session.justDeleted, session.emptyFolders]).toEqual([['Monday.md'], null, []]);
-		await session.deleteDocument(id);
+		await session.deleteFile(documentOf(id));
 		await session.createDocument('', 'Monday');
 		expect(session.justDeleted).toBeNull();
-		await session.restoreDeleted((await session.deletedDocuments()) ?? []);
+		await session.restoreDeleted((await session.deletedFiles()) ?? []);
 		expect(disk.contents()[`${PROJECT}/Monday 2.md`]).toBe('precious');
-		expect(await session.deletedDocuments()).toEqual([]);
+		expect(await session.deletedFiles()).toEqual([]);
 	});
 
 	it('brings a whole folder back', async () => {
 		const { session, id } = await writing();
-		await session.moveDocument(id, 'Week/Monday.md');
+		await session.moveFile(documentOf(id), 'Week/Monday.md');
 		await session.createDocument('Week', 'Tuesday');
 		await session.deleteFolder('Week');
 		await session.undoDelete();
@@ -231,7 +319,7 @@ describe('files from elsewhere', () => {
 				new File(['two'], 'Monday.markdown'),
 				new File(['three'], 'letter.docx'),
 				new File([new Uint8Array([0xfc, 0x3b])], 'table.csv'),
-			],
+			].map((file) => ({ file, path: file.name })),
 			'In',
 		);
 		expect(added).toHaveLength(2);
@@ -251,7 +339,7 @@ describe('files from elsewhere', () => {
 		for (const name of ['a.md', 'O\u0308l.md', 'old.markdown', 'photo.png', '.DS_Store'])
 			disk.put(`${PROJECT}/${name}`, 'x');
 		await session.refresh();
-		expect(session.adoptable.sort()).toEqual(['O\u0308l.md', 'a.md']);
+		expect(session.adoptable.sort()).toEqual(['O\u0308l.md', 'a.md', 'photo.png']);
 		await session.adoptAll();
 		expect(paths(session)).toEqual(['Monday.md', 'a.md', '\u00d6l.md']);
 		await session.adoptFile('old.markdown');
@@ -260,12 +348,52 @@ describe('files from elsewhere', () => {
 	});
 });
 
+describe('pictures', () => {
+	const file = (path: string, content: string) => ({ file: new File([content], path), path });
+
+	it('come with a dropped folder, and are shown, moved and brought back like documents', async () => {
+		const { disk, session } = await writing();
+		const dropped = [file('Trip/day.md', '![Sea](img/sea.png)'), file('Trip/img/sea.png', 'blue')];
+		await session.importFiles(dropped, '');
+		await session.importFiles(dropped, '');
+		expect(session.contents?.assets.map(({ path }) => path)).toEqual(['Trip/img/sea.png', 'Trip 2/img/sea.png']);
+		expect(session.importing).toBeNull();
+
+		const [picture] = session.contents?.assets ?? [];
+		const day = session.contents?.documents.find(({ path }) => path === 'Trip/day.md');
+		const document = await opened(session, day?.id as DocumentId);
+		expect(session.linkedPicture(document, 'img/sea.png')).toBe(picture.id);
+		expect(session.linkedPicture(document, 'day.md')).toBeNull();
+		expect(await (await session.readPicture(picture.id))?.text()).toBe('blue');
+
+		await session.moveFolder('Trip', 'Journey');
+		expect(session.linkedPicture(document, 'img/sea.png')).toBe(picture.id);
+		await session.deleteFolder('Journey');
+		expect(disk.contents()[`${PROJECT}/Journey/img/sea.png`]).toBeUndefined();
+		await session.undoDelete();
+		expect(disk.contents()[`${PROJECT}/Journey/img/sea.png`]).toBe('blue');
+	});
+
+	it('are taken as another program left them', async () => {
+		const { disk, session } = await writing();
+		await session.importFiles([file('sea.png', 'blue')], '');
+		disk.put(`${PROJECT}/sea.png`, 'deep green');
+		await session.takeChangedPictures();
+		expect(session.problem).toBeNull();
+		await session.refresh();
+		expect(session.contents?.assets).toMatchObject([{ bytes: 10 }]);
+		disk.put(`${PROJECT}/sea.png`, 'light grey');
+		const [picture] = session.contents?.assets ?? [];
+		expect(await (await session.readPicture(picture.id))?.text()).toBe('light grey');
+	});
+});
+
 describe('links after a move', () => {
 	it('are counted, and written only after a yes', async () => {
 		const { disk, session, id } = await writing();
 		await session.createDocument('', 'Index', 'See [Monday](Monday.md).');
 		await session.createDocument('', 'Other', 'Nothing.');
-		await session.moveDocument(id, 'Week/Day.md');
+		await session.moveFile(documentOf(id), 'Week/Day.md');
 		await vi.waitFor(() => expect(session.linksToUpdate?.documents).toHaveLength(1));
 		expect(disk.contents()[`${PROJECT}/Index.md`]).toContain('(Monday.md)');
 		await session.updateLinks();
@@ -428,7 +556,7 @@ describe('what the last save left behind', () => {
 describe('files and folders', () => {
 	it('moves a folder with an open document, and the next save goes to the new place', async () => {
 		const { disk, session, id, document } = await writing();
-		await session.moveDocument(id, 'Week/Monday.md');
+		await session.moveFile(documentOf(id), 'Week/Monday.md');
 		await session.createDocument('Week', 'Tuesday');
 		document.edit('unsaved while moving');
 		await session.moveFolder('Week', 'Year/Week 1');
@@ -443,7 +571,7 @@ describe('files and folders', () => {
 
 	it('says how far it came when a move stops half way', async () => {
 		const { disk, session, id } = await writing();
-		await session.moveDocument(id, 'Week/Monday.md');
+		await session.moveFile(documentOf(id), 'Week/Monday.md');
 		await session.createDocument('Week', 'Tuesday');
 		disk.failWritesWith = 'QuotaExceededError';
 		disk.failOnly = /Year\/Tuesday/;
@@ -456,16 +584,16 @@ describe('files and folders', () => {
 		const { disk, session, id } = await writing();
 		expect(session.createFolder('', 'Ideas')).toBe('Ideas');
 		expect(filesOf(disk)).toEqual(['Monday.md', 'project.json']);
-		await session.moveDocument(id, 'Ideas/Monday.md');
+		await session.moveFile(documentOf(id), 'Ideas/Monday.md');
 		expect(session.emptyFolders).toEqual([]);
-		await session.deleteDocument(id);
+		await session.deleteFile(documentOf(id));
 		expect(session.emptyFolders).toEqual(['Ideas']);
 		expect(session.documents.size).toBe(0);
 	});
 
 	it('deletes the documents of a folder and nothing the project does not list', async () => {
 		const { disk, session, id } = await writing();
-		await session.moveDocument(id, 'Week/Monday.md');
+		await session.moveFile(documentOf(id), 'Week/Monday.md');
 		disk.put(`${PROJECT}/Week/receipt.pdf`, 'private');
 		await session.refresh();
 		await session.deleteFolder('Week');
@@ -480,7 +608,7 @@ describe('files and folders', () => {
 	it('does not delete an open document that another program has changed', async () => {
 		const { disk, session, id } = await writing();
 		disk.put(`${PROJECT}/Monday.md`, 'theirs');
-		await session.deleteDocument(id);
+		await session.deleteFile(documentOf(id));
 		expect(session.problem).toEqual({ kind: 'refused', reason: 'conflict', doubtful: false });
 		expect(disk.contents()[`${PROJECT}/Monday.md`]).toBe('theirs');
 	});
@@ -549,7 +677,7 @@ describe('text and Markdown files', () => {
 		expect(session.linkedDocument(document, 'Work/der%20pla%CC%88n.md')).toBe(plan);
 		expect(session.linkedDocument(document, 'Work/gone.md')).toBeNull();
 		expect(session.linkedDocument(document, '../Work/Der%20Pl%C3%A4n.md')).toBeNull();
-		await session.moveDocument(id, 'Diary/Monday.md');
+		await session.moveFile(documentOf(id), 'Diary/Monday.md');
 		expect(session.linkedDocument(document, '../Work/Der%20Pl%C3%A4n.md')).toBe(plan);
 	});
 

@@ -1,5 +1,6 @@
 import { SvelteMap } from 'svelte/reactivity';
-import { type MovedDocument, relativeLink, relinkedText } from '#lib/workspace/document-links.ts';
+import { linkTo, type MovedDocument, relativeLink, relinkedText } from '#lib/workspace/document-links.ts';
+import { droppedFiles } from '#lib/workspace/dropped-files.ts';
 import {
 	type FolderConnection,
 	type FolderProblem,
@@ -8,18 +9,23 @@ import {
 } from '#lib/workspace/folder-connection.ts';
 import { createFolderFiles } from '#lib/workspace/folder-files.ts';
 import {
+	type AssetId,
 	type DocumentId,
+	type DocumentRef,
+	newAssetId,
 	newDocumentId,
 	newProjectId,
 	type ProjectId,
 	type WorkspaceId,
 } from '#lib/workspace/identity.ts';
 import { noteLastOpened, readLastOpened } from '#lib/workspace/last-opened.ts';
-import { importDocuments } from '#lib/workspace/loose-documents.ts';
-import { pathCollisionKey, usableDocumentPath } from '#lib/workspace/portable-path.ts';
+import { type ImportedFile, importFiles, type LooseFile, type RefusedFile } from '#lib/workspace/loose-files.ts';
+import { pictureEnding, pictureType } from '#lib/workspace/pictures.ts';
+import { pathCollisionKey, usableDocumentPath, usablePath } from '#lib/workspace/portable-path.ts';
 import { noteFolderBackup, rememberedFolder } from '#lib/workspace/remembered-folders.ts';
 import type {
-	DeletedDocument,
+	DeletedFile,
+	MovedFile,
 	ProjectContents,
 	ProjectSummary,
 	StorageAnswer,
@@ -32,6 +38,8 @@ import { createTabWorkspace } from '#lib/workspace/tab-workspace.ts';
 import type { StartedBackup, WorkspaceSession } from '#lib/workspace/workspace-session.ts';
 import { ExplorerState } from '../panels/explorer/explorer.state.svelte.ts';
 import { type DocumentKind, kindOf } from './document-kind.ts';
+import type { DocumentSearch } from './document-search.ts';
+import type { FoundLine } from './found-line.ts';
 import { LocalDocument } from './local-document.svelte.ts';
 import { LOCAL_ROOT } from './local-nodes.ts';
 import { NEW_DOCUMENTS } from './new-documents.ts';
@@ -44,14 +52,18 @@ import {
 	freeFolderPath,
 	freePathLike,
 	isInFolder,
+	listablePath,
+	listedInside,
 	nameOf,
+	type ProjectFileRef,
 	type ProjectTree,
 	pathIn,
-	planDocumentMove,
+	planFileMove,
 	planFolderMove,
 	type RearrangePlan,
 	type RearrangeProblem,
 	visibleUnlisted,
+	withParents,
 } from './project-tree.ts';
 
 /** Why the last thing a person asked for did not happen, or happened only in part. */
@@ -60,7 +72,7 @@ export type LocalProblem =
 	| { kind: 'name'; problem: RearrangeProblem }
 	| { kind: 'reconnect'; problem: FolderProblem }
 	| { kind: 'partly'; done: number; wanted: number }
-	| { kind: 'not-imported'; files: readonly { name: string; reason: StorageRefusalReason }[] }
+	| { kind: 'not-imported'; files: readonly RefusedFile[] }
 	/** A file in the folder that no editor here opens. */
 	| { kind: 'not-openable'; name: string };
 
@@ -70,9 +82,12 @@ export interface LinksToUpdate {
 	moved: readonly MovedDocument[];
 }
 
+/** A deleted file and where it was. */
+type DeletedPlace = ProjectFileRef & { path: string };
+
 export interface JustDeleted {
 	project: ProjectId;
-	documents: readonly { id: DocumentId; path: string }[];
+	files: readonly DeletedPlace[];
 	folder: string | undefined;
 }
 
@@ -84,6 +99,8 @@ type ConnectedFolder = Omit<FolderConnection, 'status'>;
 /** The ending as it is written, and the name without it. */
 const writtenEnding = (path: string) => path.slice(path.length - (endingOf(path) ?? '').length);
 const baseNameOf = (path: string) => nameOf(path).slice(0, nameOf(path).length - writtenEnding(path).length);
+
+const sameMove = (a: MovedFile, b: MovedFile) => a.id === b.id && a.to === b.to;
 
 const placeBefore = (path: string, moved: readonly MovedDocument[]): MovedDocument => ({
 	from: moved.find(({ to }) => to === path)?.from ?? path,
@@ -107,7 +124,11 @@ export class LocalWorkspaceSession implements WorkspaceSession {
 	problem = $state.raw<LocalProblem | null>(null);
 	busy = $state(false);
 	justDeleted = $state.raw<JustDeleted | null>(null);
+	/** How far an import of several files has come. */
+	importing = $state.raw<{ done: number; total: number } | null>(null);
 	linksToUpdate = $state.raw<LinksToUpdate | null>(null);
+	/** Files that another program probably renamed or moved. One question covers all of them. */
+	movedFiles = $state.raw<readonly MovedFile[]>([]);
 	/** Documents the Desk shows as soon as it can, and forgets here once it has. */
 	toShow = $state.raw<readonly DocumentId[]>([]);
 	/** The document whose earlier versions a person wants to see. */
@@ -118,6 +139,8 @@ export class LocalWorkspaceSession implements WorkspaceSession {
 	kinds = $state.raw<ReadonlyMap<DocumentId, DocumentKind>>(new Map());
 	/** Something was saved in the connected folder since it was connected. */
 	savedHere = $state(false);
+	/** That this many files could join the project was read, and is said again when their number changes. */
+	outsideRead = $state(0);
 	/** What a workspace that exists only in this tab means was read. */
 	tabNoticeRead = $state(false);
 	readonly documents = new SvelteMap<DocumentId, LocalDocument>();
@@ -128,6 +151,9 @@ export class LocalWorkspaceSession implements WorkspaceSession {
 	#operations = 0;
 	#looking: Promise<void> | undefined;
 	readonly #kindsRead = new Set<DocumentId>();
+	#search: Promise<DocumentSearch> | null = null;
+	/** What the person said is not the same file. */
+	#keptApart: MovedFile[] = [];
 
 	constructor() {
 		this.explorer.expanded.add(LOCAL_ROOT);
@@ -163,6 +189,7 @@ export class LocalWorkspaceSession implements WorkspaceSession {
 
 	onsaved = () => {
 		this.savedHere = this.connection !== null;
+		this.#expectChanges();
 	};
 
 	/** Connects, and leads to something to write in: a first document where the workspace is new, and else the last ones. */
@@ -183,6 +210,12 @@ export class LocalWorkspaceSession implements WorkspaceSession {
 		const created = await this.createDocument('', baseName(), content, ending);
 		this.typeInto = created;
 		return created ? [created] : [];
+	}
+
+	/** The person has read what was said about the last thing they asked for. */
+	dismissMessage() {
+		this.problem = null;
+		this.justDeleted = null;
 	}
 
 	/** Text that is still unsaved belongs to the old folder, so it survives only when this is the same workspace. */
@@ -270,6 +303,7 @@ export class LocalWorkspaceSession implements WorkspaceSession {
 		if (!this.connection || this.accessLost || this.busy) return;
 		const { storage, contents } = this;
 		const operations = this.#operations;
+		this.#expectChanges();
 		await Promise.all([...this.documents.values()].map((document) => document.lookAgain()));
 		const projects = await storage.projects().catch(() => null);
 		const opened = contents && (await storage.openProject(contents.id).catch(() => null));
@@ -291,6 +325,9 @@ export class LocalWorkspaceSession implements WorkspaceSession {
 		this.versionsOf = null;
 		this.kinds = new Map();
 		this.#kindsRead.clear();
+		this.#endSearch();
+		this.movedFiles = [];
+		this.#keptApart = [];
 		this.savedHere = false;
 		this.connection = null;
 		this.#unwatchTab?.();
@@ -353,13 +390,100 @@ export class LocalWorkspaceSession implements WorkspaceSession {
 	}
 
 	#show(contents: ProjectContents) {
-		if (this.contents?.id !== contents.id) this.emptyFolders = [];
+		if (this.contents?.id !== contents.id) {
+			this.emptyFolders = [];
+			this.#endSearch();
+		}
+		this.#expectChanges();
 		this.contents = contents;
 		for (const { id, path } of contents.documents) {
 			const document = this.documents.get(id);
 			if (document?.ref.project === contents.id) document.path = path;
 		}
 		void this.#readKinds(contents);
+		void this.#lookForMoved(contents);
+	}
+
+	async #lookForMoved(contents: ProjectContents) {
+		const { storage } = this;
+		const mayHaveMoved =
+			contents.missing.length > 0 &&
+			visibleUnlisted(contents).length > 0 &&
+			storage.capabilities.operations.has('find-moved');
+		const found = mayHaveMoved ? await storage.findMoved(contents.id).catch(() => null) : null;
+		if (this.contents !== contents) return;
+		this.movedFiles =
+			found?.status === 'done'
+				? found.value.filter((moved) => !this.#keptApart.some((apart) => sameMove(moved, apart)))
+				: [];
+	}
+
+	/** Goes on with every one of these files where it is now, with its identity, its earlier versions and its open editor. */
+	followMoved = () =>
+		this.#operate(async () => {
+			const { contents, movedFiles } = this;
+			if (!contents) return;
+			const moved: MovedDocument[] = [];
+			for (const { id, kind, from, to } of movedFiles) {
+				const path = kind === 'document' ? usableDocumentPath(to) : usablePath(to);
+				if (!path) continue;
+				const answer = await this.#ask<unknown>(
+					kind === 'document'
+						? this.storage.adoptDocument(contents.id, { id: id as DocumentId, path }, to)
+						: this.storage.adoptAsset(contents.id, { id: id as AssetId, path }, to),
+				);
+				if (answer.status === 'refused') break;
+				moved.push({ from, to: path });
+			}
+			if (moved.length > 0 && moved.length < movedFiles.length)
+				this.problem = { kind: 'partly', done: moved.length, wanted: movedFiles.length };
+			await this.#readAgain();
+			for (const document of this.documents.values()) if (document.fileIsGone) void document.retry();
+			void this.#findBrokenLinks(moved);
+		});
+
+	keepMovedApart() {
+		this.#keptApart.push(...this.movedFiles);
+		this.movedFiles = [];
+	}
+
+	#expectChanges() {
+		void this.#search?.then(
+			(search) => search.expectChanges(),
+			() => undefined,
+		);
+	}
+
+	#endSearch() {
+		void this.#search?.then(
+			(search) => search.close(),
+			() => undefined,
+		);
+		this.#search = null;
+	}
+
+	/** Documents that hold words beginning like all of these. Null when the search did not finish. */
+	async findDocuments(words: string): Promise<DocumentId[] | null> {
+		const { contents, storage } = this;
+		if (!contents) return null;
+		this.#search ??= import('./document-search.ts').then(
+			({ DocumentSearch }) => new DocumentSearch(storage, contents.id),
+		);
+		try {
+			return await (await this.#search).find(words);
+		} catch {
+			this.#search = null;
+			return null;
+		}
+	}
+
+	async lineWith(id: DocumentId, words: string): Promise<FoundLine | null> {
+		const { contents, storage } = this;
+		const path = contents?.documents.find((listed) => listed.id === id)?.path;
+		if (!contents || !path) return null;
+		const text = this.documents.get(id)?.text?.stored ?? (await this.#storedText(storage, contents.id, id));
+		const { foundLine } = await import('./found-line.ts');
+		return text === null ? null : foundLine(path, text, words);
 	}
 
 	/** One after the other and without a word when one cannot be read: it is only about how they are called. */
@@ -430,11 +554,10 @@ export class LocalWorkspaceSession implements WorkspaceSession {
 		});
 
 	/** The open document with this identity, or one that is only used for a single operation. */
-	#documentFor(id: DocumentId, path: string): LocalDocument | null {
-		if (!this.contents) return null;
+	#documentFor(id: DocumentId, path: string, contents: ProjectContents): LocalDocument {
 		const open = this.documents.get(id);
-		if (open?.ref.project === this.contents.id) return open;
-		return new LocalDocument({ project: this.contents.id, document: id }, path, this);
+		if (open?.ref.project === contents.id) return open;
+		return new LocalDocument({ project: contents.id, document: id }, path, this);
 	}
 
 	openDocument(id: DocumentId): LocalDocument | null {
@@ -442,7 +565,7 @@ export class LocalWorkspaceSession implements WorkspaceSession {
 		const elsewhere = open && open.ref.project !== this.contents?.id;
 		if (open && (!elsewhere || open.holdsUnsavedText)) return open;
 		const entry = this.contents?.documents.find((listed) => listed.id === id);
-		const document = entry ? this.#documentFor(id, entry.path) : null;
+		const document = entry && this.contents ? this.#documentFor(id, entry.path, this.contents) : null;
 		if (!document) return open ?? null;
 		open?.drop();
 		this.documents.set(id, document);
@@ -453,10 +576,56 @@ export class LocalWorkspaceSession implements WorkspaceSession {
 
 	/** Null when the link leads out of the project, to nothing in it, or the project is no longer the open one. */
 	linkedDocument({ ref, path }: LocalDocument, target: string): DocumentId | null {
+		return this.#linkedEntry(ref, path, target, this.contents?.documents);
+	}
+
+	/** The picture of the project that a Markdown document shows at `target`, under the same rules as a link. */
+	linkedPicture({ ref, path }: LocalDocument, target: string): AssetId | null {
+		const pictures = this.contents?.assets.filter((asset) => pictureEnding(asset.path));
+		return this.#linkedEntry(ref, path, target, pictures);
+	}
+
+	#linkedEntry<Id>(
+		ref: DocumentRef,
+		path: string,
+		target: string,
+		entries: readonly { id: Id; path: string }[] = [],
+	): Id | null {
 		const linked = relativeLink(path, target)?.path;
 		if (!linked || this.contents?.id !== ref.project) return null;
 		const key = pathCollisionKey(linked);
-		return this.contents.documents.find((listed) => pathCollisionKey(listed.path) === key)?.id ?? null;
+		return entries.find((listed) => pathCollisionKey(listed.path) === key)?.id ?? null;
+	}
+
+	/** Null when it cannot be read. What another program made of the picture counts from now on. */
+	async readPicture(id: AssetId): Promise<Blob | null> {
+		const { contents, storage } = this;
+		const path = contents?.assets.find((asset) => asset.id === id)?.path;
+		if (!contents || !path) return null;
+		const read = () => storage.readAsset(contents.id, id).catch(() => null);
+		let found = await read();
+		if (found?.status === 'refused' && found.reason === 'damaged') {
+			await storage.adoptAsset(contents.id, { id, path }).catch(() => null);
+			found = await read();
+		}
+		return found?.status === 'done' ? new Blob([found.value.slice()], { type: pictureType(path) }) : null;
+	}
+
+	/** Without it, a backup would leave out every picture that another program has changed. */
+	async takeChangedPictures(): Promise<void> {
+		if (!this.place) return;
+		const { projects, storage } = this;
+		for (const project of projects) {
+			if (project.state !== 'ready') continue;
+			const opened = await storage.openProject(project.id).catch(() => null);
+			const measured = await storage.measureProject(project.id).catch(() => null);
+			if (opened?.status !== 'done' || measured?.status !== 'done') continue;
+			const sizes = new Map(measured.value.files.map(({ path, bytes }) => [path, bytes]));
+			for (const { id, path, bytes } of opened.value.assets) {
+				const now = sizes.get(path) ?? null;
+				if (now !== null && now !== bytes) await storage.adoptAsset(project.id, { id, path }).catch(() => null);
+			}
+		}
 	}
 
 	/** Its panel is closed: the text is saved first and stays here when that is refused. */
@@ -517,27 +686,79 @@ export class LocalWorkspaceSession implements WorkspaceSession {
 		await this.createDocument(folderOf(entry.path), base, read.value.content, writtenEnding(entry.path));
 	}
 
-	/** Copies files into a folder of the project. The files themselves are only read. Answers what was added. */
-	async importFiles(files: readonly File[], folder: string): Promise<DocumentId[]> {
-		let added: DocumentId[] = [];
+	/**
+	 * Copies files into a folder of the project, a dropped folder under a name of its own. The files themselves are only
+	 * read. Shows what was added.
+	 */
+	async importFiles(files: readonly LooseFile[], folder: string): Promise<readonly ImportedFile[]> {
+		let added: readonly ImportedFile[] = [];
+		if (files.length === 0) return added;
 		await this.#operate(async () => {
 			const { tree } = this;
 			if (!tree) return;
 			const { contents } = tree;
 			const documents = [...contents.documents];
-			const { imported, refused } = await importDocuments(this.storage, contents.id, files, (name) => {
-				const usable = usableDocumentPath(name);
-				if (usable === null) return name;
-				const path = freePathLike({ ...tree, contents: { ...contents, documents } }, pathIn(folder, usable));
+			const filled = { ...tree, contents: { ...contents, documents } };
+			const folders = new Map<string, string>();
+			const folderFor = (name: string) => {
+				const place = folders.get(name) ?? freeFolderPath(tree, folder, usablePath(name) ?? 'Folder');
+				folders.set(name, place);
+				return place;
+			};
+			const placeOf = (given: string) => {
+				const [top, ...below] = given.split('/');
+				const usable = listablePath(below.length > 0 ? below.join('/') : top);
+				if (usable === null) return given;
+				const path = freePathLike(filled, pathIn(below.length > 0 ? folderFor(top) : folder, usable));
 				documents.push({ id: newDocumentId(), path });
 				return path;
-			});
-			added = imported.map(({ id }) => id);
+			};
+			const onProgress = (done: number) => {
+				if (files.length > 1) this.importing = { done, total: files.length };
+			};
+			const { imported, refused } = await importFiles(this.storage, contents.id, files, { placeOf, onProgress });
+			this.importing = null;
+			added = imported;
 			this.emptyFolders = this.emptyFolders.filter((empty) => !imported.some(({ path }) => isInFolder(path, empty)));
 			await this.#readAgain();
 			if (refused.length > 0) this.problem = { kind: 'not-imported', files: refused };
+			this.#reveal(imported);
 		});
 		return added;
+	}
+
+	/** Everything from a drop or the clipboard. Has to run directly in its event. */
+	async importDropped(transfer: DataTransfer, folder: string): Promise<readonly ImportedFile[]> {
+		const files = await droppedFiles(transfer).catch(() => []);
+		if (files) return this.importFiles(files, folder);
+		this.problem = { kind: 'refused', reason: 'too-large', doubtful: false };
+		return [];
+	}
+
+	/** The pictures come to lie beside the document. Answers what shows them in it. */
+	async importPicturesFor(document: LocalDocument, transfer: DataTransfer): Promise<string> {
+		const added = await this.importDropped(transfer, folderOf(document.path));
+		return added
+			.filter(({ kind }) => kind === 'asset')
+			.map(
+				({ path }) =>
+					`![${nameOf(path)
+						.replace(/\.[^.]+$/, '')
+						.replace(/[[\]\\]/g, ' ')}](${linkTo(document.path, path)})`,
+			)
+			.join('\n');
+	}
+
+	/** Unfolds the folders of new files. A single one is chosen, and a document is opened. */
+	#reveal(added: readonly ImportedFile[]) {
+		if (added.length === 0) return;
+		this.explorer.expanded.add(LOCAL_ROOT);
+		const folders = new Set(added.map(({ path }) => folderOf(path)).filter(Boolean));
+		for (const folder of [...folders].flatMap(withParents)) this.explorer.expanded.add(`folder:${folder}`);
+		const [first, another] = added;
+		if (another) return;
+		this.explorer.selectedId = first.id;
+		if (first.kind === 'document') this.toShow = [first.id];
 	}
 
 	/** Says why a file in the folder cannot be opened here. */
@@ -553,8 +774,8 @@ export class LocalWorkspaceSession implements WorkspaceSession {
 		return path;
 	}
 
-	async moveDocument(id: DocumentId, path: string): Promise<void> {
-		if (this.tree) await this.#rearrange(planDocumentMove(this.tree, id, path));
+	async moveFile(file: ProjectFileRef, path: string): Promise<void> {
+		if (this.tree) await this.#rearrange(planFileMove(this.tree, file, path));
 	}
 
 	async moveFolder(from: string, to: string): Promise<void> {
@@ -568,14 +789,20 @@ export class LocalWorkspaceSession implements WorkspaceSession {
 				return;
 			}
 			const before = this.#folders();
-			const places = new Map(this.contents?.documents.map(({ id, path }) => [id, path]));
+			const { contents } = this;
+			if (!contents) return;
+			const places = new Map([...contents.documents, ...contents.assets].map(({ id, path }) => [id as string, path]));
 			const moved: MovedDocument[] = [];
 			let done = 0;
-			for (const { document: id, path } of plan.moves) {
-				const document = this.#documentFor(id, path);
-				if (!document || (await this.#ask(document.move(path))).status === 'refused') break;
+			for (const { path, ...file } of plan.moves) {
+				const answer = await this.#ask<unknown>(
+					file.kind === 'document'
+						? this.#documentFor(file.id, path, contents).move(path)
+						: this.storage.moveAsset(contents.id, file.id, path),
+				);
+				if (answer.status === 'refused') break;
 				done += 1;
-				moved.push({ from: places.get(id) ?? path, to: path });
+				moved.push({ from: places.get(file.id) ?? path, to: path });
 			}
 			const complete = done === plan.moves.length;
 			if (complete) this.emptyFolders = plan.emptyFolders;
@@ -614,8 +841,8 @@ export class LocalWorkspaceSession implements WorkspaceSession {
 			let done = 0;
 			for (const id of links.documents) {
 				const path = paths.get(id);
-				const document = path === undefined ? null : this.#documentFor(id, path);
-				if (!document || path === undefined) continue;
+				if (path === undefined) continue;
+				const document = this.#documentFor(id, path, this.contents);
 				const isOpen = this.documents.has(id);
 				if (!document.text) await document.open();
 				const text = document.text?.content;
@@ -643,88 +870,87 @@ export class LocalWorkspaceSession implements WorkspaceSession {
 		if (emptied.length > 0) this.emptyFolders = [...this.emptyFolders, ...emptied];
 	}
 
-	deleteDocument = (id: DocumentId) => this.#delete([id]);
+	deleteFile = (file: ProjectFileRef) => this.#delete([file]);
 
-	/** Deletes the project's documents in a folder. Files that the project does not list are not touched. */
+	/** Deletes the project's files in a folder. Files that the project does not list are not touched. */
 	async deleteFolder(folder: string): Promise<void> {
-		if (!this.tree) return;
-		const { contents } = this.tree;
-		const missing = new Set<string>(contents.missing);
-		const others = [...contents.assets.map(({ path }) => path), ...visibleUnlisted(contents)];
-		const inside = contents.documents.filter(({ path }) => isInFolder(path, folder));
-		if (others.some((path) => isInFolder(path, folder)) || inside.some(({ id }) => missing.has(id))) {
-			this.problem = { kind: 'name', problem: 'holds-other-files' };
-			return;
-		}
-		await this.#delete(
-			inside.map(({ id }) => id),
-			folder,
-		);
+		if (!this.contents) return;
+		const inside = listedInside(this.contents, folder);
+		if (inside) return this.#delete(inside, folder);
+		this.problem = { kind: 'name', problem: 'holds-other-files' };
 	}
 
-	#delete = (ids: readonly DocumentId[], folder?: string) =>
+	#delete = (files: readonly ProjectFileRef[], folder?: string) =>
 		this.#operate(async () => {
 			const before = this.#folders();
-			const listed = this.contents;
-			const deleted: { id: DocumentId; path: string }[] = [];
-			for (const id of ids) {
-				const document = this.#documentFor(id, '');
-				if (!document || (await this.#ask(document.delete())).status === 'refused') break;
-				this.discardDocument(id);
-				deleted.push({ id, path: listed?.documents.find((entry) => entry.id === id)?.path ?? '' });
+			const { contents } = this;
+			if (!contents) return;
+			const places = new Map([...contents.documents, ...contents.assets].map(({ id, path }) => [id as string, path]));
+			const deleted: DeletedPlace[] = [];
+			for (const file of files) {
+				const path = places.get(file.id) ?? '';
+				const answer = await this.#ask<unknown>(
+					file.kind === 'document'
+						? this.#documentFor(file.id, path, contents).delete()
+						: this.storage.deleteAsset(contents.id, file.id),
+				);
+				if (answer.status === 'refused') break;
+				if (file.kind === 'document') this.discardDocument(file.id);
+				deleted.push({ ...file, path });
 			}
 			const done = deleted.length;
-			const complete = done === ids.length;
-			if (!complete && done > 0) this.problem = { kind: 'partly', done, wanted: ids.length };
+			const complete = done === files.length;
+			if (!complete && done > 0) this.problem = { kind: 'partly', done, wanted: files.length };
 			if (complete && folder)
 				this.emptyFolders = this.emptyFolders.filter((empty) => empty !== folder && !isInFolder(empty, folder));
 			await this.#readAgain();
 			this.#keepEmptied(before, complete ? folder : undefined);
-			if (listed && done > 0 && this.storage.capabilities.operations.has('keep-deleted'))
-				this.justDeleted = { project: listed.id, documents: deleted, folder };
+			if (done > 0 && this.storage.capabilities.operations.has('keep-deleted'))
+				this.justDeleted = { project: contents.id, files: deleted, folder };
 		});
 
-	undoDelete = () => this.restoreDeleted(this.justDeleted?.documents ?? []);
+	undoDelete = () => this.restoreDeleted(this.justDeleted?.files ?? []);
 
-	/** Where a document was is taken by now in some cases. Then it comes back beside that, with a number. */
-	restoreDeleted = (documents: readonly { id: DocumentId; path: string }[]) =>
+	/** Where a file was is taken by now in some cases. Then it comes back beside that, with a number. */
+	restoreDeleted = (files: readonly DeletedPlace[]) =>
 		this.#operate(async () => {
 			let done = 0;
-			for (const { id, path } of documents) {
+			for (const { path, ...file } of files) {
 				const { tree } = this;
 				if (!tree) return;
 				const place = freePathLike(tree, path);
-				const answer = await this.#ask(
-					this.storage.undeleteDocument({ project: tree.contents.id, document: id }, place),
+				const project = tree.contents.id;
+				const answer = await this.#ask<unknown>(
+					file.kind === 'document'
+						? this.storage.undeleteDocument({ project, document: file.id }, place)
+						: this.storage.undeleteAsset(project, file.id, place),
 				);
 				if (answer.status === 'refused') break;
 				done += 1;
 				this.emptyFolders = this.emptyFolders.filter((empty) => !isInFolder(place, empty));
 				await this.#readAgain();
 			}
-			if (done > 0 && done < documents.length) this.problem = { kind: 'partly', done, wanted: documents.length };
+			if (done > 0 && done < files.length) this.problem = { kind: 'partly', done, wanted: files.length };
 		});
 
 	/** Null when it cannot be read. */
-	async deletedDocuments(): Promise<DeletedDocument[] | null> {
+	async deletedFiles(): Promise<DeletedFile[] | null> {
 		if (!this.contents) return null;
-		const found = await this.#ask(this.storage.deletedDocuments(this.contents.id));
+		const found = await this.#ask(this.storage.deletedFiles(this.contents.id));
 		return found.status === 'done' ? found.value : null;
 	}
 
-	deleteAsset = (path: string) =>
-		this.#operate(async () => {
-			const asset = this.contents?.assets.find((listed) => listed.path === path);
-			if (!this.contents || !asset) return;
-			await this.#ask(this.storage.deleteAsset(this.contents.id, asset.id));
-			await this.#readAgain();
-		});
-
 	adoptFile = (path: string) => this.#adopt([path]);
+
+	/** Files in the folder that are not in the project, without those that are the answer to where a missing one went. */
+	get unlisted(): string[] {
+		const asked = new Set(this.movedFiles.map(({ to }) => to));
+		return this.contents ? visibleUnlisted(this.contents).filter((path) => !asked.has(path)) : [];
+	}
 
 	/** The unlisted files that can join under the name they have. */
 	get adoptable(): string[] {
-		return this.contents ? visibleUnlisted(this.contents).filter((path) => adoptabilityOf(path) === 'as-it-is') : [];
+		return this.unlisted.filter((path) => adoptabilityOf(path) === 'as-it-is');
 	}
 
 	adoptAll = () => this.#adopt(this.adoptable);
@@ -733,15 +959,21 @@ export class LocalWorkspaceSession implements WorkspaceSession {
 		this.#operate(async () => {
 			let done = 0;
 			for (const path of found) {
-				const usable = usableDocumentPath(path);
+				const usable = listablePath(path);
 				if (!this.tree || usable === null) break;
 				const { contents, emptyFolders } = this.tree;
 				const others = { ...contents, unlisted: contents.unlisted.filter((other) => other !== path) };
 				const place = usable === path ? path : freePathLike({ contents: others, emptyFolders }, usable);
-				const entry = { id: newDocumentId(), path: place };
-				if ((await this.#ask(this.storage.adoptDocument(contents.id, entry, path))).status === 'refused') break;
+				const answer = await this.#ask<unknown>(
+					pictureEnding(place)
+						? this.storage.adoptAsset(contents.id, { id: newAssetId(), path: place }, path)
+						: this.storage.adoptDocument(contents.id, { id: newDocumentId(), path: place }, path),
+				);
+				if (answer.status === 'refused') break;
 				done += 1;
+				if (found.length > 1) this.importing = { done, total: found.length };
 			}
+			this.importing = null;
 			await this.#readAgain();
 			if (done > 0 && done < found.length) this.problem = { kind: 'partly', done, wanted: found.length };
 		});

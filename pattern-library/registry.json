@@ -35175,12 +35175,27 @@
 					"path": "src/lib/workspace/save-record.ts"
 				},
 				{
+					"path": "src/lib/workspace/replaced-text.ts",
+					"note": "Whether a save takes away text that a person would miss"
+				},
+				{
+					"path": "src/lib/workspace/moved-files.ts",
+					"note": "Which new file is a missing document, renamed by another program"
+				},
+				{
 					"path": "src/lib/workspace/save-state.ts",
 					"note": "What an interface may say about a document"
 				},
 				{
 					"path": "src/lib/workspace/folder-connection.ts",
 					"note": "Choosing, creating, opening and reconnecting a folder"
+				},
+				{
+					"path": "src/lib/workspace/program-folders.ts",
+					"note": "Folders and files that belong to programs and not to a person's work"
+				},
+				{
+					"path": "src/lib/workspace/pictures.ts"
 				},
 				{
 					"path": "src/lib/workspace/folder-files.ts"

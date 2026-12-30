@@ -19,6 +19,8 @@ export interface WorkspaceFiles {
 	read(path: string, maxBytes: number): Promise<WorkspaceFile | null>;
 	/** Null when no file is there. */
 	bytes(path: string): Promise<number | null>;
+	/** Null when no file is there. Reads no content. */
+	measure(path: string): Promise<{ bytes: number; writtenAt: number } | null>;
 	/** Refuses with `path-taken` when anything is there. */
 	create(path: string, content: Uint8Array): Promise<RevisionToken>;
 	/**
@@ -32,7 +34,7 @@ export interface WorkspaceFiles {
 	removeHelpers(folder: string): Promise<void>;
 	/** A folder that holds anything, or is not there, stays as it is. */
 	removeEmptyFolder(folder: string): Promise<void>;
-	/** Paths of all files below a folder, '' for all, without what lies in hidden folders unless `folder` is inside one. */
+	/** Paths of all files below a folder, '' for all, without what lies in hidden folders and in those of programs unless `folder` is inside one. */
 	list(folder: string): Promise<string[]>;
 	/** Names of the folders directly in a folder. */
 	folders(folder: string): Promise<string[]>;

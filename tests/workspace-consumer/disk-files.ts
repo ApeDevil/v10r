@@ -113,6 +113,12 @@ export function createDiskFiles(root: string): WorkspaceFiles {
 
 		bytes: (path) => attempt(async () => (await findFile(path))?.size ?? null),
 
+		measure: (path) =>
+			attempt(async () => {
+				const found = await findFile(path);
+				return found && { bytes: found.size, writtenAt: Math.trunc(found.mtimeMs) };
+			}),
+
 		create: (path, content) => attempt(() => create(path, content)),
 
 		replace: (path, content, expected) =>

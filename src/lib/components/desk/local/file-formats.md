@@ -57,7 +57,11 @@ a request, or a context for the assistant.
 - Any added entry is a new format. An unknown one is not opened as a sheet, because saving would lose it.
 
 Formulas are those of the [evaluator](../../../desk/formula.ts): `+ - * / % &`, comparisons, brackets, and the functions
-the `fx` button lists. Their names are the English ones.
+the `fx` button lists. A file always holds their English names and commas. A person may type and read German or Russian
+names, which `formula-names.ts` translates at the edge of the grid.
+
+Two versions of a sheet are compared cell by cell (`sheet-changes.ts`). Where both sides changed
+different cells, all changes can be kept together.
 
 ## XLSX: possible as a copy, not as a document
 

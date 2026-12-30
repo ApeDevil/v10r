@@ -21,9 +21,10 @@ interface Props {
 	offline: OfflineReadiness;
 	onsetup: (start: 'create' | 'open') => void;
 	onbackup: () => void;
+	onoffline: () => void;
 }
 
-let { offline, onsetup, onbackup }: Props = $props();
+let { offline, onsetup, onbackup, onoffline }: Props = $props();
 
 const session = localWorkspaceSession();
 const folders = canWorkInFolder();
@@ -82,7 +83,7 @@ async function goOn({ folder, workspace }: RememberedFolder) {
 		<p class="note">
 			<span role="status">{offline.text ?? ''}</span>
 			{#if offline.canPrepare}
-				<Button size="sm" variant="ghost" onclick={offline.prepare}>{m.workspace_offline_prepare()}</Button>
+				<Button size="sm" variant="ghost" onclick={onoffline}>{m.workspace_offline_prepare()}</Button>
 			{/if}
 		</p>
 	{/if}

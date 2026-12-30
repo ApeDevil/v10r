@@ -4,7 +4,7 @@
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Admin & Privacy · **Tier:** deep · **Maturity (derived):** demonstrated · 6/7 invariants verified, 1 partial · **Risk:** high: a missed question sends private documents away, which cannot be taken back
+**Category:** Admin & Privacy · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 stale · 1 unverified-showcase) · 5/7 invariants verified, 2 partial · **Risk:** high: a missed question sends private documents away, which cannot be taken back
 
 A person picks where a job on their documents runs. On the device it needs no account, network or allowance. On a service it is off until allowed, and every run asks first with recipient, documents, size and estimated use; exactly that is sent, once. Neither place ever stands in for the other, and an allowance that cannot be read admits nothing.
 
@@ -56,11 +56,11 @@ _What each check covers and its current result (generated ledger)._
 - unit-test `src/lib/workspace/execution-preference.test.ts` — verifies (passed, current) · covers remote-off-by-default ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/workspace/execution-preference.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/workspace/execution-preference.test.ts))
 - unit-test `src/lib/workspace/remote-run.test.ts` (3 selected test groups) — verifies (passed, current) · covers sent-as-disclosed, unknown-admits-nothing, consent-covers-one-disclosure (partly) · claims: A cancelled or failed run says whether the documents had left the device. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/workspace/remote-run.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/workspace/remote-run.test.ts))
 - unit-test `src/lib/workspace/resource-account.test.ts` (3 selected test groups) — verifies (passed, current) · covers counted-once, unknown-admits-nothing (partly), examples-marked (partly) · claims: Two simultaneous runs that only fit one at a time are not both admitted, within one process. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/workspace/resource-account.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/workspace/resource-account.test.ts))
-- unit-test `src/lib/workspace/example-service.test.ts` — verifies (passed, current) · covers examples-marked (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/workspace/example-service.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/workspace/example-service.test.ts))
+- unit-test `src/lib/workspace/example-service.test.ts` — partially verifies (passed, current) · covers examples-marked (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/workspace/example-service.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/workspace/example-service.test.ts))
 - unit-test `src/lib/workspace/resource-policy.test.ts` — partially verifies (passed, current) · covers unknown-admits-nothing (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/workspace/resource-policy.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/workspace/resource-policy.test.ts))
 - unit-test `src/lib/workspace/index-project.test.ts` (2 selected test groups) — supports claims only (passed, current; covers no invariant) · claims: The local job makes no request, stays within its limits, names what it left out and stops at once when cancelled. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/workspace/index-project.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/workspace/index-project.test.ts))
 - unit-test `src/lib/workspace/independent-consumer.test.ts` (1 selected test group) — partially verifies (passed, current) · covers consent-covers-one-disclosure (partly), sent-as-disclosed (partly), unknown-admits-nothing (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/workspace/independent-consumer.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/workspace/independent-consumer.test.ts))
-- browser-test `tests/browser/allowances.spec.ts` — verifies (passed, current) · covers remote-off-by-default (partly), consent-covers-one-disclosure (partly), examples-marked (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/tests/browser/allowances.spec.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/tests/browser/allowances.spec.ts))
+- browser-test `tests/browser/allowances.spec.ts` — stale · covers remote-off-by-default (partly), consent-covers-one-disclosure (partly), examples-marked (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/tests/browser/allowances.spec.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/tests/browser/allowances.spec.ts))
 
 ## Proof
 
@@ -74,7 +74,7 @@ _What each check covers and its current result (generated ledger)._
 - `sent-as-disclosed` [verified] What is sent is the bytes that were measured for the question, once, without names, paths or project. There is no retry by itself.
 - `unknown-admits-nothing` [verified] An allowance that is missing, unreadable or used up refuses before the person is asked and before anything is sent.
 - `counted-once` [verified] An estimate is set aside before a run and settled after it, once per request however often it arrives, and never above what was agreed.
-- `examples-marked` [verified] Every example figure is marked as one and shown so, never as a price or a measurement.
+- `examples-marked` [partially verified] Every example figure is marked as one and shown so, never as a price or a measurement.
 
 ## Emulation notes
 

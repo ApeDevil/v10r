@@ -48,6 +48,7 @@ export interface ContextMenuCallbacks {
 	onAdopt?: (node: ExplorerNode) => void;
 	onEarlierVersions?: (node: ExplorerNode) => void;
 	onForget?: (node: ExplorerNode) => void;
+	onRemoveProject?: (node: ExplorerNode) => void;
 	/** Open the "Move to…" dialog for a node. */
 	onMoveRequest?: (node: ExplorerNode) => void;
 	/** Commit a move (drag-drop or dialog confirm). */
@@ -169,6 +170,12 @@ const GROUPS: CapabilityItemDef[][] = [
 	],
 	[
 		{
+			capability: 'remove-project',
+			label: () => m.desk_explorer_remove_project(),
+			icon: 'i-lucide-trash-2',
+			action: 'removeProject',
+		},
+		{
 			capability: 'forget',
 			label: () => m.desk_explorer_forget(),
 			icon: 'i-lucide-x',
@@ -243,6 +250,7 @@ export function dispatchMenuAction(action: string, node: ExplorerNode, callbacks
 		adopt: 'onAdopt',
 		earlierVersions: 'onEarlierVersions',
 		forget: 'onForget',
+		removeProject: 'onRemoveProject',
 		moveRequest: 'onMoveRequest',
 	};
 	const key = map[action];
