@@ -4,19 +4,18 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import sentences from './sentences.json' with { type: 'json' };
 import { withSoundRoom } from './sound-room.ts';
-import sources from './sources.json' with { type: 'json' };
+import { speakToChat } from './speak-to-chat.ts';
 import { runSpeech } from './speech.ts';
 import { installToolkit, SPOKEN_LANGUAGES, type SpokenLanguage, TOOLKIT_HOME } from './toolkit.ts';
-import { scoreWords } from './word-errors.ts';
+import { percent, verdict } from './verdict.ts';
 
 const USAGE = `bun run audio setup [--here]                      install the tools (--here: outside a cloud session too)
 bun run audio say <en|de|ru> "<text>" <out.wav>   speak a text into a clip
 bun run audio hear <en|de|ru> <clip.wav>          write down what a clip says
 bun run audio check <en|de|ru> <clip.wav> "<expected>"   score a clip, exit 1 above the limit
 bun run audio selftest                            clean clips must pass, silence, a wrong sentence and damage must fail
+bun run audio chat                                speak to the chat of a production build and score the composer
 bun run audio room -- <command>                   run a command with a private speaker and speech service`;
-
-const percent = (rate: number) => `${(rate * 100).toFixed(1)}%`;
 
 function languageOf(value: string | undefined): SpokenLanguage {
 	const language = SPOKEN_LANGUAGES.find((known) => known === value);
@@ -42,13 +41,8 @@ async function setup(flags: string[]): Promise<number> {
 	return 0;
 }
 
-function verdict(language: SpokenLanguage, expected: string, heard: string) {
-	const score = scoreWords(expected, heard);
-	return { ...score, limit: sources.voices[language].limit, pass: score.rate <= sources.voices[language].limit };
-}
-
-function check(language: SpokenLanguage, clip: string, expected: string): number {
-	const [heard = ''] = runSpeech({ hear: [{ language, wav: resolve(clip) }] });
+async function check(language: SpokenLanguage, clip: string, expected: string): Promise<number> {
+	const [heard = ''] = await runSpeech({ hear: [{ language, wav: resolve(clip) }] });
 	const { pass, rate, limit, errors, expectedWords } = verdict(language, expected, heard);
 	console.log(JSON.stringify({ pass, rate, limit, errors, expectedWords, expected, heard }, null, 2));
 	return pass ? 0 : 1;
@@ -69,7 +63,7 @@ async function selftest(): Promise<number> {
 			{ language, name: 'wrong sentence', expected: text, wav: `${clean}.wrong.wav`, mustPass: false },
 			{ language, name: 'damaged', expected: text, wav: `${clean}.damaged.wav`, mustPass: false },
 		]);
-		runSpeech({
+		await runSpeech({
 			speak: clips.flatMap(({ language, text, wrong, clean }) => [
 				{ language, text, wav: clean },
 				{ language, text: wrong, wav: `${clean}.wrong.wav` },
@@ -94,7 +88,7 @@ async function selftest(): Promise<number> {
 				mustPass: true,
 			});
 		}
-		const heard = runSpeech({
+		const heard = await runSpeech({
 			hear: cases.map(({ language, wav }) => ({ language, wav })),
 		});
 		const outcomes = cases.map((entry, index) => {
@@ -129,15 +123,19 @@ async function main([command, ...args]: string[]): Promise<number> {
 		case 'setup':
 			return setup(args);
 		case 'say':
-			runSpeech({ speak: [{ language: languageOf(args[0]), text: given(args[1]), wav: resolve(given(args[2])) }] });
+			await runSpeech({
+				speak: [{ language: languageOf(args[0]), text: given(args[1]), wav: resolve(given(args[2])) }],
+			});
 			return 0;
 		case 'hear':
-			console.log(runSpeech({ hear: [{ language: languageOf(args[0]), wav: resolve(given(args[1])) }] })[0]);
+			console.log((await runSpeech({ hear: [{ language: languageOf(args[0]), wav: resolve(given(args[1])) }] }))[0]);
 			return 0;
 		case 'check':
 			return check(languageOf(args[0]), given(args[1]), given(args[2]));
 		case 'selftest':
 			return selftest();
+		case 'chat':
+			return speakToChat();
 		case 'room':
 			return room(args[0] === '--' ? args.slice(1) : args);
 		default:
