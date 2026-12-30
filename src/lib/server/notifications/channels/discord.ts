@@ -5,6 +5,9 @@ import type { DeliveryChannel, DeliveryPayload, DeliveryResult } from './types';
 
 const DISCORD_NONCE_MAX_LENGTH = 25;
 
+/** 50007: the person takes no direct messages from the bot. 50278: they share no server with it. */
+const UNREACHABLE_CODES = new Set([50007, 50278]);
+
 function discordNonce(idempotencyKey: string): string {
 	return idempotencyKey.replaceAll('-', '').slice(0, DISCORD_NONCE_MAX_LENGTH);
 }
@@ -38,8 +41,7 @@ export class DiscordChannel implements DeliveryChannel {
 			if (!channelRes.ok) {
 				const errData = await channelRes.json().catch(() => ({}));
 
-				// 403 or error code 50007 = cannot DM user
-				if (channelRes.status === 403 || errData.code === 50007) {
+				if (channelRes.status === 403 || UNREACHABLE_CODES.has(errData.code)) {
 					return { success: false, errorCode: '403', errorMessage: 'Cannot send DM to user', retryable: false };
 				}
 
@@ -80,7 +82,7 @@ export class DiscordChannel implements DeliveryChannel {
 
 			const msgErr = await msgRes.json().catch(() => ({}));
 
-			if (msgRes.status === 403 || msgErr.code === 50007) {
+			if (msgRes.status === 403 || UNREACHABLE_CODES.has(msgErr.code)) {
 				return { success: false, errorCode: '403', errorMessage: 'Cannot send DM to user', retryable: false };
 			}
 

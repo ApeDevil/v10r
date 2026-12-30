@@ -1,6 +1,6 @@
 import { normalizeIpKey } from '#lib/server/abuse/index.ts';
 import { createLimiter } from '#lib/server/http/rate-limit.ts';
-import { linkTelegramAccount, sendTelegramMessage } from '#lib/server/notifications/index.ts';
+import { linkTelegramAccount, sendChannelTest, sendTelegramMessage } from '#lib/server/notifications/index.ts';
 import { secretsEqual } from '#lib/server/security/index.ts';
 import { TELEGRAM_BOT_TOKEN, TELEGRAM_WEBHOOK_SECRET } from '$app/env/private';
 import type { RequestHandler } from './$types';
@@ -93,6 +93,6 @@ export const POST: RequestHandler = async ({ request, locals }) => {
 		return Response.json({ ok: true });
 	}
 
-	await sendTelegramMessage(botToken, chatId, 'Connected! You will now receive notifications here.');
+	await sendChannelTest(result.userId, 'telegram');
 	return Response.json({ ok: true });
 };

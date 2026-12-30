@@ -12,6 +12,8 @@ const NOTIFICATION_MESSAGES = {
 	notif_security: m.notif_security,
 	notif_follow: m.notif_follow,
 	notif_custom: m.notif_custom,
+	notif_channel_test_subject: m.notif_channel_test_subject,
+	notif_channel_test_body: m.notif_channel_test_body,
 	notif_digest_subject: m.notif_digest_subject,
 	notif_digest_intro: m.notif_digest_intro,
 	notif_push_mention: m.notif_push_mention,

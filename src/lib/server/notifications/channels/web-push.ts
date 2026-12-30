@@ -45,7 +45,9 @@ export class WebPushChannel implements DeliveryChannel {
 			};
 		}
 
-		const subscriptions = await getPushSubscriptions(payload.to);
+		const subscriptions = (await getPushSubscriptions(payload.to)).filter(
+			({ endpoint }) => !payload.endpoint || endpoint === payload.endpoint,
+		);
 		if (subscriptions.length === 0) {
 			return {
 				success: false,

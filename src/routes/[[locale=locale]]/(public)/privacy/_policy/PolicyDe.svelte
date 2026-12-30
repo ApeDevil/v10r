@@ -242,7 +242,7 @@ const recipients = [
 		Post empfangen kann, und Sie bekommen nie eine E-Mail von uns. Anmeldetoken von Google, GitHub und Discord werden
 		verschlüsselt gespeichert, die von Telegram gar nicht. Erstellen
 		Sie Wiederherstellungscodes, speichern wir von jedem unbenutzten Code nur einen Schlüssel-Hash. Verknüpfen Sie für
-		Benachrichtigungen ein Discord- oder Telegram-Konto, speichern wir dessen Kennung. Anmeldecodes,
+		Benachrichtigungen ein Discord- oder Telegram-Konto, speichern wir dessen Kennung und wann dort zuerst eine Nachricht angenommen wurde. Blenden Sie die Kontoeinrichtung aus, speichern wir den Zeitpunkt. Anmeldecodes,
 		Sicherheitshinweise und, nur wenn Sie sie einschalten, Zusammenfassungen Ihrer Benachrichtigungen werden per E-Mail
 		über Resend versendet. Sicherheitshinweise, etwa zu einem neuen Passkey oder einem entfernten Kanal, gehen auch an
 		jeden Kanal, den Sie verknüpft haben. Inhalte, die Sie im Konto anlegen, bleiben gespeichert, bis Sie
