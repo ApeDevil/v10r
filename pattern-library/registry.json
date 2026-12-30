@@ -10113,7 +10113,7 @@
 			"title": "OAuth sign-in",
 			"short_title": "OAuth",
 			"category": "identity",
-			"summary": "Sign-in via OAuth 2.0 providers, GitHub and Google, configured as Better Auth social providers, with provider tokens encrypted at rest.",
+			"summary": "Sign-in via OAuth 2.0 providers, GitHub, Google, Discord and Telegram, configured in Better Auth, with provider tokens encrypted at rest.",
 			"when_to_use": "Offer it alongside magic link/OTP as an alternative sign-in path for users who prefer an existing provider account.",
 			"avoid_when": ["You need the provider's API on the user's behalf: these grants ask for identity scopes only"],
 			"alternatives": [
@@ -10223,6 +10223,28 @@
 					"note": "Real Better Auth instance and Postgres; provider HTTP answers are faked, so no live provider is exercised."
 				},
 				{
+					"id": "messenger-sign-in",
+					"kind": "db-test",
+					"path": "src/lib/server/auth/messenger-sign-in.pglite.test.ts",
+					"covers": [
+						{
+							"invariant": "answer-belongs-to-browser"
+						},
+						{
+							"invariant": "link-only-from-inside"
+						}
+					],
+					"claims": [
+						{
+							"scope": "security",
+							"claim": "A forged identity token opens no account, and an account without an address gets a placeholder that nobody can sign in with."
+						}
+					],
+					"environments": ["node", "pglite"],
+					"packages": ["better-auth"],
+					"note": "Discord and Telegram are faked over HTTP."
+				},
+				{
 					"id": "linking-from-inside",
 					"kind": "db-test",
 					"path": "src/lib/server/auth/ways-in.pglite.test.ts",
@@ -10247,7 +10269,8 @@
 				"Register one callback address per environment. Preview addresses change with every build, so sign-in by a provider usually works only on the fixed ones.",
 				"Keep the provider’s own user id as the key. An email address can change hands.",
 				"If you never call the provider’s API, do not store its tokens at all.",
-				"Keep a second way in. A visitor who loses the provider account otherwise loses yours."
+				"Keep a second way in. A visitor who loses the provider account otherwise loses yours.",
+				"A provider may give no email address, or one it has not verified. Store a random address under `.invalid`, let no sender use it, and lead that person to a second way in right after sign-up."
 			],
 			"risk": "medium — external managed service (OAuth identity providers)"
 		},

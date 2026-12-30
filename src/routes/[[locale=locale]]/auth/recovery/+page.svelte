@@ -1,8 +1,8 @@
 <script lang="ts">
-import { authClient } from '#lib/auth-client.ts';
 import { Alert, Card } from '#lib/components/composites/index.ts';
-import { Button, Input, Spinner } from '#lib/components/primitives/index.ts';
+import { Button, Input } from '#lib/components/primitives/index.ts';
 import { fillSignInCopy } from '#lib/device-sign-in/device-sign-in-client.ts';
+import AddPasskeyButton from '../_components/AddPasskeyButton.svelte';
 
 let { data, form } = $props();
 
@@ -11,30 +11,7 @@ const refusal = $derived(
 	form?.problem === 'too-many' ? copy.tooMany : form?.problem === 'refused' ? copy.refused : null,
 );
 
-let adding = $state(false);
 let added = $state(false);
-let addProblem = $state<string | null>(null);
-
-function dismissedByPerson(message: string | undefined): boolean {
-	return !!message && /not.?allowed|abort/i.test(message);
-}
-
-async function addPasskey() {
-	if (adding) return;
-	adding = true;
-	addProblem = null;
-	try {
-		const result = await authClient.passkey.addPasskey();
-		const error = result?.error as { code?: string; message?: string } | null | undefined;
-		if (!error) added = true;
-		else if (error.code === 'FRESH_SIGN_IN_REQUIRED' || error.code === 'STEP_UP_REQUIRED') addProblem = copy.expired;
-		else if (!dismissedByPerson(error.message)) addProblem = copy.passkeyFailed;
-	} catch (error) {
-		if (!dismissedByPerson(error instanceof Error ? error.message : undefined)) addProblem = copy.passkeyFailed;
-	} finally {
-		adding = false;
-	}
-}
 </script>
 
 <div class="recovery-page">
@@ -53,13 +30,7 @@ async function addPasskey() {
 					<Alert variant="success" description={copy.passkeyAdded} />
 				{:else if data.passkeysEnabled}
 					<p>{copy.next}</p>
-					{#if addProblem}
-						<Alert variant="error" description={addProblem} />
-					{/if}
-					<Button icon="i-lucide-fingerprint" size="lg" disabled={adding} onclick={addPasskey}>
-						{#if adding}<Spinner size="sm" class="mr-2" />{/if}
-						{copy.addPasskey}
-					</Button>
+					<AddPasskeyButton {copy} onadded={() => (added = true)} />
 				{/if}
 				<p class="text-sm text-muted">
 					{fillSignInCopy(copy.codesLeft, { count: String(data.recovered.codesLeft) })}

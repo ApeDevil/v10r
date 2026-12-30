@@ -24,6 +24,7 @@ import {
 } from '#lib/server/db/notifications/mutations.ts';
 import { getNotificationsSince } from '#lib/server/db/notifications/queries.ts';
 import { userPreferences } from '#lib/server/db/schema/personalization/user-preferences.ts';
+import { getEmailAddress } from '#lib/server/db/user/index.ts';
 import { describeFailure } from '#lib/server/errors/index.ts';
 import { createDigestDelivery } from './outbox';
 import { renderDigest } from './render-message';
@@ -60,7 +61,7 @@ export async function runDigest(frequency: 'daily' | 'weekly', now: Date = new D
 		try {
 			const settings = await getOrCreateSettings(userId);
 			const types = settings ? typesInDigest(settings) : [];
-			if (types.length === 0) {
+			if (types.length === 0 || !(await getEmailAddress(userId))) {
 				empty++;
 				continue;
 			}

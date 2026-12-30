@@ -1,6 +1,6 @@
 # Better Auth
 
-Session-based auth, database-backed via the native Drizzle adapter. This app is **passwordless** — OAuth (GitHub, Google) + magic link + OTP, with passkeys for phishing-resistant login and TOTP as step-up only. See the `better-auth` skill and [blueprint/auth.md](../../blueprint/auth.md).
+Session-based auth, database-backed via the native Drizzle adapter. This app is **passwordless** — OAuth (Google, GitHub, Discord, Telegram) + magic link + OTP, with passkeys for phishing-resistant login and TOTP as step-up only. See the `better-auth` skill and [blueprint/auth.md](../../blueprint/auth.md).
 
 ## Why was it chosen?
 

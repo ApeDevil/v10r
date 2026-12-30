@@ -7,6 +7,7 @@ import { countPasskeys, getUserSessions, listLinkedProviders } from '#lib/server
 import { requireAuth } from '#lib/server/http/guards.ts';
 import { renderNotification } from '#lib/server/notifications/render-message.ts';
 import { countUserContent } from '#lib/server/privacy/index.ts';
+import { shownAddress } from '#lib/server/shown-address.ts';
 import type { PageServerLoad } from './$types';
 
 const RECENT_NOTIFICATIONS = 3;
@@ -76,6 +77,6 @@ export const load: PageServerLoad = async ({ locals, url, setHeaders }) => {
 			createdAt: n.createdAt.toISOString(),
 			read: n.readAt !== null,
 		})),
-		advanced: { id: user.id, email: user.email },
+		advanced: { id: user.id, email: shownAddress(user.email) },
 	};
 };

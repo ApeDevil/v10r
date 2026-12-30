@@ -5,20 +5,17 @@
 
 import { and, eq, inArray } from 'drizzle-orm';
 import { db } from '#lib/server/db/index.ts';
-import { user } from '#lib/server/db/schema/auth/_better-auth.ts';
 import { userDiscordAccounts } from '#lib/server/db/schema/notifications/discord.ts';
 import { userTelegramAccounts } from '#lib/server/db/schema/notifications/telegram.ts';
 import { userPreferences } from '#lib/server/db/schema/personalization/user-preferences.ts';
+import { getEmailAddress } from '#lib/server/db/user/index.ts';
 import { describeFailure } from '#lib/server/errors/index.ts';
 import { getChannel } from './channels';
 import { type ClaimedDelivery, claimDeliveriesOf, markFailed, markSent } from './outbox';
 import { messageOf } from './render-message';
 
 async function resolveRecipient(userId: string, channel: string): Promise<string | null> {
-	if (channel === 'email') {
-		const [u] = await db.select({ email: user.email }).from(user).where(eq(user.id, userId)).limit(1);
-		return u?.email ?? null;
-	}
+	if (channel === 'email') return getEmailAddress(userId);
 	if (channel === 'telegram') {
 		const [account] = await db
 			.select({ chatId: userTelegramAccounts.telegramChatId })
