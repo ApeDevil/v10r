@@ -4,48 +4,12 @@ import {
 	READINESS_CRITERIA,
 	type ReadinessCriterion,
 	type TrendAssessment,
+	type TrendEdition,
 	TrendEditionSchema,
 	trendReadiness,
 } from './trend-assessment.ts';
-
-const EDITION_DATE = '2026-12-30';
-
-const source = (id: string, standing: TrendAssessment['sources'][number]['standing']) => ({
-	id,
-	title: `Report ${id}`,
-	publisher: 'Example publisher',
-	url: `https://example.com/${id}`,
-	published: '2026-12-01',
-	read: EDITION_DATE,
-	standing,
-});
-
-const ready = (): TrendAssessment => ({
-	id: 'ready-tool',
-	title: 'Ready tool',
-	summary: 'A released tool.',
-	useCase: 'Replace a slow step of the build.',
-	attention: { level: 'low', basis: 'Two reports.', sources: ['maker'] },
-	maturity: { level: 'released', basis: 'A stable release.', sources: ['maker'] },
-	availability: { level: 'general', basis: 'On npm.', sources: ['maker'] },
-	hype: { level: 'low', claimed: 'Twice as fast.', shown: 'Nearly twice as fast.', sources: ['maker', 'user'] },
-	limitations: ['Needs a current runtime.'],
-	forecast: {
-		statement: 'The next major version keeps the interface.',
-		earliest: '2027-01-01',
-		latest: '2027-12-31',
-		confidence: 'moderate',
-		basis: 'The published roadmap.',
-		sources: ['maker'],
-	},
-	criteria: {
-		'usable-now': { status: 'met', reason: 'It is released.', sources: ['maker'] },
-		'independent-evidence': { status: 'met', reason: 'A user measured it.', sources: ['user'] },
-		'concrete-benefit': { status: 'met', reason: 'The build step takes half the time.', sources: [] },
-		'favorable-effort': { status: 'met', reason: 'One dependency is exchanged.', sources: [] },
-	},
-	sources: [source('maker', 'primary'), source('user', 'independent')],
-});
+import { EDITION_DATE, ready, source } from './trend-edition.fixtures.ts';
+import { trendHistoryProblems } from './trend-history.ts';
 
 const open = (status: 'unmet' | 'unknown') => ({
 	status,
@@ -60,7 +24,8 @@ const withCriterion = (criterion: ReadinessCriterion, status: 'unmet' | 'unknown
 	return assessment;
 };
 
-const parse = (...assessments: unknown[]) => v.safeParse(TrendEditionSchema, { date: EDITION_DATE, assessments });
+const parse = (...assessments: unknown[]) =>
+	v.safeParse(TrendEditionSchema, { date: EDITION_DATE, assessments, forecastOutcomes: [] });
 const messages = (...assessments: unknown[]) => parse(...assessments).issues?.map(({ message }) => message) ?? [];
 
 describe('trend readiness', () => {
@@ -161,6 +126,11 @@ describe('trend edition', () => {
 		late.sources[0].read = '2026-12-31';
 		expect(messages(late)).toEqual(['a source was read after the edition date']);
 
+		const over = ready();
+		over.forecast.earliest = '2026-01-01';
+		over.forecast.latest = '2026-12-29';
+		expect(messages(over)).toEqual(['a forecast was already over on the edition date']);
+
 		const backwards = ready();
 		backwards.forecast.latest = '2026-12-31';
 		expect(messages(backwards)).toEqual(['forecast ends before it starts']);
@@ -171,12 +141,14 @@ describe('trend edition', () => {
 	});
 
 	it('refuses two assessments with one id', () => {
-		expect(messages(ready(), ready())).toEqual(['an assessment id appears twice']);
+		expect(messages(ready(), ready())).toEqual(['an assessment id appears twice', 'a forecast id appears twice']);
 	});
 });
 
 describe('published editions', () => {
-	const editions = Object.entries(import.meta.glob('./editions/*.json', { eager: true, import: 'default' }));
+	const editions = Object.entries(
+		import.meta.glob<TrendEdition>('./editions/*.json', { eager: true, import: 'default' }),
+	);
 
 	it('has at least one', () => {
 		expect(editions.length).toBeGreaterThan(0);
@@ -185,5 +157,9 @@ describe('published editions', () => {
 	it.each(editions)('%s is valid and named for its date', (path, content) => {
 		const edition = v.parse(TrendEditionSchema, content);
 		expect(path).toBe(`./editions/${edition.date}.json`);
+	});
+
+	it('form one history without contradictions', () => {
+		expect(trendHistoryProblems(editions.map(([, content]) => v.parse(TrendEditionSchema, content)))).toEqual([]);
 	});
 });
