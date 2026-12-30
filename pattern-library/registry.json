@@ -19516,7 +19516,7 @@
 				},
 				{
 					"approach": "A forum product beside the app",
-					"prefer_when": "conversations matter more than the things they are about"
+					"prefer_when": "the talk matters more than the things it is about"
 				}
 			],
 			"needs": ["relational-db"],

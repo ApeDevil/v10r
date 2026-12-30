@@ -36,7 +36,7 @@ async function show() {
 	hasFailed = false;
 	isLoading = true;
 	try {
-		Drawer ??= (await import('./TribeDrawer.svelte')).default;
+		Drawer ??= await (await import('./lazy-drawer.ts')).loadTribeDrawer();
 		open = true;
 	} catch {
 		hasFailed = true;
