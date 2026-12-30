@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { stumblingBlocks } from './example-checks.fixture.ts';
 import { EXAMPLE_NAMES, exampleFiles } from './example-project.ts';
-import { EXAMPLES as GERMAN } from './examples.de.ts';
-import { EXAMPLES as ENGLISH } from './examples.en.ts';
-import { EXAMPLES as RUSSIAN } from './examples.ru.ts';
+import { GERMAN_EXAMPLES as GERMAN } from './examples.de.ts';
+import { ENGLISH_EXAMPLES as ENGLISH } from './examples.en.ts';
+import { RUSSIAN_EXAMPLES as RUSSIAN } from './examples.ru.ts';
 
 const LANGUAGES = { English: ENGLISH, German: GERMAN, Russian: RUSSIAN };
 const cases = Object.entries(LANGUAGES).flatMap(([language, examples]) =>

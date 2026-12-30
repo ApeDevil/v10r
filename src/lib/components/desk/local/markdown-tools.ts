@@ -18,7 +18,7 @@ export interface ToolWords {
 export interface EditedField {
 	read: () => Selected | null;
 	change: (change: TextChange) => void;
-	select: (start: number, end: number) => void;
+	selectText: (start: number, end: number) => void;
 }
 
 /** A text as its field shows it, and what is selected in it. */
@@ -164,7 +164,7 @@ export const taskPlaces = (text: string): number[] =>
 const LINK_ADDRESS = /\]\([^)\s]*\)/g;
 const WORD = /[\p{L}\p{N}]+(?:['’.,-][\p{L}\p{N}]+)*/gu;
 
-export const countWords = (text: string) => text.replace(LINK_ADDRESS, ']').match(WORD)?.length ?? 0;
+export const writtenWordCount = (text: string) => text.replace(LINK_ADDRESS, ']').match(WORD)?.length ?? 0;
 
 /** Where the words stand, in any case. */
 export function placesOf(text: string, sought: string): (readonly [number, number])[] {

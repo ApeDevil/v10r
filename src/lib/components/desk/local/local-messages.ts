@@ -1,7 +1,7 @@
 import * as m from '#lib/paraglide/messages.js';
 import type { FolderProblem } from '#lib/workspace/folder-connection.ts';
 import type { MovedFile, StorageRefusalReason } from '#lib/workspace/storage.ts';
-import type { LeftOutFile, LocalProblem } from './local-workspace-session.svelte.ts';
+import type { LocalProblem, NotImportedFile } from './local-workspace-session.svelte.ts';
 import { adoptabilityOf, endingOf, folderOf, nameOf, type RearrangeProblem } from './project-tree.ts';
 
 const REFUSAL_TEXT: Partial<Record<StorageRefusalReason, () => string>> = {
@@ -85,7 +85,7 @@ const REFUSED_KINDS = {
 	other: { label: m.workspace_local_refused_other, advice: m.workspace_local_refused_other_help },
 } satisfies Record<string, RefusedKind>;
 
-function refusedKindOf({ name, reason }: LeftOutFile): RefusedKind {
+function refusedKindOf({ name, reason }: NotImportedFile): RefusedKind {
 	if (reason === 'protected') return REFUSED_KINDS.protected;
 	if (IMPORTABLE.test(name) && reason === 'damaged') return REFUSED_KINDS.broken;
 	if (reason === 'too-large') return SHEET.test(name) ? REFUSED_KINDS.wide : REFUSED_KINDS.large;
@@ -103,7 +103,7 @@ export interface RefusedGroup {
 }
 
 /** The files that an import left out, one group for each kind and each thing a person can do about it. */
-export function refusedGroups(files: readonly LeftOutFile[]): RefusedGroup[] {
+export function refusedGroups(files: readonly NotImportedFile[]): RefusedGroup[] {
 	const groups = new Map<string, RefusedGroup & { names: string[] }>();
 	for (const file of files) {
 		const kind = refusedKindOf(file);
@@ -115,7 +115,7 @@ export function refusedGroups(files: readonly LeftOutFile[]): RefusedGroup[] {
 	return [...groups.values()];
 }
 
-export const notImportedText = (files: readonly LeftOutFile[]) =>
+export const notImportedText = (files: readonly NotImportedFile[]) =>
 	m.workspace_local_not_imported({
 		kinds: refusedGroups(files)
 			.map(({ label, names }) => `${label} (${names.length})`)

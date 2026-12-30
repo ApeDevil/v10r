@@ -5,11 +5,11 @@ What an import left out: one line for all of it, and on request the names with w
 <script lang="ts">
 import * as m from '#lib/paraglide/messages.js';
 import { notImportedText, refusedGroups } from './local-messages.ts';
-import type { LeftOutFile } from './local-workspace-session.svelte.ts';
+import type { NotImportedFile } from './local-workspace-session.svelte.ts';
 
 const MAX_NAMES_SHOWN = 20;
 
-let { files }: { files: readonly LeftOutFile[] } = $props();
+let { files }: { files: readonly NotImportedFile[] } = $props();
 </script>
 
 <details>

@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import {
-	countWords,
 	type MarkdownTool,
 	outlineOf,
 	placesOf,
@@ -8,6 +7,7 @@ import {
 	type TextChange,
 	taskPlaces,
 	toolChange,
+	writtenWordCount,
 } from './markdown-tools.ts';
 
 const WORDS = { link: 'link text', column: 'Column' };
@@ -78,8 +78,8 @@ describe('reading a Markdown text', () => {
 	});
 
 	it('counts words, not marks and addresses', () => {
-		expect(countWords("- [ ] **Don't** pay 1,250.50 [twice](https://a.example/b)")).toBe(4);
-		expect(countWords('')).toBe(0);
+		expect(writtenWordCount("- [ ] **Don't** pay 1,250.50 [twice](https://a.example/b)")).toBe(4);
+		expect(writtenWordCount('')).toBe(0);
 	});
 });
 

@@ -1,6 +1,6 @@
 import type { ExampleName, ExampleProject } from './example-project.ts';
 
-export const EXAMPLES: Record<ExampleName, ExampleProject> = {
+export const GERMAN_EXAMPLES: Record<ExampleName, ExampleProject> = {
 	trip: {
 		name: 'Reise nach Lissabon',
 		files: [

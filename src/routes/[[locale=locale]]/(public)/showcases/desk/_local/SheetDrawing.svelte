@@ -3,12 +3,12 @@
 The drawing of some cells of a sheet. It follows them, and holds nothing of its own.
 -->
 <script lang="ts">
+import type { SpreadsheetState } from '#lib/components/desk/panels/spreadsheet/spreadsheet.state.svelte.ts';
 import { IconButton } from '#lib/components/primitives/index.ts';
 import BarChart from '#lib/components/viz/chart/bar/BarChart.svelte';
 import LineChart from '#lib/components/viz/chart/line/LineChart.svelte';
 import { chartSeries, type SheetChart } from '#lib/desk/sheet-chart.ts';
 import * as m from '#lib/paraglide/messages.js';
-import type { SpreadsheetState } from '../panels/spreadsheet/spreadsheet.state.svelte.ts';
 
 let { sheet, chart }: { sheet: SpreadsheetState; chart: SheetChart } = $props();
 

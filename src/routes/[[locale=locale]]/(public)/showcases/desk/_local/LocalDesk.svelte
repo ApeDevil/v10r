@@ -23,6 +23,7 @@ import {
 	localWorkspaceSession,
 	nameOf,
 	problemText,
+	provideSheetDrawing,
 	shownName,
 } from '#lib/components/desk/local/index.ts';
 import { Button, IconButton } from '#lib/components/primitives/index.ts';
@@ -47,6 +48,8 @@ const EXPLORER: PanelDefinition = {
 };
 const START: LayoutNode = { type: 'leaf', id: 'local-start', tabs: ['explorer'], activeTab: 'explorer' };
 const EXPLORER_SHARE: [number, number] = [28, 72];
+
+provideSheetDrawing(() => import('./SheetDrawing.svelte'));
 
 const session = localWorkspaceSession();
 const toast = getToast();

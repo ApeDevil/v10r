@@ -45,7 +45,7 @@ function insert(text: string) {
 export const selection = () => field && { text: field.value, start: field.selectionStart, end: field.selectionEnd };
 
 /** Browsers bring the cursor of a field into view only when the field gets the focus. */
-export function select(start: number, end: number) {
+export function selectText(start: number, end: number) {
 	if (!field) return;
 	field.setSelectionRange(start, start);
 	field.blur();

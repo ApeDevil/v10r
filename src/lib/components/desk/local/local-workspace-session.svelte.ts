@@ -73,7 +73,7 @@ import {
 const OFFICE_FILE = /\.(?:docx|xls[xm])$/i;
 
 /** A file that an import left out: one the storage did not take, or a Word or Excel file that cannot be read. */
-export type LeftOutFile = RefusedFile | { name: string; reason: OfficeFileProblem };
+export type NotImportedFile = RefusedFile | { name: string; reason: OfficeFileProblem };
 
 /** Why the last thing a person asked for did not happen, or happened only in part. */
 export type LocalProblem =
@@ -81,7 +81,7 @@ export type LocalProblem =
 	| { kind: 'name'; problem: RearrangeProblem }
 	| { kind: 'reconnect'; problem: FolderProblem }
 	| { kind: 'partly'; done: number; wanted: number }
-	| { kind: 'not-imported'; files: readonly LeftOutFile[] }
+	| { kind: 'not-imported'; files: readonly NotImportedFile[] }
 	/** A file in the folder that no editor here opens. */
 	| { kind: 'not-openable'; name: string };
 

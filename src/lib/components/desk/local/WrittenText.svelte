@@ -17,7 +17,7 @@ let tools = $state<ReturnType<typeof import('./TextTools.svelte').default>>();
 const field: EditedField = {
 	read: () => source?.selection() ?? null,
 	change: (change) => source?.change(change),
-	select: (start, end) => source?.select(start, end),
+	selectText: (start, end) => source?.selectText(start, end),
 };
 
 function shortcut(event: KeyboardEvent) {

@@ -5,21 +5,21 @@
 	"summary": {
 		"maturity": {
 			"planned": 5,
-			"implemented": 8,
-			"demonstrated": 182,
+			"implemented": 12,
+			"demonstrated": 178,
 			"proven": 6
 		},
 		"health": {
 			"failed": 5,
 			"not-run": 5,
-			"stale": 38,
+			"stale": 58,
 			"unscoped": 9,
 			"unverified-showcase": 186
 		},
 		"invariants": {
-			"verified": 144,
-			"partial": 329,
-			"unverified": 73,
+			"verified": 139,
+			"partial": 324,
+			"unverified": 83,
 			"failing": 4
 		}
 	},
@@ -5026,24 +5026,20 @@
 			]
 		},
 		"translated-messages": {
-			"maturity": "demonstrated",
-			"reason": "shown working; 1 of 3 invariants not verified",
+			"maturity": "implemented",
+			"reason": "code exists; no applicable evidence with a stated scope",
 			"invariants": [
 				{
 					"invariant": "translated-messages#every-plural-form",
 					"inherited": false,
-					"status": "verified",
-					"by": [
-						"translated-messages/plural-forms"
-					]
+					"status": "unverified",
+					"by": []
 				},
 				{
 					"invariant": "translated-messages#no-foreign-syntax",
 					"inherited": false,
-					"status": "verified",
-					"by": [
-						"translated-messages/plural-forms"
-					]
+					"status": "unverified",
+					"by": []
 				},
 				{
 					"invariant": "translated-messages#locale-is-passed",
@@ -5053,6 +5049,11 @@
 				}
 			],
 			"health": [
+				{
+					"evidence": "translated-messages/plural-forms",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
 				{
 					"evidence": "translated-messages/showcase-showcases-i18n",
 					"state": "unverified-showcase",
@@ -5074,17 +5075,12 @@
 				{
 					"evidence": "translated-messages/plural-forms",
 					"kind": "unit-test",
-					"decision": "verifies",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
-					"verifies": [
-						"translated-messages#every-plural-form",
-						"translated-messages#no-foreign-syntax"
-					],
+					"verifies": [],
 					"partial": [],
-					"observed": [
-						"node"
-					],
+					"observed": [],
 					"unobserved": []
 				}
 			]
@@ -13042,10 +13038,30 @@
 			]
 		},
 		"desk-spreadsheet-panel": {
-			"maturity": "demonstrated",
-			"reason": "shown working by applicable evidence; it declares no invariant, so it cannot be proven",
+			"maturity": "implemented",
+			"reason": "code exists; no applicable evidence with a stated scope",
 			"invariants": [],
 			"health": [
+				{
+					"evidence": "desk-spreadsheet-panel/cell-derivation",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
+				{
+					"evidence": "desk-spreadsheet-panel/ai-write-path",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
+				{
+					"evidence": "desk-spreadsheet-panel/formula-evaluator",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
+				{
+					"evidence": "desk-spreadsheet-panel/sheet-state",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
 				{
 					"evidence": "desk-spreadsheet-panel/showcase-showcases-desk",
 					"state": "unverified-showcase",
@@ -13056,28 +13072,23 @@
 				{
 					"evidence": "desk-spreadsheet-panel/cell-derivation",
 					"kind": "unit-test",
-					"decision": "supports-claims",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [
-						"node"
-					],
+					"observed": [],
 					"unobserved": []
 				},
 				{
 					"evidence": "desk-spreadsheet-panel/ai-write-path",
 					"kind": "db-test",
-					"decision": "supports-claims",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [
-						"node",
-						"pglite"
-					],
+					"observed": [],
 					"unobserved": []
 				},
 				{
@@ -13094,27 +13105,23 @@
 				{
 					"evidence": "desk-spreadsheet-panel/formula-evaluator",
 					"kind": "unit-test",
-					"decision": "supports-claims",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [
-						"node"
-					],
+					"observed": [],
 					"unobserved": []
 				},
 				{
 					"evidence": "desk-spreadsheet-panel/sheet-state",
 					"kind": "unit-test",
-					"decision": "supports-claims",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [
-						"node"
-					],
+					"observed": [],
 					"unobserved": []
 				}
 			]
@@ -17759,37 +17766,26 @@
 			"evidence": []
 		},
 		"derivation-key": {
-			"maturity": "demonstrated",
-			"reason": "shown working; 5 of 5 invariants not verified",
+			"maturity": "implemented",
+			"reason": "code exists; no applicable evidence with a stated scope",
 			"invariants": [
 				{
 					"invariant": "derivation-key#inputs-declared",
 					"inherited": false,
-					"status": "partial",
-					"by": [
-						"derivation-key/derivation-key-fn",
-						"derivation-key/chunker-fingerprint",
-						"derivation-key/ingest-transform-pin"
-					],
-					"gap": "Shows the key reacts to the transform version and to every input passed; it cannot show that every output-affecting input is passed.; Pins one transform (the chunker) on one fixture and one option set to its version; the embedder and other ingest inputs are not covered.; Pins the 50-paragraph cap and the prefix to the ingest transform version; other ingest behaviour is not pinned."
+					"status": "unverified",
+					"by": []
 				},
 				{
 					"invariant": "derivation-key#key-with-output",
 					"inherited": false,
-					"status": "partial",
-					"by": [
-						"derivation-key/docs-corpus-commit"
-					],
-					"gap": "Docs lane: key, chunks and retirement commit or roll back together."
+					"status": "unverified",
+					"by": []
 				},
 				{
 					"invariant": "derivation-key#missing-means-stale",
 					"inherited": false,
-					"status": "partial",
-					"by": [
-						"derivation-key/ingest-transform-pin"
-					],
-					"gap": "derivationDecision answers derive for a null key."
+					"status": "unverified",
+					"by": []
 				},
 				{
 					"invariant": "derivation-key#one-input-builder",
@@ -17800,106 +17796,107 @@
 				{
 					"invariant": "derivation-key#success-only-key",
 					"inherited": false,
-					"status": "partial",
-					"by": [
-						"derivation-key/deskbot-sync",
-						"derivation-key/docs-corpus-commit"
-					],
-					"gap": "Asserts that for a copy with status error the prior key passed to ingestIfChanged is null and markDocumentCurrent is not called; only the desk lane, with ingestIfChanged mocked, and not the docs ingest lane.; Docs lane: a failed store leaves no keyed row and keeps the prior copy."
+					"status": "unverified",
+					"by": []
 				}
 			],
-			"health": [],
+			"health": [
+				{
+					"evidence": "derivation-key/derivation-key-fn",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
+				{
+					"evidence": "derivation-key/chunker-fingerprint",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
+				{
+					"evidence": "derivation-key/chunker-behaviour",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
+				{
+					"evidence": "derivation-key/deskbot-sync",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
+				{
+					"evidence": "derivation-key/docs-corpus-commit",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
+				{
+					"evidence": "derivation-key/ingest-transform-pin",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				}
+			],
 			"evidence": [
 				{
 					"evidence": "derivation-key/derivation-key-fn",
 					"kind": "unit-test",
-					"decision": "partially-verifies",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
 					"verifies": [],
-					"partial": [
-						"derivation-key#inputs-declared"
-					],
-					"observed": [
-						"node"
-					],
+					"partial": [],
+					"observed": [],
 					"unobserved": []
 				},
 				{
 					"evidence": "derivation-key/chunker-fingerprint",
 					"kind": "unit-test",
-					"decision": "partially-verifies",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
 					"verifies": [],
-					"partial": [
-						"derivation-key#inputs-declared"
-					],
-					"observed": [
-						"node"
-					],
+					"partial": [],
+					"observed": [],
 					"unobserved": []
 				},
 				{
 					"evidence": "derivation-key/chunker-behaviour",
 					"kind": "unit-test",
-					"decision": "supports-claims",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [
-						"node"
-					],
+					"observed": [],
 					"unobserved": []
 				},
 				{
 					"evidence": "derivation-key/deskbot-sync",
 					"kind": "unit-test",
-					"decision": "partially-verifies",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
 					"verifies": [],
-					"partial": [
-						"derivation-key#success-only-key"
-					],
-					"observed": [
-						"node"
-					],
+					"partial": [],
+					"observed": [],
 					"unobserved": []
 				},
 				{
 					"evidence": "derivation-key/docs-corpus-commit",
 					"kind": "db-test",
-					"decision": "partially-verifies",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
 					"verifies": [],
-					"partial": [
-						"derivation-key#key-with-output",
-						"derivation-key#success-only-key"
-					],
-					"observed": [
-						"node",
-						"pglite"
-					],
+					"partial": [],
+					"observed": [],
 					"unobserved": []
 				},
 				{
 					"evidence": "derivation-key/ingest-transform-pin",
 					"kind": "db-test",
-					"decision": "partially-verifies",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
 					"verifies": [],
-					"partial": [
-						"derivation-key#inputs-declared",
-						"derivation-key#missing-means-stale"
-					],
-					"observed": [
-						"node",
-						"pglite"
-					],
+					"partial": [],
+					"observed": [],
 					"unobserved": []
 				}
 			]
@@ -19346,181 +19343,179 @@
 			]
 		},
 		"untrusted-content-boundary": {
-			"maturity": "demonstrated",
-			"reason": "shown working; 1 of 4 invariants not verified",
+			"maturity": "implemented",
+			"reason": "code exists; no applicable evidence with a stated scope",
 			"invariants": [
 				{
 					"invariant": "untrusted-content-boundary#origin-reach-declared",
 					"inherited": false,
-					"status": "verified",
-					"by": [
-						"untrusted-content-boundary/leg1-this-turn"
-					]
+					"status": "unverified",
+					"by": []
 				},
 				{
 					"invariant": "untrusted-content-boundary#user-results-escaped",
 					"inherited": false,
-					"status": "verified",
-					"by": [
-						"untrusted-content-boundary/leg1-composed-turn",
-						"untrusted-content-boundary/real-turn"
-					]
+					"status": "unverified",
+					"by": []
 				},
 				{
 					"invariant": "untrusted-content-boundary#egress-needs-approval",
 					"inherited": false,
-					"status": "partial",
-					"by": [
-						"untrusted-content-boundary/leg2-egress-gated",
-						"untrusted-content-boundary/egress-turn"
-					],
-					"gap": "Tool declarations and all imports. Search queries go to the embedding provider without approval.; An MCP call and a delegation send nothing before the approval."
+					"status": "unverified",
+					"by": []
 				},
 				{
 					"invariant": "untrusted-content-boundary#no-image-unlisted-link",
 					"inherited": false,
-					"status": "verified",
-					"by": [
-						"untrusted-content-boundary/leg3-link-policy"
-					]
+					"status": "unverified",
+					"by": []
 				}
 			],
-			"health": [],
+			"health": [
+				{
+					"evidence": "untrusted-content-boundary/leg1-this-turn",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
+				{
+					"evidence": "untrusted-content-boundary/leg1-history",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
+				{
+					"evidence": "untrusted-content-boundary/leg2-egress-gated",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
+				{
+					"evidence": "untrusted-content-boundary/leg3-renderer",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
+				{
+					"evidence": "untrusted-content-boundary/prompt-delimiter-escaping",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
+				{
+					"evidence": "untrusted-content-boundary/leg1-composed-turn",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
+				{
+					"evidence": "untrusted-content-boundary/leg3-link-policy",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
+				{
+					"evidence": "untrusted-content-boundary/real-turn",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
+				{
+					"evidence": "untrusted-content-boundary/egress-turn",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				}
+			],
 			"evidence": [
 				{
 					"evidence": "untrusted-content-boundary/leg1-this-turn",
 					"kind": "unit-test",
-					"decision": "verifies",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
-					"verifies": [
-						"untrusted-content-boundary#origin-reach-declared"
-					],
-					"partial": [
-						"untrusted-content-boundary#user-results-escaped"
-					],
-					"observed": [
-						"node"
-					],
+					"verifies": [],
+					"partial": [],
+					"observed": [],
 					"unobserved": []
 				},
 				{
 					"evidence": "untrusted-content-boundary/leg1-history",
 					"kind": "unit-test",
-					"decision": "partially-verifies",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
 					"verifies": [],
-					"partial": [
-						"untrusted-content-boundary#user-results-escaped"
-					],
-					"observed": [
-						"node"
-					],
+					"partial": [],
+					"observed": [],
 					"unobserved": []
 				},
 				{
 					"evidence": "untrusted-content-boundary/leg2-egress-gated",
 					"kind": "unit-test",
-					"decision": "partially-verifies",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
 					"verifies": [],
-					"partial": [
-						"untrusted-content-boundary#egress-needs-approval"
-					],
-					"observed": [
-						"node"
-					],
+					"partial": [],
+					"observed": [],
 					"unobserved": []
 				},
 				{
 					"evidence": "untrusted-content-boundary/leg3-renderer",
 					"kind": "unit-test",
-					"decision": "partially-verifies",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
 					"verifies": [],
-					"partial": [
-						"untrusted-content-boundary#no-image-unlisted-link"
-					],
-					"observed": [
-						"node"
-					],
+					"partial": [],
+					"observed": [],
 					"unobserved": []
 				},
 				{
 					"evidence": "untrusted-content-boundary/prompt-delimiter-escaping",
 					"kind": "unit-test",
-					"decision": "supports-claims",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [
-						"node"
-					],
+					"observed": [],
 					"unobserved": []
 				},
 				{
 					"evidence": "untrusted-content-boundary/leg1-composed-turn",
 					"kind": "unit-test",
-					"decision": "verifies",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
-					"verifies": [
-						"untrusted-content-boundary#user-results-escaped"
-					],
+					"verifies": [],
 					"partial": [],
-					"observed": [
-						"node"
-					],
+					"observed": [],
 					"unobserved": []
 				},
 				{
 					"evidence": "untrusted-content-boundary/leg3-link-policy",
 					"kind": "unit-test",
-					"decision": "verifies",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
-					"verifies": [
-						"untrusted-content-boundary#no-image-unlisted-link"
-					],
+					"verifies": [],
 					"partial": [],
-					"observed": [
-						"node"
-					],
+					"observed": [],
 					"unobserved": []
 				},
 				{
 					"evidence": "untrusted-content-boundary/real-turn",
 					"kind": "unit-test",
-					"decision": "verifies",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
-					"verifies": [
-						"untrusted-content-boundary#user-results-escaped"
-					],
+					"verifies": [],
 					"partial": [],
-					"observed": [
-						"node"
-					],
+					"observed": [],
 					"unobserved": []
 				},
 				{
 					"evidence": "untrusted-content-boundary/egress-turn",
 					"kind": "db-test",
-					"decision": "partially-verifies",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
 					"verifies": [],
-					"partial": [
-						"untrusted-content-boundary#egress-needs-approval"
-					],
-					"observed": [
-						"node",
-						"pglite"
-					],
+					"partial": [],
+					"observed": [],
 					"unobserved": []
 				}
 			]

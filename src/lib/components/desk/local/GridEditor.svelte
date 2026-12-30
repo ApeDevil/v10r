@@ -8,6 +8,7 @@ import SpreadsheetGrid from '../panels/spreadsheet/SpreadsheetGrid.svelte';
 import SpreadsheetStatusBar from '../panels/spreadsheet/SpreadsheetStatusBar.svelte';
 import { OpenSheet } from './open-sheet.svelte.ts';
 import SheetTabs from './SheetTabs.svelte';
+import { providedSheetDrawing } from './sheet-drawing.ts';
 import type { GridReading } from './structured-reading.ts';
 
 interface Props {
@@ -20,6 +21,7 @@ interface Props {
 let { opened, readonly, onedit }: Props = $props();
 
 const from = untrack(() => opened);
+const loadDrawing = providedSheetDrawing();
 const isFileOfSheets = from.sheets !== undefined;
 
 let sheets = $state.raw((from.sheets ?? [{ name: '', grid: from.grid }]).map(openSheet));
@@ -89,9 +91,9 @@ const warnsOfFormulas = $derived(
 	{#key current}
 		<SpreadsheetFormulaBar sheet={current.sheet} />
 		<SpreadsheetGrid sheet={current.sheet} />
-		{#if current.sheet.chart}
+		{#if current.sheet.chart && loadDrawing}
 			{@const { chart } = current.sheet}
-			{#await import('./SheetDrawing.svelte') then { default: SheetDrawing }}
+			{#await loadDrawing() then { default: SheetDrawing }}
 				<SheetDrawing sheet={current.sheet} {chart} />
 			{:catch}
 				<p role="alert">{m.workspace_local_no_preview()}</p>

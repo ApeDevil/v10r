@@ -43,7 +43,7 @@ onMount(() => {
 function show([start, end]: readonly [number, number]) {
 	const typing = document.activeElement;
 	shownAt = start;
-	field.select(start, end);
+	field.selectText(start, end);
 	if (typing instanceof HTMLElement && row?.contains(typing)) typing.focus();
 }
 
@@ -77,7 +77,7 @@ function replaceEvery() {
 /** The match stays selected in the text, where a person goes on. */
 function close() {
 	onclose();
-	if (current >= 0) field.select(...places[current]);
+	if (current >= 0) field.selectText(...places[current]);
 }
 
 function onkeydown(event: KeyboardEvent) {

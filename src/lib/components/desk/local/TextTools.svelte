@@ -7,7 +7,7 @@ import { type DropdownItem, DropdownMenu } from '#lib/components/composites/drop
 import { IconButton } from '#lib/components/primitives/index.ts';
 import * as m from '#lib/paraglide/messages.js';
 import FindAndReplace from './FindAndReplace.svelte';
-import { countWords, type EditedField, type MarkdownTool, outlineOf, toolChange } from './markdown-tools.ts';
+import { type EditedField, type MarkdownTool, outlineOf, toolChange, writtenWordCount } from './markdown-tools.ts';
 
 interface Props {
 	text: string;
@@ -40,12 +40,12 @@ $effect(() => {
 	return () => clearTimeout(timer);
 });
 
-const words = $derived(countWords(settled));
+const words = $derived(writtenWordCount(settled));
 const outline = $derived<DropdownItem[]>(
 	marks
 		? outlineOf(settled).map(({ level, title, at }) => ({
 				label: `${'\u2003'.repeat(level - 1)}${title}`,
-				onclick: () => setTimeout(() => field.select(at, at)),
+				onclick: () => setTimeout(() => field.selectText(at, at)),
 			}))
 		: [],
 );
