@@ -1144,6 +1144,7 @@
 	"account_security_passkey_add": "Add passkey",
 	"account_security_passkey_added": "Passkey added.",
 	"account_security_passkey_add_failed": "Could not add the passkey.",
+	"account_security_passkey_already_here": "This device already holds a passkey for this account.",
 	"account_security_passkey_name_placeholder": "Name (optional, e.g. Laptop)",
 	"account_security_passkey_rename": "Rename",
 	"account_security_passkey_rename_save": "Save",

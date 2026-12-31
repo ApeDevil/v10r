@@ -29,6 +29,8 @@ function firstRefused(paths: string[], bucketOf: (path: string) => AuthRateLimit
 const AUTHORIZE = '/api/auth/oauth2/authorize';
 const PASSKEY_OPTIONS = '/api/auth/passkey/generate-authenticate-options';
 const PASSKEY_VERIFY = '/api/auth/passkey/verify-authentication';
+const NEW_PASSKEY_OPTIONS = '/api/auth/passkey/generate-register-options';
+const NEW_PASSKEY_VERIFY = '/api/auth/passkey/verify-registration';
 
 /**
  * The /api/auth requests one phone made on 2026-11-27 (Vercel request log, 07:41 UTC): an MCP
@@ -68,9 +70,25 @@ describe('authRateLimitBucket', () => {
 		expect(firstRefused(paths, authRateLimitBucket)).toBeNull();
 	});
 
+	it('lets a person sign in by email and set up two passkeys and recovery codes in one minute', () => {
+		const paths = [
+			PASSKEY_OPTIONS,
+			'/api/auth/email-otp/send-verification-otp',
+			'/api/auth/sign-in/email-otp',
+			NEW_PASSKEY_OPTIONS,
+			NEW_PASSKEY_VERIFY,
+			PASSKEY_OPTIONS,
+			PASSKEY_VERIFY,
+			NEW_PASSKEY_OPTIONS,
+			NEW_PASSKEY_VERIFY,
+		];
+		expect(firstRefused(paths, authRateLimitBucket)).toBeNull();
+	});
+
 	it('keeps credential checks and email sends on the strict bucket', () => {
 		for (const path of [
 			PASSKEY_VERIFY,
+			NEW_PASSKEY_VERIFY,
 			'/api/auth/sign-in/email-otp',
 			'/api/auth/sign-in/magic-link',
 			'/api/auth/email-otp/send-verification-otp',

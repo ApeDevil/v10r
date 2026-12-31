@@ -1,5 +1,5 @@
 <script lang="ts">
-import { addPasskey } from '#lib/account-setup/add-passkey.ts';
+import { addPasskey, type PasskeyRefusal } from '#lib/account-setup/add-passkey.ts';
 import { authClient } from '#lib/auth-client.ts';
 import type WayInProofDialogs from '#lib/components/account/WayInProof.svelte';
 import WayInProof from '#lib/components/account/WayInProof.svelte';
@@ -23,6 +23,12 @@ let { data, form } = $props();
 const copy = $derived(data.copy);
 
 const toast = getToast();
+
+const PASSKEY_REFUSALS: Record<PasskeyRefusal, () => string> = {
+	'already-here': m.account_security_passkey_already_here,
+	'too-many': m.auth_recovery_too_many,
+	failed: m.account_security_passkey_add_failed,
+};
 
 let proof = $state() as WayInProofDialogs;
 let addingPasskey = $state(false);
@@ -49,7 +55,7 @@ async function addNamedPasskey() {
 		newPasskeyName = '';
 		await refreshAll();
 	} else if (addition.status === 'refused' && !proof.settleCode(addition.code, () => void addNamedPasskey())) {
-		toast.error(addition.message ?? m.account_security_passkey_add_failed());
+		toast.error(PASSKEY_REFUSALS[addition.reason]());
 	}
 }
 

@@ -70,7 +70,8 @@ const addPasskey = () =>
 		const addition = await addPasskey();
 		if (addition.status === 'added') await refreshAll();
 		if (addition.status !== 'refused') return;
-		if (!(await proofDialogs())?.settleCode(addition.code, askAgainForPasskey)) moveProblem = copy.failed;
+		if ((await proofDialogs())?.settleCode(addition.code, askAgainForPasskey)) return;
+		moveProblem = addition.reason === 'too-many' ? copy.tooMany : copy.failed;
 	});
 
 function askAgainForPasskey() {

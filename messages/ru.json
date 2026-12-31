@@ -1144,6 +1144,7 @@
 	"account_security_passkey_add": "Добавить пасскей",
 	"account_security_passkey_added": "Пасскей добавлен.",
 	"account_security_passkey_add_failed": "Не удалось добавить пасскей.",
+	"account_security_passkey_already_here": "На этом устройстве уже есть пасскей для этой учётной записи.",
 	"account_security_passkey_name_placeholder": "Название (необязательно, напр. Ноутбук)",
 	"account_security_passkey_rename": "Переименовать",
 	"account_security_passkey_rename_save": "Сохранить",

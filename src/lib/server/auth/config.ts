@@ -36,7 +36,7 @@ export const CALLBACK_RATE_LIMIT_WINDOW = '60 s';
 /**
  * Sign-in ceremony rate limit: requests per window (per IP). For the steps that start or
  * resume a sign-in without checking a secret or sending an email — the OAuth authorization
- * navigation and the passkey challenge. One MCP connect plus one passkey sign-in spends four
+ * navigation and the passkey challenges. One MCP connect plus one passkey sign-in spends four
  * to six of these, so sharing RATE_LIMIT_MAX with the credential checks would lock people out
  * of their first attempt.
  */

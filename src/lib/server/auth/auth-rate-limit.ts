@@ -34,6 +34,7 @@ const OAUTH_MACHINE_PATHS = new Set([
 const SIGN_IN_CEREMONY_PATHS = new Set([
 	'/api/auth/oauth2/authorize',
 	'/api/auth/passkey/generate-authenticate-options',
+	'/api/auth/passkey/generate-register-options',
 ]);
 
 export function authRateLimitBucket(path: string): AuthRateLimitBucket {
