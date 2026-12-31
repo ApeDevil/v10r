@@ -124,7 +124,6 @@ float blurAt(vec2 at) { return clamp(abs(1.0 / awayAt(at) - 1.0 / focus) * apert
 
 const DEFOCUS = /* glsl */ `
 ${BLUR_AT}
-${NOISE}
 uniform sampler2D picture;
 uniform vec2 reach;
 varying vec2 vUv;
@@ -133,7 +132,8 @@ void main() {
 	vec3 sum = texture2D(picture, vUv).rgb;
 	float whole = 1.0;
 	float widest = here;
-	float turn = noise(gl_FragCoord.xy) * 6.2832;
+	vec2 tile = mod(floor(gl_FragCoord.xy), 4.0);
+	float turn = (tile.x * 4.0 + mod(tile.x + tile.y, 4.0)) / 16.0 * 6.2832;
 	for (int i = 0; i < 44; i++) {
 		float r = sqrt((float(i) + 0.5) / 44.0);
 		float a = float(i) * 2.39996 + turn;
@@ -157,9 +157,8 @@ uniform vec2 texel;
 varying vec2 vUv;
 void main() {
 	vec4 sum = vec4(0.0);
-	for (int x = -1; x <= 1; x++)
-		for (int y = -1; y <= 1; y++)
-			sum += texture2D(picture, vUv + vec2(x, y) * texel * 1.2) * (2.0 - abs(float(x))) * (2.0 - abs(float(y)));
+	for (int x = 0; x < 4; x++)
+		for (int y = 0; y < 4; y++) sum += texture2D(picture, vUv + (vec2(x, y) - 1.5) * texel);
 	gl_FragColor = sum / 16.0;
 }
 `;
@@ -186,7 +185,7 @@ export class StageFinish {
 	readonly #renderer: WebGLRenderer;
 	readonly #picture = small(SAMPLES);
 	readonly #soft = small();
-	readonly #crevices = small();
+	readonly #half = small();
 	readonly #near = [small(), small()] as const;
 	readonly #far = [small(), small()] as const;
 	readonly #scene = new Scene();
@@ -241,7 +240,7 @@ export class StageFinish {
 	resize(width: number, height: number) {
 		const [w, h] = [Math.max(1, Math.round(width)), Math.max(1, Math.round(height))];
 		this.#picture.setSize(w, h);
-		for (const target of [this.#soft, this.#crevices]) target.setSize(w >> 1 || 1, h >> 1 || 1);
+		for (const target of [this.#soft, this.#half]) target.setSize(w >> 1 || 1, h >> 1 || 1);
 		for (const target of this.#near) target.setSize(Math.ceil(w / NEAR_GLOW), Math.ceil(h / NEAR_GLOW));
 		for (const target of this.#far) target.setSize(Math.ceil(w / FAR_GLOW), Math.ceil(h / FAR_GLOW));
 	}
@@ -261,10 +260,10 @@ export class StageFinish {
 
 	/** Darkens where surfaces close in on each other: under the jaw, between fingers, in folds. */
 	shadeCrevices() {
-		const { width, height, texture } = this.#crevices;
+		const { width, height, texture } = this.#half;
 		this.#findCrevices.uniforms.texel.value.set(1 / width, 1 / height);
 		this.#shadeCrevices.uniforms.texel.value.set(1 / width, 1 / height);
-		this.#run(this.#findCrevices, null, this.#crevices);
+		this.#run(this.#findCrevices, null, this.#half);
 		this.#onto(this.#shadeCrevices, texture);
 	}
 
@@ -275,7 +274,11 @@ export class StageFinish {
 		this.#defocus.uniforms.focus.value = distance;
 		this.#defocus.uniforms.aperture.value = aperture;
 		this.#defocus.uniforms.reach.value.set(reach / width, reach / height);
-		this.#run(this.#defocus, this.#picture.texture, this.#soft);
+		const half = this.#half;
+		this.#bright.uniforms.texel.value.set(0.5 / half.width, 0.5 / half.height);
+		this.#bright.uniforms.threshold.value = 0;
+		this.#run(this.#bright, this.#picture.texture, half);
+		this.#run(this.#defocus, half.texture, this.#soft);
 		this.#settleDefocus.uniforms.texel.value.set(1 / this.#soft.width, 1 / this.#soft.height);
 		this.#onto(this.#settleDefocus, this.#soft.texture);
 	}
@@ -303,7 +306,7 @@ export class StageFinish {
 	}
 
 	dispose() {
-		for (const target of [this.#picture, this.#soft, this.#crevices, ...this.#near, ...this.#far]) target.dispose();
+		for (const target of [this.#picture, this.#soft, this.#half, ...this.#near, ...this.#far]) target.dispose();
 		this.#picture.depthTexture?.dispose();
 		for (const material of [
 			this.#bright,
