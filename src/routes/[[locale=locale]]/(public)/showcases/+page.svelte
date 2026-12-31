@@ -1,12 +1,5 @@
 <script lang="ts">
-import {
-	BackLink,
-	Breadcrumbs,
-	createScrollSpy,
-	NavGrid,
-	PageHeader,
-	StationRow,
-} from '#lib/components/composites/index.ts';
+import { BackLink, NavGrid, NavSection, PageHeader } from '#lib/components/composites/index.ts';
 import { LinkCard } from '#lib/components/index.ts';
 import { PageContainer } from '#lib/components/layout/index.ts';
 import * as m from '#lib/paraglide/messages.js';
@@ -18,22 +11,16 @@ const plateOf = (href: string) => `${plates}#${href.slice('/showcases/'.length)}
 
 const domainGroups = groupByDomain(showcases);
 
-const domains = domainGroups.map(({ domain }) => ({
-	href: `#${domain.id}`,
-	label: domain.label(),
-	icon: domain.icon,
-}));
-const PAGE_TOP = 'showcases-top';
-const spy = createScrollSpy(() => [PAGE_TOP, ...domainGroups.map(({ domain }) => domain.id)]);
-const current = $derived(spy.current === PAGE_TOP ? domains[0].href : `#${spy.current}`);
+const sections = domainGroups.map(({ domain: { id, label, icon } }) => ({ id, label: label(), icon }));
 </script>
 <PageContainer width="wide" class="pt-7">
-	<Breadcrumbs breadcrumbs={[{ label: m.nav_home(), href: '/' }, { label: m.showcase_breadcrumb_showcases() }]} />
-	<StationRow stations={domains} {current} label={m.showcase_index_jumpnav_aria()} sticky />
+	<PageHeader
+		title={m.showcase_index_title()}
+		description={m.showcase_index_description()}
+		breadcrumbs={[{ label: m.nav_home(), href: '/' }, { label: m.showcase_breadcrumb_showcases() }]}
+	/>
 
-	<div class="below-tabs" id={PAGE_TOP}>
-		<PageHeader title={m.showcase_index_title()} description={m.showcase_index_description()} />
-	</div>
+	<NavSection {sections} ariaLabel={m.showcase_index_jumpnav_aria()} --section-nav-gap="var(--spacing-5)" />
 
 	<div class="domains">
 		{#each domainGroups as group}
@@ -60,10 +47,6 @@ const current = $derived(spy.current === PAGE_TOP ? domains[0].href : `#${spy.cu
 </PageContainer>
 
 <style>
-	.below-tabs {
-		--page-header-rise: 0px;
-	}
-
 	.domains {
 		display: flex;
 		flex-direction: column;
@@ -71,9 +54,9 @@ const current = $derived(spy.current === PAGE_TOP ? domains[0].href : `#${spy.cu
 		padding-bottom: var(--spacing-6);
 	}
 
-	/* Anchor jumps must clear the sticky row of domains. */
+	/* Anchor jumps must clear the sticky NavSection chip bar. */
 	.domain-section {
-		scroll-margin-top: 7rem;
+		scroll-margin-top: 5rem;
 	}
 
 	.domain-title {

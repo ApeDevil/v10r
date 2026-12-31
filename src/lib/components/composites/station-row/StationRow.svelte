@@ -3,27 +3,25 @@ interface Station {
 	href: string;
 	label: string;
 	icon: string;
-	numeral?: string;
 }
 
 interface Props {
 	stations: readonly Station[];
 	current: string;
 	label: string;
-	sticky?: boolean;
 }
 
-let { stations, current, label, sticky = false }: Props = $props();
+let { stations, current, label }: Props = $props();
 </script>
 
-<nav class="station-row" class:sticky class:numbered={stations[0]?.numeral} aria-label={label} data-read-aloud-skip>
+<nav class="station-row" class:crowded={stations.length > 4} aria-label={label} data-read-aloud-skip>
 	<ol>
 		{#each stations as station (station.href)}
 			{@const here = station.href === current}
 			<li class:here>
-				<a href={station.href} aria-current={here ? (station.href.startsWith('#') ? 'location' : 'page') : undefined}>
-					<span class="station" aria-hidden="true"><span class={station.icon}></span></span>
-					<span class="name">{#if station.numeral}<span class="numeral" aria-hidden="true">{station.numeral}</span>{' '}{/if}{station.label}</span>
+				<a href={station.href} aria-current={here ? 'page' : undefined}>
+					<span class="{station.icon} icon" aria-hidden="true"></span>
+					<span class="name">{station.label}</span>
 				</a>
 			</li>
 		{/each}
@@ -32,116 +30,92 @@ let { stations, current, label, sticky = false }: Props = $props();
 
 <style>
 	.station-row {
-		z-index: 5;
-		margin: var(--spacing-2) calc(-1 * var(--page-gutter)) 0;
-		padding-inline: var(--page-gutter);
-		border-bottom: 1px solid var(--color-border);
-		background: var(--color-bg);
+		margin-top: var(--spacing-4);
 	}
 
-	.sticky {
-		position: sticky;
-		top: 0;
-	}
-
-	.station-row ol {
-		position: relative;
-		display: grid;
-		grid-template-columns: repeat(5, minmax(0, 1fr));
+	ol {
+		display: flex;
+		gap: var(--spacing-1);
 		list-style: none;
 		margin: 0;
-		padding: 0;
+		padding: var(--spacing-1);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-lg);
+		background: var(--surface-1);
 	}
 
-	.numbered ol::before {
-		content: '';
-		position: absolute;
-		inset-inline: 10%;
-		top: calc(var(--spacing-2) + 1.125rem);
-		border-top: 1px dashed var(--color-border);
+	li {
+		flex: 1 1 0;
+		min-width: 0;
 	}
 
-	.station-row a {
+	a {
 		position: relative;
 		display: flex;
-		flex-direction: column;
 		align-items: center;
-		gap: var(--spacing-1);
+		justify-content: center;
+		gap: var(--spacing-2);
 		min-height: 2.75rem;
-		padding: var(--spacing-2) var(--spacing-1);
-		border-bottom: 3px solid transparent;
-		color: var(--color-muted);
+		padding: var(--spacing-1) var(--spacing-2);
+		border-radius: var(--radius-md);
+		color: var(--color-body);
+		font-size: var(--text-fluid-sm);
+		font-weight: 500;
+		line-height: 1.2;
 		text-align: center;
 		text-decoration: none;
+		transition:
+			background var(--duration-fast) ease-out,
+			color var(--duration-fast) ease-out;
 	}
 
-	.station {
-		display: grid;
-		place-items: center;
-		width: 2.25rem;
-		height: 2.25rem;
-		border: 1px solid var(--color-border);
-		border-radius: var(--radius-full);
-		background: var(--color-bg);
-		transition: border-color var(--duration-fast) ease-out;
+	a:hover {
+		background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+		color: var(--color-fg);
 	}
 
-	.name {
-		font-size: var(--text-fluid-xs);
-		line-height: 1.3;
-		max-width: 100%;
-		overflow-wrap: anywhere;
-		hyphens: auto;
-	}
-
-	.numeral {
-		font-family: var(--font-mono, ui-monospace, monospace);
-	}
-
-	.station-row a:hover .station {
-		border-color: var(--color-primary);
-	}
-
-	.station-row a:focus-visible {
+	a:focus-visible {
 		outline: 2px solid var(--color-primary);
-		outline-offset: -2px;
+		outline-offset: 2px;
 	}
 
 	.here a {
-		border-bottom-color: var(--color-primary);
-		background: linear-gradient(to top, color-mix(in srgb, var(--color-primary) 14%, transparent), transparent);
-		color: var(--color-fg);
-		font-weight: 600;
-	}
-
-	.here .station {
-		border-color: var(--color-primary);
 		background: var(--color-primary);
 		color: var(--color-on-primary);
 	}
 
-	@media (max-width: 480px) {
-		.numeral {
-			display: none;
+	.icon {
+		flex-shrink: 0;
+		font-size: 1.25rem;
+	}
+
+	.name {
+		min-width: 0;
+		overflow-wrap: anywhere;
+		hyphens: auto;
+	}
+
+	@media (max-width: 640px) {
+		.station-row:not(.crowded) a {
+			flex-direction: column;
+			gap: var(--spacing-1);
+			font-size: var(--text-fluid-xs);
 		}
-		.name {
-			max-width: none;
-			white-space: nowrap;
+
+		.crowded .here {
+			flex: 0 1 auto;
 		}
-		li:first-child .name {
-			align-self: flex-start;
+		.crowded .here a {
+			padding-inline: var(--spacing-3);
 		}
-		li:last-child .name {
-			align-self: flex-end;
-		}
-		li:not(.here) .name {
+		.crowded li:not(.here) .name {
 			position: absolute;
 			clip-path: inset(50%);
 		}
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		.station {
+		a {
 			transition: none;
 		}
 	}

@@ -57,9 +57,10 @@ page with sticky parts below it. Actions are the children. The last breadcrumb i
 it is never a link and carries `aria-current="page"`.
 
 Where a page is one of a few siblings, the choice between them comes before the title: the `Breadcrumbs`,
-then a `StationRow`, then the header without breadcrumbs. The row marks the active one (the Foundation disciplines through `DisciplineMap`, the domains on
-`/showcases`). The header sits at the top of its container by a negative margin; a page with a row above
-it sets `--page-header-rise: 0px` around the header.
+then a `StationRow`, then the header without breadcrumbs. The row marks the active one (the Foundation
+disciplines through `DisciplineMap`). The header sits at the top of its container by a negative margin;
+a page with a row above it sets `--page-header-rise: 0px` around the header. A jump to the sections of
+the page itself is no such choice: that is a `NavSection` below the header, as on `/showcases`.
 
 ---
 

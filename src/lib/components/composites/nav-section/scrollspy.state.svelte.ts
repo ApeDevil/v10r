@@ -31,10 +31,18 @@ export function createScrollSpy(getIds: () => string[], options?: ScrollSpyOptio
 		if (!browser) return;
 
 		const ids = getIds();
+		const inside = new Set<string>();
 		const observer = new IntersectionObserver(
 			(entries) => {
-				for (const entry of entries) {
-					if (entry.isIntersecting) observed = entry.target.id;
+				for (const { target, isIntersecting, boundingClientRect, rootBounds } of entries) {
+					if (isIntersecting) {
+						inside.add(target.id);
+						observed = target.id;
+						continue;
+					}
+					inside.delete(target.id);
+					const leftBelow = rootBounds !== null && boundingClientRect.top >= rootBounds.bottom;
+					if (leftBelow && target.id === observed) observed = ids.findLast((id) => inside.has(id)) ?? '';
 				}
 			},
 			{ rootMargin: options?.rootMargin ?? DEFAULT_ROOT_MARGIN, threshold: 0 },
