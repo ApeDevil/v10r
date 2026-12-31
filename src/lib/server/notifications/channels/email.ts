@@ -1,3 +1,4 @@
+import { isPlaceholderAddress } from '#lib/server/db/user/placeholder-address.ts';
 import { describeFailure } from '#lib/server/errors/index.ts';
 import { RESEND_API_KEY, RESEND_FROM_EMAIL } from '$app/env/private';
 import { DELIVERY_SEND_TIMEOUT_MS } from '../config';
@@ -47,6 +48,9 @@ function buildHtml(subject: string, body: string): string {
 
 export class EmailChannel implements DeliveryChannel {
 	async send(payload: DeliveryPayload): Promise<DeliveryResult> {
+		if (isPlaceholderAddress(payload.to)) {
+			return { success: false, errorCode: 'NO_ADDRESS', errorMessage: 'No email address', retryable: false };
+		}
 		const apiKey = RESEND_API_KEY;
 		const fromEmail = RESEND_FROM_EMAIL ?? 'notifications@example.com';
 

@@ -33,6 +33,7 @@
 				"The mapper that reads Svelte files is executable code that the compiler has to be allowed to run."
 			],
 			"forecast": {
+				"id": "svelte-check-typescript-7-stable",
 				"statement": "svelte-check drops the experimental label from its TypeScript 7 support.",
 				"earliest": "2027-01-01",
 				"latest": "2027-12-31",
@@ -163,6 +164,7 @@
 				"The interface has moved during the trial, so a page written against an older form has to be changed."
 			],
 			"forecast": {
+				"id": "webmcp-in-chrome-without-trial",
 				"statement": "Chrome ships WebMCP without an origin trial.",
 				"earliest": "2027-01-01",
 				"latest": "2027-12-31",
@@ -266,6 +268,7 @@
 				"The model differs by browser and version, so the same prompt has no agreed right answer."
 			],
 			"forecast": {
+				"id": "prompt-api-in-second-engine",
 				"statement": "A second browser engine ships the same Prompt API to web pages.",
 				"earliest": "2028-01-01",
 				"latest": "2031-12-31",
@@ -379,6 +382,7 @@
 				"The studies use older models or few tasks, so their exact rates age quickly."
 			],
 			"forecast": {
+				"id": "unattended-changes-merged-like-human-ones",
 				"statement": "An independent study finds that maintainers would merge unattended changes about as often as human ones.",
 				"earliest": "2028-01-01",
 				"latest": "2031-12-31",
@@ -491,6 +495,7 @@
 				"Forging a certificate needs a working quantum computer, so waiting loses nothing that was already sent."
 			],
 			"forecast": {
+				"id": "post-quantum-certificates-for-any-website",
 				"statement": "A public certificate authority issues post-quantum certificates to any website.",
 				"earliest": "2027-02-01",
 				"latest": "2027-12-31",
@@ -603,6 +608,7 @@
 				"What is recorded today can be read later, so the protection has to come before the machine."
 			],
 			"forecast": {
+				"id": "web-key-broken-by-quantum-computer",
 				"statement": "A quantum computer breaks a key of the size used on the public web.",
 				"earliest": "2032-01-01",
 				"latest": "2060-12-31",
@@ -698,6 +704,7 @@
 				"Recursive SQL queries can already do part of this today, without any new feature."
 			],
 			"forecast": {
+				"id": "graph-queries-in-released-postgres",
 				"statement": "A released PostgreSQL version includes SQL/PGQ graph queries.",
 				"earliest": "2027-09-01",
 				"latest": "2028-12-31",
@@ -792,6 +799,7 @@
 				"The measurement covers preparing objects on two Apple computers, not the frame rate of a scene like v10r's."
 			],
 			"forecast": {
+				"id": "threejs-webgpu-as-fast-as-webgl",
 				"statement": "three.js prepares and draws many separate objects with WebGPU at least as fast as with WebGL.",
 				"earliest": "2027-01-01",
 				"latest": "2028-12-31",
@@ -863,5 +871,6 @@
 				}
 			]
 		}
-	]
+	],
+	"forecastOutcomes": []
 }

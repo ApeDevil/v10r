@@ -1,8 +1,8 @@
 import { error, redirect } from '@sveltejs/kit';
 import { localizeHref } from '#lib/i18n/index.ts';
 import { siteUrl } from '#lib/server/auth/index.ts';
-import { DISCORD_OAUTH_CALLBACK_PATH } from '#lib/server/notifications/config.ts';
-import { linkDiscordAccount } from '#lib/server/notifications/index.ts';
+import { DISCORD_OAUTH_CALLBACK_PATH, discordReturnPath } from '#lib/server/notifications/config.ts';
+import { linkDiscordAccount, sendChannelTest } from '#lib/server/notifications/index.ts';
 import { DISCORD_CLIENT_ID, DISCORD_CLIENT_SECRET } from '$app/env/private';
 import type { PageServerLoad } from './$types';
 
@@ -12,9 +12,10 @@ export const load: PageServerLoad = async ({ url, locals, cookies }) => {
 	const code = url.searchParams.get('code');
 	const state = url.searchParams.get('state');
 	const errorParam = url.searchParams.get('error');
+	const back = discordReturnPath(state);
 
 	if (errorParam) {
-		redirect(303, localizeHref('/account/notifications/settings?error=discord_denied'));
+		redirect(303, localizeHref(`${back}?error=discord_denied`));
 	}
 
 	if (!code || !state) {
@@ -72,8 +73,12 @@ export const load: PageServerLoad = async ({ url, locals, cookies }) => {
 		username: discordUser.username ?? null,
 	});
 	if (status !== 'linked') {
-		redirect(303, localizeHref(`/account/notifications/settings?error=discord_${status}`));
+		redirect(303, localizeHref(`${back}?error=discord_${status}`));
 	}
 
-	redirect(303, localizeHref('/account/notifications/settings?success=discord_connected'));
+	const test = await sendChannelTest(locals.user.id, 'discord');
+	redirect(
+		303,
+		localizeHref(`${back}?${test === 'refused' ? 'error=discord_unreached' : 'success=discord_connected'}`),
+	);
 };

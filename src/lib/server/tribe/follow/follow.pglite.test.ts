@@ -9,6 +9,7 @@ import { makeUser } from '#lib/server/test/fixtures.ts';
 import type { TribeAction } from '#lib/tribe/action.ts';
 import type { AgeLevel } from '#lib/tribe/age.ts';
 import { TRIBES_PER_ACCOUNT_PAGE } from '#lib/tribe/follow.ts';
+import { tribeHash } from '#lib/tribe/seed.ts';
 
 let testClient: PGlite;
 const sendNotification = vi.hoisted(() => vi.fn());
@@ -135,7 +136,7 @@ describe('the notice a follower gets', () => {
 			type: 'follow',
 			messageKey: 'tribe_follow_notice',
 			messageParams: { title: 'comments de' },
-			actionUrl: '/patterns/comments',
+			actionUrl: `/patterns/comments${tribeHash(SEED)}`,
 		});
 	});
 

@@ -17,9 +17,13 @@ import {
 	type PanelDefinition,
 } from '#lib/components/desk/index.ts';
 import {
+	folderOf,
 	LocalDocumentPanel,
 	LocalExplorerPanel,
 	localWorkspaceSession,
+	nameOf,
+	problemText,
+	provideSheetDrawing,
 	shownName,
 } from '#lib/components/desk/local/index.ts';
 import { Button, IconButton } from '#lib/components/primitives/index.ts';
@@ -30,6 +34,7 @@ import { getToast } from '#lib/state/toast.svelte.ts';
 import { canWorkInFolder } from '#lib/workspace/folder-connection.ts';
 import type { DocumentId } from '#lib/workspace/identity.ts';
 import { rememberedFolder, rememberFolder } from '#lib/workspace/remembered-folders.ts';
+import BetaNote from './BetaNote.svelte';
 import LocalDeskStart from './LocalDeskStart.svelte';
 import { OfflineReadiness } from './offline-readiness.svelte.ts';
 
@@ -43,6 +48,8 @@ const EXPLORER: PanelDefinition = {
 };
 const START: LayoutNode = { type: 'leaf', id: 'local-start', tabs: ['explorer'], activeTab: 'explorer' };
 const EXPLORER_SHARE: [number, number] = [28, 72];
+
+provideSheetDrawing(() => import('./SheetDrawing.svelte'));
 
 const session = localWorkspaceSession();
 const toast = getToast();
@@ -119,9 +126,25 @@ function closed(panel: PanelDefinition, restore: () => void) {
 	});
 }
 
+/** Two open documents of the same name are told apart by their folders. */
+function tabTitles(): Map<DocumentId, string> {
+	const open = [...session.documents.values()].map(({ ref, path }) => ({
+		id: ref.document,
+		path,
+		title: titleOf(ref.document, path),
+	}));
+	return new Map(
+		open.map(({ id, path, title }) => {
+			const isAlone = open.every((other) => other.id === id || other.title !== title);
+			return [id, isAlone ? title : `${title} · ${nameOf(folderOf(path)) || (session.contents?.name ?? '')}`];
+		}),
+	);
+}
+
 /** The dock shows what the session knows: names, unsaved marks, and no panel for a document that is gone. */
 $effect(() => {
 	if (!dock) return;
+	const titles = tabTitles();
 	for (const panel of Object.values(dock.panels)) {
 		const id = documentOf(panel);
 		if (!id) continue;
@@ -131,13 +154,14 @@ $effect(() => {
 			continue;
 		}
 		const indicator = document.needsAttention ? 'unsaved' : document.holdsUnsavedText ? 'saving' : undefined;
-		dock.updatePanel(panel.id, { label: titleOf(id, document.path), indicator });
+		dock.updatePanel(panel.id, { label: titles.get(id) ?? panel.label, indicator });
 	}
 });
 
 /** A backup reads what is stored, so typed text is stored first. */
 async function openBackups() {
 	await session.saveAll();
+	await session.takeChangedPictures();
 	backupWanted = true;
 	backupOpen = true;
 }
@@ -185,6 +209,38 @@ const hiddenInNeed = $derived(
 	[...session.documents.values()].find(({ needsAttention, ref }) => needsAttention && !isOnTop(ref.document)),
 );
 
+const prepareOffline = () =>
+	offline.prepare((ready) =>
+		toast?.show({
+			type: ready ? 'success' : 'error',
+			message: ready ? m.workspace_offline_ready() : m.workspace_offline_failed(),
+		}),
+	);
+
+/** Files that nothing in the page takes, not even a field for files. The browser would leave the Desk to open them. */
+const isUntaken = (event: DragEvent): event is DragEvent & { dataTransfer: DataTransfer } =>
+	!event.defaultPrevented &&
+	!(event.target instanceof HTMLInputElement) &&
+	event.dataTransfer?.types.includes('Files') === true;
+
+function dragFiles(event: DragEvent) {
+	if (!isUntaken(event)) return;
+	event.preventDefault();
+	event.dataTransfer.dropEffect = 'copy';
+}
+
+async function dropFiles(event: DragEvent) {
+	if (!isUntaken(event)) return;
+	event.preventDefault();
+	if (!session.contents) {
+		toast?.show({ type: 'info', message: m.workspace_local_drop_needs_project() });
+		return;
+	}
+	await session.importDropped(event.dataTransfer, '');
+	const showsExplorer = dock && Object.values(dock.panels).some(({ type }) => type === 'explorer');
+	if (session.problem && !showsExplorer) toast?.show({ type: 'error', message: problemText(session.problem) });
+}
+
 function openSetup(start: typeof setupStart) {
 	setupStart = start;
 	setupOpen = true;
@@ -207,7 +263,7 @@ const workspaceMenu = $derived<DropdownItem[]>([
 		? [{ label: m.workspace_local_remember_folder(), icon: 'i-lucide-bookmark', onclick: remember }]
 		: []),
 	...(offline.canPrepare
-		? [{ label: m.workspace_offline_prepare(), icon: 'i-lucide-cloud-off', onclick: offline.prepare }]
+		? [{ label: m.workspace_offline_prepare(), icon: 'i-lucide-cloud-off', onclick: prepareOffline }]
 		: offline.text
 			? [{ label: offline.text, icon: 'i-lucide-cloud-off', disabled: true }]
 			: []),
@@ -220,7 +276,7 @@ const workspaceMenu = $derived<DropdownItem[]>([
 ]);
 </script>
 
-<svelte:window onfocus={offline.refresh} />
+<svelte:window onfocus={offline.refresh} ondragover={dragFiles} ondrop={dropFiles} />
 
 <div class="local-desk" data-testid="local-desk" data-offline={offline.state}>
 	{#if session.place}
@@ -228,14 +284,17 @@ const workspaceMenu = $derived<DropdownItem[]>([
 			<WorkspaceTabNotice tab={session.tab} onsave={openBackups} onread={() => (session.tabNoticeRead = true)} />
 		{/if}
 		<header>
+			<BetaNote />
 			<p>
 				<strong>{session.connection?.name ?? m.workspace_local_only_in_tab()}</strong>
 				{#if hiddenInNeed}
 					<span role="status">{m.workspace_local_attention({ name: titleOf(hiddenInNeed.ref.document, hiddenInNeed.path) })}</span>
+				{:else if offline.state === 'preparing'}
+					<span class="note" role="status">{offline.text}</span>
 				{:else if asksToRemember}
 					<span class="note" title={m.workspace_local_remember_question()}>{m.workspace_local_remember_question()}</span>
 				{:else if session.connection}
-					<span class="note">{offline.state === 'preparing' ? offline.text : m.workspace_local_only_copy()}</span>
+					<span class="note">{m.workspace_local_only_copy()}</span>
 				{:else if session.onlyInThisTab}
 					<span class="note">{m.workspace_local_tab_changed()}</span>
 				{/if}
@@ -282,7 +341,7 @@ const workspaceMenu = $derived<DropdownItem[]>([
 			{/snippet}
 		</DockLayout>
 	{:else}
-		<LocalDeskStart {offline} onsetup={openSetup} onbackup={openBackups} />
+		<LocalDeskStart {offline} onoffline={prepareOffline} onsetup={openSetup} onbackup={openBackups} />
 	{/if}
 </div>
 

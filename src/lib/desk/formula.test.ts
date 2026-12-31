@@ -123,14 +123,15 @@ describe('evaluateFormula', () => {
 			expect(evaluateFormula('=AVG(A1:A3)', grid)).toBe(20);
 		});
 
-		test('empty numeric range returns 0', () => {
-			expect(evaluateFormula('=AVERAGE(Z1:Z3)', grid)).toBe(0);
+		test('a range without a number has no average', () => {
+			expect(evaluateFormula('=AVERAGE(Z1:Z3)', grid)).toBe('#DIV/0!');
 		});
 	});
 
 	describe('COUNT', () => {
-		test('counts non-empty cells', () => {
-			expect(evaluateFormula('=COUNT(A1:A5)', grid)).toBe(4);
+		test('counts the cells with a number', () => {
+			expect(evaluateFormula('=COUNT(A1:A5)', grid)).toBe(3);
+			expect(evaluateFormula('=COUNTA(A1:A5)', grid)).toBe(4);
 		});
 
 		test('counts full range', () => {
@@ -382,6 +383,65 @@ describe('arithmetic', () => {
 	});
 });
 
+describe('amounts and days', () => {
+	const grid = makeGrid({ A1: '12.50 €', A2: '$20', A3: '-€ 3', B1: '2026-12-29', B2: 4, B3: 'x' });
+
+	test.each<[string, CellValue]>([
+		['=SUM(A1:A3)', 29.5],
+		['=A1+A2', 32.5],
+		['=COUNT(B1:B3)', 2],
+		['=IF(A1>12,"more","less")', 'more'],
+	])('%s', (formula, value) => expect(evaluateFormula(formula, grid)).toBe(value));
+});
+
+describe('powers and truth values', () => {
+	const grid = makeGrid({ A1: 3, A2: 0, A3: 'x', A4: '=A1>1' });
+
+	test.each<[string, CellValue]>([
+		['=2^10', 1024],
+		['=2*3^2', 18],
+		['=-2^2', 4],
+		['=2^-1', 0.5],
+		['=2^3^2', 64],
+		['=(0-8)^0.5', '#VALUE!'],
+		['=AND(A1>1,A2=0)', 'TRUE'],
+		['=AND(A1:A3)', 'FALSE'],
+		['=OR(A1:A3)', 'TRUE'],
+		['=OR(A2,A4)', 'TRUE'],
+		['=AND(A3)', '#ERROR'],
+		['=IF(OR(A2,FALSE),1,2)', 2],
+		['=MEDIAN(5,1,3)', 3],
+		['=MEDIAN(A1:A2)', 1.5],
+		['=MEDIAN(A3)', '#DIV/0!'],
+	])('%s', (formula, value) => expect(evaluateFormula(formula, grid)).toBe(value));
+});
+
+describe('VLOOKUP', () => {
+	const grid = makeGrid({
+		A1: 'Rent',
+		A2: 'food',
+		B1: 900,
+		B2: '250 €',
+		D1: 0,
+		D2: 100,
+		D3: 500,
+		E1: 'S',
+		E2: 'M',
+		E3: 'L',
+	});
+
+	test.each<[string, CellValue]>([
+		['=VLOOKUP("Food",A1:B2,2,FALSE)', 250],
+		['=VLOOKUP("gas",A1:B2,2,FALSE)', '#N/A'],
+		['=VLOOKUP(120,D1:E3,2)', 'M'],
+		['=VLOOKUP(500,D1:E3,2,TRUE)', 'L'],
+		['=VLOOKUP(-1,D1:E3,2)', '#N/A'],
+		['=VLOOKUP(120,D1:E3,2,0)', '#N/A'],
+		['=VLOOKUP(120,D1:E3,3)', '#ERROR'],
+		['=VLOOKUP(120,5,1)', '#ERROR'],
+	])('%s', (formula, value) => expect(evaluateFormula(formula, grid)).toBe(value));
+});
+
 describe('COUNTIF and SUMIF', () => {
 	const grid = makeGrid({ A1: 'Food', A2: 'rent', A3: 'food', B1: 10, B2: 500, B3: '20,50', B5: 'x' });
 
@@ -406,7 +466,8 @@ describe('what a result does not say by itself', () => {
 
 	test('text that a sum left out is counted, an empty cell is not', () => {
 		expect(resultOf({ A1: '=SUM(B1:B4)', B1: 1, B2: 'one', B3: '007' })).toMatchObject({ value: 1, uncounted: 2 });
-		expect(resultOf({ A1: '=COUNT(B1:B4)', B2: 'one' })).toMatchObject({ value: 1, uncounted: 0 });
+		expect(resultOf({ A1: '=COUNT(B1:B4)', B2: 'one' })).toMatchObject({ value: 0, uncounted: 1 });
+		expect(resultOf({ A1: '=COUNTA(B1:B4)', B2: 'one' })).toMatchObject({ value: 1, uncounted: 0 });
 	});
 
 	test('a problem names the cell or the function it is about', () => {

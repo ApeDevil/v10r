@@ -21,6 +21,13 @@ and how much evidence a change needs for its risk, is the
 A guarantee between two connections is proved only by `bun run test:postgres`, outside `validate`:
 `src/lib/server/test/README.md`.
 
+What a person has to press for each main task, on a phone, a desktop and by keyboard alone, is held to
+a budget by `bun run test:clicks` in the local world, also outside `validate`: `tests/click-paths/README.md`.
+What many signed-in people do to the running site at the same moment is played by
+`bun run test:crowd` in the local world, also outside `validate`: `tests/crowd/README.md`.
+What neither looks for is noticed by a few AI users, sent on request or when an interface changed:
+`tests/scouts/README.md`.
+
 ```bash
 podman exec v10r bunx vitest run                  # both
 podman exec v10r bunx vitest run --project unit   # the fast inner loop
@@ -134,6 +141,9 @@ status region, the panels — so no test-only seam ships, and the same steps als
 core under vitest so a pattern's maturity never depends on the browser lane. WebGL in headless
 Chromium needs the SwiftShader launch args set in `playwright.config.ts`. The first spec is
 `tests/browser/compose.spec.ts` (`/showcases/3d/compose`).
+
+Specs about speech use pretend speech. Whether the words are really heard is checked on demand with
+real sound: [audio self-test](./audio-self-test.md).
 
 ## The MCP suite
 

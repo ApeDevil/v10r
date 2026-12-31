@@ -30,6 +30,7 @@ const BASE_PATHS = [
 	'/feedback',
 	'/foundation',
 	'/tour',
+	'/trends',
 	'/use-with-your-agent',
 	...DISCIPLINE_HREFS,
 ];

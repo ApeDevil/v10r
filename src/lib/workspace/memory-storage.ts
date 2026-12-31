@@ -98,6 +98,10 @@ function workspaceFilesIn(files: MemoryFiles): WorkspaceFiles {
 			return { content: file.content.slice(), revision: tokenOf(file) };
 		},
 		bytes: async (path) => files.get(path)?.content.length ?? null,
+		async measure(path) {
+			const file = files.get(path);
+			return file ? { bytes: file.content.length, writtenAt: file.written } : null;
+		},
 		async create(path, content) {
 			if (files.get(path)) throw new WorkspaceFileProblem('path-taken');
 			return tokenOf(files.put(path, content));

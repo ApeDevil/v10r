@@ -348,8 +348,8 @@ engines where they do not work as specified; open engine bugs such as
 state the page cannot inspect, and an utterance's `rate` is read when it starts speaking, so a new
 speed cannot reach the block already being spoken. Narration does instead the one thing every engine
 does the same way: it cancels the block being spoken and speaks it again from a known place. The
-real behaviour of each engine with this design is unverified here (no voices in headless Chromium):
-it is a manual check below.
+real behaviour of each engine with this design is unverified here, except Chromium with Linux voices
+([audio self-test](../testing/audio-self-test.md)): it is a manual check below.
 
 - **Pause** cancels the current block and remembers the last word the voice reported reaching
   (`boundary` events, `charIndex`). **Resume** speaks the rest of that block from that word, then
@@ -638,13 +638,15 @@ localized names); every ceiling unchanged.
 
 The record's maturity is derived from the checks that ran, never set by hand
 (`pattern-library/evidence/derive-maturity.ts`); the Ontology Atlas and the Pattern MCP show the
-current value. Every invariant is covered only in part: the browser checks mock speech and answer
-the provisioned voice's sources with stand-ins, so none is verified on real sound, a real download or
-a real device. What is measured and what is only proposed:
+current value. Every invariant is covered only in part: the browser specs mock speech and answer
+the provisioned voice's sources with stand-ins. The audio self-test listens to real sound, but with
+synthetic voices in Chromium on Linux, so none is verified with a real download or on a real device.
+What is measured and what is only proposed:
 
 | | Status | Where |
 |---|---|---|
 | Section and whole eligibility, reading order, language per block, controls, Voice Assistance, voice choice | machine-checked: unit tests and Chromium with mocked speech | the invariants table above |
+| What is heard: a tutorial section and a chat answer in en, de and ru, a mixed German and English answer, pause and resume, Stop, starting the microphone | listened to on a production build with Chromium's own speech engine and Piper voices; run on demand, not by `validate` | [audio self-test](../testing/audio-self-test.md) |
 | The provisioned voice: order of requests, caps, pins, refusals, cancel, kept-file re-verification, runtime reuse at 0 B | machine-checked: unit tests with injected fetch and real SHA-256; Chromium with stand-in upstream answers | `verified-provisioning` |
 | The data-flow view of the showcase: no text or audio leaves the device in any case, authorization before any third party, the current case derived from state | machine-checked: unit test and Chromium | `data-flow.test.ts`, the showcase spec |
 | Runtime sizes and transfer by origin; opt-in capability counted apart from page delivery | measured on the production build (`snapshot.ts`) and held by ceilings | [resource contract](read-aloud-provisioned-voice.md#resource-contract) |
@@ -654,9 +656,11 @@ a real device. What is measured and what is only proposed:
 | Edge rule, project budget, public stage | **proposed**, not applied: production settings and the release are the owner's | [Before the public release](read-aloud-provisioned-voice.md#before-the-public-release) |
 
 The browser specs replace `speechSynthesis` with a recorder: they prove what would be spoken, in
-which language, with which voice, and how the controls behave. They do not prove sound. Headless
-Chromium lists no voices at all. Actual spoken output on a real device and browser is a manual
-check and stays unverified until someone records it:
+which language, with which voice, and how the controls behave. They do not prove sound; headless
+Chromium lists no voices there. The audio self-test proves that the right words are heard, not how they
+sound, and Chromium on Linux reports no word positions, so resuming at the exact word is not heard in
+it. Spoken output on a real device and browser is a manual check and stays unverified until someone
+records it:
 
 1. Desktop (Chrome or Edge with an installed system voice; Safari on macOS): open
    `/docs/foundation/cost-efficient-design`, press "Read aloud" beside "The model". Expect the
@@ -701,7 +705,7 @@ check and stays unverified until someone records it:
    panel). Play sample with it beside an installed voice where there is one. Delete: gone, the
    choice back to automatic. Offline (devtools): the kept voice still reads.
 
-Not verified here, and only a real device can: actual sound, a real download of the downloaded voice
+Not verified here, and only a real device can: the sound of its own voices, a real download of the downloaded voice
 with its reuse, deletion and offline use (its hosts are unreachable from the cloud environment, so
 the spec answers them with stand-ins), the Maki diagnosis (which of no
 engine, no Speech Dispatcher, or Chrome without the switch it is), whether eSpeak NG or a Piper

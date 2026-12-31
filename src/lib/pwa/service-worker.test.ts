@@ -106,10 +106,10 @@ async function startWorker(version: string, tabs: Tab[] = []) {
 		await Promise.all(pending);
 		return response;
 	}
-	const visit = (path: string, mode = 'cors') => {
+	const visit = (path: string, mode = 'cors', preloaded?: Response) => {
 		const request = new Request(new URL(path, ORIGIN));
 		Object.defineProperty(request, 'mode', { value: mode });
-		return dispatch('fetch', { request, preloadResponse: Promise.resolve(undefined) });
+		return dispatch('fetch', { request, preloadResponse: Promise.resolve(preloaded) });
 	};
 	return { actions, dispatch, visit };
 }
@@ -157,6 +157,21 @@ describe('the worker as shipped', () => {
 			throw new TypeError('offline');
 		};
 		expect(await (await visit('/account', 'navigate'))?.text()).toBe(OFFLINE_HTML);
+	});
+
+	it('asks once for the way back from a sign-in provider, with a preload and without', async () => {
+		const { visit } = await installed();
+		const asked: string[] = [];
+		network = async (request) => {
+			asked.push(request.url);
+			return site(request);
+		};
+		const wayBack = '/api/auth/callback/telegram?code=c&state=s';
+		expect(await (await visit(wayBack, 'navigate', served('signed in')))?.text()).toBe('signed in');
+		expect(asked).toEqual([]);
+		expect((await visit(wayBack, 'navigate'))?.ok).toBe(true);
+		expect(asked).toEqual([`${ORIGIN}${wayBack}`]);
+		expect(cachedPaths()).toEqual(SHELL);
 	});
 
 	it('passes a server error through instead of hiding it behind the offline page', async () => {

@@ -3,23 +3,24 @@ import { authClient } from '#lib/auth-client.ts';
 import { Button, Dialog } from '#lib/components/primitives/index.ts';
 import { fillSignInCopy } from '#lib/device-sign-in/device-sign-in-client.ts';
 import { localizeHref } from '#lib/i18n/index.ts';
+import { SIGN_IN_PROVIDERS, type SignInProviderId } from '#lib/sign-in-providers.ts';
 import { forgetAccountShell } from '#lib/state/account-shell.svelte.ts';
 import { goto } from '$app/navigation';
-import { PROVIDERS, type ProviderId } from '../providers.ts';
-import type { WaysInCopy } from '../ways-in-copy.ts';
+import type { ProofCopy } from './way-in-copy.ts';
 
 interface Props {
 	open: boolean;
-	copy: WaysInCopy;
+	copy: ProofCopy;
 	hasPasskey: boolean;
-	providers: readonly ProviderId[];
+	providers: readonly SignInProviderId[];
+	/** The page that asked, without a language prefix. */
+	askedFrom?: string;
 	onproven: () => void;
 }
 
-let { open = $bindable(), copy, hasPasskey, providers, onproven }: Props = $props();
+let { open = $bindable(), copy, hasPasskey, providers, askedFrom = '/account/security', onproven }: Props = $props();
 
 const emailCounts = $derived(!hasPasskey && providers.length === 0);
-const SECURITY = '/account/security';
 
 let busy = $state(false);
 let failed = $state(false);
@@ -46,9 +47,9 @@ const withPasskey = () =>
 		return true;
 	});
 
-const withProvider = (provider: ProviderId) =>
+const withProvider = (provider: SignInProviderId) =>
 	attempt(async () => {
-		const back = localizeHref(SECURITY);
+		const back = localizeHref(askedFrom);
 		const result = await authClient.signIn.social({ provider, callbackURL: back, errorCallbackURL: back });
 		return !result.error;
 	});
@@ -58,7 +59,7 @@ const signInAgain = () =>
 		const { error } = await authClient.signOut();
 		if (error) return false;
 		forgetAccountShell();
-		await goto(`${localizeHref('/auth/login')}?returnTo=${encodeURIComponent(SECURITY)}`, { refreshAll: true });
+		await goto(`${localizeHref('/auth/login')}?returnTo=${encodeURIComponent(askedFrom)}`, { refreshAll: true });
 		return true;
 	});
 </script>
@@ -74,7 +75,7 @@ const signInAgain = () =>
 		{#if hasPasskey}
 			<Button icon="i-lucide-fingerprint" disabled={busy} onclick={withPasskey}>{copy.freshPasskey}</Button>
 		{/if}
-		{#each PROVIDERS.filter(({ id }) => providers.includes(id)) as provider (provider.id)}
+		{#each SIGN_IN_PROVIDERS.filter(({ id }) => providers.includes(id)) as provider (provider.id)}
 			<Button variant="outline" icon={provider.icon} disabled={busy} onclick={() => withProvider(provider.id)}>
 				{fillSignInCopy(copy.freshProvider, { provider: provider.name })}
 			</Button>

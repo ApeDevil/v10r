@@ -1,6 +1,6 @@
 import { describeFailure } from '#lib/server/errors/index.ts';
 import { sendNotification } from '#lib/server/notifications/index.ts';
-import type { TribeSeed } from '#lib/tribe/seed.ts';
+import { type TribeSeed, tribeHash } from '#lib/tribe/seed.ts';
 import { registeredSeedTypes } from '../registered-seed-types.ts';
 import type { AuthorNews } from './decide-report.ts';
 
@@ -21,7 +21,7 @@ export async function tellAuthor(authorId: string, news: AuthorNews, seed: Tribe
 			userId: authorId,
 			type: 'comment',
 			messageKey: AUTHOR_NEWS_KEYS[news],
-			actionUrl: description?.href,
+			actionUrl: description && description.href + tribeHash(seed),
 		});
 	});
 }

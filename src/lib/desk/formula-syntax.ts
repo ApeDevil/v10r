@@ -19,7 +19,7 @@ export type Formula =
 /** What stands where a reference lost its cell, because its row or column was deleted. */
 export const LOST_CELL = '#REF!';
 
-const REST = String.raw`(?<text>"(?:[^"]|"")*")|(?<cell>\$?\p{L}{1,3}\$?\d+(?![\p{L}\d_(]))|(?<name>[\p{L}_][\p{L}\d_.]*)|(?<lost>#REF!)|(?<mark><>|<=|>=|[-+*/%&=<>(),;:])`;
+const REST = String.raw`(?<text>"(?:[^"]|"")*")|(?<cell>\$?\p{L}{1,3}\$?\d+(?![\p{L}\d_(]))|(?<name>[\p{L}_][\p{L}\d_.]*)|(?<lost>#REF!)|(?<mark><>|<=|>=|[-+*/^%&=<>(),;:])`;
 const PLAIN = new RegExp(
 	String.raw`\s*(?:(?<number>(?:\d+(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?(?![\p{L}_]))|${REST})`,
 	'uy',
@@ -58,7 +58,7 @@ export function closedFormula(formula: string, decimalComma = false): string {
 }
 
 /** Weakest first. */
-const OPERATIONS = [['=', '<>', '<', '>', '<=', '>='], ['&'], ['+', '-'], ['*', '/']];
+const OPERATIONS = [['=', '<>', '<', '>', '<=', '>='], ['&'], ['+', '-'], ['*', '/'], ['^']];
 const CONSTANTS: Record<string, boolean> = { TRUE: true, FALSE: false };
 
 const isSeparator = (mark?: string) => mark === ',' || mark === ';';

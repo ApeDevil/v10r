@@ -77,10 +77,13 @@ export function createDiskFiles(root: string): WorkspaceFiles {
 		await mkdir(join(root, parents), { recursive: true });
 	}
 
+	/** The middle of the millisecond, because seconds as a fraction can land just before its start. */
+	const secondsOf = (modified: number) => (modified + 0.5) / 1000;
+
 	async function fill(file: FileHandle, content: Uint8Array, modified: number) {
 		try {
 			await file.writeFile(content);
-			await file.utimes(modified / 1000, modified / 1000);
+			await file.utimes(secondsOf(modified), secondsOf(modified));
 			await file.sync();
 			return tokenOf((await file.stat()).mtimeMs, content);
 		} finally {
@@ -112,6 +115,12 @@ export function createDiskFiles(root: string): WorkspaceFiles {
 			}),
 
 		bytes: (path) => attempt(async () => (await findFile(path))?.size ?? null),
+
+		measure: (path) =>
+			attempt(async () => {
+				const found = await findFile(path);
+				return found && { bytes: found.size, writtenAt: Math.trunc(found.mtimeMs) };
+			}),
 
 		create: (path, content) => attempt(() => create(path, content)),
 

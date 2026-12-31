@@ -98,7 +98,10 @@ const recipients = [
 	},
 	{ name: 'Neo4j Inc., USA', role: 'graph database (Aura) for showcase data' },
 	{ name: 'Resend Inc., USA', role: 'sending emails (sign-in codes, security notices, summaries you switched on)' },
-	{ name: 'Discord Inc., USA; Telegram FZ-LLC, UAE', role: 'delivering notifications, only if you link them' },
+	{
+		name: 'Discord Inc., USA; Telegram FZ-LLC, UAE',
+		role: 'sign-in and delivering notifications, only if you choose them',
+	},
 	{ name: 'Groq Inc., OpenAI LLC, Google LLC (all USA)', role: 'processing AI requests' },
 	{ name: 'Render Services Inc., USA (servers in Frankfurt)', role: 'running a sample service; receives no user data' },
 ];
@@ -216,11 +219,17 @@ const recipients = [
 <section>
 	<h2>7. User account</h2>
 	<p>
-		If you create an account, your email address, a password hash (never the password itself), your sessions
+		If you create an account, your email address if we have one, a password hash (never the password itself), your sessions
 		(with IP address and browser identifier) and a log of security-relevant events (sign-in, sign-out, password change) are stored. If you sign in with
-		GitHub or Google, or link such an account, we receive your account identifier, name and email address from
-		that provider. If you create recovery codes, we store only a keyed fingerprint of each unused code. If you
-		link a Discord or Telegram account for notifications, we store its identifier. Sign-in codes,
+		Google, GitHub, Discord or Telegram, or link such an account, the sign-in happens on that provider's own page
+		under its own privacy policy, and the provider learns that you sign in here. We receive your account identifier
+		and name from it; from Google and GitHub also your email address and the address of your profile picture, from
+		Discord your email address only if you have verified it there, from Telegram never an address. If we receive no
+		email address, we store a made-up placeholder that can receive no mail instead, and no email is ever sent to
+		you. Sign-in tokens from Google, GitHub and Discord are stored encrypted, those from Telegram are not stored.
+		If you create recovery codes, we store only a keyed fingerprint of each unused code. If you
+		link a Discord or Telegram account for notifications, we store its identifier and when a message
+		was first accepted there. If you hide the account setup, we store when. Sign-in codes,
 		security notices and, only if you switch them on, summaries of your notifications are sent by email through
 		Resend. Security notices, for example about a new passkey or a removed channel, also go to every channel you
 		linked. Content you create in your account stays stored until you delete it
@@ -333,7 +342,9 @@ const recipients = [
 	</ul>
 	<p>
 		For providers based in the USA, transfers rely on the EU-U.S. Data Privacy Framework where the provider is
-		certified, and otherwise on the EU Standard Contractual Clauses (Art. 46(2)(c) GDPR).
+		certified, and otherwise on the EU Standard Contractual Clauses (Art. 46(2)(c) GDPR). Data goes to Telegram in
+		the United Arab Emirates only if you choose Telegram yourself, because what you ask for is impossible without it
+		(Art. 49(1)(b) GDPR).
 	</p>
 </section>
 

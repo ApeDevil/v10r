@@ -47,6 +47,7 @@ which Knip would have counted as an entry. Each is now listed one by one in `ent
 | `scripts/db/neo4j-release-check.ts` | shell scripts | `production-preflight.sh`, `scripts/db/operator/final-verification.sh`; release checklist row 42 |
 | `scripts/db/operator/neon-fence-rehearsal.ts` | shell script | `final-verification.sh`; release checklist row 47 |
 | `scripts/frontend/control-inventory.ts` | manual inventory | `stage-8d-inventory/README.md`; `src/lib/native-controls.ts` |
+| `scripts/local-world/{loopback-only,service-bridge}.ts`, `scripts/local-world/overlay/` | spawned processes; files laid over a copy of the site | `scripts/local-world/README.md`, `start.ts`, `source-copy.ts` |
 | `scripts/mcp/claude-code-compat/annotated-server.ts` | shell script | `scripts/mcp/claude-code-compat/check.sh`; `mcp-evolution/claude-code-compat.md` |
 | `scripts/patterns/agent-eval.ts` | manual evaluation | `pattern-ontology-engineering/slice-4-1.md`; `pattern-library/bench/README.md` |
 | `scripts/architecture/layer-map.ts` | manual analysis | `pattern-library/architecture-engineering/dependency-analysis/README.md` |

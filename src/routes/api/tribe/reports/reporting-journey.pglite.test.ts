@@ -3,6 +3,7 @@ import { user } from '#lib/server/db/schema/auth/_better-auth.ts';
 import { tribe, tribeDecision, tribeMember, tribePost, tribeReport } from '#lib/server/db/schema/tribe/index.ts';
 import { makeUser } from '#lib/server/test/fixtures.ts';
 import { createSeedTypes } from '#lib/server/tribe/seed-types.ts';
+import { tribeHash } from '#lib/tribe/seed.ts';
 
 const ADMIN = 'keeper-1';
 const AUTHOR = 'author-1';
@@ -14,7 +15,7 @@ const LONG_AGO = new Date('2026-01-01T00:00:00Z');
 const { sendNotification, closeDatabase } = vi.hoisted(() => {
 	process.env.ADMIN_USER_ID = 'keeper-1';
 	return {
-		sendNotification: vi.fn(async (_notice: { userId: string; messageKey: string }) => {}),
+		sendNotification: vi.fn(async (_notice: { userId: string; messageKey: string; actionUrl?: string }) => {}),
 		closeDatabase: { run: async () => {} },
 	};
 });
@@ -111,6 +112,7 @@ describe('the reporting endpoints', () => {
 	it('carry a post from three reports over the appeal back to visible', async () => {
 		for (const reporter of REGULARS) expect((await fileReport(reporter)).status).toBe(200);
 		expect(notices()).toEqual([[AUTHOR, 'notif_tribe_hidden']]);
+		expect(sendNotification.mock.calls[0][0].actionUrl).toBe(`/patterns/comments${tribeHash(SEED)}`);
 
 		const { data: notice } = await (await readNotice(AUTHOR)).json();
 		expect(notice).toMatchObject({ type: 'hide', reason: 'spam', isAutomatic: true, appeal: 'available' });

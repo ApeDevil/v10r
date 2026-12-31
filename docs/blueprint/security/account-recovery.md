@@ -5,7 +5,7 @@ draft: true
 
 # Account recovery
 
-Getting back into an account without email. Email sign-in always works, but the free mail
+Getting back into an account without email. Email sign-in works for every account with a real address, but the free mail
 allowance is small, so it is the fallback and not the plan.
 
 ## Ways in
@@ -13,9 +13,9 @@ allowance is small, so it is the fallback and not the plan.
 | Way in | Counts as | Notes |
 |---|---|---|
 | Passkey | way in | |
-| Linked Google or GitHub | way in | linked only from inside the account; another email address is allowed |
+| Linked Google, GitHub, Discord or Telegram | way in | linked only from inside the account; another email address is allowed |
 | Recovery code | one spare way in | ten codes, each used once |
-| Email code or link | fallback | never counted, never enough to change the other ways in |
+| Email code or link | fallback | never counted, never enough to change the other ways in; an account opened through Telegram or Discord may have none |
 
 The last passkey or provider cannot be removed (`ways-in.ts`, decided under a lock on the user row).
 A person with fewer than two ways besides email is reminded on the security page and the overview.

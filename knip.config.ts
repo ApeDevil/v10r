@@ -55,6 +55,8 @@ const config: KnipConfig = {
 		'scripts/db/operator/neon-fence-rehearsal.ts',
 		'scripts/db/verify-tx-rollback.ts',
 		'scripts/frontend/control-inventory.ts',
+		'scripts/local-world/{loopback-only,service-bridge}.ts',
+		'scripts/local-world/overlay/src/**/*.{ts,svelte}',
 		'scripts/mcp/claude-code-compat/annotated-server.ts',
 		'scripts/patterns/agent-context-bench.ts',
 		'scripts/patterns/agent-eval.ts',
@@ -86,11 +88,14 @@ const config: KnipConfig = {
 		'scripts/perf/workspace-indexing/page.ts',
 		'scripts/perf/workspace-storage-probe.ts',
 		'scripts/perf/workspace-storage/{page,store.worker}.ts',
+		'scripts/trends/import-edition.ts',
 		'static/showcases/3d/product-browser/experience.js',
 		'static/showcases/3d/product-browser/package-browser.js',
 		'src/lib/components/tribe/tribe-entry.fixture.ts',
 		'tests/browser/mcp-apps-host/host.ts',
 		'tests/browser/shared-trip/editor.ts',
+		'tests/click-paths/require-build.ts',
+		'tests/scouts/scout-browser.ts',
 		'tests/workspace-consumer/field-notes.ts',
 	],
 
@@ -100,6 +105,7 @@ const config: KnipConfig = {
 
 	// SvelteKit virtual modules ($types) produce false "unresolved" reports
 	ignoreIssues: {
+		'scripts/local-world/overlay/**': ['unresolved'],
 		'**/+server.ts': ['unresolved'],
 		'**/+page.ts': ['unresolved'],
 		'**/+page.server.ts': ['unresolved'],

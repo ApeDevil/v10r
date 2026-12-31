@@ -6,23 +6,23 @@ What was deleted from the open project lately, with a way back.
 import { Button, Dialog } from '#lib/components/primitives/index.ts';
 import { formatDate, getLocale } from '#lib/i18n/index.ts';
 import * as m from '#lib/paraglide/messages.js';
-import { DELETED_DOCUMENTS_DAYS } from '#lib/workspace/file-storage.ts';
-import type { DeletedDocument } from '#lib/workspace/storage.ts';
+import { DELETED_FILES_DAYS } from '#lib/workspace/file-storage.ts';
+import type { DeletedFile } from '#lib/workspace/storage.ts';
 import { problemText } from './local-messages.ts';
 import { localWorkspaceSession } from './local-workspace-session.svelte.ts';
 
 let { onclose }: { onclose: () => void } = $props();
 
 const session = localWorkspaceSession();
-let deleted = $state.raw<DeletedDocument[] | null>(null);
+let deleted = $state.raw<DeletedFile[] | null>(null);
 
 async function read() {
-	deleted = await session.deletedDocuments();
+	deleted = await session.deletedFiles();
 }
 void read();
 
-async function restore(document: DeletedDocument) {
-	await session.restoreDeleted([document]);
+async function restore(file: DeletedFile) {
+	await session.restoreDeleted([file]);
 	if (!session.problem) await read();
 }
 </script>
@@ -30,7 +30,7 @@ async function restore(document: DeletedDocument) {
 <Dialog
 	bind:open={() => true, (open) => { if (!open) onclose(); }}
 	title={m.workspace_local_recently_deleted()}
-	description={m.workspace_local_recently_deleted_text({ days: DELETED_DOCUMENTS_DAYS })}
+	description={m.workspace_local_recently_deleted_text({ days: DELETED_FILES_DAYS })}
 	class="sm:max-w-xl"
 >
 	{#if session.problem}<p role="alert">{problemText(session.problem)}</p>{/if}
@@ -38,13 +38,13 @@ async function restore(document: DeletedDocument) {
 		<p>{m.workspace_local_recently_deleted_none()}</p>
 	{:else if deleted}
 		<ul>
-			{#each deleted as document (document.id)}
+			{#each deleted as file (file.id)}
 				<li>
 					<span class="what">
-						<strong>{document.path}</strong>
-						<span class="when">{formatDate(new Date(document.deletedAt), getLocale(), { dateStyle: 'medium', timeStyle: 'short' })}</span>
+						<strong>{file.path}</strong>
+						<span class="when">{formatDate(new Date(file.deletedAt), getLocale(), { dateStyle: 'medium', timeStyle: 'short' })}</span>
 					</span>
-					<Button size="sm" variant="outline" disabled={session.busy} aria-label={`${m.workspace_local_restore()} ${document.path}`} onclick={() => restore(document)}>
+					<Button size="sm" variant="outline" disabled={session.busy} aria-label={`${m.workspace_local_restore()} ${file.path}`} onclick={() => restore(file)}>
 						{m.workspace_local_restore()}
 					</Button>
 				</li>

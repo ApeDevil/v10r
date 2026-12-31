@@ -59,6 +59,7 @@ const MAX_NAMES_SHOWN = 12;
 let step = $state.raw<Step>({ name: 'start' });
 let problem = $state<FolderProblem | null>(null);
 let waiting = $state(false);
+let reading = $state<{ done: number; total: number } | null>(null);
 let place = $state('inside');
 let workspaceName = $state('');
 let remembered = $state.raw<{ entry: RememberedFolder; look: RememberedState }[]>([]);
@@ -135,6 +136,7 @@ async function connect(act: (stillOpen: () => boolean) => Promise<Found>, how: {
 	const stillOpen = () => current === visit;
 	problem = null;
 	waiting = true;
+	reading = null;
 	const answer = await act(stillOpen);
 	if (!stillOpen()) return;
 	waiting = false;
@@ -256,7 +258,7 @@ async function forget({ workspace }: RememberedFolder) {
 				<Button disabled={waiting} onclick={() => choose(openAny, false)}>{m.workspace_setup_choose()}</Button>
 			</div>
 		{:else if step.name === 'use'}
-			{@const { folder, documents, others } = step}
+			{@const { folder, documents, pictures, others } = step}
 			<h3>{m.workspace_setup_use_title({ folder: folder.name })}</h3>
 			<p>{m.workspace_setup_use_text()}</p>
 			<div>
@@ -267,12 +269,14 @@ async function forget({ workspace }: RememberedFolder) {
 						<li class="note">{m.workspace_setup_use_more({ count: documents.length - MAX_NAMES_SHOWN })}</li>
 					{/if}
 				</ul>
+				{#if pictures.length > 0}<p>{m.workspace_setup_use_pictures({ count: pictures.length })}</p>{/if}
 				{#if others > 0}<p class="note">{m.workspace_setup_use_others({ count: others })}</p>{/if}
+				<p class="note">{m.workspace_setup_use_hidden()}</p>
 			</div>
 			{@render beforeChoosing()}
 			<div class="actions">
 				<Button variant="outline" disabled={waiting} onclick={() => goTo({ name: 'open' })}>{m.workspace_setup_back()}</Button>
-				<Button disabled={waiting} onclick={() => connect(() => useFolder(folder, folder.name), { created: false })}>{m.workspace_setup_use()}</Button>
+				<Button disabled={waiting} onclick={() => connect(() => useFolder(folder, folder.name, (done, total) => (reading = { done, total })), { created: false })}>{m.workspace_setup_use()}</Button>
 			</div>
 		{:else if step.name === 'exists'}
 			{@const { folder } = step}
@@ -287,7 +291,7 @@ async function forget({ workspace }: RememberedFolder) {
 		{/if}
 
 		{#if problem}<div bind:this={problemText}><Alert variant="error" description={FOLDER_PROBLEM_TEXT[problem]()} /></div>{/if}
-		<p class="note" role="status">{waiting ? m.workspace_setup_waiting() : ''}</p>
+		<p class="note" role="status">{!waiting ? '' : reading ? m.workspace_setup_use_reading(reading) : m.workspace_setup_waiting()}</p>
 	</div>
 </Dialog>
 

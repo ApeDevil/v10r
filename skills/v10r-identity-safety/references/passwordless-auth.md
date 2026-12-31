@@ -73,6 +73,7 @@ _What each check covers and its current result (generated ledger)._
 - [Session lifecycle UI](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/session-lifecycle-ui.md)
 - [Auth forms](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/auth-forms.md)
 - [Passkeys](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/passkeys.md)
+- [Account setup as a small game](account-setup.md)
 - [Step-up verification](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/step-up-verification.md)
 
 **Referenced by**

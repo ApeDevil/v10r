@@ -48,6 +48,11 @@ export const EVERYDAY_WORDS: Readonly<Record<string, WordsByLanguage>> = {
 	},
 	'/scalability': { en: 'scaling, growth, traffic, load', de: 'Skalierung, Wachstum, Last', ru: 'масштаб, нагрузка' },
 	'/assurance': { en: 'testing, quality, verification', de: 'Tests, Qualität', ru: 'тесты, качество' },
+	'/trends': {
+		en: 'future, forecast, outlook, technology radar, hype, predictions',
+		de: 'Zukunft, Prognose, Ausblick, Technik',
+		ru: 'будущее, прогноз, технологии',
+	},
 	'/code-garden': { en: 'clean code, refactoring, naming', de: 'sauberer Code', ru: 'чистый код' },
 	'/showcases/mcp': {
 		en: 'connect, install, setup, start, coding agent, Claude, Cursor, Copilot',

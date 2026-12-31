@@ -50,7 +50,7 @@ let { node, panelContent }: Props = $props();
 	}
 
 	.dock-split-child {
-		flex: 0 0 auto;
+		flex: 0 1 auto;
 		overflow: hidden;
 		min-width: 0;
 		min-height: 0;

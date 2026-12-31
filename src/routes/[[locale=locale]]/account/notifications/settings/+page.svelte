@@ -78,6 +78,7 @@ const DISCORD_LINK_ERRORS: Record<string, () => string> = {
 	discord_denied: m.account_notifications_discord_denied_toast,
 	discord_account_taken: m.account_notifications_discord_account_taken_toast,
 	discord_already_linked: m.account_notifications_discord_already_linked_toast,
+	discord_unreached: m.account_notifications_discord_unreached_toast,
 };
 
 $effect(() => {
@@ -146,6 +147,12 @@ async function connectTelegram() {
 		<span class="i-lucide-shield-check text-muted" aria-hidden="true"></span>
 		<p class="text-fluid-sm text-muted">{m.account_notifications_security_always()}</p>
 	</Cluster>
+{/snippet}
+
+{#snippet unreached(account: { isActive: boolean } | null)}
+	{#if account && !account.isActive}
+		<p class="text-fluid-sm">{m.account_notifications_channel_unreached()}</p>
+	{/if}
 {/snippet}
 
 {#snippet disconnectButton(channel: MessagingChannel)}
@@ -242,6 +249,7 @@ async function connectTelegram() {
 						<Switch bind:checked={$form.telegramSystem} label={m.account_notifications_pref_system()} size="sm" />
 						{@render securityAlways()}
 					{:else}
+						{@render unreached(data.telegram)}
 						<div>
 							<Button
 								type="button"
@@ -287,6 +295,7 @@ async function connectTelegram() {
 						<Switch bind:checked={$form.discordSystem} label={m.account_notifications_pref_system()} size="sm" />
 						{@render securityAlways()}
 					{:else}
+						{@render unreached(data.discord)}
 						<div>
 							<Button href="/api/notifications/discord/authorize" variant="secondary" icon="i-lucide-message-circle">
 								{m.account_notifications_discord_connect()}
@@ -305,14 +314,18 @@ async function connectTelegram() {
 					<p class="text-fluid-sm text-muted mt-1">{m.account_notifications_email_description()}</p>
 				{/snippet}
 
-				<Stack gap="3">
-					<Switch bind:checked={$form.emailMention} label={m.account_notifications_pref_mention()} size="sm" />
-					<Switch bind:checked={$form.emailComment} label={m.account_notifications_pref_comment()} size="sm" />
-					<Switch bind:checked={$form.emailFollow} label={m.account_notifications_pref_follow()} size="sm" />
-					<Switch bind:checked={$form.emailSystem} label={m.account_notifications_pref_system()} size="sm" />
-					<Switch bind:checked={$form.emailSuccess} label={m.account_notifications_pref_success()} size="sm" />
-					{@render securityAlways()}
-				</Stack>
+				{#if data.noEmailAddress}
+					<p class="text-fluid-sm text-muted">{data.noEmailAddress}</p>
+				{:else}
+					<Stack gap="3">
+						<Switch bind:checked={$form.emailMention} label={m.account_notifications_pref_mention()} size="sm" />
+						<Switch bind:checked={$form.emailComment} label={m.account_notifications_pref_comment()} size="sm" />
+						<Switch bind:checked={$form.emailFollow} label={m.account_notifications_pref_follow()} size="sm" />
+						<Switch bind:checked={$form.emailSystem} label={m.account_notifications_pref_system()} size="sm" />
+						<Switch bind:checked={$form.emailSuccess} label={m.account_notifications_pref_success()} size="sm" />
+						{@render securityAlways()}
+					</Stack>
+				{/if}
 			</Card>
 
 			<Card>

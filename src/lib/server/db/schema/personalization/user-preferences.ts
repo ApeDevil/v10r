@@ -37,5 +37,7 @@ export const userPreferences = personalizationSchema.table('user_preferences', {
 	 */
 	transparencySeenAt: timestamp('transparency_seen_at', { withTimezone: true }),
 
+	accountSetupDismissedAt: timestamp('account_setup_dismissed_at', { withTimezone: true }),
+
 	updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 });

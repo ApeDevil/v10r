@@ -12,7 +12,8 @@
  *   (palette injection) and data responses carry session state. Offline
  *   navigation falls back to the precached /offline page, and one to the Desk to
  *   the copy a person asked for, if there is one (#lib/pwa/offline-desk-copy.ts).
- * - /api/*, SSE, and non-GET requests are never intercepted at all.
+ * - /api/*, SSE, and non-GET requests are never intercepted at all; a page load of an /api/*
+ *   address gets the answer of its navigation preload, unread.
  * - No automatic skipWaiting: the waiting worker activates only on user consent
  *   (UpdatePrompt) or when all tabs close. This is the deploy-skew protection —
  *   old tabs keep loading old chunks from the old cache.
@@ -112,12 +113,13 @@ sw.addEventListener('activate', (event) => {
 	);
 });
 
+const fromNetwork = async (event: FetchEvent): Promise<Response> =>
+	(await event.preloadResponse) ?? fetch(event.request);
+
 /** Navigations: network (via preload) with the branded offline fallback. */
 async function handleNavigation(event: FetchEvent): Promise<Response> {
 	try {
-		const preloaded = await event.preloadResponse;
-		if (preloaded) return preloaded;
-		return await fetch(event.request);
+		return await fromNetwork(event);
 	} catch {
 		// Network failure (offline) — NOT an HTTP error. Errors render normally.
 		const desk = opensDesk(new URL(event.request.url).pathname) && (await offlineDeskPage());
@@ -144,7 +146,12 @@ sw.addEventListener('fetch', (event) => {
 
 	// Policy early-outs: non-GET, /api/* (SSE lives there), event-stream accepts.
 	// Not intercepting is strictly safer than proxying — zero buffering risk.
-	if (!shouldHandle(request)) return;
+	if (!shouldHandle(request)) {
+		// The preload has already asked for a navigation. Without its answer the browser asks again,
+		// and the way back from a sign-in provider works only once.
+		if (request.mode === 'navigate' && request.method === 'GET') event.respondWith(fromNetwork(event));
+		return;
+	}
 
 	const url = new URL(request.url);
 	if (url.origin !== sw.location.origin) return;

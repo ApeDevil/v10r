@@ -7,7 +7,13 @@ export interface WrittenForm {
 	dayOrder: 'dmy' | 'mdy' | 'ymd';
 }
 
-const NUMBER = /^([-\u2212]?)([\d., \u00A0\u202F'\u2019]+?)\s?(%?)$/;
+const MINUS = '[-\\u2212]';
+const DIGITS = "[\\d., \\u00A0\\u202F'\\u2019]+?";
+/** A sign such as `€`, or what people write in its place. */
+const CURRENCY = '\\p{Sc}|EUR|USD|GBP|CHF|JPY|RUB|UAH|PLN|CZK|SEK|NOK|DKK|руб\\.?|zł|Kč|kr|Fr\\.';
+const NUMBER = new RegExp(`^(${MINUS}?)(${DIGITS})\\s?(%?)$`, 'u');
+const AMOUNT_BEHIND_SIGN = new RegExp(`^([+]|${MINUS})?((?:${CURRENCY})\\s?)(${MINUS}?)(${DIGITS})$`, 'iu');
+const AMOUNT_BEFORE_SIGN = new RegExp(`^([+]|${MINUS})?(${DIGITS})(\\s?(?:${CURRENCY}))$`, 'iu');
 const JAVASCRIPT_EXPONENT = /^-?\d(?:\.\d+)?e[+-]\d+$/;
 const EXACT_DIGITS = 15;
 const SPACES = /[\u00A0\u202F]/g;
@@ -41,25 +47,58 @@ function plainDigits(written: string, form?: WrittenForm): string | null {
 	return `${whole}.${decimals}`;
 }
 
+/** A written number in parts, its digits with a point for the decimals. */
+export interface WrittenNumber {
+	minus: '-' | '';
+	/** A currency sign in front of the digits, with the space between them. */
+	before: string;
+	digits: string;
+	/** `%`, or a currency sign behind the digits. */
+	after: string;
+}
+
+const minusOf = (sign?: string) => (sign && sign !== '+' ? '-' : '');
+const spaced = (currency: string) => currency.replace(/\s/g, ' ');
+
+function writtenParts(text: string): WrittenNumber | null {
+	const number = text.match(NUMBER);
+	if (number) return { minus: number[1] ? '-' : '', before: '', digits: number[2], after: number[3] };
+	const behind = text.match(AMOUNT_BEHIND_SIGN);
+	if (behind) {
+		const [, first, before, second, digits] = behind;
+		if (first && second) return null;
+		return { minus: minusOf(first || second), before: spaced(before), digits: digits.trimEnd(), after: '' };
+	}
+	const [, sign, digits, after] = text.match(AMOUNT_BEFORE_SIGN) ?? [];
+	return digits ? { minus: minusOf(sign), before: '', digits: digits.trimEnd(), after: spaced(after) } : null;
+}
+
 /**
- * A number the way a sheet stores it (`-1234.50`, `12.5%`), or null for text. `1,50` is one in every language;
- * `1,500` only where `form` says what it means. `007`, `+49` and digits a number cannot hold are text.
+ * A number the way a sheet stores it (`-1234.50`, `12.5%`, `12.50 €`) in its parts, or null for text. `1,50` is one in
+ * every language; `1,500` only where `form` says what it means. `007`, `+49` and digits a number cannot hold are text.
  */
+export function numberParts(text: string, form?: WrittenForm): WrittenNumber | null {
+	const parts = writtenParts(text.trim());
+	const digits = parts && plainDigits(parts.digits, form);
+	if (!digits || !/^(?:0|[1-9]\d*|(?=\.))(?:\.\d+)?$/.test(digits)) return null;
+	const significant = digits.replace('.', '').replace(/^0+/, '').length;
+	if (significant > EXACT_DIGITS && String(Number(digits)) !== digits) return null;
+	return { ...parts, digits: `${digits.startsWith('.') ? '0' : ''}${digits}` };
+}
+
+/** The parts of `numberParts` as one text. */
 export function plainNumber(text: string, form?: WrittenForm): string | null {
 	const trimmed = text.trim();
 	if (JAVASCRIPT_EXPONENT.test(trimmed) && Number.isFinite(Number(trimmed))) return trimmed;
-	const found = trimmed.match(NUMBER);
-	const digits = found && plainDigits(found[2], form);
-	if (!found || !digits || !/^(?:0|[1-9]\d*|(?=\.))(?:\.\d+)?$/.test(digits)) return null;
-	const significant = digits.replace('.', '').replace(/^0+/, '').length;
-	if (significant > EXACT_DIGITS && String(Number(digits)) !== digits) return null;
-	return `${found[1] && '-'}${digits.startsWith('.') ? '0' : ''}${digits}${found[3]}`;
+	const parts = numberParts(trimmed, form);
+	return parts && `${parts.minus}${parts.before}${parts.digits}${parts.after}`;
 }
 
 export function readNumber(text: string): number | null {
+	const parts = numberParts(text);
+	if (parts) return Number(`${parts.minus}${parts.digits}${parts.after === '%' ? 'e-2' : ''}`);
 	const plain = plainNumber(text);
-	if (plain === null) return null;
-	return plain.endsWith('%') ? Number(`${plain.slice(0, -1)}e-2`) : Number(plain);
+	return plain === null ? null : Number(plain);
 }
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
@@ -70,14 +109,23 @@ export const isDay = (value: unknown): value is string =>
 
 export const dayOf = (time: number) => (Number.isNaN(time) ? '' : new Date(time).toISOString().slice(0, 10));
 
-/** A written day in its stored form, or null. A point always puts the day first. */
+/** From here on two digits mean a year of the last century, as people write a date of birth. */
+const FIRST_YEAR_OF_LAST_CENTURY = 50;
+
+const fullYear = (year: string) => {
+	if (year.length === 4) return year;
+	return year.length === 2 && `${Number(year) < FIRST_YEAR_OF_LAST_CENTURY ? '20' : '19'}${year}`;
+};
+
+/** A written day in its stored form, or null. A point puts the day first, four digits at the start the year. */
 export function plainDay(text: string, form: WrittenForm): string | null {
 	const [, first, separator, second, third] = text.trim().match(/^(\d{1,4})([./])(\d{1,2})\2(\d{1,4})$/) ?? [];
 	if (!separator) return null;
-	const order = separator === '.' ? 'dmy' : form.dayOrder;
+	const order = first.length === 4 ? 'ymd' : separator === '.' ? 'dmy' : form.dayOrder;
 	const written = [first, second, third];
 	const part = (name: string) => written[order.indexOf(name)];
-	if (part('y').length !== 4) return null;
-	const day = `${part('y')}-${part('m').padStart(2, '0')}-${part('d').padStart(2, '0')}`;
+	const year = fullYear(part('y'));
+	if (!year) return null;
+	const day = `${year}-${part('m').padStart(2, '0')}-${part('d').padStart(2, '0')}`;
 	return isDay(day) ? day : null;
 }
