@@ -1,6 +1,7 @@
-"""Pictures and films of the whole figure: body/render.py <velo.blend> <out folder> <job,job,...> [--size W H] [--samples N].
+"""Pictures and films of the whole figure: body/render.py <velo.blend> <sims> <out folder> <job,job,...> [--size W H] [--samples N] [--gray].
 
-A job is a still from STILLS or a run of film frames: `turn:<first>:<last>`, `film:<first>:<last>`, `rig:<first>:<last>`, `pointer:<first>:<last>`, `grip:<first>:<last>`.
+A job is a still from STILLS or a run of film frames: `clip:<name>:<first>:<last>[:<step>]`, `turn:<first>:<last>`, `rig:<first>:<last>`.
+A step below 1 gives slow motion. Clothes come from the simulated clips in <sims>; what has no clip is shown without them.
 """
 import argparse
 import importlib.util
@@ -8,6 +9,7 @@ import math
 import pathlib
 import sys
 import bpy
+import numpy as np
 from mathutils import Vector
 
 HERE = pathlib.Path(__file__).parent
@@ -15,7 +17,7 @@ sys.path[:0] = [str(HERE.parent)]
 import motion  # noqa: E402
 import poses  # noqa: E402
 import acting  # noqa: E402
-import telling  # noqa: E402
+from closet import Closet  # noqa: E402
 
 spec = importlib.util.spec_from_file_location("head_render", HERE.parent / "render.py")
 head_render = importlib.util.module_from_spec(spec)
@@ -25,40 +27,41 @@ softbox, ease = head_render.softbox, head_render.ease
 TURN_FRAMES = 120
 PORTRAIT = {**poses.RELAXED, "Hips": {}, "Body": dict(turn=(2, 0, 0)), "Neck": {}, "Head": {}}
 MIDDLE, WHOLE = (0.0, 0.0, 4.02), 24.5
+CLIP_CAMERA = dict(around=78, up=4, look=(0, -0.25, 4.1), far=24)
 UPRIGHT = {"HandLead.L": poses.wand((-0.9, -1.8, 4.6), (0, 0, 1), (0.9, 0.3, 0))}
 STILLS = {
-    "neutral-front": dict(pose={}, around=90, up=3, look=MIDDLE, far=WHOLE),
-    "neutral-profile": dict(pose={}, around=0, up=3, look=(0.95, 0, 4.02), far=WHOLE),
-    "neutral-rear": dict(pose={}, around=-90, up=3, look=MIDDLE, far=WHOLE),
-    "neutral-quarter": dict(pose={}, around=52, up=6, look=(0.35, 0, 4.02), far=WHOLE),
-    "pose-relaxed": dict(pose=poses.RELAXED, around=80, up=3, look=(0, -0.55, 4.02), far=WHOLE),
-    "pose-holding": dict(pose=poses.HOLDING, around=80, up=3, look=(0, -0.55, 4.25), far=WHOLE + 1),
-    "pose-pointing": dict(pose=poses.POINTING, around=98, up=3, look=(0, -1.9, 4.02), far=31),
-    "pose-side": dict(pose=poses.RELAXED, around=22, up=3, look=(0.85, 0, 4.02), far=WHOLE),
-    "pose-walking": dict(pose=poses.walking(0.02), around=6, up=3, look=(0.85, 0, 4.0), far=WHOLE),
-    "pose-explaining": dict(pose=poses.EXPLAINING, around=80, up=3, look=(0, -0.2, 4.02), far=WHOLE),
-    "act-overload": dict(pose=poses.CARRYING_ALL, around=118, up=3, look=(0.1, 0, 4.02), far=WHOLE),
-    "act-question": dict(pose=poses.QUESTIONING, around=80, up=3, look=(0, 0, 4.1), far=WHOLE),
-    "act-touch": dict(pose=poses.TOUCHING, around=70, up=3, look=(-0.4, 0.35, 6.55), far=11, lens=85),
-    "act-draw": dict(pose=poses.LUNGING, around=84, up=3, look=(0, -1.5, 3.9), far=29),
-    "act-inspect": dict(pose=poses.INSPECTING, around=78, up=3, look=(0, 0, 3.9), far=WHOLE),
-    "act-flick": dict(pose=poses.FLICKING, around=84, up=3, look=(0, -1.5, 3.9), far=31),
-    "act-present": dict(pose=poses.PRESENTING, around=80, up=3, look=(0, -0.4, 4.05), far=WHOLE),
-    "act-resolve": dict(pose=poses.RESOLVING, around=78, up=3, look=(0, 0, 4.05), far=WHOLE),
-    "portrait": dict(pose=PORTRAIT, around=62, up=2.5, look=(-0.40, -0.06, 6.72), far=9.8, lens=85),
-    "portrait-open": dict(pose={**PORTRAIT, "Head": dict(gape=28)}, around=62, up=2.5, look=(-0.40, -0.06, 6.72), far=9.8, lens=85),
+    "neutral-front": dict(pose={}, around=90, up=3, look=MIDDLE, far=WHOLE, dressed=False),
+    "neutral-profile": dict(pose={}, around=0, up=3, look=(0.95, 0, 4.02), far=WHOLE, dressed=False),
+    "neutral-rear": dict(pose={}, around=-90, up=3, look=MIDDLE, far=WHOLE, dressed=False),
+    "neutral-quarter": dict(pose={}, around=52, up=6, look=(0.35, 0, 4.02), far=WHOLE, dressed=False),
+    "pose-relaxed": dict(clip=("idle", 0), around=80, up=3, look=(0, -0.55, 4.02), far=WHOLE),
+    "pose-holding": dict(clip=("pointer_hold", 0), around=80, up=3, look=(0, -0.55, 4.25), far=WHOLE + 1),
+    "pose-pointing": dict(clip=("pointer_draw", 0), around=98, up=3, look=(0, -1.9, 4.02), far=31),
+    "pose-side": dict(clip=("idle", 0), around=22, up=3, look=(0.85, 0, 4.02), far=WHOLE),
+    "pose-walking": dict(clip=("walk", 1), around=6, up=3, look=(0.85, 0, 4.0), far=WHOLE),
+    "pose-explaining": dict(clip=("explain_open_palm", 40), around=80, up=3, look=(0, -0.2, 4.02), far=WHOLE),
+    "act-overload": dict(clip=("carry", 0), around=118, up=3, look=(0.1, 0, 4.02), far=WHOLE),
+    "act-question": dict(clip=("question", 20), around=80, up=3, look=(0, 0, 4.1), far=WHOLE),
+    "act-touch": dict(clip=("resolve", 0), around=70, up=3, look=(-0.4, 0.35, 6.55), far=11, lens=85),
+    "act-draw": dict(clip=("lunge_hold", 0), around=84, up=3, look=(0, -1.5, 3.9), far=29),
+    "act-inspect": dict(clip=("inspect", 0), around=78, up=3, look=(0, 0, 3.9), far=WHOLE),
+    "act-flick": dict(clip=("flick", 12), around=84, up=3, look=(0, -1.5, 3.9), far=31),
+    "act-present": dict(clip=("present", 0), around=80, up=3, look=(0, -0.4, 4.05), far=WHOLE),
+    "act-resolve": dict(clip=("resolve", 0), around=78, up=3, look=(0, 0, 4.05), far=WHOLE),
+    "portrait": dict(pose=PORTRAIT, around=62, up=2.5, look=(-0.40, -0.06, 6.72), far=9.8, lens=85, dressed=False),
+    "portrait-open": dict(pose={**PORTRAIT, "Head": dict(gape=28)}, around=62, up=2.5, look=(-0.40, -0.06, 6.72), far=9.8, lens=85, dressed=False),
     "bones-quarter": dict(pose={}, around=52, up=6, look=(0.35, 0, 4.02), far=WHOLE, dressed=False),
     "bones-profile": dict(pose={}, around=0, up=3, look=(0.95, 0, 4.02), far=WHOLE, dressed=False),
     "bones-explaining": dict(pose=poses.EXPLAINING, around=80, up=3, look=(0, -0.2, 4.02), far=WHOLE, dressed=False),
-    "detail-pouch": dict(pose=poses.RELAXED, around=70, up=6, look=(-0.6, -0.1, 4.6), far=10),
-    "detail-stored": dict(pose=poses.RELAXED, around=52, up=5, look=(-0.7, -0.75, 4.62), far=6),
-    "detail-grip": dict(pose=poses.HOLDING, around=70, up=6, look=(-1.05, -1.72, 5.55), far=5.2),
-    "detail-point": dict(pose=poses.POINTING, around=98, up=8, look=(-1.3, -1.75, 5.15), far=5.6),
+    "detail-pouch": dict(clip=("idle", 0), around=70, up=6, look=(-0.6, -0.1, 4.6), far=10),
+    "detail-stored": dict(clip=("idle", 0), around=52, up=5, look=(-0.7, -0.75, 4.62), far=6),
+    "detail-grip": dict(clip=("pointer_hold", 0), around=70, up=6, look=(-1.05, -1.72, 5.55), far=5.2),
+    "detail-point": dict(clip=("pointer_draw", 0), around=98, up=8, look=(-1.3, -1.75, 5.15), far=5.6),
     "pointer-closed": dict(pose={**UPRIGHT, "Pointer": dict(extend=0, light=0.3)}, around=84, up=3, look=(-0.9, -1.8, 6.45), far=13.5, only="Pointer"),
     "pointer-open": dict(pose={**UPRIGHT, "Pointer": poses.HELD}, around=84, up=3, look=(-0.9, -1.8, 6.45), far=13.5, only="Pointer"),
-    "detail-hand": dict(pose=poses.EXPLAINING, around=80, up=6, look=(-0.9, 2.0, 5.5), far=7),
-    "detail-foot": dict(pose=poses.RELAXED, around=40, up=12, look=(-0.4, 0.0, 0.5), far=9),
-    "detail-tail": dict(pose={}, around=-55, up=12, look=(1.0, 0, 3.2), far=10),
+    "detail-hand": dict(clip=("explain_open_palm", 40), around=80, up=6, look=(-0.9, 2.0, 5.5), far=7),
+    "detail-foot": dict(clip=("idle", 0), around=40, up=12, look=(-0.4, 0.0, 0.5), far=9),
+    "detail-tail": dict(pose={}, around=-55, up=12, look=(1.0, 0, 3.2), far=10, dressed=False),
 }
 
 
@@ -71,7 +74,6 @@ class Stage(head_render.Studio):
         if self.rig.animation_data:
             self.rig.animation_data.action = None
         self.clothes = bpy.data.collections["Clothes"]
-        self.sleeved = [o.modifiers["Sleeved"] for o in bpy.data.objects if "Sleeved" in o.modifiers]
         cam = bpy.data.cameras.new("Camera")
         self.camera = d.new("Camera", cam)
         scene.collection.objects.link(self.camera)
@@ -105,10 +107,6 @@ class Stage(head_render.Studio):
         scene.view_settings.look = "AgX - Medium High Contrast"
 
     def lighten(self):
-        for o in self.clothes.all_objects:
-            for m in o.modifiers:
-                if m.type == "SUBSURF":
-                    m.show_render = False
         c = self.scene.cycles
         c.max_bounces, c.diffuse_bounces, c.glossy_bounces, c.denoising_prefilter = 3, 2, 2, "FAST"
 
@@ -169,8 +167,6 @@ class Stage(head_render.Studio):
         state = pose if isinstance(next(iter(pose.values()), None), tuple) else poses.resolved(self.rig, pose)
         poses.apply(self.rig, state)
         self.clothes.hide_render = not dressed
-        for m in self.sleeved:
-            m.show_render = dressed
         for o, hidden in self.shown.items():
             o.hide_render = hidden or bool(only) and bpy.data.collections[only] not in o.users_collection
         a, e, look = math.radians(around), math.radians(up), Vector(look)
@@ -184,63 +180,55 @@ class Stage(head_render.Studio):
         self.gleam("Wayfarer", ease(min(1, max(0, (facing - 0.1) / 0.35))))
 
 
-def film_camera(f):
-    """Three-quarter for the look round, to the side for the walk, back to the front for the talk."""
-    side = ease((f - 40) / 26) * (1 - ease((f - 142) / 26))
-    return dict(around=74 - 60 * side, up=3 + side, look=(0.55 * side, -0.35 * (1 - side), 4.02), far=WHOLE)
-
-
-def drawn(marks, frame):
-    """What is on the pane at a frame of the pointer's story."""
-    points, pen = telling.stroke()
-    done, until = frame - dict(marks)["draw"] - telling.DRAW_IN + 1, dict(marks)["store"]
-    out, on = [], False
-    for p, down in list(zip(points, pen))[: max(0, done)] if frame < until else []:
-        if down and not on:
-            out.append([])
-        if down:
-            out[-1].append(p)
-        on = down
-    return out
+def between(states, at):
+    """The figure at a frame of a clip; between frames it is mixed."""
+    i = min(int(at), len(states) - 1)
+    p, q, k = states[i], states[min(i + 1, len(states) - 1)], at - int(at)
+    return p if k < 1e-6 else {n: (p[n][0].lerp(q[n][0], k), p[n][1].slerp(q[n][1], k), {m: v + (q[n][2].get(m, v) - v) * k for m, v in p[n][2].items()}) for n in p}
 
 
 if __name__ == "__main__":
     ask = argparse.ArgumentParser()
     ask.add_argument("blend")
+    ask.add_argument("sims")
     ask.add_argument("out")
     ask.add_argument("jobs")
     ask.add_argument("--size", type=int, nargs=2, default=(1400, 1500))
     ask.add_argument("--samples", type=int, default=64)
-    ask.add_argument("--every", type=int, default=1)
-    ask.add_argument("--quick", action="store_true", help="for film frames: plain cloth mesh, fewer bounces")
+    ask.add_argument("--quick", action="store_true", help="for film frames: fewer bounces")
+    ask.add_argument("--gray", action="store_true", help="clothes in plain clay")
     a = ask.parse_args()
     bpy.ops.wm.open_mainfile(filepath=a.blend)
+    clips = acting.made(bpy.data.objects["VeloRig"])
+    closet = Closet(a.sims, pathlib.Path(a.sims) / "mark.npz", clay=a.gray)
     stage = Stage(bpy.context.scene, a.size, a.samples)
     if a.quick:
         stage.lighten()
+
+    def worn(clip, at):
+        closet.frame(clip, at)
+        return between(clips[clip][0], at)
+
     for job in a.jobs.split(","):
         kind, *span = job.split(":")
         if not span:
-            stage.show(**STILLS[job])
+            still = dict(STILLS[job])
+            if "clip" in still:
+                still["pose"] = worn(*still.pop("clip"))
+            stage.show(**still)
             stage.shoot(f"{a.out}/{job}.png")
             continue
-        story, marks = acting.story(stage.rig) if kind in ("pointer", "grip") else ((), ())
-        states = dict(motion.performance(acting.made(stage.rig)) if kind == "film" else motion.rig_test(stage.rig) if kind == "rig" else story)
-        for f in range(int(span[0]), int(span[1]), a.every):
-            path = f"{a.out}/{kind}-{f:04d}.png"
+        name = span.pop(0) if kind == "clip" else kind
+        first, last, step = (*map(float, span), 1.0)[:3]
+        tests = dict(motion.rig_test(stage.rig)) if kind == "rig" else {}
+        for f in np.arange(first, last, step):
+            path = f"{a.out}/{name}-{f:07.2f}.png"
             if pathlib.Path(path).exists():
                 continue
             if kind == "turn":
-                stage.show(poses.RELAXED, around=80 + 360 * f / TURN_FRAMES, up=5, look=(0.2, 0, 4.02), far=WHOLE + 1)
-            elif kind == "film":
-                stage.show(states[f], **film_camera(f))
-            elif kind == "pointer":
-                stage.show(states[f], around=98, up=3, look=(0, -1.75, 4.25), far=36)
-                stage.draw(drawn(marks, f))
-            elif kind == "grip":
-                hand = stage.rig.pose.bones["Hand.L"]
-                poses.apply(stage.rig, states[f])
-                stage.show(states[f], around=70, up=5, look=0.5 * (hand.tail + Vector((-0.9, -1.3, 5.0))), far=11)
+                stage.show(worn("idle", 0), around=80 + 360 * f / TURN_FRAMES, up=5, look=(0.2, 0, 4.02), far=WHOLE + 1)
+            elif kind == "clip":
+                stage.show(worn(name, f), **CLIP_CAMERA)
             else:
-                stage.show(states[f], around=48, up=6, look=(0.4, 0, 4.0), far=WHOLE, dressed=False)
+                stage.show(tests[int(f)], around=48, up=6, look=(0.4, 0, 4.0), far=WHOLE, dressed=False)
             stage.shoot(path)

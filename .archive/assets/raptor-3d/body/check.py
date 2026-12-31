@@ -1,9 +1,9 @@
-"""Measures the whole figure in motion: body/check.py <velo.blend> [first/of] [Acting] [-bare].
+"""Measures the whole figure in motion: body/check.py <velo.blend> [first/of] [Acting].
 
-Bones and pointer against their neighbours and against each other, joints that open, anything that breaks through the clothes, feet on the ground,
+Bones and pointer against their neighbours and against each other, joints that open, feet on the ground,
 and how far the light of the pointer is from the line it draws.
 Depths are in units; the figure is about 8 units tall. `first/of` checks one share of the frames so that several can run side by side.
-`Acting` looks at the clips of acting.py alone, `-bare` leaves the clothes out.
+`Acting` looks at the clips of acting.py alone. The clothes are measured by proof.py.
 """
 import itertools
 import pathlib
@@ -27,11 +27,6 @@ data = bpy.data
 rig = data.objects["VeloRig"]
 if rig.animation_data:
     rig.animation_data.action = None
-for o in data.objects:
-    for m in o.modifiers:
-        if m.type == "SOLIDIFY":
-            m.show_viewport = False
-failed = []
 
 
 def corners(o):
@@ -72,26 +67,6 @@ def neighbours():
     return [p for p in out if p[0] in solid and p[1] in solid]
 
 
-def unhidden(n):
-    """Which points of an arm bone belong inside the sleeve and are not masked there: the wrist looks out of the cuff."""
-    bone = rig.pose.bones[solid[n].parent_bone]
-    along = (placed(n, shape[n][0]) - np.array(bone.head)) @ np.array((bone.tail - bone.head).normalized()) / bone.length
-    masked = np.array([bool(v.groups) for v in solid[n].data.vertices]) if "sleeved" in solid[n].vertex_groups else False
-    return ~masked & (along < (0.8 if bone.name.startswith("Forearm") else 9))
-
-
-def cloth_tree(name):
-    e = data.objects[name].evaluated_get(bpy.context.evaluated_depsgraph_get())
-    me = e.to_mesh()
-    v = np.empty(len(me.vertices) * 3, "f")
-    me.vertices.foreach_get("co", v)
-    m = np.array(e.matrix_world)
-    v = v.reshape(-1, 3) @ m[:3, :3].T + m[:3, 3]
-    f = [tuple(p.vertices) for p in me.polygons]
-    e.to_mesh_clear()
-    return v, BVHTree.FromPolygons(v.tolist(), f)
-
-
 RAYS = [Vector(d).normalized() for d in ((0.31, 0.87, 0.38), (-0.74, 0.21, 0.64), (0.52, -0.33, -0.79))]
 
 
@@ -126,7 +101,7 @@ def cut_between(a, b, v, lo, hi, tree):
 joints = neighbours()
 joined = set(map(frozenset, joints))
 relatives = lambda a, b: frozenset((a, b)) in joined
-worst = {k: {} for k in ("joint cuts", "joint opens", "bones cross", "fingers at the stowed pointer", "through cloth", "stowed pointer in the pouch", "bone out of its clothes", "ground", "tip off the line")}
+worst = {k: {} for k in ("joint cuts", "joint opens", "bones cross", "fingers at the stowed pointer", "ground", "tip off the line")}
 
 
 def note(kind, who, value, where):
@@ -144,7 +119,6 @@ def rest_state():
     return gap, touch
 
 
-COVERED = dict(Humerus="Hoodie", Ulna="Hoodie", Radius="Hoodie")
 gaps, touching = rest_state()
 if share == 0:
     print(f"neutral: {len(joints)} joints, widest gap {max(gaps.values()):.3f}; bones grown together at rest: {', '.join(f'{a} & {b} {d:.3f}' for (a, b), d in touching.items() if d > 0.005) or 'none'}")
@@ -185,26 +159,8 @@ for name, state, f in frames[share::of]:
         note("tip off the line", "light", float(np.linalg.norm(tip - line[f])), where)
     if name != "RigTest":
         note("ground", "both feet off the floor", max(0, sole - 0.03), where)
-        for c in () if "-bare" in sys.argv else ("Hoodie", "Hoodie.Hood", "Hoodie.Pouch", "Shorts"):
-            cv, ct = cloth_tree(c)
-            clo, chi = cv.min(0), cv.max(0)
-            for n in v:
-                if (lo[n] > chi).any() or (hi[n] < clo).any():
-                    continue
-                if n.split(".")[0] in COVERED and unhidden(n).any():
-                    seen = v[n][unhidden(n)]
-                    apart = sorted((d if (Vector(p) - at).dot(normal) > 0 else 0) for p in seen[:: max(1, len(seen) // 120)] for at, normal, _, d in [ct.find_nearest(Vector(p))])
-                    note("bone out of its clothes", f"{c} & {n}", apart[int(len(apart) * 0.95)] if c == COVERED[n.split(".")[0]] else 0, where)
-                through = {q for _, q in ct.overlap(tree(n))}
-                if through:
-                    pts = v[n][np.unique([i for q in through for i in shape[n][1][q]])]
-                    out = 0.0
-                    for p in pts[:: max(1, len(pts) // 200)]:
-                        at, normal, _, d = ct.find_nearest(Vector(p))
-                        out = max(out, d if (Vector(p) - at).dot(normal) > 0 else 0)
-                    note("stowed pointer in the pouch" if n in stick and state["Pointer"][2]["pocketed"] == 1 else "through cloth", f"{c} & {n}", out, where)
 
-limits = {"joint cuts": 0.042, "fingers at the stowed pointer": 0.055, "joint opens": 0.05, "bones cross": 0.035, "through cloth": 0.035, "stowed pointer in the pouch": 0.075, "bone out of its clothes": 0.03, "ground": 0.04, "tip off the line": 0.002}
+limits = {"joint cuts": 0.042, "fingers at the stowed pointer": 0.055, "joint opens": 0.05, "bones cross": 0.035, "ground": 0.04, "tip off the line": 0.002}
 for kind, found in worst.items():
     rows = sorted(((k, *x) for k, x in found.items() if x[0] > limits[kind]), key=lambda r: -r[1])
     print(f"{'ok  ' if not rows else 'LOOK'} {kind}: {len(rows)} over {limits[kind]}, worst within {max([x[0] for x in found.values()] or [0]):.3f}")

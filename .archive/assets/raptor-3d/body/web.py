@@ -1,8 +1,9 @@
-"""Writes the light browser version of the figure: web.py <velo.blend> <velo.glb> [texture size, 0 for none] [--keep] [--only=clip,clip].
+"""Writes the light browser version of the figure: web.py <velo.blend> <woven.pickle> <velo.glb> [texture size, 0 for none] [--keep] [--only=clip,clip].
 
 One skeleton with rest names in snake_case, one mesh per material, Y up, looking along +Z, feet on y = 0, 1.7 units tall.
-Folds, stitches, grain and soft shadow of the full model are baked into two pictures per material. The clips come from telling.py and acting.py.
-`--keep` takes meshes and pictures from the last run and writes only the movement anew.
+The bones' surface is baked into pictures. The clothes come from woven.py: a light mesh on the sewing pattern, shapes that all clips share, and
+how much of each a frame takes; their pictures are read from the pattern laid flat. The clips come from telling.py and acting.py.
+`--keep` takes the meshes and pictures of the body from the last run and makes only the clothes and the movement anew.
 """
 import pathlib
 import pickle
@@ -34,24 +35,24 @@ RENAMED = {"Skull": "head", "Dorsal": "spine", "Cervical": "neck", "Caudal": "ta
 SHARE = {
     "bone": (27000, (0.70, 0.52, 0.33), 0.62, 0.0),
     "hoodie": (11000, (0.017, 0.022, 0.032), 0.92, 0.0),
+    "cords": (0, (0.024, 0.031, 0.044), 0.85, 0.0),
+    "tips": (0, (0.60, 0.57, 0.53), 0.26, 1.0),
     "embroidery": (700, (0.80, 0.665, 0.45), 0.42, 0.0),
     "shorts": (5000, (0.078, 0.088, 0.040), 0.88, 0.0),
     "frame": (4200, (0.006, 0.006, 0.007), 0.30, 0.0),
     "lens": (900, (0.004, 0.005, 0.006), 0.04, 0.0),
     "trim": (1500, (0.60, 0.56, 0.50), 0.34, 1.0),
 }
-BAKED = ("bone", "hoodie", "shorts")
+WOVEN = ("hoodie", "shorts", "embroidery", "cords", "tips")
 STEEL, GRAPHITE, LIGHT = ((0.62, 0.62, 0.64), 0.24, 1.0), ((0.016, 0.016, 0.018), 0.58, 0.0), ((0.02, 0.32, 0.36), 0.4, 0.0)
 # the stowed pointer is this much shorter from the bottom, so that its foot stays behind the seam of the pouch
 IN_POUCH = 0.92
-MORPHS = {"relaxed": ("Relaxed",), "hold": ("Hold",), "point": ("Point",), "explain": ("Explaining",), "walk": tuple(f"Walk.{k}" for k in range(4)),
-          "carry": ("Carry",), "question": ("Question",), "touch": ("Touch",), "lunge": ("Lunge",), "inspect": ("Inspect",), "flick": ("Flick",), "present": ("Present",), "resolve": ("Resolve",), "load": ("Load",), "throw": ("Throw",), "balance": ("Balance",)}
 # what the hands offer to a scene: name, side
 PALMS = {"palm_socket_L": "Hand.L", "palm_socket_R": "Hand.R"}
 
 
 # how far a track may leave its frames when some of them are left out
-ALLOWED = dict(rotation=0.0016, translation=0.0008, weights=0.02)
+ALLOWED = dict(rotation=0.0016, translation=0.0008, weights=0.012)
 
 
 def web_name(bone):
@@ -162,10 +163,8 @@ def owner_of(o):
 
 def group_of(o):
     top = o.name.split(".")[0]
-    if o.name.endswith(".Mark"):
-        return "embroidery"
     if top in ("Hoodie", "Shorts"):
-        return "trim" if "Aglet" in o.name or "Eyelet" in o.name else None if "Thread" in o.name else top.lower()
+        return None
     if top == "Wayfarer":
         return "lens" if "Lens" in o.name else "frame" if "Front" in o.name or "Temple" in o.name else "trim"
     if o.name.startswith((*HIDDEN, "Pointer.")):
@@ -183,7 +182,7 @@ def gathered(joints):
         if g:
             me = bare(o)
             area = sum(p.area for p in me.polygons)
-            detail = 3.0 if o.name.startswith(("Cranium", "Mandible")) else 2.2 if "Tooth" in o.name or o.name.startswith(("Finger", "Palm", "Carpus")) or ".String" in o.name else 1.3 if o.name.startswith("Cervical") else 1.0
+            detail = 3.0 if o.name.startswith(("Cranium", "Mandible")) else 2.2 if "Tooth" in o.name or o.name.startswith(("Finger", "Palm", "Carpus")) else 1.3 if o.name.startswith("Cervical") else 1.0
             groups.setdefault(g, []).append((o, me, area**0.8 * detail))
     return groups
 
@@ -211,19 +210,6 @@ def skin_of(o, me, joints, near):
     return np.where(pick > 0, np.array(names)[top], 0), pick
 
 
-def moved(o, near, joints):
-    """How the settled shapes differ from the neutral cloth, at the thinned points: morph, point, xyz."""
-    out = np.zeros((len(MORPHS), len(near[0]), 3))
-    k = o.data.shape_keys
-    if k and len(k.key_blocks) > 1:
-        read = lambda b: np.array([x.co[:] for x in b.data])
-        basis = read(k.key_blocks["Basis"])
-        for i, names in enumerate(MORPHS.values()):
-            d = np.mean([read(k.key_blocks[n]) for n in names if n in k.key_blocks] or [basis], axis=0) - basis
-            out[i] = (d[near[0]] * near[1][..., None]).sum(1)
-    return out @ AXES.T * joints.size
-
-
 def collected(joints):
     """group -> arrays of one mesh, in the web's axes and size."""
     out = {}
@@ -232,7 +218,6 @@ def collected(joints):
         sources[g] = [m[0] for m in members]
         total = sum(m[2] for m in members)
         rows = {k: [] for k in ("at", "normal", "face", "joint", "weight")}
-        shapes, pouch = [], []
         base = 0
         for o, me, part in members:
             v, f, n, near = thinned(me, max(24, int(SHARE[g][0] * part / total)))
@@ -240,11 +225,7 @@ def collected(joints):
             for k, x in (("at", v @ AXES.T * joints.size), ("normal", n @ AXES.T), ("face", f + base), ("joint", j), ("weight", w)):
                 rows[k].append(x)
             base += len(v)
-            pouch.append(np.full(len(f), ".Pouch" in o.name))
-            shapes.append(moved(o, near, joints))
-        out[g] = {k: np.concatenate(x) for k, x in rows.items()} | dict(pouch=np.concatenate(pouch))
-        if g in ("hoodie", "embroidery", "shorts"):
-            out[g]["morph"] = np.concatenate(shapes, 1)
+        out[g] = {k: np.concatenate(x) for k, x in rows.items()}
         print(f"{g:8s}{len(members):4d} parts {len(out[g]['at']):7d} points {len(out[g]['face']):7d} triangles", flush=True)
     return out, sources
 
@@ -308,7 +289,7 @@ def full_model(g, sources):
     return out
 
 
-def baked(o, sources, others, size):
+def baked(o, sources, others, size, kinds=("DIFFUSE", "AO", "NORMAL"), out_by=0.035, reach=0.09):
     """Reads colour, soft shadow and surface of the full model into pictures for the light one."""
     scene = bpy.context.scene
     scene.render.engine = "CYCLES"
@@ -330,12 +311,14 @@ def baked(o, sources, others, size):
     bpy.context.view_layer.objects.active = o
     out = {}
     for kind, samples, more in (("DIFFUSE", 4, dict(pass_filter={"COLOR"})), ("AO", 48, {}), ("NORMAL", 4, dict(normal_space="TANGENT"))):
+        if kind not in kinds:
+            continue
         image = bpy.data.images.new(f"{o.name}.{kind}", size, size, float_buffer=True, is_data=True)
         target.image = image
         c.samples = samples
         for x in others:
             x.hide_render = kind != "AO"
-        bpy.ops.object.bake(type=kind, use_selected_to_active=True, cage_extrusion=0.035, max_ray_distance=0.09, margin=6, **more)
+        bpy.ops.object.bake(type=kind, use_selected_to_active=bool(sources), cage_extrusion=out_by, max_ray_distance=reach, margin=6, **more)
         p = np.empty(size * size * 4, "f")
         image.pixels.foreach_get(p)
         out[kind] = p.reshape(size, size, 4)[:, :, :3]
@@ -362,55 +345,130 @@ def flattened(m, uv):
     key = np.concatenate([corner[:, None], np.round(uv * 65535).astype(int)], 1)
     rows, back = np.unique(key, axis=0, return_inverse=True)
     out = {k: m[k][rows[:, 0]] for k in ("at", "normal", "joint", "weight")}
-    if "morph" in m:
-        out["morph"] = m["morph"][:, rows[:, 0]]
     out["face"], out["uv"] = back.reshape(-1, 3), np.stack([rows[:, 1], 65535 - rows[:, 2]], 1)
     return out
 
 
-def covered(size, triangles):
-    """The pixels of a square picture that lie in these triangles of its layout."""
-    out = np.zeros((size, size), bool)
-    for a, b, c in triangles * size - 0.5:
-        lo, hi = (np.clip(f, 0, size - 1).astype(int) for f in (np.min((a, b, c), 0) - 2, np.max((a, b, c), 0) + 3))
-        x, y = np.meshgrid(np.arange(lo[0], hi[0] + 1), np.arange(lo[1], hi[1] + 1))
-        side = lambda p, q: (q[0] - p[0]) * (y - p[1]) - (q[1] - p[1]) * (x - p[0])
-        turn = np.sign((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])) or 1
-        near = np.min([turn * side(p, q) / max(np.hypot(*(q - p)), 1e-9) for p, q in ((a, b), (b, c), (c, a))], 0) > -1.5
-        out[y[near], x[near]] = True
-    return out
-
-
-def calmed(surface, shade, pouch):
-    """Takes out what the reading of a layered hoodie gets wrong: the cloth below shows through the pouch as slits, and seams turn their light around."""
-    steep = 2 * surface[..., 2:] - 1
-    flat = np.array([0.5, 0.5, 1.0])
-    wrong = binary_dilation((steep[..., 0] < 0.72) & pouch, iterations=4) & pouch
-    part = np.clip((0.80 - steep) / 0.35, 0, 1) * 0.85
-    surface = np.where(wrong[..., None], flat, surface * (1 - part) + flat * part)
-    return surface, np.where(pouch[..., None], np.maximum(shade, 0.80), np.maximum(shade, 0.35))
-
-
-def with_pictures(groups, sources, joints, size):
-    more = {g: [x for x in bpy.data.objects if x.name.startswith(g.capitalize() + ".Thread")] for g in BAKED}
-    made = {g: unwrapped(g, groups[g], joints) for g in BAKED}
-    full = {g: full_model(g, sources[g] + more[g]) for g in BAKED}
-    ours = {x for heap in full.values() for x in heap}
+def bone_pictures(groups, sources, joints, size):
+    g = "bone"
+    o, uv = unwrapped(g, groups[g], joints)
+    full = full_model(g, sources[g])
     for x in bpy.data.objects:
-        x.hide_render = x not in ours
-    for g, (o, uv) in made.items():
-        o.hide_render = False
-        for x in full[g]:
-            x.hide_render = False
-        maps = baked(o, full[g], ours - {*full[g]}, size * 3 // 2 if g == "bone" else size)
-        o.hide_render = True
-        shade = np.clip(maps["AO"], 0, 1) ** 1.15
-        if g == "hoodie":
-            maps["NORMAL"], shade = calmed(maps["NORMAL"], shade, covered(len(shade), uv.reshape(-1, 3, 2)[groups[g]["pouch"]]))
-        colour = np.clip(maps["DIFFUSE"], 0, 1) * (0.62 + 0.38 * shade)
-        soft = shade.reshape(len(shade) // 2, 2, len(shade) // 2, 2, 3).mean((1, 3))
-        groups[g] = flattened(groups[g], uv) | dict(colour=picture(colour, 74, True), surface=picture(maps["NORMAL"], 66, False), shade=picture(soft, 60, False))
-        print(f"{g:8s}pictures {len(groups[g]['colour']) / 1e3:.0f} + {len(groups[g]['surface']) / 1e3:.0f} + {len(groups[g]['shade']) / 1e3:.0f} kB, {len(groups[g]['at'])} points", flush=True)
+        x.hide_render = x not in [o, *full]
+    maps = baked(o, full, set(), size * 3 // 2)
+    shade = np.clip(maps["AO"], 0, 1) ** 1.15
+    colour = np.clip(maps["DIFFUSE"], 0, 1) * (0.62 + 0.38 * shade)
+    groups[g] = flattened(groups[g], uv) | dict(colour=picture(colour, 74, True), surface=picture(maps["NORMAL"], 66, False), shade=picture(halved(shade), 60, False))
+    o.hide_render = True
+
+
+def halved(p):
+    return p.reshape(len(p) // 2, 2, len(p) // 2, 2, 3).mean((1, 3))
+
+
+def sheet(name, v, f, materials=(), which=None, **marks):
+    me = bpy.data.meshes.new(name)
+    me.from_pydata(np.asarray(v).tolist(), [], np.asarray(f).tolist())
+    for m in materials:
+        me.materials.append(m)
+    if which is not None:
+        me.polygons.foreach_set("material_index", np.asarray(which, "i"))
+    for k, x in marks.items():
+        a = me.attributes.new(k, "FLOAT_VECTOR" if x.shape[-1] == 3 and x.ndim == 3 else "FLOAT", "CORNER")
+        a.data.foreach_set("vector" if x.ndim == 3 else "value", x.astype("f").ravel())
+    me.shade_smooth()
+    o = bpy.data.objects.new(name, me)
+    bpy.context.scene.collection.objects.link(o)
+    return o
+
+
+def packed(g):
+    """Lays the pieces of the pattern into one square; every point gets its place."""
+    whole = (np.ptp(g["flat"][g["face"]], axis=1) > 1e-9).all(1)
+    own = g["piece"][g["face"]]
+    face = g["face"][whole & (own == own[:, :1]).all(1)]
+    at = np.c_[g["flat"][:, 0] + 7 * g["piece"], g["flat"][:, 1], 0 * g["flat"][:, 0]]
+    o = sheet("pack", at, face)
+    layer = o.data.uv_layers.new(name="UVMap").data
+    layer.foreach_set("uv", (at[face][..., :2] * 0.02).astype("f").ravel())
+    bpy.ops.object.select_all(action="DESELECT")
+    bpy.context.view_layer.objects.active = o
+    o.select_set(True)
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.select_all(action="SELECT")
+    bpy.ops.uv.select_all(action="SELECT")
+    bpy.ops.uv.pack_islands(rotate=True, margin_method="FRACTION", margin=0.004, shape_method="CONCAVE")
+    bpy.ops.object.mode_set(mode="OBJECT")
+    uv = np.empty(len(o.data.loops) * 2, "f")
+    o.data.uv_layers.active.data.foreach_get("uv", uv)
+    uv = uv.reshape(-1, 2)
+    out = np.zeros((len(at), 2))
+    turn = {}
+    for i in np.unique(g["piece"]):
+        on = g["piece"][face.ravel()] == i
+        ask = np.c_[g["flat"][face.ravel()[on]], np.ones(on.sum())]
+        turn[i] = np.linalg.lstsq(ask, uv[on], rcond=None)[0]
+        mine = g["piece"] == i
+        out[mine] = np.c_[g["flat"][mine], np.ones(mine.sum())] @ turn[i]
+    bpy.data.objects.remove(o)
+    return out, turn
+
+
+def cloth_pictures(name, g, pattern, posed, size):
+    """Reads weave, seams and stitches from the flat pattern, and the soft shadow from the worn clothes."""
+    import wardrobe
+    kinds = wardrobe.cloths()
+    uv, turn = packed(g)
+    p = pattern[name]
+    shift = lambda q, i: np.stack([q[..., 0] + 7.0 * i, q[..., 1], 0 * q[..., 0]], -1)
+    q = p["flat"].copy()
+    marks = {k: p[k].copy() for k in ("seam", "fold")}
+    wrong = p["turn"] < 0
+    q[wrong] = q[wrong][:, ::-1]
+    for k in marks:
+        marks[k][wrong] = marks[k][wrong][:, ::-1]
+    at = shift(q, p["piece"][:, None])
+    material = {"rib": "Knit", "ripstop": "Ripstop", "double": "Ripstop"}
+    names = sorted({material.get(c, "Fleece") for c in p["cloths"]})
+    cloth = sheet("flat.cloth", at.reshape(-1, 3), np.arange(3 * len(q)).reshape(-1, 3), [kinds[k] for k in names], [names.index(material.get(c, "Fleece")) for c in p["cloths"]], rest=at, **marks)
+    thread = sheet("flat.thread", p["thread"], p["thread_faces"], [kinds["ThreadHoodie" if name == "hoodie" else "ThreadShorts"]])
+    out = np.concatenate([turn[i][None] for i in p["piece"]])
+    places = np.einsum("nki,nij->nkj", np.concatenate([q, np.ones((*q.shape[:2], 1))], 2), out)
+    light = sheet("flat.light", at.reshape(-1, 3), np.arange(3 * len(q)).reshape(-1, 3))
+    light.data.uv_layers.new(name="UVMap").data.foreach_set("uv", places.astype("f").ravel())
+    for x in bpy.data.objects:
+        x.hide_render = x not in (cloth, thread, light)
+    maps = baked(light, [cloth, thread], set(), size, ("DIFFUSE", "NORMAL"), 0.03, 0.06)
+    for x in (cloth, thread, light):
+        bpy.data.objects.remove(x)
+    worn = sheet("worn", posed, g["face"])
+    worn.data.uv_layers.new(name="UVMap").data.foreach_set("uv", uv[g["face"]].astype("f").ravel())
+    for x in bpy.data.objects:
+        x.hide_render = x is not worn
+    shade = np.clip(baked(worn, [], set(), size // 2, ("AO",))["AO"], 0, 1) ** 0.9
+    bpy.data.objects.remove(worn)
+    shade = np.maximum(shade, 0.25)
+    print(name, "pictures", flush=True)
+    return np.round(np.stack([uv[:, 0], 1 - uv[:, 1]], 1) * 65535).astype(int), dict(
+        colour=picture(np.clip(maps["DIFFUSE"], 0, 1), 78, True), surface=picture(maps["NORMAL"], 70, False), shade=picture(shade, 60, False))
+
+
+def clothes(joints, woven, size):
+    """The groups of the light clothes in the web's axes, with shapes and pictures."""
+    joint = np.array([joints.index[b] for b in woven["bones"]])[woven["joint"]]
+    joint[woven["weight"] == 0] = 0
+    lean = woven["amount"]["skeptic"][-1]
+    worn = woven["base"] + np.tensordot(lean, woven["shapes"], 1)
+    out = {}
+    for name, g in woven["groups"].items():
+        r = g["rows"]
+        out[name] = dict(at=woven["base"][r] @ AXES.T * joints.size, normal=woven["normal"][r] / np.maximum(np.linalg.norm(woven["normal"][r], axis=1), 0.2)[:, None] @ AXES.T, face=g["face"],
+                         joint=joint[r], weight=woven["weight"][r], morph=woven["shapes"][:, r] @ AXES.T * joints.size, turned=woven["turned"][:, r] @ AXES.T)
+        if g["flat"] is not None and size:
+            uv, pictures = cloth_pictures(name, g, woven["pattern"], worn[r], size)
+            out[name] |= dict(uv=uv, **pictures)
+        print(f"{name:10s}{len(out[name]['at']):7d} points {len(g['face']):7d} triangles", flush=True)
+    return out
 
 
 class Stick:
@@ -498,7 +556,7 @@ def sparse(values, allowed, turns):
     return np.arange(last + 1)
 
 
-def animated(b, joints, stick, cloths, load):
+def animated(b, joints, stick, cloths, load, amount):
     rig = joints.rig
     rest = joints.local(joints.rest)
     asked = next((a[7:].split(",") for a in sys.argv if a.startswith("--only=")), None)
@@ -507,7 +565,7 @@ def animated(b, joints, stick, cloths, load):
             continue
         last = len(states) - 1
         frames = list(range(last + 1))
-        turns, places, held, slides, morphs, loads = [], [], [], [], [], []
+        turns, places, held, slides, loads = [], [], [], [], []
         for f in frames:
             s = states[f]
             poses.apply(rig, s)
@@ -517,16 +575,14 @@ def animated(b, joints, stick, cloths, load):
             held.append(stick.held(rig.pose.bones))
             slides.append([rig.pose.bones[f"Pointer.{i}"].location.y for i in range(1, len(pointer.SECTIONS) + 1)])
             loads.append(stick.split(joints.turned(rig.matrix_world @ acting.load_frame(rig)) @ UPRIGHT))
-            root = s.get("Root", (0, 0, {}))[2]
-            morphs.append([sum(root.get(n, 0) for n in names) for names in MORPHS.values()])
         exact = name == "pointer_draw"
         channels, samplers = [], []
 
         def track(node, path, values, kind=glb.FLOAT):
             values = np.asarray(values, float)
-            keys = sparse(values, 1e-4 if exact else ALLOWED[path], kind == glb.SHORT)
+            keys = sparse(values, 1e-4 if exact and path != "weights" else ALLOWED[path], path == "rotation")
             time, values = b.accessor(keys[:, None] / telling.FPS, glb.FLOAT, bounds=True, pooled=True), values[keys]
-            samplers.append(dict(input=time, output=b.accessor(coarse(glb.signed(values), 8) if kind == glb.SHORT else values.reshape(-1, 1) if path == "weights" else values, kind, normalized=kind == glb.SHORT, pooled=True), interpolation="LINEAR"))
+            samplers.append(dict(input=time, output=b.accessor(coarse(glb.signed(values), 8).reshape(-1, 1 if path == "weights" else values.shape[1]) if kind == glb.SHORT else values, kind, normalized=kind == glb.SHORT, pooled=True), interpolation="LINEAR"))
             channels.append(dict(sampler=len(samplers) - 1, target=dict(node=node, path=path)))
 
         def smooth(rows):
@@ -554,8 +610,8 @@ def animated(b, joints, stick, cloths, load):
         if name.startswith("carry"):
             track(load, "translation", [x[0] for x in loads])
             track(load, "rotation", smooth([x[1] for x in loads]), glb.SHORT)
-        for node in cloths:
-            track(node, "weights", np.array(morphs))
+        track(cloths[0], "weights", amount[name], glb.SHORT)
+        channels += [dict(sampler=len(samplers) - 1, target=dict(node=node, path="weights")) for node in cloths[1:]]
         b.add("animations", name=name, channels=channels, samplers=samplers, extras=dict(pointer=where, loop=loop, **(dict(beats=beats) if beats else {})))
         print(f"{name:20s}{last / telling.FPS:5.2f} s, {len(channels)} tracks", flush=True)
     poses.apply(rig, poses.resolved(rig, poses.NEUTRAL))
@@ -578,7 +634,7 @@ def fingertip(rig):
     return max((here @ v.co for v in claw.data.vertices), key=lambda p: p.y)
 
 
-def write(joints, groups, path):
+def write(joints, groups, path, amount):
     b = glb.Glb("Velo, v10r")
     everything = np.concatenate([m["at"] for m in groups.values()])
     middle, reach = (everything.max(0) + everything.min(0)) / 2, float((everything.max(0) - everything.min(0)).max() / 2 * 1.001)
@@ -618,8 +674,8 @@ def write(joints, groups, path):
         faces = b.accessor(m["face"].reshape(-1, 1), glb.USHORT if len(m["at"]) < 65536 else glb.UINT, glb.INDEX)
         shape, more = dict(attributes=points, indices=faces, material=material), {}
         if "morph" in m:
-            shape["targets"] = [dict(POSITION=b.sparse(coarse(glb.signed(d / reach), 16), glb.SHORT, 0.003 / reach * 32767)) for d in m["morph"]]
-            more = dict(weights=[0.0] * len(MORPHS), extras=dict(targetNames=list(MORPHS)))
+            shape["targets"] = [dict(POSITION=b.accessor(coarse(glb.signed(d / reach), 56), glb.SHORT, glb.ARRAY, True, True), NORMAL=b.accessor(coarse(glb.signed(t, 8), 9), glb.BYTE, glb.ARRAY, True)) for d, t in zip(m["morph"], m["turned"])]
+            more = dict(weights=[0.0] * len(m["morph"]), extras=dict(targetNames=[f"fold_{i:02d}" for i in range(len(m["morph"]))]))
         mesh = b.add("meshes", name=g, primitives=[shape], **more)
         node = b.add("nodes", name=g, mesh=mesh, skin=skin)
         if "morph" in m:
@@ -635,7 +691,7 @@ def write(joints, groups, path):
     at, turn = stick.split(joints.turned(joints.rig.matrix_world @ acting.load_frame(joints.rig)) @ UPRIGHT)
     load = b.add("nodes", name="carry_socket", translation=at, rotation=turn)
     b.doc["nodes"][root]["children"].append(load)
-    animated(b, joints, stick, cloths, load)
+    animated(b, joints, stick, cloths, load, amount)
     b.doc["nodes"][root]["extras"] = measures(joints)
     size = b.save(path)
     print(f"{path}: {size / 1e6:.2f} MB, {len(joints.names)} joints, {sum(len(m['face']) for m in groups.values())} triangles")
@@ -650,8 +706,9 @@ def measures(joints):
 
 
 if __name__ == "__main__":
-    source, target = sys.argv[1:3]
-    size = int(sys.argv[3]) if len(sys.argv) > 3 and sys.argv[3].isdigit() else 1024
+    source, target = sys.argv[1], sys.argv[3]
+    woven = pickle.loads(pathlib.Path(sys.argv[2]).read_bytes())
+    size = int(sys.argv[4]) if len(sys.argv) > 4 and sys.argv[4].isdigit() else 1024
     bpy.ops.wm.open_mainfile(filepath=source)
     rig = bpy.data.objects["VeloRig"]
     if "--light" in sys.argv:
@@ -662,10 +719,11 @@ if __name__ == "__main__":
     joints = Joints(rig, SIZE)
     kept = pathlib.Path(target).with_suffix(".parts")
     if "--keep" in sys.argv and kept.exists():
-        groups = pickle.loads(kept.read_bytes())
+        groups = {k: m for k, m in pickle.loads(kept.read_bytes()).items() if k not in WOVEN}
     else:
         groups, sources = collected(joints)
         if size:
-            with_pictures(groups, sources, joints, size)
-        kept.write_bytes(pickle.dumps(groups))
-    write(joints, groups, target)
+            bone_pictures(groups, sources, joints, size)
+    groups |= clothes(joints, woven, size)
+    kept.write_bytes(pickle.dumps(groups))
+    write(joints, groups, target, woven["amount"])

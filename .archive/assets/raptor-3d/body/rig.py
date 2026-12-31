@@ -1,4 +1,4 @@
-"""Puts head, bones and clothes on one skeleton of controls: rig.py <velo-head.blend> <folder> <out.blend>.
+"""Puts head and bones on one skeleton of controls: rig.py <velo-head.blend> <folder> <out.blend>.
 
 Animator's controls are the coloured shapes in the `Controls` bone collection. Everything else follows from them.
 """
@@ -9,7 +9,6 @@ import sys
 import bpy
 import numpy as np
 from mathutils import Matrix, Vector
-from scipy.spatial import cKDTree
 
 sys.path[:0] = [str(pathlib.Path(__file__).parents[1])]
 import pointer  # noqa: E402
@@ -428,60 +427,6 @@ def add_bones(rig, folder):
     return n
 
 
-def thick_at_the_rims(o, part):
-    """The inner side shows only at the openings; further in, a thick sheet would push through its own folds."""
-    v, f = part["points"], np.array(part["faces"])
-    e, count = np.unique(np.sort(np.concatenate([f[:, [k, (k + 1) % 4]] for k in range(4)]), axis=1), axis=0, return_counts=True)
-    away = cKDTree(v[np.unique(e[count == 1])]).query(v)[0]
-    g = o.vertex_groups.new(name="thick")
-    for i, x in enumerate(1 - 0.9 * np.clip((away - 0.25) / 0.2, 0, 1)):
-        g.add([i], float(x), "REPLACE")
-    return g
-
-
-def facing(v, faces):
-    """Where every point of the cloth looks in the neutral stance; the weave is laid out by it."""
-    out = np.zeros_like(v)
-    for f in faces:
-        n = np.cross(v[f[2]] - v[f[0]], v[f[-1]] - v[f[1]])
-        out[list(f)] += n
-    return out / np.maximum(np.linalg.norm(out, axis=1), 1e-12)[:, None]
-
-
-def add_clothes(rig, folder):
-    data = pickle.load(open(folder / "garments.pkl", "rb"))
-    home = collection("Clothes")
-    sets = {n: collection(n, home) for n in ("Hoodie", "Shorts")}
-    for name, p in data["parts"].items():
-        o = mesh_object(name, p["points"], p["faces"], sets[p["garment"]])
-        w = p["weights"]
-        for j, bone in enumerate(data["bones"]):
-            on = np.nonzero(w[:, j] > 0.002)[0]
-            if len(on):
-                g = o.vertex_groups.new(name=bone)
-                for i in on:
-                    g.add([int(i)], float(w[i, j]), "REPLACE")
-        if p["uv"] is not None:
-            o.data.uv_layers.new(name="UVMap").data.foreach_set("uv", p["uv"].astype("f").ravel())
-        if p["second"]:
-            o["second"] = p["second"][0]
-            o.data.polygons.foreach_set("material_index", p["second"][1].astype("i"))
-        o["cloth"] = p["material"]
-        for key, value in (("rest", p["points"]), ("facing", facing(p["points"], p["faces"]))):
-            o.data.attributes.new(key, "FLOAT_VECTOR", "POINT").data.foreach_set("vector", np.asarray(value, "f").ravel())
-        a = o.modifiers.new("Rig", "ARMATURE")
-        a.object = rig
-        if p["thick"]:
-            t = o.modifiers.new("Cloth", "SOLIDIFY")
-            t.thickness, t.offset, t.use_even_offset = p["thick"], -1.0 if name in ("Hoodie", "Shorts") else 1.0, False
-            if name == "Hoodie":
-                t.vertex_group = thick_at_the_rims(o, p).name
-        if p["smooth"]:
-            q = o.modifiers.new("Smooth", "SUBSURF")
-            q.levels, q.render_levels = 0, p["smooth"]
-        o.parent = rig
-
-
 def join_head(rig):
     raptor, head = bpy.data.objects["Raptor"], bpy.data.objects["Head"]
     raptor.location, raptor.scale = HEAD_PIVOT + HEAD_SIZE * (HEAD_AT - HEAD_JOINT), (HEAD_SIZE,) * 3
@@ -489,6 +434,20 @@ def join_head(rig):
     hang(raptor, rig, "Skull")
     for k in ("gape", "sparkle"):
         drive(head, f'["{k}"]', None, "v", v=(rig, f'pose.bones["Head"]["{k}"]'))
+
+
+def behind_the_sleeve(rig):
+    """Leaves out what the sleeves always hide, so that a sharply bent elbow has no bone tip to show; `Sleeved` can be switched off."""
+    for side in "RL":
+        rest = rig.data.bones[f"Forearm.{side}"]
+        elbow, way = rest.head_local, (rest.tail_local - rest.head_local).normalized()
+        for name in (f"Humerus.{side}", f"Ulna.{side}", f"Radius.{side}"):
+            o = bpy.data.objects[name]
+            place = rig.data.bones[o.parent_bone].matrix_local @ rig.pose.bones[o.parent_bone].matrix.inverted() @ o.matrix_world if o.parent_bone else o.matrix_world
+            hidden = [v.index for v in o.data.vertices if (place @ v.co - elbow).dot(way) < 0.45 * rest.length]
+            o.vertex_groups.new(name="sleeved").add(hidden, 1.0, "REPLACE")
+            m = o.modifiers.new("Sleeved", "MASK")
+            m.vertex_group, m.invert_vertex_group = "sleeved", True
 
 
 if __name__ == "__main__":
@@ -500,7 +459,9 @@ if __name__ == "__main__":
     pocket(rig)
     add_pointer(rig)
     n = add_bones(rig, folder)
-    add_clothes(rig, folder)
+    clothes = collection("Clothes")
+    for name in ("Hoodie", "Shorts"):
+        collection(name, clothes)
     import wardrobe
     wardrobe.dress()
     bpy.ops.wm.save_as_mainfile(filepath=target, compress=True)

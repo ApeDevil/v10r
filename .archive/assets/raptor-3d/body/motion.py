@@ -1,6 +1,6 @@
 """Writes Velo's three scenes into the timeline: motion.py <velo.blend> <out.blend>.
 
-`Performance` wears the clothes: a look round, a walk, an explanation. `RigTest` drives every control on its own.
+`Performance` is a look round, a walk and an explanation. `RigTest` drives every control on its own.
 `Pointer` is the demonstration of the telescopic pointer from telling.py.
 Each scene is an action on the rig with a marker per part; pick it in the Action Editor.
 """

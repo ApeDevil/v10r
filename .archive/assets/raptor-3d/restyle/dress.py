@@ -1,4 +1,4 @@
-"""Puts the new skull and bones onto the finished character without touching rig or clothes: dress.py <velo.blend> <folder> <out.blend> [warm|ash]."""
+"""Puts the new skull and bones onto the finished character without touching the rig: dress.py <velo.blend> <folder> <out.blend> [warm|ash]."""
 import pathlib
 import pickle
 import sys
@@ -6,7 +6,7 @@ import bpy
 import numpy as np
 
 sys.path[:0] = [str(pathlib.Path(__file__).parents[1]), str(pathlib.Path(__file__).parents[1] / "body")]
-from fit import behind_the_sleeve  # noqa: E402
+from rig import behind_the_sleeve  # noqa: E402
 from surface import material, mix, node, noise, ramp  # noqa: E402
 
 SCALE, CENTRE, JAW = 0.01, np.array([1.65, 0, 0.4]), np.array([1.6502, 0, -0.1104])
