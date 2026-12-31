@@ -25,8 +25,8 @@ but cover many more states, failures included: `voice-input`, `voice-input-showc
 for speaking, `read-aloud`, `voice-assistance` and `read-aloud-showcase` for listening, `chat-read-aloud` for
 both. The sound checks show that the normal way works, so an error path needs its own test.
 
-`audio chat` builds the site again when its sources changed. `audio:read-aloud` plays whatever build is
-there, so an old build gives an old answer.
+`audio chat` builds the site again when its sources changed, in a copy of its own. `audio:read-aloud` plays whatever build is
+there in the checkout, so an old build gives an old answer.
 
 Run one at a time and nothing heavy beside it, `bun run validate` included. The site waits only a limited
 time for an answer, and the transcriber needs the processor.
@@ -43,7 +43,7 @@ A case is `ok` when it went as intended, which for a control means that it **fai
 | The clean clip itself is above its limit | The tools are at fault, not the site | `bun run audio selftest`; no conclusion about the site |
 | A control is `BAD` | The check no longer notices a fault, so its other results count for nothing | Repair the check first |
 | "could not run", or a timeout | A control was not found, or the page did not get that far | Look at the page; it may be a real defect |
-| Every spoken case of `audio chat` says that the service cannot be used, though the clean clips pass | The local transcriber was too slow to answer, usually because a gate or another build ran beside it (`TimeoutError` in the site log) | Run it again when the machine is idle, and report both runs |
+| A spoken case of `audio chat`, the wrong rate included, says that the service cannot be used, though the clean clips pass | The local transcriber was too slow to answer, usually because a gate or another build ran beside it (`TimeoutError` in the site log, a `service` line near 20 s) | Run it again when the machine is idle, and report both runs |
 | A case that passes and fails by turns | Not known until looked at | Keep the recordings with `--keep`, listen to the words, say in the report that it was unstable |
 
 A limit is not raised, a sentence is not swapped and a control is not removed to get a pass.

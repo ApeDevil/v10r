@@ -1,8 +1,8 @@
 /** Speaks to the chat of a production build through a browser's microphone and reads the composer. */
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { type Browser, chromium, devices, type Page } from '@playwright/test';
 import { BRIDGE_ORIGIN, CHECKOUT, SITE_ORIGIN } from '../local-world/world-places.ts';
 import sentences from './sentences.json' with { type: 'json' };
@@ -145,32 +145,44 @@ function report(isRight: boolean, name: string, findings: string[]): boolean {
 
 const untouched = ({ composer, sentByItself }: Outcome) => composer.startsWith(TYPED) && sentByItself.length === 0;
 
-async function speakEveryLanguage(clips: Record<SpokenLanguage, string>, residents: Resident[]): Promise<boolean[]> {
+async function speakEveryLanguage(
+	workersAi: StandInWorkersAi,
+	clips: Record<SpokenLanguage, string>,
+	residents: Resident[],
+): Promise<boolean[]> {
 	const spoken = [
 		...SPOKEN_LANGUAGES.map((language) => ({ language, recordsAtWrongRate: false })),
 		{ language: SPOKEN_LANGUAGES[0], recordsAtWrongRate: true },
 	];
-	const outcomes = await Promise.all(
-		spoken.map((entry, index) => dictate({ ...entry, clip: clips[entry.language], resident: residents[index] })),
-	);
+	// Heard before the chat: read from a cold disk, the model alone outlasts the time the site waits for an answer.
 	const heardClean = await runSpeech({
 		hear: SPOKEN_LANGUAGES.map((language) => ({ language, wav: clips[language] })),
 	});
-	return spoken.map(({ language, recordsAtWrongRate }, index) => {
-		const outcome = outcomes[index];
+	const results = [];
+	for (const [index, { language, recordsAtWrongRate }] of spoken.entries()) {
+		const outcome = await dictate({
+			language,
+			recordsAtWrongRate,
+			clip: clips[language],
+			resident: residents[index],
+		});
 		const expected = sentences[language].join(' ');
 		const heard = outcome.composer.slice(TYPED.length).trim();
 		const chat = verdict(language, expected, heard);
 		const clean = verdict(language, expected, heardClean[SPOKEN_LANGUAGES.indexOf(language)]);
 		const isRight = untouched(outcome) && clean.pass && heard !== '' && chat.pass !== recordsAtWrongRate;
-		return report(isRight, `${language} ${recordsAtWrongRate ? 'recorded at a wrong rate, must fail' : 'spoken'}`, [
-			`expected  ${expected}`,
-			`heard     ${heard || '(nothing)'}`,
-			`score     ${percent(chat.rate)} wrong words, limit ${percent(chat.limit)}, ${chat.pass ? 'passes' : 'fails'}; the clean clip ${percent(clean.rate)}`,
-			`composer  typed text ${outcome.composer.startsWith(TYPED) ? 'kept' : 'LOST'}, ${outcome.sentByItself.length === 0 ? 'nothing sent' : `SENT ${outcome.sentByItself}`}`,
-			...(outcome.said ? [`said      ${outcome.said}`] : []),
-		]);
-	});
+		results.push(
+			report(isRight, `${language} ${recordsAtWrongRate ? 'recorded at a wrong rate, must fail' : 'spoken'}`, [
+				`expected  ${expected}`,
+				`heard     ${heard || '(nothing)'}`,
+				`score     ${percent(chat.rate)} wrong words, limit ${percent(chat.limit)}, ${chat.pass ? 'passes' : 'fails'}; the clean clip ${percent(clean.rate)}`,
+				`service   answered after ${workersAi.answerSeconds.toFixed(1)} s`,
+				`composer  typed text ${outcome.composer.startsWith(TYPED) ? 'kept' : 'LOST'}, ${outcome.sentByItself.length === 0 ? 'nothing sent' : `SENT ${outcome.sentByItself}`}`,
+				...(outcome.said ? [`said      ${outcome.said}`] : []),
+			]),
+		);
+	}
+	return results;
 }
 
 async function refuseEveryWay(
@@ -229,9 +241,10 @@ async function refuseEveryWay(
 	return results;
 }
 
-export async function speakToChat(): Promise<number> {
+export async function speakToChat(keep?: string): Promise<number> {
 	console.log(REPLACED);
-	const folder = mkdtempSync(join(tmpdir(), 'v10r-chat-voice-'));
+	const folder = keep ? resolve(keep) : mkdtempSync(join(tmpdir(), 'v10r-chat-voice-'));
+	mkdirSync(folder, { recursive: true });
 	const inFolder = (name: string) => join(folder, `${name}.wav`);
 	let workersAi: StandInWorkersAi | undefined;
 	try {
@@ -254,13 +267,13 @@ export async function speakToChat(): Promise<number> {
 		console.log(inCheckout('world:start', '--build'));
 		const residents = JSON.parse(inCheckout('world:residents', '--count', '8')) as Resident[];
 		await forgetRecordingsOfToday();
-		workersAi = await openStandInWorkersAi();
-		const spoken = await speakEveryLanguage(clips, residents);
+		workersAi = await openStandInWorkersAi(folder);
+		const spoken = await speakEveryLanguage(workersAi, clips, residents);
 		const refused = await refuseEveryWay(workersAi, short, residents.slice(spoken.length));
 		await forgetRecordingsOfToday();
 		return [...spoken, ...refused].every(Boolean) ? 0 : 1;
 	} finally {
 		workersAi?.close();
-		rmSync(folder, { recursive: true, force: true });
+		if (!keep) rmSync(folder, { recursive: true, force: true });
 	}
 }
