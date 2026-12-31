@@ -1,11 +1,5 @@
 <script lang="ts">
-import { localizeHref } from '#lib/i18n/index.ts';
-import * as m from '#lib/paraglide/messages.js';
-
-interface Breadcrumb {
-	label: string;
-	href?: string;
-}
+import Breadcrumbs, { type Breadcrumb } from './Breadcrumbs.svelte';
 
 interface Props {
 	title: string;
@@ -33,13 +27,6 @@ let {
 	children,
 	details,
 }: Props = $props();
-
-const processedBreadcrumbs = $derived(
-	breadcrumbs.map((b, i) => ({
-		...b,
-		href: i === breadcrumbs.length - 1 ? undefined : b.href,
-	})),
-);
 </script>
 
 <header
@@ -47,22 +34,7 @@ const processedBreadcrumbs = $derived(
 	bind:clientHeight={headerHeight}
 >
 	{#if breadcrumbs.length > 0}
-		<nav class="breadcrumbs" aria-label={m.primitives_breadcrumb_label()}>
-			<ol>
-				{#each processedBreadcrumbs as breadcrumb, i}
-					<li>
-						{#if breadcrumb.href}
-							<a href={localizeHref(breadcrumb.href)}>{breadcrumb.label}</a>
-						{:else}
-							<span aria-current={i === processedBreadcrumbs.length - 1 ? 'page' : undefined}>{breadcrumb.label}</span>
-						{/if}
-						{#if i < processedBreadcrumbs.length - 1}
-							<span class="separator" aria-hidden="true">/</span>
-						{/if}
-					</li>
-				{/each}
-			</ol>
-		</nav>
+		<div class="path"><Breadcrumbs {breadcrumbs} /></div>
 	{/if}
 
 	<div class="header-content">
@@ -98,7 +70,7 @@ const processedBreadcrumbs = $derived(
 		margin-bottom: var(--spacing-4);
 	}
 
-	.page-header.compact .breadcrumbs {
+	.page-header.compact .path {
 		margin-bottom: var(--spacing-3);
 	}
 
@@ -106,49 +78,8 @@ const processedBreadcrumbs = $derived(
 		text-align: center;
 	}
 
-	.breadcrumbs {
+	.path {
 		margin-bottom: var(--spacing-4);
-	}
-
-	.breadcrumbs ol {
-		display: flex;
-		flex-wrap: wrap;
-		list-style: none;
-		margin: 0;
-		padding: 0;
-		gap: var(--spacing-2);
-	}
-
-	.breadcrumbs li {
-		display: flex;
-		align-items: center;
-		gap: var(--spacing-2);
-		font-size: var(--text-fluid-sm);
-	}
-
-	.breadcrumbs a {
-		color: var(--color-primary);
-		transition: color var(--duration-fast);
-	}
-
-	.breadcrumbs a:hover {
-		color: var(--color-primary-hover);
-	}
-
-	.breadcrumbs a:focus-visible {
-		outline: 2px solid var(--color-primary);
-		outline-offset: 2px;
-		border-radius: var(--radius-sm);
-	}
-
-	.breadcrumbs li > span {
-		color: var(--color-muted);
-		font-weight: 500;
-	}
-
-	.separator {
-		color: var(--color-muted);
-		user-select: none;
 	}
 
 	.header-content {

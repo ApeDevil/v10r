@@ -2,7 +2,7 @@
 import '#lib/components/composites/read-aloud/read-aloud.css';
 import './discipline-lead.css';
 import type { Snippet } from 'svelte';
-import { BackLink, DisciplineMap, PageHeader } from '#lib/components/composites/index.ts';
+import { BackLink, Breadcrumbs, DisciplineMap, PageHeader } from '#lib/components/composites/index.ts';
 import { PageContainer } from '#lib/components/layout/index.ts';
 import type { DisciplineHref } from '#lib/nav/disciplines.ts';
 import * as m from '#lib/paraglide/messages.js';
@@ -24,12 +24,12 @@ $effect(() => (reading ? attachReadAloud(reading) : undefined));
 </script>
 
 <PageContainer width="wide" class="pt-7">
+	<Breadcrumbs breadcrumbs={[{ label: m.nav_home(), href: '/' }, { label: m.nav_foundation(), href: '/foundation' }, { label: title }]} />
 	<DisciplineMap {current} />
 	<div class="below-tabs" bind:this={reading}>
 		<PageHeader
 			{title}
 			description={slots.summary}
-			breadcrumbs={[{ label: m.nav_home(), href: '/' }, { label: m.nav_foundation(), href: '/foundation' }, { label: title }]}
 			compact
 		>
 			{@render listen()}

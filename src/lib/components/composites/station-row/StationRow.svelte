@@ -33,7 +33,7 @@ let { stations, current, label, sticky = false }: Props = $props();
 <style>
 	.station-row {
 		z-index: 5;
-		margin: calc(-1 * var(--spacing-4)) calc(-1 * var(--page-gutter)) 0;
+		margin: var(--spacing-2) calc(-1 * var(--page-gutter)) 0;
 		padding-inline: var(--page-gutter);
 		border-bottom: 1px solid var(--color-border);
 		background: var(--color-bg);
