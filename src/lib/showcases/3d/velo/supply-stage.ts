@@ -87,7 +87,7 @@ export const SUPPLY_TAKES: Record<Composition, Record<SupplyTake, Take>> = {
 			moves: [{ at: 0, for: 3.6, to: pose([-0.12, 1.5, 1.2], [0.05, 1.48, 0.1], 24) }],
 			figure: { at: [0.1, 0, 0], turn: -0.2 },
 			lenses: ['thought.all', 'thought.one'],
-			focus: { on: 'head', softness: 0.45 },
+			focus: { on: 'head', softness: 0.28 },
 		},
 		extend: {
 			camera: pose([0.42, 1.2, 1.75], [0.2, 1.24, 0.15], 34),

@@ -15,7 +15,7 @@ export const MOVEMENTS = {
 	carry_totter: { seconds: 1.8, tip: 0.4, catch: 0.98, step_l: 0.98, step_l_2: 1.8 },
 	carry_drop: { seconds: 1.42, release: 0.16, step_r: 0.62, step_l: 0.86 },
 	skeptic: { seconds: 2.2, step_l: 1.05, step_r: 1.25 },
-	discover: { seconds: 1.8, see: 0.3 },
+	discover: { seconds: 1.8, see: 0.24 },
 	pointer_retrieve: {
 		seconds: 1.96,
 		extend_1: 1.12,
