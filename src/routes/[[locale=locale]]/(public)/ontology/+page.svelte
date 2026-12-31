@@ -8,7 +8,7 @@
  * selected record, the search, the filters and the relationship types drawn each change alone and
  * every picture is a shareable link.
  */
-import { BackLink, Breadcrumbs, DisciplineMap, PageHeader } from '#lib/components/composites/index.ts';
+import { BackLink, DisciplineMap, PageHeader } from '#lib/components/composites/index.ts';
 import '#lib/components/composites/read-aloud/read-aloud.css';
 import { PageContainer } from '#lib/components/layout/index.ts';
 import { Badge, Button, Input } from '#lib/components/primitives/index.ts';
@@ -206,14 +206,14 @@ const RELATIONSHIP_LABEL = $derived<Record<string, { out: string; in: string }>>
 </script>
 
 <PageContainer width="wide" class="pt-7">
-	<Breadcrumbs breadcrumbs={[{ label: m.nav_home(), href: '/' }, { label: m.nav_foundation(), href: '/foundation' }, { label: m.nav_ontology() }]} />
-	<DisciplineMap current="/ontology" />
-	<div id="atlas-intro" class="below-tabs" bind:this={intro}>
+	<div id="atlas-intro" bind:this={intro}>
 		<PageHeader
 			title={m.nav_ontology()}
 			description={data.description}
+			breadcrumbs={[{ label: m.nav_home(), href: '/' }, { label: m.nav_foundation(), href: '/foundation' }, { label: m.nav_ontology() }]}
 			compact
 		>
+			{#snippet tabs()}<DisciplineMap current="/ontology" />{/snippet}
 			<div class="read-aloud-whole">{@html data.wholeReading}</div>
 		</PageHeader>
 		{@html data.narrationTemplate}
@@ -479,9 +479,6 @@ const RELATIONSHIP_LABEL = $derived<Record<string, { out: string; in: string }>>
 </PageContainer>
 
 <style>
-	.below-tabs {
-		--page-header-rise: 0px;
-	}
 	.controls {
 		display: flex;
 		flex-wrap: wrap;
