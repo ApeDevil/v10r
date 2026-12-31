@@ -11,7 +11,7 @@ let { data } = $props();
 	wholeReading={data.wholeReading}
 	breadcrumbs={[
 		{ label: 'Home', href: '/' },
-		{ label: 'Docs', href: '/docs' },
+		{ label: 'Patterns', href: '/docs/pattern-library' },
 		{ label: 'Stack', href: '/docs/stack' },
 		{ label: data.entry.title },
 	]}

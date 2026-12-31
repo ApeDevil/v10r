@@ -1,5 +1,6 @@
 <script lang="ts">
 import { PageHeader } from '#lib/components/composites/index.ts';
+import PatternsTabs from '#lib/components/docs/PatternsTabs.svelte';
 import { PageContainer } from '#lib/components/layout/index.ts';
 import { Button, Input } from '#lib/components/primitives/index.ts';
 import { localizeHref } from '#lib/i18n/index.ts';
@@ -63,6 +64,7 @@ function clear() {
 {/snippet}
 
 <PageContainer width="wide" class="pt-7">
+	<PatternsTabs />
 	<PageHeader
 		title={copy.title}
 		description={copy.lead}

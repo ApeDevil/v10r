@@ -10,7 +10,12 @@ let { data } = $props();
 	toc={data.toc}
 	wholeReading={data.wholeReading}
 	markdownHref="/docs/{data.doc.slug}.md"
-	breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Docs', href: '/docs' }, { label: data.doc.title }]}
-	backHref="/docs"
-	backLabel="Docs"
+	breadcrumbs={[
+		{ label: 'Home', href: '/' },
+		{ label: 'Patterns', href: '/docs/pattern-library' },
+		{ label: 'Blueprint', href: '/docs/blueprint' },
+		{ label: data.doc.title },
+	]}
+	backHref="/docs/blueprint"
+	backLabel="Blueprint"
 />

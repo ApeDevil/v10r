@@ -17,7 +17,7 @@ const AREA_LABEL: Readonly<Record<string, Words>> = {
 function finderCopy(locale: Locale, count: number) {
 	const opts = { locale };
 	return {
-		title: m.docs_section_pattern_library_title({}, opts),
+		title: m.nav_patterns({}, opts),
 		home: m.nav_home({}, opts),
 		lead: m.docs_pattern_finder_lead({ count }, opts),
 		searchLabel: m.docs_pattern_finder_search_label({}, opts),
@@ -72,7 +72,7 @@ export const load = ({ locals: { locale } }) => {
 		};
 	});
 	return {
-		title: `${m.docs_section_pattern_library_title({}, { locale })} — Docs`,
+		title: m.nav_patterns({}, { locale }),
 		copy: finderCopy(locale, catalog.counts.total),
 		areas,
 	};

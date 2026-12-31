@@ -25,7 +25,7 @@ import { buildSearchIndex } from './query';
  */
 export const SECTION_PURPOSE: Readonly<Record<string, string>> = {
 	'/': 'the landing page: what Velociraptor (v10r) is, a full-stack SvelteKit pattern library whose proven patterns an AI agent reads and adapts to a new project (emulation, not cloning), and its capability taxonomy',
-	'/docs/pattern-library': 'the Pattern Library',
+	'/docs/pattern-library': 'the Pattern Library, with the documentation behind every pattern',
 	'/foundation': 'the engineering disciplines behind it',
 	'/ontology':
 		'the Ontology Atlas: every pattern, workflow and principle of the library and the relationships between them (builds on, composes, specializes, references), drawn as five perspectives (Strata, Wheel, Plate, Constellation, Anatomy); opening a record shows its parts, its foundations and its evidence',
@@ -42,7 +42,6 @@ export const SECTION_PURPOSE: Readonly<Record<string, string>> = {
 	'/studio':
 		'interactive tools for engineering a system before building it; each area has an overview and working modes',
 	'/trends': 'dated outlook on technology it may use one day',
-	'/docs': 'the documentation behind every pattern, for developers',
 	'/blog': 'articles',
 };
 

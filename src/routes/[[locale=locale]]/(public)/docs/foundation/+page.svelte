@@ -1,16 +1,14 @@
 <script lang="ts">
-import { BackLink, PageHeader } from '#lib/components/composites/index.ts';
+import { PageHeader } from '#lib/components/composites/index.ts';
 import { LinkCard } from '#lib/components/index.ts';
+import PatternsTabs from '#lib/components/docs/PatternsTabs.svelte';
 import { PageContainer } from '#lib/components/layout/index.ts';
 
 let { data } = $props();
 </script>
 <PageContainer width="wide" class="pt-7">
-	<PageHeader
-		title="Foundation"
-		description="Why this project exists, what constraints drive decisions, and how features should behave."
-		breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Docs', href: '/docs' }, { label: 'Foundation' }]}
-	/>
+	<PatternsTabs />
+	<PageHeader {...data.head} />
 
 	<div class="entry-list">
 		{#each data.entries as entry (entry.slug)}
@@ -22,7 +20,6 @@ let { data } = $props();
 		{/each}
 	</div>
 
-	<BackLink href="/docs" label="Docs" />
 </PageContainer>
 
 <style>

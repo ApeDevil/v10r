@@ -1,6 +1,7 @@
 <script lang="ts">
-import { BackLink, EmptyState, PageHeader } from '#lib/components/composites/index.ts';
+import { EmptyState, PageHeader } from '#lib/components/composites/index.ts';
 import { Input, LinkCard } from '#lib/components/index.ts';
+import PatternsTabs from '#lib/components/docs/PatternsTabs.svelte';
 import { PageContainer } from '#lib/components/layout/index.ts';
 import { tokenize } from '#lib/search/match.ts';
 
@@ -22,11 +23,8 @@ const topics = $derived(
 const total = $derived(topics.reduce((sum, topic) => sum + topic.documents.length, 0));
 </script>
 <PageContainer width="wide" class="pt-7">
-	<PageHeader
-		title="Blueprint"
-		description="Implementation patterns: how features are wired together using the stack."
-		breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Docs', href: '/docs' }, { label: 'Blueprint' }]}
-	/>
+	<PatternsTabs />
+	<PageHeader {...data.head} />
 
 	<div class="filter">
 		<Input type="search" bind:value={filter} placeholder="Filter by word…" aria-label="Filter the documents" />
@@ -41,9 +39,9 @@ const total = $derived(topics.reduce((sum, topic) => sum + topic.documents.lengt
 				<span class="count">{topic.documents.length}</span>
 			</summary>
 			<div class="entry-list">
-				{#each topic.documents as document (document.slug)}
+				{#each topic.documents as document (document.href)}
 					<LinkCard
-						href={`/docs/blueprint/${document.slug}`}
+						href={document.href}
 						title={document.title}
 						description={document.description}
 					/>
@@ -54,7 +52,6 @@ const total = $derived(topics.reduce((sum, topic) => sum + topic.documents.lengt
 		<EmptyState title="No document has these words" description="Try another word, or search the whole site." />
 	{/each}
 
-	<BackLink href="/docs" label="Docs" />
 </PageContainer>
 
 <style>

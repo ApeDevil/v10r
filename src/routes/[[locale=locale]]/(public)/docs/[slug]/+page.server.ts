@@ -9,7 +9,7 @@ export const load = async ({ params }) => {
 	const rendered = await renderRootDoc(params.slug);
 	if (!rendered) throw error(404, 'Doc not found');
 	return {
-		title: `${rendered.doc.title} — Docs`,
+		title: `${rendered.doc.title} — Patterns`,
 		doc: rendered.doc,
 		html: rendered.html,
 		toc: rendered.toc,

@@ -4,8 +4,8 @@ import { activeNavHref, navItems } from './index';
 describe('activeNavHref', () => {
 	it.each([
 		['/', '/'],
-		['/docs', '/docs'],
-		['/docs/stack/core', '/docs'],
+		['/docs/stack/core', '/docs/pattern-library'],
+		['/docs/system-abstraction', '/docs/pattern-library'],
 		['/docs/pattern-library', '/docs/pattern-library'],
 		['/docs/pattern-library/toasts', '/docs/pattern-library'],
 		['/ontology', '/foundation'],
@@ -16,7 +16,7 @@ describe('activeNavHref', () => {
 		expect(activeNavHref(path)).toBe(href);
 	});
 
-	it('keeps the menu at the eight rows a phone shows without scrolling', () => {
+	it('keeps the menu at the seven rows a phone shows without scrolling', () => {
 		expect(navItems.map((item) => item.href)).toEqual([
 			'/',
 			'/docs/pattern-library',
@@ -25,7 +25,6 @@ describe('activeNavHref', () => {
 			'/workflows',
 			'/studio',
 			'/trends',
-			'/docs',
 		]);
 	});
 });

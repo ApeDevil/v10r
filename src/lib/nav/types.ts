@@ -24,6 +24,8 @@ export interface NavItem {
 	icon: string;
 	/** Search terms a reader uses that the label does not carry. */
 	keywords?: readonly string[];
+	/** The address all its pages are under, where that is not `href`. */
+	area?: string;
 	/** Every page under the entry: what search, the assistant and the highlight read. */
 	children?: NavChild[];
 	/** The rows its menu shows where `children` is too long to scan. */
