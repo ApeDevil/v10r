@@ -14,7 +14,7 @@ bun run audio say <en|de|ru> "<text>" <out.wav>   speak a text into a clip
 bun run audio hear <en|de|ru> <clip.wav>          write down what a clip says
 bun run audio check <en|de|ru> <clip.wav> "<expected>"   score a clip, exit 1 above the limit
 bun run audio selftest                            clean clips must pass, silence, a wrong sentence and damage must fail
-bun run audio chat                                speak to the chat of a production build and score the composer
+bun run audio chat [--keep <folder>]              speak to the chat of a production build and score the composer
 bun run audio room -- <command>                   run a command with a private speaker and speech service`;
 
 function languageOf(value: string | undefined): SpokenLanguage {
@@ -135,7 +135,7 @@ async function main([command, ...args]: string[]): Promise<number> {
 		case 'selftest':
 			return selftest();
 		case 'chat':
-			return speakToChat();
+			return speakToChat(args[0] === '--keep' ? given(args[1]) : undefined);
 		case 'room':
 			return room(args[0] === '--' ? args.slice(1) : args);
 		default:
