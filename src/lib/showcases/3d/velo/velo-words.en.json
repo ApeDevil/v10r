@@ -1,0 +1,80 @@
+{
+	"player": {
+		"talks": "Explanation",
+		"play": "Play",
+		"pause": "Pause",
+		"replay": "Play again",
+		"previous": "Previous step",
+		"next": "Next step",
+		"position": "Position in the explanation",
+		"speed": "Speed",
+		"feature": "Feature to open",
+		"loading": "Velo is on his way",
+		"unavailable": "This browser cannot show the 3D picture. The text below tells the whole explanation.",
+		"turn": "Drag sideways to look around the holograms.",
+		"step": "Step {step} of {steps}",
+		"voice": "Narration",
+		"effects": "Sound effects",
+		"subtitles": "Subtitles"
+	},
+	"supply": {
+		"title": "Adaptive Feature Supply",
+		"server": "Server",
+		"browser": "Browser",
+		"request": "Request",
+		"copy": "Copy",
+		"original": "Original",
+		"loaded": "Already loaded.",
+		"upFront": "Load all · 5 modules",
+		"onDemand": "On demand · 1 module",
+		"motto": "Only load what you open.",
+		"features": {
+			"charts": "Charts",
+			"maps": "Maps",
+			"sheet": "Sheet",
+			"notes": "Notes",
+			"search": "Search"
+		},
+		"captions": {
+			"overload": "Five features, all up front. Just in case.",
+			"question": "Do you really need all of them, right now?",
+			"rethink": "What if each one waits until you open it?",
+			"server": "The server keeps all five, each as its own module.",
+			"browser": "At first, the browser gets only their names.",
+			"request": "You open one, and the browser asks for exactly that.",
+			"copy": "The server sends a copy. The original stays.",
+			"flight": "Only this one travels.",
+			"run": "It lands, and it runs.",
+			"reopen": "Open it again? It's already here, until you reload the page.",
+			"compare": "All five up front, or one when you need it. That first click waits a moment, so small features can simply come along.",
+			"payoff": "Only load what you open."
+		}
+	},
+	"ontology": {
+		"title": "Pattern Ontology",
+		"record": "Feature Supply",
+		"parts": {
+			"rules": "Rules",
+			"code": "Code",
+			"proof": "Evidence"
+		},
+		"neighbours": {
+			"design": "Cost-Efficient Design",
+			"quarantine": "Dependency Quarantine"
+		},
+		"links": {
+			"design": "judged by",
+			"quarantine": "narrower tool"
+		},
+		"remark": "Follow the links",
+		"captions": {
+			"question": "What does Velociraptor know about a pattern?",
+			"record": "Each pattern is one record. This one describes Adaptive Feature Supply.",
+			"parts": "Inside are the rules that must hold, the code that shows them and the evidence that they do.",
+			"whole": "Together they make one thing with one name.",
+			"relations": "The record also names its relations to other patterns, and why they exist.",
+			"follow": "People and AI agents follow these links from one pattern to the next.",
+			"clear": "Records, evidence and named relations. That is the Pattern Ontology."
+		}
+	}
+}

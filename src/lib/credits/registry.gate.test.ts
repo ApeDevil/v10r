@@ -187,7 +187,13 @@ describe('asset rights', () => {
 	});
 
 	it('leaves no media file outside a credited or a declared first-party directory', () => {
-		const FIRST_PARTY = ['static/showcases/3d', 'static/icons', 'static/logo', 'src/lib/components/primitives/logo'];
+		const FIRST_PARTY = [
+			'static/showcases/3d',
+			'static/icons',
+			'static/logo',
+			'src/lib/components/primitives/logo',
+			'src/lib/showcases/3d/velo',
+		];
 		const FIRST_PARTY_AT_ROOT = /^static\/[^/]+$/;
 		const DRAWN_CARD_PLATES = /^src\/routes\/.+\/[a-z]+-plates\.svg$/;
 		const MEDIA = /\.(png|jpe?g|webp|avif|gif|svg|glb|gltf|hdr|exr|ktx2|mp3|ogg|wav|mp4|webm|woff2?|ttf|otf)$/i;

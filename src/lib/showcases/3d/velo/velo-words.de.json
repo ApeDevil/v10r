@@ -1,0 +1,80 @@
+{
+	"player": {
+		"talks": "Erklärung",
+		"play": "Abspielen",
+		"pause": "Pause",
+		"replay": "Noch einmal",
+		"previous": "Voriger Schritt",
+		"next": "Nächster Schritt",
+		"position": "Stelle in der Erklärung",
+		"speed": "Tempo",
+		"feature": "Funktion, die geöffnet wird",
+		"loading": "Velo ist unterwegs",
+		"unavailable": "Dieser Browser kann das 3D-Bild nicht zeigen. Der Text darunter enthält die ganze Erklärung.",
+		"turn": "Seitlich ziehen, um die Hologramme von der Seite zu sehen.",
+		"step": "Schritt {step} von {steps}",
+		"voice": "Stimme",
+		"effects": "Geräusche",
+		"subtitles": "Untertitel"
+	},
+	"supply": {
+		"title": "Adaptive Feature Supply",
+		"server": "Server",
+		"browser": "Browser",
+		"request": "Anfrage",
+		"copy": "Kopie",
+		"original": "Original",
+		"loaded": "Schon geladen.",
+		"upFront": "Alles laden · 5 Module",
+		"onDemand": "Bei Bedarf · 1 Modul",
+		"motto": "Lade nur, was du öffnest.",
+		"features": {
+			"charts": "Charts",
+			"maps": "Karten",
+			"sheet": "Tabelle",
+			"notes": "Notizen",
+			"search": "Suche"
+		},
+		"captions": {
+			"overload": "Fünf Funktionen, alle auf einmal. Nur für den Fall.",
+			"question": "Brauchst du die wirklich alle, jetzt sofort?",
+			"rethink": "Und wenn jede wartet, bis du sie öffnest?",
+			"server": "Der Server behält alle fünf, jede als eigenes Modul.",
+			"browser": "Der Browser bekommt zuerst nur ihre Namen.",
+			"request": "Du öffnest eine, und der Browser fragt genau nach der.",
+			"copy": "Der Server schickt eine Kopie. Das Original bleibt.",
+			"flight": "Nur diese Kopie reist.",
+			"run": "Es landet, und es läuft.",
+			"reopen": "Noch mal öffnen? Schon da, bis du die Seite neu lädst.",
+			"compare": "Alle fünf vorab, oder eine, wenn du sie brauchst. Der erste Klick wartet kurz, deshalb dürfen kleine Funktionen einfach mitkommen.",
+			"payoff": "Lade nur, was du öffnest."
+		}
+	},
+	"ontology": {
+		"title": "Pattern Ontology",
+		"record": "Feature Supply",
+		"parts": {
+			"rules": "Regeln",
+			"code": "Code",
+			"proof": "Belege"
+		},
+		"neighbours": {
+			"design": "Cost-Efficient Design",
+			"quarantine": "Dependency Quarantine"
+		},
+		"links": {
+			"design": "beurteilt nach",
+			"quarantine": "engeres Werkzeug"
+		},
+		"remark": "Den Verbindungen folgen",
+		"captions": {
+			"question": "Was weiß Velociraptor über ein Pattern?",
+			"record": "Jedes Pattern ist ein Eintrag. Dieser beschreibt Adaptive Feature Supply.",
+			"parts": "Darin stehen die Regeln, die gelten müssen, der Code, der sie zeigt, und die Belege dafür.",
+			"whole": "Zusammen ergeben sie eine Sache mit einem Namen.",
+			"relations": "Der Eintrag nennt auch seine Beziehungen zu anderen Patterns und den Grund dafür.",
+			"follow": "Menschen und KI-Agenten folgen diesen Verbindungen von einem Pattern zum nächsten.",
+			"clear": "Einträge, Belege und benannte Beziehungen. Das ist die Pattern Ontology."
+		}
+	}
+}
