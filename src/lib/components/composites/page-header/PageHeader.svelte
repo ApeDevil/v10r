@@ -58,9 +58,6 @@ const processedBreadcrumbs = $derived(
 						{:else}
 							<span aria-current={i === processedBreadcrumbs.length - 1 ? 'page' : undefined}>{breadcrumb.label}</span>
 						{/if}
-						{#if i < processedBreadcrumbs.length - 1}
-							<span class="separator" aria-hidden="true">/</span>
-						{/if}
 					</li>
 				{/each}
 			</ol>
@@ -150,9 +147,10 @@ const processedBreadcrumbs = $derived(
 		font-weight: 500;
 	}
 
-	.separator {
+	.breadcrumbs li + li::before {
+		content: '/';
+		content: '/' / '';
 		color: var(--color-muted);
-		user-select: none;
 	}
 
 	.header-content {
