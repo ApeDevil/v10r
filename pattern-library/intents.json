@@ -2045,5 +2045,23 @@
 		"let visitors say that something is not for kids",
 		"FSK, PEGI, NSFW, Yoti, Ausweis, Jugendschutz",
 		"hide mature titles in the site search"
+	],
+	"testing-with-simulated-users": [
+		"test with many users before anybody real tries it",
+		"let AI try our new screen and tell us where it got stuck",
+		"usability test with AI",
+		"how many clicks does it take to finish the main task",
+		"what breaks when fifty people press at the same moment",
+		"pretend visitors who wander through a feature and complain",
+		"simulated users, user simulation, bots as testers, synthetic personas, agent-based testing, heuristic evaluation, test persona"
+	],
+	"local-world": [
+		"run the app without a cloud database",
+		"our database quota is used up but we have to keep developing",
+		"try pages behind sign-in without real accounts",
+		"start everything on one machine and throw it away afterwards",
+		"make sure a test run never touches production",
+		"I need accounts that are months old to try a rule",
+		"docker compose for development, localstack, ephemeral environment, throwaway postgres, sandboxed copy of the site, seeded accounts"
 	]
 }

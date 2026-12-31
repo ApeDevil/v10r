@@ -7,6 +7,18 @@
 		"de": "Bewertung der KI-Antworten",
 		"ru": "Оценка ответов ИИ"
 	},
+	"AI users": {
+		"de": "KI-Nutzer",
+		"ru": "ИИ-пользователи"
+	},
+	"Crowd": {
+		"de": "Viele zugleich",
+		"ru": "Толпа"
+	},
+	"Click paths": {
+		"de": "Klickwege",
+		"ru": "Пути кликов"
+	},
 	"Browser specs": {
 		"de": "Browser-Tests",
 		"ru": "Браузерные тесты"

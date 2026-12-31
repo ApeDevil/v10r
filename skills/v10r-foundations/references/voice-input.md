@@ -118,6 +118,7 @@ _What each check covers and its current result (generated ledger)._
 **Referenced by**
 
 - [Read aloud](read-aloud.md)
+- [Local world](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/local-world.md)
 
 
 ---
