@@ -34,7 +34,7 @@ export const SUPPLY_ARRANGEMENTS: Record<Composition, SupplyArrangement> = {
 		request: { from: [0.68, 1.02, 0.12], to: [-0.86, 1.06, 0.12], rise: -0.06, label: [-0.5, 1.2, 0.12] },
 		flight: { near: [0.3, 1.02, 0.95], turn: 0.5 },
 		loaded: { at: [1.2, 0.3, 0.05], width: 0.8, height: 0.1 },
-		tally: { all: [-0.1, 0.05, 0.72], one: [-0.25, 0.05, 0.72] },
+		tally: { all: [-0.5, 0.05, 0.72], one: [-0.25, 0.05, 0.74] },
 		motto: { at: [0.9, 1.2, 0], width: 1.44, height: 0.13 },
 	},
 	tall: {
@@ -45,7 +45,7 @@ export const SUPPLY_ARRANGEMENTS: Record<Composition, SupplyArrangement> = {
 		request: { from: [0.5, 1.36, -0.3], to: [0.12, 1.96, -0.4], rise: 0.05, label: [0.62, 1.78, -0.3] },
 		flight: { near: [0.1, 1.1, 0.8], turn: 0.4 },
 		loaded: { at: [0.42, 0.42, -0.3], width: 0.7, height: 0.085 },
-		tally: { all: [-0.05, 0.05, 0.72], one: [-0.1, 0.05, 0.72] },
+		tally: { all: [-0.41, 0.06, 0.62], one: [-0.1, 0.05, 0.72] },
 		motto: { at: [0, 2.12, 0], width: 1.12, height: 0.12 },
 	},
 };
@@ -157,7 +157,7 @@ export const SUPPLY_TAKES: Record<Composition, Record<SupplyTake, Take>> = {
 		overload: {
 			camera: pose([-0.1, 0.95, 4.8], [-0.14, 0.79, 0], 33),
 			moves: [{ at: 0.3, for: 5.6, to: pose([-0.22, 1.0, 4.5], [-0.14, 0.79, 0], 33) }],
-			figure: { at: [0.12, 0, 0], turn: -1.2 },
+			figure: { at: [0.18, 0, 0], turn: -1.2 },
 		},
 		question: {
 			camera: pose([0.3, 1.2, 4.4], [-0.16, 0.98, 0], 33),
