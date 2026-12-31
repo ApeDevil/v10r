@@ -30,6 +30,7 @@ A check that could not run is reported as **not run**, never as passed.
 | `world:start`, `world:residents`, `world:stop` (the local world, below) | yes | no — the container has no PostgreSQL or Redis server |
 | `test:clicks` (what each main task takes in a browser; `tests/click-paths/README.md`) | yes, after `world:start --build` | no |
 | `test:crowd` (many residents of the local world act at once; `tests/crowd/README.md`) | yes, after `world:start` | no |
+| `scouts:start`, `scouts:send` (AI users try a feature; costs tokens, only on request or after an interface change; `tests/scouts/README.md`) | yes, after `world:start --build` | no |
 | ship (`scripts/ship/squash-into-main.sh`) — once ApeDevil and Claude agree the branch works | yes | yes (gate in the container) |
 | `db:push`, `db:seed`, `db:setup`, `db:*` | no — no database. A shipped schema change reaches production through the Neon connector instead, on ApeDevil's word (`docs/stack/ops/cloud-database-changes.md`); `db:schema-diff` (offline) works | yes |
 | `refresh` (its last step, `db:ingest-docs`, needs the database and the Gemini key) | build steps only | yes |

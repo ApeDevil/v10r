@@ -130,7 +130,9 @@ where to look after the docs.
 ## Agents and sub-agents
 
 - There are no custom subagents. Use the built-in ones (Explore, general-purpose) only for
-  independent side work. Skills live in `.claude/skills/*/SKILL.md`; route by their
+  independent side work. The scouts are no subagents: `bun run scouts:send` starts AI users that have
+  a browser and nothing else. Send them only on request or when the interface of a feature changed;
+  read `tests/scouts/README.md` first. Skills live in `.claude/skills/*/SKILL.md`; route by their
   descriptions, do not preload them.
 - Launch independent agents in one message so they run concurrently; keep the conclusion, not
   the file dumps.

@@ -32,7 +32,7 @@ function handleSelect(item: CommandItem) {
 }
 </script>
 
-<CommandPrimitive.Root class={cn(commandRootVariants(), className)}>
+<CommandPrimitive.Root label={placeholder} class={cn(commandRootVariants(), className)}>
 	<div class="cmd-input-row flex items-center gap-3 px-4 py-2">
 		<span class="i-lucide-search h-4 w-4 text-muted shrink-0" ></span>
 		<CommandPrimitive.Input

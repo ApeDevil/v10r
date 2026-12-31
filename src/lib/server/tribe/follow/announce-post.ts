@@ -7,7 +7,7 @@ import { tribe, tribeFollow } from '#lib/server/db/schema/tribe/index.ts';
 import { describeFailure } from '#lib/server/errors/index.ts';
 import { type NotificationMessageKey, sendNotification } from '#lib/server/notifications/index.ts';
 import { effectiveAgeLevel } from '#lib/tribe/age.ts';
-import type { TribeSeed } from '#lib/tribe/seed.ts';
+import { type TribeSeed, tribeHash } from '#lib/tribe/seed.ts';
 import { registeredSeedTypes } from '../registered-seed-types.ts';
 import type { SeedDescription, SeedTypes } from '../seed-types.ts';
 import { recordTribeVisit } from './record-visit.ts';
@@ -52,14 +52,19 @@ interface FollowNotice {
 	actionUrl: string;
 }
 
-function noticeOf(description: SeedDescription, isForEveryReader: boolean, locale: Locale): FollowNotice {
+function noticeOf(
+	seed: TribeSeed,
+	description: SeedDescription,
+	isForEveryReader: boolean,
+	locale: Locale,
+): FollowNotice {
 	if (!isForEveryReader) {
 		return { messageKey: 'tribe_follow_notice_unnamed', actionUrl: localizeHref('/account/tribes', { locale }) };
 	}
 	return {
 		messageKey: 'tribe_follow_notice',
 		messageParams: { title: description.title },
-		actionUrl: description.href,
+		actionUrl: description.href + tribeHash(seed),
 	};
 }
 
@@ -100,7 +105,11 @@ export async function announceTribePost(
 					const ageLevel = effectiveAgeLevel(description.authorAgeLevel, opened.communityAgeLevel);
 					const isForEveryReader = admitsAgeLevel(ageLevel, UNPROVEN_AGE_LEVEL);
 					try {
-						await sendNotification({ userId, type: 'follow', ...noticeOf(description, isForEveryReader, locale) });
+						await sendNotification({
+							userId,
+							type: 'follow',
+							...noticeOf(seed, description, isForEveryReader, locale),
+						});
 						unsent.delete(userId);
 					} catch (err) {
 						console.error('[tribe] notice not stored:', describeFailure(err));
