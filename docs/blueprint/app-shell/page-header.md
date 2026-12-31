@@ -56,8 +56,8 @@ Per-page header inside the main content area. **Not a global header** — each p
 page with sticky parts below it. Actions are the children. The last breadcrumb is the page itself:
 it is never a link and carries `aria-current="page"`.
 
-Where a page is one of a few siblings, the choice between them comes first: a `StationRow` stands above
-the header and marks the active one (the Foundation disciplines through `DisciplineMap`, the domains on
+Where a page is one of a few siblings, the choice between them comes before the title: the `Breadcrumbs`,
+then a `StationRow`, then the header without breadcrumbs. The row marks the active one (the Foundation disciplines through `DisciplineMap`, the domains on
 `/showcases`). The header sits at the top of its container by a negative margin; a page with a row above
 it sets `--page-header-rise: 0px` around the header.
 

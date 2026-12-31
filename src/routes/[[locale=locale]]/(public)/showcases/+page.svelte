@@ -1,5 +1,12 @@
 <script lang="ts">
-import { BackLink, createScrollSpy, NavGrid, PageHeader, StationRow } from '#lib/components/composites/index.ts';
+import {
+	BackLink,
+	Breadcrumbs,
+	createScrollSpy,
+	NavGrid,
+	PageHeader,
+	StationRow,
+} from '#lib/components/composites/index.ts';
 import { LinkCard } from '#lib/components/index.ts';
 import { PageContainer } from '#lib/components/layout/index.ts';
 import * as m from '#lib/paraglide/messages.js';
@@ -16,20 +23,16 @@ const domains = domainGroups.map(({ domain }) => ({
 	label: domain.label(),
 	icon: domain.icon,
 }));
-const spy = createScrollSpy(() => domainGroups.map(({ domain }) => domain.id));
+const PAGE_TOP = 'showcases-top';
+const spy = createScrollSpy(() => [PAGE_TOP, ...domainGroups.map(({ domain }) => domain.id)]);
+const current = $derived(spy.current === PAGE_TOP ? domains[0].href : `#${spy.current}`);
 </script>
 <PageContainer width="wide" class="pt-7">
-	<StationRow stations={domains} current="#{spy.current}" label={m.showcase_index_jumpnav_aria()} sticky />
+	<Breadcrumbs breadcrumbs={[{ label: m.nav_home(), href: '/' }, { label: m.showcase_breadcrumb_showcases() }]} />
+	<StationRow stations={domains} {current} label={m.showcase_index_jumpnav_aria()} sticky />
 
-	<div class="below-tabs">
-	<PageHeader
-		title={m.showcase_index_title()}
-		description={m.showcase_index_description()}
-		breadcrumbs={[
-			{ label: m.nav_home(), href: '/' },
-			{ label: m.showcase_breadcrumb_showcases() }
-		]}
-	/>
+	<div class="below-tabs" id={PAGE_TOP}>
+		<PageHeader title={m.showcase_index_title()} description={m.showcase_index_description()} />
 	</div>
 
 	<div class="domains">
