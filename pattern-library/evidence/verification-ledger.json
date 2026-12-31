@@ -8238,15 +8238,15 @@
 					"chromium"
 				]
 			},
-			"executedAt": "2026-12-31T09:11:59.065Z",
-			"contentIdentity": "b544687a8496242db189fc51971e4577",
+			"executedAt": "2026-12-31T11:28:06.840Z",
+			"contentIdentity": "c816f6e262f5ce312d642b2cd7a286fb",
 			"packages": {},
 			"invariantDigests": {},
 			"provenance": {
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "17599529-021e-4568-9b0e-65ba4738daff"
+			"run": "5d13ccbc-81b2-4aa6-92af-0ab34db7807b"
 		},
 		{
 			"evidence": "compute-locality/locality-unit",
