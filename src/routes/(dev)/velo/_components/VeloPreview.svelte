@@ -1,6 +1,7 @@
 <script lang="ts">
 import { isLocale } from '#lib/i18n/index.ts';
-import figure from '#lib/showcases/3d/velo/velo.glb?url';
+import wide from '#lib/showcases/3d/velo/velo.glb?url';
+import tall from '#lib/showcases/3d/velo/velo-for-phones.glb?url';
 import { loadVeloNarration } from '#lib/showcases/3d/velo/velo-narration.ts';
 import { loadVeloWords } from '#lib/showcases/3d/velo/velo-talks.ts';
 import { page } from '$app/state';
@@ -13,7 +14,7 @@ const loading = Promise.all([loadVeloWords(locale), loadVeloNarration(locale)]);
 
 <main>
 	{#await loading then [words, narration]}
-		<VeloTalks {words} {figure} {narration} />
+		<VeloTalks {words} figures={{ wide, tall }} {narration} />
 	{/await}
 </main>
 

@@ -5,6 +5,7 @@ const FURTHEST_APART = 0.12;
 const LONGEST_STEP = 0.4;
 const HUSH_AFTER_MS = 400;
 const HUSH_SECONDS = 0.08;
+const REST_AFTER_MS = 600;
 const LOUDNESS = 0.8;
 
 export interface Hearing {
@@ -23,6 +24,7 @@ export class TalkAudio {
 	#heard = 0;
 	#sounding = false;
 	#hush: ReturnType<typeof setTimeout> | undefined;
+	#rest: ReturnType<typeof setTimeout> | undefined;
 
 	constructor(voice: string | undefined) {
 		const limit = new DynamicsCompressorNode(this.#context, { threshold: -10, ratio: 5, attack: 0.004, release: 0.18 });
@@ -66,6 +68,7 @@ export class TalkAudio {
 		const now = this.#context.currentTime;
 		if (!this.#sounding) {
 			this.#sounding = true;
+			clearTimeout(this.#rest);
 			void this.#context.resume();
 			this.#sounds.startHum(now);
 			this.#out.gain.cancelScheduledValues(now);
@@ -95,6 +98,7 @@ export class TalkAudio {
 		this.#sounds.stopHum(now);
 		this.#out.gain.cancelScheduledValues(now);
 		this.#out.gain.setTargetAtTime(0, now, HUSH_SECONDS);
+		this.#rest = setTimeout(() => void this.#context.suspend(), REST_AFTER_MS);
 	}
 
 	#quiet() {
@@ -104,6 +108,7 @@ export class TalkAudio {
 
 	dispose() {
 		clearTimeout(this.#hush);
+		clearTimeout(this.#rest);
 		this.#voice?.pause();
 		void this.#context.close();
 	}

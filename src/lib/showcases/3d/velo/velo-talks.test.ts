@@ -102,8 +102,8 @@ describe('Velo talks', () => {
 	});
 });
 
-describe('Velo as an actor', () => {
-	const file = readFileSync(new URL('./velo.glb', import.meta.url));
+describe.each(['velo.glb', 'velo-for-phones.glb'])('Velo as an actor in %s', (name) => {
+	const file = readFileSync(new URL(`./${name}`, import.meta.url));
 	const { animations, accessors, nodes } = JSON.parse(file.toString('utf8', 20, 20 + file.readUInt32LE(12))) as {
 		animations: {
 			name: string;

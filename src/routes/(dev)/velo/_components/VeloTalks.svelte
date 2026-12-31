@@ -8,14 +8,15 @@ import { VELO_TALK_IDS, type VeloTalkId, type VeloWords, veloTalk } from '#lib/s
 
 interface Props {
 	words: VeloWords;
-	figure: string | ArrayBuffer;
+	/** The figure for each composition: phones get a lighter one. */
+	figures: Record<'wide' | 'tall', string>;
 	/** What he says; it exists for the first talk only. */
 	narration?: VeloNarration;
 	posters?: Partial<Record<'wide' | 'tall', string>>;
 	onready?: (stage: TalkStage) => void;
 }
 
-let { words, figure, narration, posters = {}, onready }: Props = $props();
+let { words, figures, narration, posters = {}, onready }: Props = $props();
 
 const WIDE_FROM = 640;
 
@@ -49,7 +50,7 @@ function explain(next: string) {
 		<HologramTalkPlayer
 			bind:this={player}
 			{talk}
-			{figure}
+			figure={figures[composition]}
 			voice={spoken?.voice}
 			words={words.player}
 			poster={posters[composition]}
