@@ -5683,6 +5683,10 @@
 				{
 					"path": "docs/stack/ops/third-party-source.md",
 					"note": "Corresponding source of the GPL runtime: exact upstream commits named and checked before any download"
+				},
+				{
+					"path": "docs/blueprint/testing/audio-self-test.md",
+					"note": "The check with real sound: when to run it, how to read its result, what only a person can judge, adoption"
 				}
 			],
 			"code": [
@@ -6067,6 +6071,34 @@
 					"environments": ["node"]
 				},
 				{
+					"id": "listened-to-reading",
+					"kind": "workflow-run",
+					"path": "scripts/audio/read-aloud/run.ts",
+					"covers": [
+						{
+							"invariant": "rendered-prose-only",
+							"partial": "The recording of a tutorial section and of a chat answer in en, de and ru holds the words of the prose and none of its code or table; one section and one answer."
+						},
+						{
+							"invariant": "reader-starts-reading",
+							"partial": "Sound stops within 0.7 s after Stop and after starting the microphone; view and route changes and page hide are not listened to."
+						},
+						{
+							"invariant": "reading-controls-in-place",
+							"partial": "Silence while paused and no sentence missing after Resume in en and de; without word positions, so from the start of the block, and speed is not listened to."
+						}
+					],
+					"claims": [
+						{
+							"scope": "integration",
+							"claim": "On a production build, Chromium's own speech engine is recorded reading the page's words with a voice of each block's language, and a muted speaker, one muted halfway, a table read out and German with an English voice all fail the same check. The voices are Piper voices offered by the system on Linux; phones, other browsers, their voices and how natural a voice sounds are not verified."
+						}
+					],
+					"environments": ["chromium"],
+					"dependsOn": ["scripts/audio/read-aloud/scenarios.ts", "scripts/audio/read-aloud/site.ts", "scripts/audio/word-errors.ts", "scripts/audio/sentences.json"],
+					"note": "Run on demand in a cloud session (procedure: docs/blueprint/testing/audio-self-test.md), not in bun run validate; no recorder writes its result into the ledger."
+				},
+				{
 					"id": "read-aloud-showcase-browser",
 					"kind": "browser-test",
 					"path": "tests/browser/read-aloud-showcase.spec.ts",
@@ -6201,6 +6233,10 @@
 				{
 					"path": "docs/blueprint/design/voice-input.md",
 					"note": "The three paths, the shared audio rules, browser limits with dates, cost, adoption in two steps, and what was not tested"
+				},
+				{
+					"path": "docs/blueprint/testing/audio-self-test.md",
+					"note": "The check with real sound: when to run it, how to read its result, what only a person can judge, adoption"
 				}
 			],
 			"code": [
@@ -6509,6 +6545,34 @@
 							"claim": "Chromium really records its own test tone, decodes and resamples it; the account and the endpoint's answer are pretend. No real provider was asked."
 						}
 					]
+				},
+				{
+					"id": "spoken-to-chat",
+					"kind": "workflow-run",
+					"path": "scripts/audio/speak-to-chat.ts",
+					"covers": [
+						{
+							"invariant": "person-starts-and-sends",
+							"partial": "Real speech from a synthetic voice, four sentences each in en, de and ru, arrives beside the typed text of the chat and nothing is sent; the site path only, Chromium on Linux."
+						},
+						{
+							"invariant": "typing-without-it",
+							"partial": "A silent microphone, a failing service and a used-up allowance each show their message and keep the typed text."
+						},
+						{
+							"invariant": "site-path-bounded",
+							"partial": "After the provider reports a used-up allowance the next person is refused without asking it, and silence is never sent; the bounds per minute and day are not reached."
+						}
+					],
+					"claims": [
+						{
+							"scope": "integration",
+							"claim": "On a production build, speech that enters Chromium's microphone passes the recorder and the real endpoint and arrives in the chat as completely as the clean clip, and a recording at a wrong rate fails the same check. Cloudflare is replaced by a smaller Whisper model on the same machine; a person's voice, noise, the browser's own recognition, phones and other browsers are not verified."
+						}
+					],
+					"environments": ["chromium"],
+					"dependsOn": ["scripts/audio/stand-in-workers-ai.ts", "scripts/audio/word-errors.ts", "scripts/audio/sentences.json"],
+					"note": "Run on demand in a cloud session (procedure: docs/blueprint/testing/audio-self-test.md), not in bun run validate; no recorder writes its result into the ledger."
 				},
 				{
 					"id": "reading-stops-browser",

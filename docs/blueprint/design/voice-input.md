@@ -123,6 +123,11 @@ Add it only where people use browsers without recognition, and only behind a sig
 | Unit tests | Path choice, language, stopping, stored choice, joining text, every bound and refusal of the site path |
 | Chromium with **pretend recognition** | The chat and the showcase: offers, agreement, withdrawal, typing during a dictation, a refused microphone |
 | Chromium with its **test tone** | Recording, decoding and resampling are real; the account and the endpoint's answer are pretend |
+| Chromium with a **synthetic voice** as microphone ([audio self-test](../testing/audio-self-test.md)) | Four spoken sentences each in English, German and Russian go through the chat's button, the recorder and the real endpoint of a production build, and arrive beside the typed text. Cloudflare is replaced by a smaller Whisper model on the same machine |
 
-**Not tested:** a real voice, any real recognition engine or language download, Firefox, Safari, any phone, and a
-real answer of Cloudflare. How well it hears German, Russian or an accent is unknown.
+The words arrived as completely as from the clean clip. That shows nothing is lost on the way through the
+`site-service` path. It does not show how well Cloudflare's model hears.
+
+**Not tested:** a person's voice, noise or an accent, the browser's own recognition on the device or online and its
+language download, Firefox, Safari, any phone, and a real answer of Cloudflare. The
+[list for a person](../testing/audio-self-test.md#what-only-a-person-can-judge) covers these.
