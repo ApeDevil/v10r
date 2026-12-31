@@ -31,9 +31,9 @@ $effect(() => (reading ? attachReadAloud(reading) : undefined));
 			breadcrumbs={[{ label: m.nav_home(), href: '/' }, { label: m.nav_foundation(), href: '/foundation' }, { label: title }]}
 			compact
 		>
+			{#snippet tabs()}<DisciplineMap {current} />{/snippet}
 			{@render listen()}
 		</PageHeader>
-		<DisciplineMap {current} />
 		{@html slots.lead}
 		{@render children()}
 	</div>
