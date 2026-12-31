@@ -480,7 +480,7 @@ def dress(outfit, body, folder, say=print):
     return s.x
 
 
-REST, CLOSE = 40, 12
+REST, CLOSE, MEET, FAR = 40, 12, 8, 0.2
 
 
 def stances(body):
@@ -520,6 +520,14 @@ def closed(run, target, body, rows, below):
     for part, here in (("Chest", ~below), ("Hips", below)):
         turn = rows[-n:, body.i[part], :, :3]
         run[-n:, here] += np.einsum("f,fij,kj,nk->fni", t, turn, turn[-1], way[here]).astype(run.dtype)
+    return run
+
+
+def met(run, target, body, rows, outfit):
+    """For a clip that ends far from where the next one takes over: played back from there, the clothes meet the clip on its last frames."""
+    back = lived(outfit, body, rows[::-1][:CLOSE + 1], target)[0][::-1]
+    t = smoothstep(0, 1, np.arange(MEET + 1) / MEET)[:, None, None]
+    run[-MEET - 1:] = (1 - t) * run[-MEET - 1:] + t * back[-MEET - 1:]
     return run
 
 
@@ -610,7 +618,10 @@ def record(job):
     outfit, body = Outfit(), Body(path)
     began = time.time()
     run, _, seen = lived(outfit, body, body.clip(clip), x)
-    run = closed(run, target, body, body.clip(clip), outfit.below)
+    if np.median(np.linalg.norm(target - run[-1], axis=1)) > FAR:
+        run = met(run, target, body, body.clip(clip), outfit)
+    else:
+        run = closed(run, target, body, body.clip(clip), outfit.below)
     np.save(folder / f"{clip}.npy", cleared(run, outfit, body, body.clip(clip)))
     return clip, len(run), time.time() - began, seen
 
