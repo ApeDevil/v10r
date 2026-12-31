@@ -1,5 +1,5 @@
 <script lang="ts">
-import { type Component, type ComponentProps, untrack } from 'svelte';
+import { type Component, type ComponentProps, onMount, untrack } from 'svelte';
 import { Button } from '#lib/components/primitives/button/index.ts';
 import { formatNumber } from '#lib/i18n/index.ts';
 import * as m from '#lib/paraglide/messages.js';
@@ -14,10 +14,21 @@ interface Props {
 	actions: readonly TribeAction[];
 	postCount?: number | null;
 	label?: string;
+	purpose?: string;
 	class?: string;
 }
 
-let { seed, actions, postCount = null, label = m.tribe_label(), class: className }: Props = $props();
+let {
+	seed,
+	actions,
+	postCount = null,
+	label = m.tribe_label(),
+	purpose = m.tribe_entry_purpose(),
+	class: className,
+}: Props = $props();
+
+const answerId = $props.id();
+let answer = $state<HTMLElement>();
 
 let Drawer = $state.raw<Component<ComponentProps<typeof TribeDrawer>, object, 'open'> | null>(null);
 let open = $state(false);
@@ -28,7 +39,8 @@ const seedKey = $derived(JSON.stringify([seed.type, seed.id]));
 let read = $state.raw<{ seedKey: string; postCount: number } | null>(null);
 const shownCount = $derived(read?.seedKey === seedKey ? read.postCount : postCount);
 const count = $derived(shownCount === null ? null : formatNumber(shownCount, page.data.locale));
-const name = $derived(count === null ? label : m.tribe_entry_name({ label, count }));
+const labelWithPurpose = $derived(`${label}: ${purpose}`);
+const name = $derived(count === null ? labelWithPurpose : m.tribe_entry_name({ label: labelWithPurpose, count }));
 
 async function show() {
 	if (!browser) return;
@@ -38,35 +50,43 @@ async function show() {
 	try {
 		Drawer ??= await (await import('./lazy-drawer.ts')).loadTribeDrawer();
 		open = true;
+		answer?.hidePopover?.();
 	} catch {
+		answer?.showPopover?.();
 		hasFailed = true;
 	} finally {
 		isLoading = false;
 	}
 }
 
+onMount(() => {
+	if (answer?.popover && answer.matches(':popover-open')) void show();
+});
+
 $effect(() => {
 	if (page.url.hash === tribeHash(seed)) void untrack(show);
 });
 </script>
 
-<span class="tribe-entry">
-	<Button
-		variant="ghost"
-		size="sm"
-		type="button"
-		class={className}
-		aria-label={name}
-		aria-haspopup="dialog"
-		aria-expanded={open}
-		aria-busy={isLoading || undefined}
-		title={label}
-		onclick={show}
-	>
-		<span class="i-lucide-messages-square" aria-hidden="true"></span>
-		<span class="caption">{postCount === null ? name : count}</span>
-	</Button>
-	<span class="failure" role="status">{hasFailed ? m.tribe_entry_failed() : ''}</span>
+<Button
+	variant="ghost"
+	size="sm"
+	type="button"
+	class={className}
+	icon="i-lucide-messages-square"
+	aria-haspopup="dialog"
+	aria-busy={isLoading || undefined}
+	popovertarget={answerId}
+	popovertargetaction="show"
+	onclick={(event) => {
+		event.preventDefault();
+		void show();
+	}}
+>
+	{name}
+</Button>
+<span bind:this={answer} id={answerId} class="tribe-answer" popover role="status">
+	{hasFailed ? m.tribe_entry_failed() : m.tribe_entry_opening()}
 </span>
 
 {#if Drawer}
@@ -76,19 +96,25 @@ $effect(() => {
 {/if}
 
 <style>
-	.tribe-entry {
-		display: inline-flex;
-		align-items: center;
-		gap: var(--spacing-2);
+	:global(button:has(+ .tribe-answer)) {
+		height: auto;
+		min-height: 2rem;
+		text-align: start;
 	}
 
-	.caption {
-		margin-inline-start: 0.4em;
-		font-variant-numeric: tabular-nums;
+	:global(.tribe-answer) {
+		inset: auto 0 var(--spacing-6);
+		margin: 0 auto;
+		padding: var(--spacing-3) var(--spacing-5);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-card);
+		background: var(--surface-1);
+		color: var(--color-fg);
 	}
 
-	.failure {
-		font-size: var(--text-fluid-sm);
-		color: var(--color-error);
+	@supports not selector(:popover-open) {
+		:global(.tribe-answer) {
+			display: none;
+		}
 	}
 </style>

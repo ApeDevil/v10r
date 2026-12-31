@@ -29,10 +29,9 @@ does not reach.
 
 ## Time to usable
 
-First visits measure from the start of loading until the control shows, until it
-answers a press, and until the field takes text. The phone is slowed down like Lighthouse's: a quarter of the
-processor and slow 4G. The numbers are printed, not judged. "Presses that came too early" hit a control that
-was visible before the page had started. They compare two builds on one machine; they are not what visitors
+First visits press once, as soon as the control shows, and measure from the start of loading until then, until
+the page answers, and until the field takes text. A press that is lost fails the test. The phone is slowed down like Lighthouse's: a quarter of the
+processor and slow 4G. The times are printed, not judged. They compare two builds on one machine; they are not what visitors
 of the live site get.
 
 ## Parts

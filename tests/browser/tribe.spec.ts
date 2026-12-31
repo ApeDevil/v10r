@@ -43,7 +43,7 @@ test('loads neither code nor data of the tribe before it is opened', async ({ pa
 	const code: string[] = [];
 	page.on('request', (request) => DRAWER_CODE.test(request.url()) && code.push(request.url()));
 	await showSeed(page, { postCount: 7 });
-	await expect(entry(page)).toHaveAccessibleName('Tribe, comments: 7');
+	await expect(entry(page)).toHaveAccessibleName('Tribe: people talk about this page here, comments: 7');
 	await entry(page).hover();
 	await entry(page).focus();
 	await page.waitForTimeout(500);
@@ -53,7 +53,15 @@ test('loads neither code nor data of the tribe before it is opened', async ({ pa
 	await openTribe(page);
 	expect(sample.requests).toEqual(['GET /api/tribe?type=pattern&id=comments']);
 	expect(code.length).toBeGreaterThan(0);
-	await expect(entry(page)).toHaveText('1');
+	await expect(entry(page)).toHaveText('Tribe: people talk about this page here, comments: 1');
+});
+
+test('says so when the drawer cannot be loaded', async ({ page }) => {
+	await showSeed(page);
+	await page.route(/TribeDrawer/, (route) => route.abort());
+	await entry(page).click();
+	await expect(page.getByRole('status').filter({ hasText: 'This did not open. Please try again.' })).toBeVisible();
+	await expect(drawer(page)).toHaveCount(0);
 });
 
 test('invites the first comment, and posts, edits and deletes it by keyboard', async ({ page }) => {
@@ -93,7 +101,7 @@ test('invites the first comment, and posts, edits and deletes it by keyboard', a
 	await page.keyboard.press('Escape');
 	await expect(tribe).toHaveCount(0);
 	await expect(entry(page)).toBeFocused();
-	await expect(entry(page)).toHaveText('0');
+	await expect(entry(page)).toHaveText('Tribe: people talk about this page here, comments: 0');
 });
 
 test('lets everyone read, and asks for a sign-in to write', async ({ page }) => {
@@ -155,8 +163,8 @@ test('shows nothing of an age restricted tribe', async ({ page }) => {
 
 test('takes the name from the app, and leaves out what the app has not switched on', async ({ page }) => {
 	await serveTribe(page, { posts: [samplePost('one')] });
-	await showSeed(page, { label: 'Hearth', actions: [] });
-	await expect(entry(page)).toHaveAccessibleName('Hearth, comments: 0');
+	await showSeed(page, { label: 'Hearth', purpose: 'the readers of this recipe', actions: [] });
+	await expect(entry(page)).toHaveAccessibleName('Hearth: the readers of this recipe, comments: 0');
 	await openTribe(page);
 	await expect(page.getByRole('dialog', { name: 'Hearth' })).toBeVisible();
 	await expect(drawer(page).getByRole('textbox')).toHaveCount(0);

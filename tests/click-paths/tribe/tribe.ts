@@ -4,7 +4,7 @@ import type { Person } from '../person.ts';
 import type { Stage } from '../stage.ts';
 import type { WalkedFeature } from '../task.ts';
 
-const TRIBE = /^Tribe(, comments: \d+)?$/;
+const TRIBE = /^Tribe: people talk about this page here(, comments: \d+)?$/;
 const HIDDEN_NOTICE = 'Something you wrote was hidden. Open it to read the reason and to appeal.';
 const TRUSTED = { accountDays: 40, memberDays: 30 };
 
@@ -42,7 +42,7 @@ async function hiddenAuthor(stage: Stage): Promise<Person> {
 
 export const tribe: WalkedFeature = {
 	name: 'Tribe',
-	firstUse: { path: seedPage, opens: TRIBE, ready: 'Your comment' },
+	firstUse: { path: seedPage, opens: TRIBE, opening: 'Opening…', ready: 'Your comment' },
 	tasks: [
 		{
 			name: 'find the tribe of a pattern',
@@ -168,19 +168,20 @@ export const tribe: WalkedFeature = {
 		},
 		{
 			name: 'appeal, starting from the notice',
-			budget: { clicks: 4, fields: 1 },
+			budget: { clicks: 3, fields: 1 },
 			async walk(stage) {
 				const author = await hiddenAuthor(stage);
 				await author.visit('/account/overview');
 				await stage.count(author, async () => {
-					await author.press('link', HIDDEN_NOTICE);
-					await author.page.waitForURL(/\/account\/notifications/);
 					await author.press('link', HIDDEN_NOTICE);
 					await author.press('button', 'Why is this hidden?');
 					await author.write(/^Why should this be visible again\?/, 'I sell nothing');
 					await author.press('button', 'Send appeal');
 					await author.reads('Your appeal has arrived and is waiting for a decision.');
 				});
+				await author.visit('/account/notifications');
+				await author.reads(HIDDEN_NOTICE);
+				await expect(author.page.getByRole('button', { name: 'Mark as read' })).toHaveCount(0);
 			},
 		},
 		{

@@ -1,6 +1,6 @@
 import { expect, type Page, test } from '@playwright/test';
 import { FEATURES } from './features.ts';
-import type { Way } from './person.ts';
+import { STARTED, type Way } from './person.ts';
 import { Stage } from './stage.ts';
 import type { FirstUse } from './task.ts';
 
@@ -23,22 +23,22 @@ async function slowDown(page: Page): Promise<void> {
 	});
 }
 
-/** Presses as soon as the control shows, and again until the page answers, like someone in a hurry. */
-async function firstUse(page: Page, path: string, { opens, ready }: FirstUse) {
+/** Presses once, as soon as the control shows, and then only waits, like someone who trusts the site. */
+async function firstUse(page: Page, path: string, { opens, opening, ready }: FirstUse) {
 	await page.goto(path, { waitUntil: 'commit' });
 	const control = page.getByRole('button', { name: opens, exact: true });
 	await control.waitFor();
 	const seen = await sinceNavigation(page);
-	const hasAnswered = () =>
-		control.evaluate((button) => button.ariaBusy === 'true' || button.ariaExpanded === 'true').catch(() => true);
-	let lostClicks = -1;
-	do {
-		lostClicks++;
-		await control.click({ noWaitAfter: true });
-	} while (!(await hasAnswered()));
+	await control.click({ noWaitAfter: true });
+	const answer = page.getByRole('status').filter({ hasText: opening, visible: true });
+	const drawer = page.getByRole('dialog');
+	await expect(answer.or(drawer).first(), 'the first press is answered').toBeVisible({ timeout: 2_000 });
 	const answers = await sinceNavigation(page);
-	await expect(page.getByRole('textbox', { name: ready, exact: true })).toBeEditable({ timeout: 30_000 });
-	return { seen, answers, usable: await sinceNavigation(page), lostClicks };
+	const wasEarly = (await page.locator(STARTED).count()) === 0;
+	await expect(page.getByRole('textbox', { name: ready, exact: true }), 'the first press opens it').toBeEditable({
+		timeout: 30_000,
+	});
+	return { seen, answers, usable: await sinceNavigation(page), wasEarly };
 }
 
 test.describe.configure({ mode: 'serial' });
@@ -55,9 +55,10 @@ for (const { name, firstUse: use } of FEATURES) {
 			}
 			const middle = (moment: 'seen' | 'answers' | 'usable') =>
 				`${Math.round(median(visits.map((visit) => visit[moment])))} ms`;
-			const lost = visits.reduce((sum, { lostClicks }) => sum + lostClicks, 0);
+			const early = visits.filter(({ wasEarly }) => wasEarly).length;
+			if (way === 'phone') expect(early, 'presses made before the page has started').toBeGreaterThan(0);
 			console.log(
-				`    seen after ${middle('seen')}, answers a press after ${middle('answers')}, usable after ${middle('usable')} (median of ${VISITS} first visits; ${lost} presses came too early)`,
+				`    seen after ${middle('seen')}, answers a press after ${middle('answers')}, usable after ${middle('usable')} (median of ${VISITS} first visits; ${early} pressed before the page had started)`,
 			);
 		});
 	}
