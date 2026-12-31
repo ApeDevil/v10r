@@ -5,6 +5,7 @@ import type { Stage } from '../stage.ts';
 import type { WalkedFeature } from '../task.ts';
 
 const TRIBE = /^Tribe(, comments: \d+)?$/;
+const HIDDEN_NOTICE = 'Something you wrote was hidden. Open it to read the reason and to appeal.';
 const TRUSTED = { accountDays: 40, memberDays: 30 };
 
 const seedPage = (stage: Stage) => `/test-seed/${stage.ground}`;
@@ -50,6 +51,22 @@ export const tribe: WalkedFeature = {
 				const reader = await stage.person();
 				await reader.visit('/docs/pattern-library/comments');
 				await stage.count(reader, async () => {
+					await reader.press('button', TRIBE);
+					await reader.reads(/The first comment can be yours\.|Members: \d+/);
+				});
+			},
+		},
+		{
+			name: 'search for a pattern, then find its tribe',
+			budget: { clicks: 3, clicksOnPhone: 4, fields: 0 },
+			async walk(stage) {
+				const reader = await stage.person();
+				await reader.visit('/');
+				await stage.count(reader, async () => {
+					if (stage.way === 'phone') await reader.press('button', 'Open menu');
+					await reader.press('button', 'Search');
+					await reader.write('Search pages, docs, blog, panels…', 'toasts');
+					await reader.press('option', /^Toasts Docs /);
 					await reader.press('button', TRIBE);
 					await reader.reads(/The first comment can be yours\.|Members: \d+/);
 				});
@@ -142,6 +159,23 @@ export const tribe: WalkedFeature = {
 				const author = await hiddenAuthor(stage);
 				await stage.count(author, async () => {
 					await author.press('button', TRIBE);
+					await author.press('button', 'Why is this hidden?');
+					await author.write(/^Why should this be visible again\?/, 'I sell nothing');
+					await author.press('button', 'Send appeal');
+					await author.reads('Your appeal has arrived and is waiting for a decision.');
+				});
+			},
+		},
+		{
+			name: 'appeal, starting from the notice',
+			budget: { clicks: 4, fields: 1 },
+			async walk(stage) {
+				const author = await hiddenAuthor(stage);
+				await author.visit('/account/overview');
+				await stage.count(author, async () => {
+					await author.press('link', HIDDEN_NOTICE);
+					await author.page.waitForURL(/\/account\/notifications/);
+					await author.press('link', HIDDEN_NOTICE);
 					await author.press('button', 'Why is this hidden?');
 					await author.write(/^Why should this be visible again\?/, 'I sell nothing');
 					await author.press('button', 'Send appeal');

@@ -70,6 +70,7 @@ export default defineConfig({
 						'scripts/perf/**/*.test.ts',
 						'scripts/local-world/**/*.test.ts',
 						'tests/crowd/**/*.test.ts',
+						'tests/scouts/**/*.test.ts',
 					],
 					// `exclude` REPLACES vitest's defaults — spread them back or node_modules is scanned.
 					exclude: [...configDefaults.exclude, PGLITE, NEO4J, REDIS, POSTGRES],

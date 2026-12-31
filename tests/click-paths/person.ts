@@ -4,7 +4,7 @@ import { namelessControls } from './nameless-controls.ts';
 export const WAYS = ['desktop', 'phone', 'keyboard'] as const;
 export type Way = (typeof WAYS)[number];
 
-type Pressable = 'button' | 'link' | 'radio' | 'menuitem' | 'tab';
+type Pressable = 'button' | 'link' | 'radio' | 'menuitem' | 'option' | 'tab';
 
 export interface Effort {
 	clicks: number;
@@ -19,6 +19,8 @@ const STARTED = '#svelte-announcer';
 const FARTHEST_CONTROL = 300;
 
 const holdsFocus = (control: Locator) => control.evaluate((element) => element === document.activeElement);
+/** A list under a search field keeps the focus in the field and only marks its options. */
+const isMarked = (option: Locator) => option.evaluate((element) => element.ariaSelected === 'true');
 const groupHoldsFocus = (choice: Locator) =>
 	choice.evaluate((element) => !!element.closest('[role=radiogroup]')?.contains(document.activeElement));
 
@@ -43,13 +45,15 @@ export class Person {
 		if (this.way === 'desktop') return control.click();
 		if (this.way === 'phone') return control.tap();
 		if (role === 'radio') await this.#stepToChoice(control);
+		else if (role === 'option') await this.#stepUntil(() => isMarked(control), 'ArrowDown', control);
 		else await this.#stepTo(control);
 		if (role === 'radio' && (await control.isChecked())) return;
 		await this.page.keyboard.press(role === 'radio' ? 'Space' : 'Enter');
 	}
 
 	async write(field: string | RegExp, words: string): Promise<void> {
-		const box = await this.#find(this.page.getByRole('textbox', { name: field, exact: true }));
+		const named = { name: field, exact: true };
+		const box = await this.#find(this.page.getByRole('textbox', named).or(this.page.getByRole('combobox', named)));
 		if (!(await holdsFocus(box))) {
 			this.effort.fields++;
 			if (this.way === 'desktop') await box.click();

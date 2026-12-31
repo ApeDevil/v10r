@@ -172,8 +172,9 @@ $effect(() => {
 <Dialog.Root bind:open>
 	<Dialog.Portal>
 		<Dialog.Overlay class={commandPaletteOverlayVariants()} />
-		<Dialog.Content {...s.attrs} class={commandPaletteContentVariants()}>
+		<Dialog.Content {...s.attrs} aria-label={placeholder} class={commandPaletteContentVariants()}>
 			<CommandPrimitive.Root
+				label={placeholder}
 				class="flex flex-col"
 				shouldFilter={false}
 			>

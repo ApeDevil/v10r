@@ -25,6 +25,8 @@ What a person has to press for each main task, on a phone, a desktop and by keyb
 a budget by `bun run test:clicks` in the local world, also outside `validate`: `tests/click-paths/README.md`.
 What many signed-in people do to the running site at the same moment is played by
 `bun run test:crowd` in the local world, also outside `validate`: `tests/crowd/README.md`.
+What neither looks for is noticed by a few AI users, sent on request or when an interface changed:
+`tests/scouts/README.md`.
 
 ```bash
 podman exec v10r bunx vitest run                  # both

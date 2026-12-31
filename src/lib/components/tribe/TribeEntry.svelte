@@ -1,10 +1,10 @@
 <script lang="ts">
-import type { Component, ComponentProps } from 'svelte';
+import { type Component, type ComponentProps, untrack } from 'svelte';
 import { Button } from '#lib/components/primitives/button/index.ts';
 import { formatNumber } from '#lib/i18n/index.ts';
 import * as m from '#lib/paraglide/messages.js';
 import type { TribeAction } from '#lib/tribe/action.ts';
-import type { TribeSeed } from '#lib/tribe/seed.ts';
+import { type TribeSeed, tribeHash } from '#lib/tribe/seed.ts';
 import { browser } from '$app/env';
 import { page } from '$app/state';
 import type TribeDrawer from './TribeDrawer.svelte';
@@ -44,6 +44,10 @@ async function show() {
 		isLoading = false;
 	}
 }
+
+$effect(() => {
+	if (page.url.hash === tribeHash(seed)) void untrack(show);
+});
 </script>
 
 <span class="tribe-entry">
