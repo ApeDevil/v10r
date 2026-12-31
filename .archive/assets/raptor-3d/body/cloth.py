@@ -18,13 +18,13 @@ from solid import join  # noqa: E402
 
 # height: half width, half depth, middle (x)
 TORSO = {3.40: (.80, .62, .02), 3.70: (.86, .68, .00), 3.95: (.95, .76, -.03), 4.5: (.95, .76, -.02), 5.0: (.96, .73, .02), 5.4: (.97, .67, .05),
-         5.68: (.88, .58, .09), 5.88: (.66, .48, .14), 6.03: (.42, .37, .19), 6.3: (.24, .26, .24)}
-SLEEVE = [(0.06, 0.60, 5.46, 0.33), (0.06, 0.97, 5.30, 0.365), (0.09, 1.38, 4.80, 0.345), (-0.03, 1.72, 4.35, 0.32), (-0.075, 1.845, 4.16, 0.205), (-0.13, 1.98, 3.96, 0.185)]
+         5.68: (.90, .59, .09), 5.88: (.66, .48, .14), 6.03: (.42, .37, .19), 6.3: (.24, .26, .24)}
+SLEEVE = [(0.06, 0.60, 5.45, 0.34), (0.06, 0.97, 5.28, 0.390), (0.09, 1.38, 4.78, 0.385), (-0.03, 1.71, 4.38, 0.370), (-0.080, 1.850, 4.15, 0.182), (-0.13, 1.98, 3.96, 0.160)]
 HIPS = {2.9: (.80, .60, .07), 3.2: (.90, .66, .08), 3.45: (.84, .63, .08), 3.8: (.72, .55, .08), 4.1: (.70, .53, .08)}
-LEGS = [(0.05, 0.42, 3.20, 0.45), (-0.02, 0.53, 2.85, 0.50), (-0.09, 0.635, 2.45, 0.54), (-0.14, 0.70, 2.0, 0.56)]
+LEGS = [(0.05, 0.42, 3.20, 0.46), (-0.02, 0.54, 2.85, 0.525), (-0.09, 0.65, 2.45, 0.575), (-0.14, 0.715, 2.0, 0.60)]
 HEM, BAND = 3.42, 3.68
 NECKLINE = np.array([0.18, 0, 5.90]), unit((-0.30, 0, 1.0))
-CUFF_END, CUFF_TOP = 0.02, 0.27
+CUFF_END, CUFF_TOP = 0.02, 0.30
 TROUSER_HEM = np.array([-0.10, 0.62, 2.33]), unit(np.array(LEG["knee"]) - LEG["hip"] + (0, 0, -0.9))
 WAIST = 3.78
 TAIL_HOLE = np.array([0.68, 0, 3.255]), unit((1.0, 0, -0.80)), 0.275
@@ -149,7 +149,7 @@ def rims(f):
 
 def cut_out(kind):
     import bpy
-    field, lo, hi, faces = {"Hoodie": (hoodie_field, (-1.1, -2.35, 3.1), (1.0, 2.35, 6.45), 12000), "Shorts": (shorts_field, (-0.95, -1.45, 1.8), (1.05, 1.45, 4.2), 7000)}[kind]
+    field, lo, hi, faces = {"Hoodie": (hoodie_field, (-1.15, -2.45, 3.1), (1.05, 2.45, 6.45), 12000), "Shorts": (shorts_field, (-0.95, -1.45, 1.8), (1.05, 1.45, 4.2), 7000)}[kind]
     step = 0.03
     q = Q(WORLD, lo, hi, step)
     # WORLD looks along y; its axes only reorder the world's
@@ -271,7 +271,7 @@ def drape(job):
     s.tension_damping = s.compression_damping = 18
     s.shear_damping, s.bending_damping = 12, 1.5
     s.vertex_group_mass, s.pin_stiffness = "hold", 6.0
-    s.vertex_group_shrink, s.shrink_min, s.shrink_max = "loose", 0.0, -0.03 if kind == "Hoodie" else -0.02
+    s.vertex_group_shrink, s.shrink_min, s.shrink_max = "loose", 0.0, -0.055 if kind == "Hoodie" else -0.03
     s.effector_weights.gravity = 0.55
     c.collision_settings.distance_min = 0.015
     c.collision_settings.collision_quality = 2

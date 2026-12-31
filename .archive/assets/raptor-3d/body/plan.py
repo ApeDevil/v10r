@@ -6,10 +6,11 @@ import numpy as np
 from scipy.interpolate import CubicSpline
 
 HEAD_AT, HEAD_SIZE = np.array([-1.42, 0.0, 7.22]), 1.07
-NECK, DORSAL, TAIL = 10, 13, 26
+NECK, DORSAL, TAIL = 10, 13, 32
 SPINE = [(0.52, 3.46), (0.40, 3.70), (0.33, 4.0), (0.33, 4.5), (0.34, 5.0), (0.29, 5.5), (0.15, 5.98), (0.17, 6.29), (0.30, 6.58), (0.445, 6.83), (0.46, 7.01), (0.345, 7.12)]
 HEAD_JOINT = np.array([0.365, 0.0, 7.385])
-TAIL_LINE = [(0.52, 3.46), (0.70, 3.24), (1.08, 2.93), (1.52, 2.76), (2.08, 2.80), (2.64, 2.98), (3.20, 3.10), (3.74, 3.02), (4.20, 2.66)]
+TAIL_LINE = [(0.52, 3.46), (0.70, 3.24), (1.08, 2.93), (1.60, 2.74), (2.24, 2.73), (2.94, 2.88), (3.64, 3.06), (4.34, 3.12), (5.04, 3.00), (5.68, 2.68)]
+TAIL_JOINTS = (1, 7, 13, 19, 26)
 SACRUM_TOP, NECK_BASE = (0.33, 4.0), (0.15, 5.98)
 
 LEG = dict(hip=(0.06, 0.36, 3.34), knee=(-0.24, 0.60, 2.40), ankle=(0.14, 0.62, 1.40), ball=(-0.10, 0.62, 0.36))
@@ -19,12 +20,13 @@ HAND_AIM = (-0.16, 0.24, -1.0)
 PALM = (0.60, -0.80, 0.0)
 FRONT = (-1.0, 0.0, 0.0)
 
-# digit: starts at the knuckle; the first finger lies on the inner side when the palms face each other
-# starts at the knuckle, lengths of the free bones (claw last), spread and rest curl in degrees, thickness
+# starts at the knuckle, lengths of the free bones (claw last), spread and rest curl in degrees, thickness;
+# `at` is the knuckle in the hand's own axes, `face` turns the side to which a digit closes: the thumb closes towards the fingers
 FINGERS = {
-    "I": dict(palm=0.24, bones=(0.29, 0.36), spread=26, curl=(6, 16), r=0.060, across=0.085),
-    "II": dict(palm=0.40, bones=(0.22, 0.24, 0.39), spread=3, curl=(8, 14, 18), r=0.064, across=0.0),
-    "III": dict(palm=0.37, bones=(0.13, 0.13, 0.20, 0.33), spread=-17, curl=(8, 10, 12, 16), r=0.054, across=-0.085),
+    "I": dict(at=(0.132, 0.430, 0.0), bones=(0.320, 0.230, 0.240), spread=9, curl=(6, 14, 14), r=0.064, face=0),
+    "II": dict(at=(0.0, 0.465, -0.012), bones=(0.345, 0.245, 0.245), spread=0, curl=(8, 14, 14), r=0.066, face=0),
+    "III": dict(at=(-0.128, 0.415, -0.004), bones=(0.295, 0.210, 0.230), spread=-10, curl=(10, 14, 14), r=0.060, face=0),
+    "T": dict(at=(0.128, 0.165, 0.040), bones=(0.245, 0.215, 0.215), spread=50, curl=(10, 14, 12), r=0.064, face=58),
 }
 TOES = {
     "II": dict(ball=(-0.13, 0.62, 0.42), bones=(0.21, 0.19, 0.50), turn=-10, slope=(34, 78, 60), r=0.090),
@@ -99,7 +101,7 @@ def frames():
     for i, g in enumerate(chain(cut_evenly(SPINE, NECK_BASE, None, NECK, 0.975), (1, 0, 0)), 1):
         f[f"Cervical.{i:02d}"] = g
     f["Sacrum"] = Frame((0.33, 0, 4.0), (0.52, 0, 3.46), (1, 0, 0))
-    for i, g in enumerate(chain(cut_evenly(TAIL_LINE, None, None, TAIL, 0.965), (0.3, 0, 1)), 1):
+    for i, g in enumerate(chain(cut_evenly(TAIL_LINE, None, None, TAIL, 0.968), (0.3, 0, 1)), 1):
         f[f"Caudal.{i:02d}"] = g
     f["Thigh"] = Frame(LEG["hip"], LEG["knee"], FRONT)
     f["Shin"] = Frame(LEG["knee"], LEG["ankle"], FRONT)
@@ -110,8 +112,8 @@ def frames():
     f["Hand"] = hand = Frame(ARM["wrist"], np.array(ARM["wrist"]) + 0.42 * aim, PALM)
     for name, d in FINGERS.items():
         way = turn(hand.axes[1], hand.axes[2], -d["spread"])
-        at = hand.at + hand.axes[0] * d["across"] + d["palm"] * way
-        hinge = np.cross(way, hand.axes[2])
+        at = hand.world(d["at"])
+        hinge = np.cross(way, turn(hand.axes[2], way, -d["face"]))
         for i, (size, bend) in enumerate(zip(d["bones"], d["curl"]), 1):
             way = turn(way, hinge, bend)
             f[f"Finger.{name}.{i}"] = Frame(at, at + size * way, np.cross(hinge, way))

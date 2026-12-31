@@ -147,7 +147,7 @@ def metatarsal_core(name, p):
 
 
 def knuckle(p, n, r):
-    return roller(p, n, r * 0.48, r * 0.92, 0.88)
+    return roller(p, n, r * 0.46, r * 0.90, 0.88)
 
 
 def digit(kind, name, i, spec, socket):
@@ -168,8 +168,8 @@ def digit(kind, name, i, spec, socket):
 
     def claw(q):
         p, way = q.p, -1 if kind == "Toe" else 1
-        bend = 2.35 if sickle else 1.05 if kind == "Toe" else 0.85
-        thick = r * (1.05 if sickle else 0.98)
+        bend = 2.35 if sickle else 1.05
+        thick = r * (1.05 if sickle else 0.98 if kind == "Toe" else 0.90)
         t = np.linspace(0, 1, 12)
         a = bend * t
         arc = n * 1.12 / bend if not sickle else n * 1.25 / bend
@@ -227,21 +227,27 @@ def finger_knuckle(name, p):
     return join(ell(p, at - side, (r,) * 3), ell(p, at + side, (r,) * 3), r * 0.3)
 
 
-def metacarpal(name):
-    def shape(q):
-        p, d = q.p, FINGERS[name]
-        end = F["Hand"].local(F[f"Finger.{name}.1"].at)
-        a = np.array([d["across"] * 0.75, 0.15 if name != "I" else 0.17, 0.0])
-        r = d["r"]
-        f = tube(p, [(*a, r * 0.95), (*(a * 0.5 + end * 0.5), r * 0.66), (*(end - (0, r * 0.7, 0)), r * 0.8)])
-        f = join(f, finger_knuckle(name, p), r * 0.4)
-        f = cut(f, carpus(q) - 0.008, 0.008)
-        for other in list(FINGERS)[:list(FINGERS).index(name)]:
-            e, b = F["Hand"].local(F[f"Finger.{other}.1"].at), FINGERS[other]
-            c = np.array([b["across"] * 0.75, 0.15 if other != "I" else 0.17, 0.0])
-            f = cut(f, tube(p, [(*c, b["r"] * 0.95), (*(c * 0.5 + e * 0.5), b["r"] * 0.66), (*(e - (0, b["r"] * 0.7, 0)), b["r"] * 0.8)]) - 0.008, 0.008)
-        return f
-    return shape
+def palm_ray(name, p):
+    """One of the hand bones that are grown together into the palm."""
+    d = FINGERS[name]
+    end, r = np.array(d["at"], float), d["r"]
+    a = np.array([end[0] * 0.62, 0.17, 0.0])
+    f = tube(p, [(*a, r * 0.98), (*(a * 0.5 + end * 0.5), r * 0.80), (*(end - (0, r * 0.6, 0)), r * 0.86)], (1, 1, 1.12))
+    return join(f, finger_knuckle(name, p), r * 0.4)
+
+
+def palm(q):
+    p = q.p
+    rays = {n: palm_ray(n, p) for n in ("I", "II", "III")}
+    d = join(join(rays["I"], rays["II"], 0.05), rays["III"], 0.05)
+    web = ell(p, (0.0, 0.285, -0.006), (0.150, 0.150, 0.046))
+    d = join(d, web, 0.045)
+    seam = np.minimum(np.abs(rays["I"] - rays["II"]), np.abs(rays["II"] - rays["III"]))
+    d = d + 0.011 * np.exp(-((seam / 0.012) ** 2)) * np.clip((p[..., 1] - 0.16) / 0.06, 0, 1)
+    root = np.array(FINGERS["T"]["at"], float)
+    d = join(d, tube(p, [(0.035, 0.155, 0.0, 0.070), (*(root * 0.80 + np.array([0.0, 0.03, 0.0])), 0.062)]), 0.04)
+    d = join(d, finger_knuckle("T", p), 0.024)
+    return cut(d, carpus(q) - 0.008, 0.008)
 
 
 def vertebra(p, n, r, spine, wing, rib, hook=0.55, below=0.0, shield=0.0):
@@ -278,9 +284,9 @@ def column(kind, i, p):
         return vertebra(p, n, 0.135 - 0.0015 * i, 0.11, 0.20, 0, 0.25, shield=-0.45)
     t = (i - 1) / (TAIL - 1)
     q = p * np.float32([1, -1, 1]) + np.float32([0, n, 0])
-    r = 0.150 * (1 - t) ** 1.05 + 0.018
+    r = 0.156 * (1 - t) ** 1.12 + 0.012
     fade = (1 - t) ** 0.95
-    d = vertebra(q, n, r, (0.125 if i > 2 else 0.05) * fade, 0.19 * fade if i < 20 else 0, 0, 0.85, 0.085 * fade if i > 1 else 0, 0.2)
+    d = vertebra(q, n, r, (0.125 if i > 2 else 0.05) * fade, 0.19 * fade if i < 25 else 0, 0, 0.85, 0.085 * fade if i > 1 else 0, 0.2)
     if i == TAIL:
         d = tube(p, [(0, 0.01, 0, r * 1.0), (0, n * 0.6, 0, r * 0.62), (0, n * 1.25, 0.0, 0.004)])
     return d
@@ -405,8 +411,8 @@ def parts():
             add(f"Toe.{n}.{i}", F[f"Toe.{n}.{i}"], digit("Toe", n, i, spec, lambda q, n=n: ball_of(n, q.seen_from(F["Instep"]))),
                 (-0.17, -0.18, -w), (0.17, size + 0.22, w), 0.0055 if last else 0.007, 2400 if last else 1100, True)
     add("Carpus", F["Hand"], carpus, (-0.2, -0.1, -0.15), (0.2, 0.25, 0.15), 0.006, 900, True)
+    add("Palm", F["Hand"], palm, (-0.32, 0.02, -0.17), (0.32, 0.60, 0.18), 0.0055, 2600, True)
     for n in FINGERS:
-        add(f"Metacarpal.{n}", F["Hand"], metacarpal(n), (-0.32, 0.02, -0.16), (0.32, 0.56, 0.16), 0.006, 1100, True)
         spec = FINGERS[n]
         for i, size in enumerate(spec["bones"], 1):
             last = i == len(spec["bones"])

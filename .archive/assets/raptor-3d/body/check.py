@@ -64,9 +64,10 @@ def neighbours():
     for s in "RL":
         out += [(f"Ilium.{s}", f"Femur.{s}"), (f"Femur.{s}", f"Tibia.{s}"), (f"Scapula.{s}", f"Humerus.{s}"), (f"Humerus.{s}", f"Ulna.{s}"), (f"Ulna.{s}", f"Carpus.{s}")]
         out += [(f"Tibia.{s}", f"Metatarsal.{n}.{s}") for n in ("III",)]
-        for kind, foot, digits in (("Finger", "Metacarpal", FINGERS), ("Toe", "Metatarsal", TOES)):
+        out += [(f"Carpus.{s}", f"Palm.{s}")]
+        for kind, root, digits in (("Finger", "Palm", FINGERS), ("Toe", "Metatarsal.{}", TOES)):
             for n, d in digits.items():
-                row = [f"{foot}.{n}.{s}"] + [f"{kind}.{n}.{i}.{s}" for i in range(1, len(d["bones"]) + 1)]
+                row = [f"{root.format(n)}.{s}"] + [f"{kind}.{n}.{i}.{s}" for i in range(1, len(d["bones"]) + 1)]
                 out += list(zip(row, row[1:]))
     return [p for p in out if p[0] in solid and p[1] in solid]
 
@@ -148,10 +149,11 @@ gaps, touching = rest_state()
 if share == 0:
     print(f"neutral: {len(joints)} joints, widest gap {max(gaps.values()):.3f}; bones grown together at rest: {', '.join(f'{a} & {b} {d:.3f}' for (a, b), d in touching.items() if d > 0.005) or 'none'}")
 
-frames = [(n, s, f) for n, (states, _, loop, _) in acting.made(rig).items() for f, s in enumerate(states) if f % (24 if loop else 5) == 3]
+clips = acting.made(rig)
+frames = [(n, s, f) for n, (states, _, loop, _) in clips.items() for f, s in enumerate(states) if f % (24 if loop else 5) == 3]
 if "Acting" not in sys.argv:
-    frames += [("Performance", s, f) for f, s in motion.performance(rig) if f % 6 == 2] + [("RigTest", s, f) for f, s in motion.rig_test(rig) if f % 6 == 4]
-story, marks = telling.story(rig)
+    frames += [("Performance", s, f) for f, s in motion.performance(clips) if f % 6 == 2] + [("RigTest", s, f) for f, s in motion.rig_test(rig) if f % 6 == 4]
+story, marks = acting.story(rig, clips)
 marks = dict(marks)
 line = dict(enumerate(telling.stroke()[0], marks["draw"] + telling.DRAW_IN))
 if "Acting" not in sys.argv:

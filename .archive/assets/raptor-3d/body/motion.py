@@ -10,51 +10,23 @@ import sys
 import bpy
 
 sys.path[:0] = [str(pathlib.Path(__file__).parents[1])]
+import acting  # noqa: E402
 import poses  # noqa: E402
-import telling  # noqa: E402
-from telling import FPS, ease, merged  # noqa: E402
+from telling import FPS, ease  # noqa: E402
 
-STEP_TIME = 32
-WALK = (52, 166)
-PERFORMANCE_END = 264
+WALK_CYCLES, PASSING = 4, 14
 RIG_TEST_END = 216
 
 
-def talking(frame, since):
-    """Explaining with a jaw that talks and a hand that marks the words."""
-    t = (frame - since) / FPS
-    fade = ease(t / 0.5) * ease((PERFORMANCE_END - 14 - frame) / 12)
-    gape = 3 + 13 * abs(math.sin(math.pi * 1.7 * t)) * (0.65 + 0.35 * math.sin(2.3 * t + 0.6))
-    at, way, palm = poses.EXPLAINING["HandLead.R"]["place"]
-    beat = fade * math.sin(2 * math.pi * 0.85 * t)
-    return merged(poses.EXPLAINING, {
-        "Head": dict(turn=(6 + 3 * beat, 9 - 2 * beat, 26 - 6 * fade * math.sin(1.7 * t)), gape=gape * fade + 16 * (1 - fade)),
-        "HandLead.R": dict(place=((at[0] - 0.05 * beat, at[1] + 0.06 * beat, at[2] + 0.10 * beat), way, palm)),
-        "Tail.3": dict(turn=(-16 + 5 * beat, 0, -18)),
-        "Tail.4": dict(turn=(-34 + 8 * beat, 0, -6)),
-    })
-
-
-def looking_round(frame):
-    k, w = math.sin(math.pi * min(1, max(0, (frame - 6) / 40))), math.sin(math.pi * min(1, max(0, (frame - 20) / 26)))
-    return {"Head": dict(turn=(2 * k, 3 * k, 26 * k - 34 * w)), "Neck": dict(turn=(0, 8 * k - 10 * w, 0)), "Body": dict(turn=(0, 4 * k - 5 * w, 0)), "Tail.4": dict(turn=(0, 0, 10 * k - 16 * w))}
-
-
-def performance(rig):
-    """(frame, state) for every frame of the dressed scene."""
-    state = lambda pose: poses.resolved(rig, pose)
-    walk = lambda f: state(poses.walking((f - WALK[0]) / STEP_TIME))
-    for f in range(1, PERFORMANCE_END + 1):
-        if f < WALK[0]:
-            yield f, state(looking_round(f))
-        elif f < WALK[0] + 18:
-            yield f, poses.blend(state(poses.NEUTRAL), walk(f), ease((f - WALK[0]) / 18))
-        elif f < WALK[1] - 18:
-            yield f, walk(f)
-        elif f < WALK[1]:
-            yield f, poses.blend(walk(f), state(talking(WALK[1], WALK[1])), ease((f - WALK[1] + 18) / 18))
-        else:
-            yield f, state(talking(f, WALK[1]))
+def performance(clips):
+    """(frame, state) of the dressed scene: he looks round, walks on the spot and explains."""
+    looked, walked, said = clips["look_l"][0], clips["walk"][0][:-1] * WALK_CYCLES, clips["explain_open_palm"][0]
+    parts = [looked + looked[-1:] * PASSING, walked, said]
+    states = parts[0]
+    for part in parts[1:]:
+        mixed = [poses.blend(states[f - PASSING], part[f], ease(f / PASSING)) for f in range(PASSING)]
+        states = states[:-PASSING] + mixed + part[PASSING:]
+    return list(enumerate(states, 1))
 
 
 def bump(frame, first, last):
@@ -80,7 +52,7 @@ def rig_pose(f):
         "Neck": dict(turn=(8 * nod + 6 * low, 26 * look, 0)),
         "Head": dict(turn=(12 * nod + 6 * jaw + 8 * low, 0, 24 * look), gape=44 * jaw),
         "Tail.1": dict(turn=(-8 * low, 0, 20 * tail(0))), "Tail.2": dict(turn=(0, 0, 28 * tail(2))),
-        "Tail.3": dict(turn=(0, 0, 32 * tail(4))), "Tail.4": dict(turn=(0, 0, 36 * tail(6))),
+        "Tail.3": dict(turn=(0, 0, 32 * tail(4))), "Tail.4": dict(turn=(0, 0, 34 * tail(6))), "Tail.5": dict(turn=(0, 0, 34 * tail(8))),
     }
     for side, s in (("R", 1), ("L", -1)):
         out[f"UpperArm.{side}"] = dict(turn=(46 * arms, 0, -s * 14 * arms))
@@ -110,8 +82,9 @@ if __name__ == "__main__":
     rig, scene = bpy.data.objects["VeloRig"], bpy.context.scene
     scene.render.fps = FPS
     write(rig, "RigTest", rig_test(rig))
-    write(rig, "Performance", performance(rig))
-    states, marks = telling.story(rig)
+    clips = acting.made(rig)
+    write(rig, "Performance", performance(clips))
+    states, marks = acting.story(rig, clips)
     write(rig, "Pointer", states)
     scene.frame_start, scene.frame_end = 1, states[-1][0]
     for name, f in marks:

@@ -14,12 +14,14 @@ from scipy.spatial import cKDTree
 sys.path[:0] = [str(pathlib.Path(__file__).parents[1])]
 import pointer  # noqa: E402
 import poses  # noqa: E402
-from plan import ARM, DORSAL, FINGERS, HEAD_AT, HEAD_JOINT, HEAD_SIZE, LEG, NECK, TAIL, TOES, Frame, frames  # noqa: E402
+from plan import ARM, DORSAL, FINGERS, HEAD_AT, HEAD_JOINT, HEAD_SIZE, LEG, NECK, TAIL, TAIL_JOINTS, TOES, Frame, frames  # noqa: E402
 
 F = frames()
 SIDES = (("R", 1), ("L", -1))
-# spread, roll, then a bend per bone; from pointer.py
-CLOSED = {"I": (-13.0, -40.8, 15.2, 63.7), "II": (10.5, 4.3, 3.9, 77.6, 73.6), "III": (-26.0, 4.4, 46.5, 42.1, 41.2, 45.6)}
+# spread, roll, then a bend per bone; from pointer.py: around the pointer, and tip to tip of thumb and first finger
+CLOSED = {"I": (-12.2, -3.0, -4.0, 83.5, 55.8), "II": (-11.3, 9.8, 23.4, 88.0, 46.6), "III": (-11.6, 10.0, 44.5, 88.0, 43.9), "T": (-2.6, 10.4, 2.8, 9.4, 21.5)}
+PINCHED = {"I": (4.3, -10.0, 20.6, 46.4, 36.4), "T": (-3.0, 17.2, 15.0, 27.9, 21.1)}
+GAINS = (0.9, 1.1, 0.9)
 FLEXIBLE = 6
 HEAD_PIVOT = F[f"Cervical.{NECK:02d}"].to
 CHEST = F[f"Dorsal.{FLEXIBLE + 1:02d}"].at
@@ -91,9 +93,9 @@ def build(scene):
     for i in range(1, TAIL + 1):
         b.segment(f"Caudal.{i:02d}", F[f"Caudal.{i:02d}"], last)
         last = f"Caudal.{i:02d}"
-    for k, i in enumerate((1, 8, 15, 21), 1):
+    for k, i in enumerate(TAIL_JOINTS, 1):
         f = F[f"Caudal.{i:02d}"]
-        b.bone(f"Tail.{k}", f.at, f.at + f.axes[1] * 0.35, f.axes[2], "Hips" if k == 1 else f"Caudal.{i - 1:02d}", control=("Circle", (0.42, 0.34, 0.26, 0.18)[k - 1]))
+        b.bone(f"Tail.{k}", f.at, f.at + f.axes[1] * 0.35, f.axes[2], "Hips" if k == 1 else f"Caudal.{i - 1:02d}", control=("Circle", (0.42, 0.36, 0.30, 0.24, 0.18)[k - 1]))
     for side, s in SIDES:
         m = np.array([1, s, 1])
         g = lambda n: mirrored(F[n], s)
@@ -201,8 +203,8 @@ def wire(b):
     prop(pose["Head"], "sparkle", 0, 0, 1, "Runs a glint across the lenses")
     for shape in poses.SHAPES:
         prop(pose["Root"], shape, 0, 0, 1, "Cloth settled for this pose")
-    first = (1, 8, 15, 21, TAIL + 1)
-    for k in range(4):
+    first = (*TAIL_JOINTS, TAIL + 1)
+    for k in range(len(TAIL_JOINTS)):
         own = range(first[k], first[k + 1])
         for i in own:
             share(pose, f"Caudal.{i:02d}", f"Tail.{k + 1}", 1 / len(own))
@@ -212,7 +214,10 @@ def wire(b):
         for n in FINGERS:
             prop(lead, f"curl_{n}", 0, -40, 80, f"Bends finger {n}, degrees per joint")
             prop(lead, f"spread_{n}", 0, -30, 30, f"Moves finger {n} sideways")
+            prop(lead, f"knuckle_{n}", 0, -40, 90, f"Bends finger {n} at its first joint alone, degrees")
             prop(lead, f"grip_{n}", 0, 0, 1, f"Closes finger {n} around the pointer")
+        prop(lead, "roll_T", 0, -40, 40, "Turns the thumb about itself")
+        prop(lead, "pinch", 0, 0, 1, "Brings the tips of thumb and first finger together")
         ik = pose[f"Forearm.{side}"].constraints.new("IK")
         ik.target, ik.subtarget, ik.pole_target, ik.pole_subtarget, ik.chain_count = o, lead.name, o, f"ElbowLead.{side}", 2
         ik.use_stretch = False
@@ -223,13 +228,17 @@ def wire(b):
         for n, d in FINGERS.items():
             for i in range(1, len(d["bones"]) + 1):
                 p = pose[f"Finger.{n}.{i}.{side}"]
-                gain = (0.9, 1.1, 0.9, 0.8)[i - 1]
+                gain = GAINS[i - 1]
                 g = o, f'pose.bones["{lead.name}"]["grip_{n}"]'
-                held = [math.radians(a) for a in CLOSED[n]]
-                drive(p, "rotation_euler", 0, f"c*{math.radians(gain):.5f}+g*{held[i + 1]:.5f}", c=(o, f'pose.bones["{lead.name}"]["curl_{n}"]'), g=g)
+                q = o, f'pose.bones["{lead.name}"]["pinch"]'
+                held, met = ([math.radians(a) for a in way.get(n, (0,) * 5)] for way in (CLOSED, PINCHED))
+                reads = dict(c=(o, f'pose.bones["{lead.name}"]["curl_{n}"]'), g=g, q=q)
+                first = dict(k=(o, f'pose.bones["{lead.name}"]["knuckle_{n}"]')) if i == 1 else {}
+                drive(p, "rotation_euler", 0, f"c*{math.radians(gain):.5f}+g*{held[i + 1]:.5f}+q*{met[i + 1]:.5f}" + (f"+k*{math.radians(1):.5f}" if i == 1 else ""), **reads, **first)
                 if i == 1:
-                    drive(p, "rotation_euler", 1, f"g*{held[1] * s:.5f}", g=g)
-                    drive(p, "rotation_euler", 2, f"c*{math.radians(s):.5f}+g*{held[0] * s:.5f}", c=(o, f'pose.bones["{lead.name}"]["spread_{n}"]'), g=g)
+                    rolled = dict(r=(o, f'pose.bones["{lead.name}"]["roll_T"]')) if n == "T" else {}
+                    drive(p, "rotation_euler", 1, f"g*{held[1] * s:.5f}+q*{met[1] * s:.5f}" + (f"+r*{math.radians(s):.5f}" if rolled else ""), g=g, q=q, **rolled)
+                    drive(p, "rotation_euler", 2, f"c*{math.radians(s):.5f}+g*{held[0] * s:.5f}+q*{met[0] * s:.5f}", c=(o, f'pose.bones["{lead.name}"]["spread_{n}"]'), g=g, q=q)
         foot = pose[f"Foot.{side}"]
         prop(foot, "toes", 0, -30, 40, "Bends the two standing toes at the knuckle, degrees")
         prop(foot, "sickle", 0, -40, 40, "Lowers (+) or lifts (-) the sickle claw")
@@ -356,7 +365,7 @@ def dress_controls(b):
     groups["Bones"].is_visible = False
 
 
-OWNER = {"Femur": "Thigh", "Tibia": "Shin", "Fibula": "Shin", "Humerus": "UpperArm", "Ulna": "Forearm", "Radius": "Forearm", "Carpus": "Hand"}
+OWNER = {"Femur": "Thigh", "Tibia": "Shin", "Fibula": "Shin", "Humerus": "UpperArm", "Ulna": "Forearm", "Radius": "Forearm", "Carpus": "Hand", "Palm": "Hand"}
 
 
 def owner(name, side):
@@ -370,8 +379,8 @@ def owner(name, side):
         return f"Dorsal.{i:02d}" if i <= FLEXIBLE else "Chest"
     if head in ("Cervical", "Caudal"):
         return name
-    if head in ("Metatarsal", "Metacarpal"):
-        return ("Instep" if head == "Metatarsal" else "Hand") + "." + side
+    if head == "Metatarsal":
+        return "Instep." + side
     return f"{OWNER.get(head, name)}.{side}"
 
 
@@ -430,6 +439,15 @@ def thick_at_the_rims(o, part):
     return g
 
 
+def facing(v, faces):
+    """Where every point of the cloth looks in the neutral stance; the weave is laid out by it."""
+    out = np.zeros_like(v)
+    for f in faces:
+        n = np.cross(v[f[2]] - v[f[0]], v[f[-1]] - v[f[1]])
+        out[list(f)] += n
+    return out / np.maximum(np.linalg.norm(out, axis=1), 1e-12)[:, None]
+
+
 def add_clothes(rig, folder):
     data = pickle.load(open(folder / "garments.pkl", "rb"))
     home = collection("Clothes")
@@ -449,6 +467,8 @@ def add_clothes(rig, folder):
             o["second"] = p["second"][0]
             o.data.polygons.foreach_set("material_index", p["second"][1].astype("i"))
         o["cloth"] = p["material"]
+        for key, value in (("rest", p["points"]), ("facing", facing(p["points"], p["faces"]))):
+            o.data.attributes.new(key, "FLOAT_VECTOR", "POINT").data.foreach_set("vector", np.asarray(value, "f").ravel())
         a = o.modifiers.new("Rig", "ARMATURE")
         a.object = rig
         if p["thick"]:

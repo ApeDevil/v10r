@@ -10,23 +10,17 @@ import poses
 from plan import unit
 
 FPS = 24
-RETRIEVE, POINT, LOWER, STORE = 64, 22, 20, 60
-IDLE_LOOP, HOLD_LOOP = 96, 72
+STEP_TIME = 32
 PALM = poses.HOLDING_PALM
 
-# share of the swing, angle to the hand, lift off the palm, then the fingers: grip and curl of I, grip of II, grip, curl and spread of III
+# share of the swing, angle to the hand, lift off the palm, then how far the fingers I, II, III and the thumb are closed
 SWING = np.array([
-    (0.00, 138, 0.12, 0.8, 0, 0.6, 1.0, 0, 0),
-    (0.08, 138, 0.18, 0.3, -10, 0.6, 0.9, 0, 10),
-    (0.20, 139, 0.18, 0.0, -25, 0.6, 0.3, 13, 12),
-    (0.25, 138, 0.18, 0.0, -25, 0.6, 0.0, 13, 12),
-    (0.30, 136, 0.18, 0.0, -25, 0.6, 0.0, -8, 12),
-    (0.42, 120, 0.13, 0.0, -25, 0.7, 0.1, 0, 0),
-    (0.52, 105, 0.12, 0.0, -25, 0.7, 0.33, 0, 0),
-    (0.70, 70, 0.11, 0.0, -25, 0.7, 0.6, 0, 0),
-    (0.84, 48, 0.08, 0.0, -25, 0.7, 0.75, 0, 0),
-    (0.94, 48, 0.00, 0.0, -22, 0.92, 0.9, 0, 0),
-    (1.00, 48, 0.00, 1.0, 0, 1.0, 1.0, 0, 0),
+    (0.00, 138, 0.12, 0.60, 0.50, 0.60, 0.4),
+    (0.15, 138, 0.17, 0.25, 0.20, 0.10, 0.2),
+    (0.50, 104, 0.15, 0.30, 0.15, 0.00, 0.2),
+    (0.80, 64, 0.09, 0.60, 0.50, 0.40, 0.3),
+    (0.92, 56, 0.01, 0.90, 0.85, 0.80, 0.7),
+    (1.00, 56, 0.00, 1.00, 1.00, 1.00, 1.0),
 ])
 
 # the pane he draws on, at his left: middle, across, up
@@ -46,7 +40,8 @@ def swung(state, k, extend):
     out = dict(state)
     out["Pointer"] = Vector((0, 0, lift)), Quaternion((0, 0, 1), math.radians(angle - pointer.HOLD_ANGLE)), dict(pocketed=0.0, extend=extend, light=ease((extend - 0.1) / 0.5))
     move, turn, props = out["HandLead.L"]
-    more = dict(zip(("grip_I", "curl_I", "grip_II", "grip_III", "curl_III", "spread_III"), fingers))
+    more = dict(zip(("grip_I", "grip_II", "grip_III", "grip_T"), fingers))
+    more |= {f"curl_{n}": 0.0 for n in ("I", "II", "III", "T")} | dict(spread_T=0.0)
     out["HandLead.L"] = move, turn, {**props, **more}
     return out
 
@@ -74,46 +69,8 @@ class Clips:
     def __init__(self, rig):
         self.rig = rig
         s = lambda pose: poses.resolved(rig, pose)
-        self.relaxed, self.out, self.up, self.hold, self.point = map(s, (poses.RELAXED, drawn_out(), raised(), poses.HOLDING, poses.POINTING))
+        self.point = s(poses.POINTING)
         self.strokes, self.pen = stroke()
-
-    def idle(self, f):
-        w = 2 * math.pi * f / IDLE_LOOP
-        return poses.resolved(self.rig, merged(poses.RELAXED, {
-            "Head": dict(turn=(5 + 1.6 * math.sin(w), 9, -20 + 3 * math.sin(w))),
-            "Neck": dict(turn=(-4 - 1.2 * math.sin(w), -5, 0)),
-            "Tail.3": dict(turn=(-14, 0, -16 + 4 * math.sin(w))),
-            "Tail.4": dict(turn=(-30, 0, -4 + 7 * math.sin(w))),
-        }))
-
-    def retrieve(self, f):
-        """Idle to hold: out of the pouch, up with a swing of the pointer, one section after the other."""
-        a, b, c = ease(f / 20), ease((f - 17) / 19), ease((f - 34) / 22)
-        state = poses.blend(poses.blend(poses.blend(self.relaxed, self.out, a), self.up, b), self.hold, c)
-        return swung(state, min(1, max(0, (f - 18) / 26)), 0.75 * ease((f - 36) / 22))
-
-    def store(self, f):
-        """Hold to idle."""
-        return self.retrieve(RETRIEVE * (1 - f / STORE))
-
-    def holding(self, f):
-        w = 2 * math.pi * f / HOLD_LOOP
-        at, _, _ = poses.HOLDING["HandLead.L"]["place"]
-        swayed = poses.wand((at[0], at[1], at[2] + 0.03 * math.sin(w)), (-0.12 - 0.05 * math.sin(w), -0.50 - 0.06 * math.sin(w), 0.86), PALM)
-        return poses.resolved(self.rig, merged(poses.HOLDING, {"HandLead.L": swayed, "Head": dict(turn=(4 + 1.5 * math.sin(w), 7, -8 - 3 * math.sin(w))), "Tail.4": dict(turn=(-30, 0, -4 + 7 * math.sin(w)))}))
-
-    def pointing(self, f):
-        """Hold to point, with a small tap at the end."""
-        k = ease(f / (POINT - 6))
-        tap = 0.05 * math.sin(math.pi * min(1, max(0, (f - POINT + 6) / 6)))
-        state = poses.blend(self.hold, self.point, k + 0.03 * math.sin(math.pi * k))
-        move, turn, props = state["HandLead.L"]
-        state["HandLead.L"] = move + Vector((0, tap, 0)), turn, props
-        return state
-
-    def lowering(self, f):
-        """Point to hold."""
-        return poses.blend(self.point, self.hold, ease(f / LOWER))
 
     def at_tip(self, tip):
         """The stance that puts the light exactly on a place in space, whatever the body does under the arm."""
@@ -161,20 +118,3 @@ def stroke():
 
 
 DRAW = 2 * DRAW_IN + len(stroke()[1])
-
-
-def story(rig):
-    """(frame, state) of the demonstration, and for every part its first frame."""
-    c = Clips(rig)
-    parts = (("stored", c.idle, 24), ("retrieve", c.retrieve, RETRIEVE), ("hold", c.holding, HOLD_LOOP), ("point", c.pointing, POINT + 14), ("draw", c.drawing, DRAW + 10), ("lower", c.lowering, LOWER), ("store", c.store, STORE), ("stored again", c.idle, 24))
-    lengths = dict(point=POINT, draw=DRAW)
-    out, marks, frame = [], [], 1
-    for name, clip, n in parts:
-        marks.append((name, frame))
-        for f in range(n):
-            state = clip(min(f, lengths.get(name, n)))
-            if name == "stored":
-                state = poses.blend(state, c.relaxed, ease((f - 12) / 12))
-            out.append((frame, state))
-            frame += 1
-    return out, marks

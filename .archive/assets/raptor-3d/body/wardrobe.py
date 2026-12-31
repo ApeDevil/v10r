@@ -25,15 +25,15 @@ def math_node(t, op, a, b=0.0):
 
 def washed(t, dark, light, scale=2.6):
     """Garment-washed colour: worn a shade lighter on the folds and deeper in the creases."""
-    at = node(t, "ShaderNodeTexCoord").outputs["Object"]
+    at = node(t, "ShaderNodeAttribute", attribute_name="rest").outputs["Vector"]
     c = ramp(t, noise(t, at, scale, 6, 0.62), [(0.32, dark), (0.70, light)])
     point = node(t, "ShaderNodeNewGeometry").outputs["Pointiness"]
     c = mix(t, "MULTIPLY", 0.75, c, ramp(t, point, [(0.44, (0.42,) * 3), (0.50, (1, 1, 1))]))
-    fleck = ramp(t, noise(t, at, 70, 4, 0.75), [(0.34, (0.55,) * 3), (0.52, (1.0,) * 3), (0.66, (1.75,) * 3)])
+    fleck = ramp(t, noise(t, at, 62, 5, 0.80, (1.0, 1.0, 0.45)), [(0.34, (0.45,) * 3), (0.52, (1.0,) * 3), (0.68, (2.3,) * 3)])
     return at, mix(t, "MULTIPLY", 0.8, c, fleck)
 
 
-def fleece(name="Fleece", dark=(0.032, 0.031, 0.034), light=(0.062, 0.060, 0.065)):
+def fleece(name="Fleece", dark=(0.0085, 0.0110, 0.0163), light=(0.0170, 0.0221, 0.0318)):
     m, t, b = material(name)
     at, c = washed(t, dark, light)
     t.links.new(c, b.inputs["Base Color"])
@@ -41,16 +41,17 @@ def fleece(name="Fleece", dark=(0.032, 0.031, 0.034), light=(0.062, 0.060, 0.065
     b.inputs["Specular IOR Level"].default_value = 0.2
     b.inputs["Sheen Weight"].default_value = 0.22
     b.inputs["Sheen Roughness"].default_value = 0.45
-    b.inputs["Sheen Tint"].default_value = (0.88, 0.82, 0.78, 1)
-    soft = bump(t, b, noise(t, at, 22, 5, 0.65), 0.35, 0.018)
-    bump(t, b, noise(t, at, 95, 3, 0.7), 0.60, 0.007, soft)
+    b.inputs["Sheen Tint"].default_value = (0.80, 0.86, 0.96, 1)
+    soft = bump(t, b, noise(t, at, 20, 5, 0.65), 0.40, 0.020)
+    pile = bump(t, b, noise(t, at, 70, 4, 0.75), 0.75, 0.011, soft)
+    bump(t, b, noise(t, at, 230, 2, 0.6, (1, 1, 0.5)), 0.5, 0.0035, pile)
     return m
 
 
 def knit():
     """Ribbed bands: the u of the UV map counts ribs."""
     m, t, b = material("Knit")
-    at, c = washed(t, (0.028, 0.027, 0.030), (0.050, 0.049, 0.053))
+    at, c = washed(t, (0.0075, 0.0098, 0.0142), (0.0145, 0.0188, 0.0271))
     split = node(t, "ShaderNodeSeparateXYZ")
     t.links.new(node(t, "ShaderNodeTexCoord").outputs["UV"], split.inputs[0])
     wave = math_node(t, "SINE", math_node(t, "MULTIPLY", split.outputs[0], 6.2831853))
@@ -59,7 +60,7 @@ def knit():
     b.inputs["Roughness"].default_value = 0.92
     b.inputs["Specular IOR Level"].default_value = 0.2
     b.inputs["Sheen Weight"].default_value = 0.15
-    first = bump(t, b, lift, 0.9, 0.020)
+    first = bump(t, b, lift, 1.0, 0.030)
     bump(t, b, noise(t, at, 120, 2, 0.6), 0.25, 0.004, first)
     return m
 
@@ -71,10 +72,41 @@ def twill():
     b.inputs["Roughness"].default_value = 0.86
     b.inputs["Specular IOR Level"].default_value = 0.25
     b.inputs["Sheen Weight"].default_value = 0.08
-    w = node(t, "ShaderNodeTexWave", {"Scale": 17.0, "Distortion": 0.6, "Detail": 1.0}, wave_type="BANDS", bands_direction="DIAGONAL")
-    t.links.new(at, w.inputs["Vector"])
-    soft = bump(t, b, noise(t, at, 14, 5, 0.6), 0.20, 0.014)
-    bump(t, b, w.outputs[1], 0.30, 0.004, soft)
+    grid, fine = weave(t, at, 0.052, 0.10), weave(t, at, 0.0085, 0.5)
+    t.links.new(mix(t, "MULTIPLY", 1.0, mix(t, "MULTIPLY", 0.35, c, ramp(t, fine, [(0.0, (0.55,) * 3), (1.0, (1.25,) * 3)])), ramp(t, grid, [(0.0, (0.94,) * 3), (1.0, (1.55, 1.52, 1.40))])), b.inputs["Base Color"])
+    soft = bump(t, b, noise(t, at, 14, 5, 0.6), 0.25, 0.016)
+    woven = bump(t, b, fine, 0.35, 0.0025, soft)
+    bump(t, b, grid, 0.75, 0.007, woven)
+    return m
+
+
+def weave(t, at, pitch, thick):
+    """Threads across and along the cloth: 1 on a thread. The upright ones are read from the front or from the side, as the cloth faces."""
+    place, look = node(t, "ShaderNodeSeparateXYZ"), node(t, "ShaderNodeSeparateXYZ")
+    t.links.new(at, place.inputs[0])
+    t.links.new(node(t, "ShaderNodeAttribute", attribute_name="facing").outputs["Vector"], look.inputs[0])
+
+    def threads(x):
+        saw = math_node(t, "PINGPONG", x, pitch / 2)
+        return math_node(t, "SUBTRACT", 1.0, math_node(t, "MINIMUM", math_node(t, "DIVIDE", saw, pitch * thick), 1.0))
+    sideways = math_node(t, "GREATER_THAN", math_node(t, "ABSOLUTE", look.outputs[1]), math_node(t, "ABSOLUTE", look.outputs[0]))
+    upright = math_node(t, "ADD", math_node(t, "MULTIPLY", threads(place.outputs[0]), sideways), math_node(t, "MULTIPLY", threads(place.outputs[1]), math_node(t, "SUBTRACT", 1.0, sideways)))
+    return math_node(t, "MAXIMUM", threads(place.outputs[2]), upright)
+
+
+def embroidery():
+    """Satin stitch: glossy cream threads side by side, slanting across every stroke."""
+    m, t, b = material("CreamPrint")
+    at = node(t, "ShaderNodeAttribute", attribute_name="rest").outputs["Vector"]
+    split = node(t, "ShaderNodeSeparateXYZ")
+    t.links.new(at, split.inputs[0])
+    slant = math_node(t, "ADD", split.outputs[2], math_node(t, "MULTIPLY", split.outputs[1], 0.28))
+    slant = math_node(t, "ADD", slant, math_node(t, "MULTIPLY", noise(t, at, 60, 2, 0.5), 0.0035))
+    round_thread = math_node(t, "SQRT", math_node(t, "DIVIDE", math_node(t, "PINGPONG", slant, 0.0042), 0.0042))
+    t.links.new(mix(t, "MULTIPLY", 0.9, (0.74, 0.62, 0.43, 1), ramp(t, round_thread, [(0.0, (0.30, 0.25, 0.19)), (0.6, (1, 1, 1))])), b.inputs["Base Color"])
+    b.inputs["Roughness"].default_value = 0.42
+    b.inputs["Sheen Weight"].default_value = 0.25
+    bump(t, b, round_thread, 0.9, 0.006)
     return m
 
 
@@ -108,12 +140,12 @@ def weathered(m):
     t.links.new(at, wander.inputs[0])
     t.links.new(mix(t, "MULTIPLY", 1.0, node(t, "ShaderNodeTexNoise", {"Scale": 9.0}).outputs[1], (0.10, 0.10, 0.10, 1)), wander.inputs[1])
     dents = None
-    for scale, wide, groups, deep, dark in ((7.5, 0.23, (0.46, 0.57), 0.036, (0.34, 0.20, 0.10)), (24.0, 0.26, (0.44, 0.58), 0.012, (0.50, 0.34, 0.20))):
+    for scale, wide, groups, deep, dark in ((7.5, 0.20, (0.52, 0.63), 0.026, (0.44, 0.28, 0.16)), (24.0, 0.24, (0.47, 0.61), 0.010, (0.56, 0.40, 0.25))):
         cells = node(t, "ShaderNodeTexVoronoi", {"Scale": scale, "Randomness": 1.0}, feature="F1")
         t.links.new(wander.outputs[0], cells.inputs["Vector"])
         hole = ramp(t, cells.outputs["Distance"], [(0.0, (1, 1, 1)), (wide * 0.55, (0.8,) * 3), (wide, (0, 0, 0))])
         hole = mix(t, "MULTIPLY", 1.0, hole, ramp(t, noise(t, at, scale * 0.22, 3), [(groups[0], (0, 0, 0)), (groups[1], (1, 1, 1))]))
-        colour = mix(t, "MIX", mix(t, "MULTIPLY", 1.0, hole, (0.85, 0.85, 0.85, 1)), colour, (*dark, 1))
+        colour = mix(t, "MIX", mix(t, "MULTIPLY", 1.0, hole, (0.70, 0.70, 0.70, 1)), colour, (*dark, 1))
         n = node(t, "ShaderNodeBump", {"Strength": 0.9, "Distance": deep}, invert=True)
         t.links.new(hole, n.inputs["Height"])
         t.links.new(dents or normal, n.inputs["Normal"])
@@ -126,7 +158,7 @@ def weathered(m):
 def satin(m):
     """Black frames that hold a soft edge of light instead of a mirror's."""
     b = next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
-    b.inputs["Roughness"].default_value, b.inputs["Coat Weight"].default_value, b.inputs["Coat Roughness"].default_value = 0.27, 0.30, 0.16
+    b.inputs["Roughness"].default_value, b.inputs["Coat Weight"].default_value, b.inputs["Coat Roughness"].default_value = 0.20, 0.55, 0.07
 
 
 def hollows(m):
@@ -159,10 +191,10 @@ def dress():
         o.data.materials.append(metal[o["pointer"]])
     kinds = {
         "Fleece": fleece(), "Knit": knit(), "Twill": twill(),
-        "Cord": fleece("Cord", (0.050, 0.050, 0.055), (0.085, 0.085, 0.092)),
-        "Aglet": plain("Aglet", (0.70, 0.66, 0.60), 0.30, 1.0)[0],
-        "Print": plain("CreamPrint", (0.72, 0.58, 0.38), 0.75)[0],
-        "ThreadHoodie": plain("ThreadHoodie", (0.105, 0.105, 0.115), 0.7)[0],
+        "Cord": fleece("Cord", (0.017, 0.0224, 0.0318), (0.030, 0.0396, 0.056)),
+        "Aglet": plain("Aglet", (0.60, 0.57, 0.53), 0.24, 1.0)[0],
+        "Print": embroidery(),
+        "ThreadHoodie": plain("ThreadHoodie", (0.030, 0.038, 0.053), 0.6)[0],
         "ThreadShorts": plain("ThreadShorts", (0.150, 0.165, 0.080), 0.7)[0],
     }
     for c in bpy.data.collections["Clothes"].children:

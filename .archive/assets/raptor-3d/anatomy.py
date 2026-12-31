@@ -24,21 +24,21 @@ def muzzle(x):
     return 17.4 * (1 - (1 - np.clip(x, 0, 24) / 24) ** 2.5) ** 0.45
 
 
-TOP = along({-1: 8, 0: 12, 1.5: 16, 4.5: 20.4, 10.5: 24.6, 18: 27.4, 26: 29, 34: 29.8, 44: 30.2, 53: 30.6, 65: 31.8, 78: 34, 92: 37.8,
+TOP = along({-1: 8, 0: 12, 1.5: 16.6, 4.5: 21.6, 10.5: 25.8, 18: 28.2, 26: 29.4, 34: 29.8, 44: 30.2, 53: 30.6, 65: 31.8, 78: 34, 92: 37.8,
              109: 42.6, 125: 47, 141: 50.6, 157: 52.8, 172: 53, 185: 51, 196: 48, 206: 44, 212: 41})
-MARGIN = along({-1: -1.4, 0.3: -2.4, 1.6: -2.2, 4.5: -0.8, 10: 1.0, 24: 3.2, 43: 4.8, 58: 5.6, 78: 6.4, 97: 7.0, 113: 6.4, 123: 2.4, 133: -3.8, 144: -7.4, 167: -10,
-                191: -11.3, 212: -12})
+MARGIN = along({-1: -1.4, 0.3: -2.4, 1.6: -2.2, 4.5: -1.2, 10: -0.2, 24: 1.2, 43: 3.4, 58: 5.8, 78: 9.2, 97: 12.4, 110: 14.0, 119: 13.0, 128: 8.6, 138: 4.0, 150: 2.2, 164: 2.6,
+                178: 4.6, 188: 6.0, 197: 1.0, 204: -9.0, 212: -12})
 CHEEK = along({-0.5: 0} | {x: float(muzzle(x)) for x in (0.1, 0.5, 1.2, 2.5, 4.5, 7, 10, 14, 19, 24)} | {
     50: 19.4, 78: 22, 95: 25, 110: 28.6, 125: 33, 145: 36.4, 165: 39.2, 185: 39.6, 200: 38.6, 212: 37})
 ROOF = along({-0.5: 0, 0.1: 1.6, 0.5: 2.8, 1.2: 3.4, 4: 4.6, 9: 5.4, 20: 6, 50: 7, 78: 7.8, 95: 8.6, 108: 9.2, 118: 10.6, 127: 18.5, 133: 24,
               139: 24.5, 150: 21.5, 164: 22, 171: 25, 178: 31.5, 190: 35.5, 204: 36, 212: 34})
 
-NARIS = oval(16.9, 17.2, 5.5, 6.3, -20, 0.12)
+NARIS = oval(14.6, 16.4, 5.4, 5.6, -16, 0.10)
 NARIS_TURN = np.radians(58)
-FOSSA = closed([(58, 11), (60, 17), (70, 21.5), (84, 25), (96, 26), (103, 21), (102, 14), (94, 13), (80, 12.6), (68, 11.6), (61, 11)])
-TEARDROP = oval(74, 16.4, 6.0, 4.2, 12, -0.25)
-PROMAXILLARY = [(62.4, 12.6, 2.3), (66.8, 11.6, 1.1)]
-ANTORBITAL = oval(91, 18.6, 7.4, 5.0, 10, 0.12)
+FOSSA = closed([(58, 14.5), (60, 20), (70, 24.5), (84, 28.5), (96, 32), (103, 29), (102, 22), (94, 19.6), (80, 17.4), (68, 15.4), (61, 14.2)])
+TEARDROP = oval(76, 21.0, 5.6, 4.0, 18, -0.25)
+PROMAXILLARY = [(62.4, 17.4, 2.0), (66.8, 16.8, 1.0)]
+ANTORBITAL = oval(93, 25.4, 6.6, 4.9, 24, 0.12)
 ORBIT = closed([(132.6, 25), (136.4, 34.6), (146.5, 41), (160, 42.4), (170.5, 38.6), (175, 31), (173.6, 22.4), (167, 15.4), (156, 11.6),
                 (144, 11.8), (135.4, 16)])
 EYE = (154, 27, 26.5), (25, 17, 19)
@@ -50,9 +50,9 @@ UPPER_INSET, JAW_INSET, LOWER_INSET = 3.4, 7.2, 11.0
 UPPER_ARCH = Arch(CHEEK, UPPER_INSET)
 LOWER_ARCH = Arch(CHEEK, LOWER_INSET)
 JAW_SIDE = closed([
-    (3, -11.6), (12, -11.4), (24, -10.6), (40, -9), (57, -7), (78, -4.6), (97, -2.2), (113, -0.6), (125, 1.8), (136, 1.4), (146, -4.4), (153, -8),
-    (158, -7.6), (170, -8.2), (182, -11.2), (193, -12.6), (203.5, -14), (211.5, -13), (219, -10.6), (222.6, -13.4), (217, -19), (205, -24),
-    (188, -29), (165, -33), (142, -34.4), (115, -33.4), (80, -31), (45, -29), (22, -27.6), (8, -26.6), (0.4, -22.4), (-0.6, -13.8)], 900)
+    (3, -11.6), (12, -11.6), (24, -11.0), (40, -9.4), (57, -6.6), (78, -2.6), (97, 0.2), (110, 0.4), (121, 0.0), (131, -2.6), (141, -7.6), (153, -10.8),
+    (165, -9.4), (178, -7.6), (187, -5.8), (193.4, -7.0), (197, -9), (203.5, -14), (211.5, -13), (219, -10.6), (222.6, -13.4), (217, -19.5), (206, -26),
+    (189, -31.4), (165, -35.6), (142, -37.6), (115, -37.4), (80, -35), (45, -32), (22, -29.6), (8, -26.8), (0.8, -21.8), (-0.6, -13.8)], 900)
 JAW_OUTER = along({118: 26.6, 130: 29.6, 145: 31.0, 165: 33.2, 185: 34, 203: 35.4, 214: 34, 224: 31, 240: 28})
 JAW_THICK = along({0: 10, 30: 9.4, 80: 9.2, 118: 8.6, 146: 7.4, 172: 7.8, 188: 12, 197: 21, 203: 27, 212: 19.5, 224: 9})
 JAW_WINDOW = oval(149, -22.0, 14.0, 4.6, -6, 0.12)
@@ -70,7 +70,7 @@ def jaw_plan():
 
 
 def jaw_rim(x):
-    return np.interp(x, [3, 12, 24, 40, 57, 78, 97, 113], [-11.6, -11.4, -10.6, -9, -7, -4.6, -2.2, -0.8])
+    return np.interp(x, [3, 12, 24, 40, 57, 78, 97, 110], [-11.6, -11.6, -11.0, -9.4, -6.6, -2.6, 1.4, 4.4])
 
 
 def varied(outline, rng, much=1.0):
@@ -138,7 +138,7 @@ def rounded_front(g, wide, reach=40):
 
 def turned(g, outline, angle):
     """Distance to an opening that looks forwards and outwards instead of straight to the side."""
-    u, z = np.arange(-10, 200, 0.4), g.ax[2]
+    u, z = np.arange(-10, 262, 0.4), g.ax[2]
     look = RegularGridInterpolator((u, z), region(outline)(u, z))
     across = np.broadcast_to(g.X * np.cos(angle) + g.Y * np.sin(angle), g.shape)
     return look(np.stack([across, np.broadcast_to(g.Z, g.shape)], -1)).astype(np.float32)
@@ -148,7 +148,7 @@ def cranium(step=STEP, side="R"):
     rng = np.random.default_rng(700 + (side == "R"))
     odd = 100 * (side == "R")
     teeth = row("Upper", side, UPPER_ARCH, MARGIN)
-    g = Half((-6, 228), (0, 44), (-24, 58), step)
+    g = Half((-6, 262), (0, 46), (-24, 84), step)
     X, Y, Z = g.X, g.Y, g.Z
     top, foot = TOP(X), MARGIN(X)
     t = np.clip((Z - foot) / (top - foot), 0, 1.15)
@@ -235,28 +235,44 @@ def cranium(step=STEP, side="R"):
     bone = meet(bone, X - np.interp(Z, [-14, 0, 12, 24, 34, 50], [203.5, 201, 204, 210, 209, 209]), 2)
     for name, k in dict(naris=1.2, drop=1.0, ant=1.0, orbit=1.4, temporal=1.4, cheek=1.0, pro0=0.6, pro1=0.6).items():
         bone = cut(bone, np.maximum(holes[name], 3.4 - Y), k)
-    bone = cut(bone, np.maximum(roofhole, 24 - Z), 1.6)
 
     bone = join(bone, inside(g, walls, hollow, top), 1.8)
+    bone = join(bone, meet(walls + 4.2, np.minimum(holes["temporal"], holes["cheek"]) - 3, 1.5), 1.6)
+    bone = join(bone, dome(g, step), 9.0)
     bone = sockets(g, bone, teeth, -1, rng)
     bone = meet(bone, -1.8 - X, 1.6)
     calm = np.minimum.reduce([np.broadcast_to(np.abs(h), g.shape) for h in (*holes.values(), roofhole)])
     return g, bone, np.minimum(outer + 7.0, bone), calm
 
 
+def dome(g, step):
+    """The high round braincase, drawn for the character: it covers the openings of the roof and leaves a shallow temple."""
+    x, y, z = ahead(g.X), g.Y * WIDE, rise(g.X, g.Z)
+    long, tall = np.where(x > 136, 61, 66), np.where(z > 42, 45, 38)
+    u, w, v = np.abs(x - 136) / long, np.abs(z - 42) / tall, np.abs(y) / (54 - 5 * np.clip((z - 42) / 45, 0, 1))
+    skull = (((u ** 2.05 + w ** 2.05) + v ** 2.05) ** (1 / 2.05) - 1) * 48
+    skull -= 0.5 * ridge(y, 6) * np.clip((x - 92) / 30, 0, 1) * np.clip((z - 60) / 15, 0, 1)
+    skull -= 2.2 * ridge(np.hypot((x - 170) / 1.0, (z - 62) / 1.0) - 30, 5) * np.clip((y - 18) / 14, 0, 1) * np.clip((z - 48) / 12, 0, 1)
+    skull += 3.4 * np.exp(-(((x - 165) / 20) ** 2 + ((z - 50) / 15) ** 2) ** 2) * np.clip((y - 20) / 10, 0, 1)
+    socket = ball(g, (EYE[0][0], EYE[0][1] + 6, EYE[0][2] - 1), (22, 21, 17.5))
+    pane = eyewear.SEAT[0] + eyewear.SCALE * eyewear.front(y / eyewear.SCALE, (z - eyewear.SEAT[2]) / eyewear.SCALE)
+    skull = meet(skull, pane + 13.0 - x, 9.0)
+    return cut(skull / 1.4, socket, 2.0).astype(np.float32)
+
+
 def inside(g, walls, hollow, top):
     """Palate, braincase, back of the skull and the quadrates that carry the jaw."""
     X, Y, Z = g.X, g.Y, g.Z
-    vault = np.interp(X, [0, 12, 30, 60, 110], [9, 9.6, 9.8, 9.6, 9.6])
+    vault = np.interp(X, [0, 12, 30, 60, 90, 110], [9, 9.6, 9.8, 11, 15.5, 18.5])
     shelf = np.maximum(np.abs(Z - vault - 0.10 * np.maximum(0, 9 - Y)) - 1.1, np.maximum(hollow - 1.0, X - 112))
     choana = g.above(region(closed([(58, 3.6), (72, 2.4), (92, 2.6), (103, 5), (104, 9.4), (92, 10.4), (74, 8.6), (62, 7)])))
     out = cut(shelf, choana, 1.0)
     for pts, flat, axis in [
-        ([(30, 0, 8, 1.5), (80, 0, 7.4, 1.4), (118, 0, 8.6, 1.2)], 2.0, "z"),
-        ([(103, 4.6, 14.4, 0.9), (111, 5.4, 15.6, 1.5), (119, 7.6, 13.4, 2.1), (124, 11, 8, 2.5), (124, 16, 6, 2.6), (123, 23, 6, 2.6)], 1.0, None),
-        ([(124, 12, 5, 2.2), (114, 14.6, 3, 1.8), (106, 15, 1.4, 1.6)], 1.0, None),
-        ([(123, 9, 9, 2.2), (138, 6.4, 6.8, 1.8), (154, 7, 4.4, 2.2), (170, 9.4, 2.6, 2.4), (186, 15, 1.2, 2.2), (199, 21.5, 3, 2.4)], 1.7, "z"),
-        ([(118, 1.4, 8.6, 1.2), (136, 2.6, 7, 1.4), (154, 6, 4.6, 1.8)], 1.6, "z"),
+        ([(30, 0, 8, 1.5), (80, 0, 10.4, 1.4), (118, 0, 15.6, 1.2)], 2.0, "z"),
+        ([(103, 4.6, 21, 0.9), (111, 5.4, 22, 1.5), (119, 7.6, 21, 2.1), (124, 11, 18, 2.5), (124, 16, 17, 2.6), (123, 23, 17, 2.6)], 1.0, None),
+        ([(124, 12, 17, 2.2), (114, 14.6, 18, 1.8), (106, 15, 17.4, 1.6)], 1.0, None),
+        ([(123, 9, 17, 2.2), (138, 6.4, 12, 1.8), (154, 7, 7.4, 2.2), (170, 9.4, 2.6, 2.4), (186, 15, 1.2, 2.2), (199, 21.5, 3, 2.4)], 1.7, "z"),
+        ([(118, 1.4, 16, 1.2), (136, 2.6, 11, 1.4), (154, 6, 4.6, 1.8)], 1.6, "z"),
         ([(153, 8, 4, 2.4), (156, 16, 3.4, 2.2), (157, 23, 1, 2.0), (153, 28.6, -3.4, 2.2)], 1.0, None),
         ([(156, 16, 3, 2.4), (163, 17.6, -2.6, 2.2), (166, 16.4, -5.4, 1.5)], 1.0, None),
         ([(203.5, HINGE_Y, -11, 4.4), (201.6, 25.8, -3, 2.9), (202.4, 27, 9, 2.7), (206, 29, 22, 3.2)], 1.0, None),
@@ -309,12 +325,13 @@ def mandible(step=STEP, side="R"):
     rng = np.random.default_rng(800 + (side == "R"))
     odd = 100 * (side == "R")
     teeth = row("Lower", side, LOWER_ARCH, jaw_rim)
-    g = Half((0, 230), (0, 42), (-42, 4), step)
+    g = Half((0, 230), (0, 42), (-54, 10), step)
     X, Y, Z = g.X, g.Y, g.Z
     flank = g.side(region(JAW_SIDE))
     thick = JAW_THICK(X)
-    low = np.clip((-rise(X, Z) - 14) / 21, 0, 1.2)
-    plan = region(jaw_plan())(ahead(g.ax[0]), g.ax[1] * WIDE)[:, :, None] + np.interp(X, [30, 70, 110], [12, 11.5, 15]) * low ** np.interp(X, [10, 60, 120], [2.5, 2.7, 2.0])
+    low = np.clip((-rise(X, Z) - 14) / 27, 0, 1.15)
+    plan = region(jaw_plan())(ahead(g.ax[0]), g.ax[1] * WIDE)[:, :, None] + np.interp(X, [20, 70, 110, 170], [6, 9, 17, 21]) * low ** np.interp(X, [10, 60, 120], [2.6, 2.2, 1.7])
+    plan = plan - np.interp(X, [0, 14, 60, 100, 125], [1.0, 4.0, 5.0, 3.0, 0]) * np.sin(np.pi * np.clip(low, 0, 1)) ** 1.3
     thick = thick + 4.0 * low * np.clip((60 - X) / 40, 0, 1)
     window = g.side(region(varied(JAW_WINDOW, rng, 0.8)))
     relief = np.zeros(g.shape, np.float32)
@@ -338,7 +355,7 @@ def mandible(step=STEP, side="R"):
     lateral = g.side(stroke([(50, -17), (80, -20), (112, -21.4)]))
     face = relief - 0.55 * line - 2.0 * pitted(g, dots) - 0.6 * ridge(lateral, 1.0)
     slab = np.abs(plan + thick / 2) - thick / 2 - np.where(plan > -thick / 2, face, -1.0 * ridge(canal, 2.0))
-    bone = meet(slab, flank, 3.2).astype(np.float32)
+    bone = meet(slab, flank, np.interp(X, [0, 20, 60, 110, 150], [9, 9, 7, 4.5, 3.2]).astype(np.float32)).astype(np.float32)
     bone = cut(bone, window, 1.2)
     bone = join(bone, bar(g, [(203, 24, -20, 3.4), (207, 18, -19, 2.0)]), 2.4)
     bone = cut(bone, np.hypot(X - HINGE[0], Z - HINGE[1]) - 5.7, 1.0)

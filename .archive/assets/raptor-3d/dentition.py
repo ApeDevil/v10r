@@ -3,8 +3,8 @@ from dataclasses import dataclass
 import numpy as np
 from velo import measured_x, rise
 
-UPPER_SIZE = [15, 17, 16.5, 14.5, 17.5, 19, 16.5, 17, 14.5, 12.5, 10]
-LOWER_SIZE = [10.5, 12, 13.5, 13.5, 13.5, 13, 12, 11, 10, 8.5, 7]
+UPPER_SIZE = [13.5, 15.5, 15, 13.5, 16, 17, 15.5, 15, 13, 11.5, 9.5]
+LOWER_SIZE = [9.5, 11, 12, 12, 12, 11.5, 11, 10, 9, 8, 6.5]
 ERUPTING = {("Upper", "L"): {4: 0.78, 8: 0.7}, ("Upper", "R"): {6: 0.72, 10: 0.75},
             ("Lower", "L"): {4: 0.66, 9: 0.75}, ("Lower", "R"): {6: 0.60, 10: 0.7}}
 BLUNT = {("Upper", "L"): {8}, ("Upper", "R"): {4}, ("Lower", "L"): {7}, ("Lower", "R"): {3}}

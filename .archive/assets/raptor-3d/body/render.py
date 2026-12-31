@@ -14,6 +14,7 @@ HERE = pathlib.Path(__file__).parent
 sys.path[:0] = [str(HERE.parent)]
 import motion  # noqa: E402
 import poses  # noqa: E402
+import acting  # noqa: E402
 import telling  # noqa: E402
 
 spec = importlib.util.spec_from_file_location("head_render", HERE.parent / "render.py")
@@ -111,6 +112,24 @@ class Stage(head_render.Studio):
         c = self.scene.cycles
         c.max_bounces, c.diffuse_bounces, c.glossy_bounces, c.denoising_prefilter = 3, 2, 2, "FAST"
 
+    def fuzz(self, hairs=26000):
+        """The nap of the fleece as short loose hairs; only for pictures of the full model."""
+        m = bpy.data.materials.new("Nap")
+        m.use_nodes = True
+        b = m.node_tree.nodes["Principled BSDF"]
+        b.inputs["Base Color"].default_value, b.inputs["Roughness"].default_value = (0.020, 0.026, 0.035, 1), 0.9
+        for name, share, length in (("Hoodie", 1.0, 0.034), ("Hoodie.Pouch", 0.18, 0.030)):
+            o = bpy.data.objects[name]
+            o.data.materials.append(m)
+            p = o.modifiers.new("Nap", "PARTICLE_SYSTEM").particle_system
+            t = p.settings
+            t.type, t.count, t.hair_step, t.render_step, t.display_step = "HAIR", int(hairs * share), 2, 2, 1
+            t.hair_length, t.length_random, t.brownian_factor, t.normal_factor, t.factor_random = length, 0.6, 0.010, 0.012, 0.012
+            t.child_type, t.rendered_child_count, t.child_percent, t.child_radius = "INTERPOLATED", 12, 1, 0.05
+            t.roughness_1, t.roughness_1_size, t.roughness_2, t.roughness_endpoint = 0.012, 0.05, 0.012, 0.012
+            t.root_radius, t.tip_radius, t.radius_scale = 0.9, 0.2, 0.0016
+            t.material = len(o.data.materials)
+
     def night(self):
         """The dark navy of the reference pictures."""
         ramp = next(n for n in self.scene.world.node_tree.nodes if n.type == "VALTORGB").color_ramp.elements
@@ -205,8 +224,8 @@ if __name__ == "__main__":
             stage.show(**STILLS[job])
             stage.shoot(f"{a.out}/{job}.png")
             continue
-        story, marks = telling.story(stage.rig) if kind in ("pointer", "grip") else ((), ())
-        states = dict(motion.performance(stage.rig) if kind == "film" else motion.rig_test(stage.rig) if kind == "rig" else story)
+        story, marks = acting.story(stage.rig) if kind in ("pointer", "grip") else ((), ())
+        states = dict(motion.performance(acting.made(stage.rig)) if kind == "film" else motion.rig_test(stage.rig) if kind == "rig" else story)
         for f in range(int(span[0]), int(span[1]), a.every):
             path = f"{a.out}/{kind}-{f:04d}.png"
             if pathlib.Path(path).exists():

@@ -30,7 +30,7 @@ def biggest(v, f):
 
 def solid_drawn(g, field, step=0.5):
     """The finished skull as distances in drawn millimetres, for everything that is fitted onto it."""
-    ax = [np.arange(a, b, step, dtype=np.float32) for a, b in ((-4, 186), (0, 66), (-22, 88))]
+    ax = [np.arange(a, b, step, dtype=np.float32) for a, b in ((-4, 214), (0, 68), (-22, 108))]
     look = RegularGridInterpolator(g.ax, field, bounds_error=False, fill_value=12.0)
     out = np.concatenate([look(velo.measured(np.stack(np.meshgrid(a, *ax[1:], indexing="ij"), -1))) for a in np.array_split(ax[0], 24)])
     solid = out < 0
@@ -56,7 +56,7 @@ if __name__ == "__main__":
         pairs = {n: pool.submit(eyewear.fitted, n, eyewear.Head(ax, skull)) for n in eyewear.DESIGNS}
         out["eyewear"] = {n: j.result() for n, j in pairs.items()}
     out["teeth"] = {
-        "upper": [t for s in "LR" for t in dentition.planted(dentition.row("Upper", s, anatomy.UPPER_ARCH, anatomy.MARGIN), -1, 5.5)],
+        "upper": [t for s in "LR" for t in dentition.planted(dentition.row("Upper", s, anatomy.UPPER_ARCH, anatomy.MARGIN), -1, 4.2)],
         "lower": [t for s in "LR" for t in dentition.planted(dentition.row("Lower", s, anatomy.LOWER_ARCH, anatomy.jaw_rim), 1, 5.5)]}
     pickle.dump(dict(ax=ax, skull=skull), open(f"{folder}/skull.pkl", "wb"))
     pickle.dump(out, open(f"{folder}/raw.pkl", "wb"))

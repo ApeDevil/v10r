@@ -162,7 +162,7 @@ def room_in_pouch(rig, parts, keys, shape):
     p = []
     for o in bpy.data.objects:
         kind = o.name.split(".")
-        if kind[0] in ("Finger", "Metacarpal", "Carpus") and kind[-1] in held or kind[0] == "Pointer" in held and kind[1] != "Section":
+        if kind[0] in ("Finger", "Palm", "Carpus") and kind[-1] in held or kind[0] == "Pointer" in held and kind[1] != "Section":
             v = np.array([o.matrix_world @ x.co for x in o.data.vertices])
             p.append(np.concatenate([v] + [np.array([o.matrix_world @ q.center for q in o.data.polygons])]))
     p = np.concatenate(p)

@@ -123,6 +123,16 @@ def tube_along(p, r, sides=8, ends=True):
     return v.reshape(-1, 3), f
 
 
+def braid(p, r=0.0225, sides=16, strands=4, pitch=0.105):
+    """A braided cord: two families of strands that cross around it."""
+    v, f = tube_along(p, r, sides)
+    s = np.repeat(np.arange(len(p)) * np.linalg.norm(p[1] - p[0]), sides)
+    k = np.tile(np.linspace(0, 2 * np.pi, sides, endpoint=False), len(p))
+    a, b = (np.cos(strands * k + way * 2 * np.pi * s / pitch * strands / 2) for way in (1, -1))
+    middle = np.repeat(p, sides, 0)
+    return middle + (v - middle) * (1 + 0.22 * np.maximum(a, b) - 0.14)[:, None], f
+
+
 def resampled(p, gap, closed=False):
     p = np.asarray(p, float)
     if closed:
@@ -136,7 +146,7 @@ def resampled(p, gap, closed=False):
 threads = {}
 
 
-def stitch(garment, surface, line, lift=0.004, shift=0.0, closed=False, size=0.034, gap=0.052, r=0.0052):
+def stitch(garment, surface, line, lift=0.002, shift=0.0, closed=False, size=0.028, gap=0.040, r=0.0042):
     """A row of thread along a line on the cloth; shift moves it sideways."""
     p = resampled(line, gap, closed)
     n = np.array([surface.smooth_normal(q) for q in p])
@@ -268,17 +278,17 @@ def hoodie_folds(v, n):
     skew = s + 0.10 * np.sin(turn + side) + 0.05 * np.sin(2 * turn + 1.3)
     rings = billow(np.stack([skew / 0.155, 0.85 * np.cos(turn) + side, 0.85 * np.sin(turn)], 1), 0)
     fine = billow(np.stack([skew / 0.085, 1.5 * np.cos(turn), 1.5 * np.sin(turn) + side], 1), 1)
-    much = 0.030 + 0.034 * smoothstep(0.75, 1.5, s) + 0.020 * np.exp(-((s - 1.05) / 0.2) ** 2)
+    much = 0.034 + 0.046 * smoothstep(0.75, 1.5, s) + 0.026 * np.exp(-((s - 1.05) / 0.2) ** 2)
     d = arm * free_cuff * (much * rings + 0.010 * fine)
     phi = np.arctan2(v[:, 1], -v[:, 0])
     z = v[:, 2]
     body = (1 - arm) * smoothstep(BAND + 0.02, BAND + 0.16, z) * smoothstep(0.05, 0.4, -cloth.beyond("Hoodie", v)[1])
     low = 1 - smoothstep(3.9, 4.7, z)
     swag = z + 0.34 * np.abs(v[:, 1]) + 0.05 * np.sin(3 * phi)
-    d += body * (0.030 * low + 0.012) * billow(np.stack([swag / 0.24, 2.0 * np.cos(phi), 2.0 * np.sin(phi)], 1), 2)
+    d += body * (0.040 * low + 0.016) * billow(np.stack([swag / 0.24, 2.0 * np.cos(phi), 2.0 * np.sin(phi)], 1), 2)
     pull = np.exp(-(((np.abs(v[:, 1]) - 0.88) / 0.24) ** 2 + ((z - 5.05) / 0.42) ** 2))
-    d += (1 - arm) * pull * 0.034 * billow(np.stack([(z + 0.9 * np.abs(v[:, 1])) / 0.20, 1.4 * v[:, 0], np.sign(v[:, 1])], 1), 4)
-    d += body * 0.016 * low * billow(np.stack([phi * 3.2, z / 0.45, 0 * z], 1), 5)
+    d += (1 - arm) * pull * 0.044 * billow(np.stack([(z + 0.9 * np.abs(v[:, 1])) / 0.20, 1.4 * v[:, 0], np.sign(v[:, 1])], 1), 4)
+    d += body * 0.022 * low * billow(np.stack([phi * 3.2, z / 0.45, 0 * z], 1), 5)
     tight = np.exp(-(((z - BAND) / 0.028) ** 2)) * (1 - arm) + arm * np.exp(-(((cuff - CUFF_TOP) / 0.028) ** 2))
     return v + n * (d - 0.022 * tight)[:, None]
 
@@ -471,10 +481,10 @@ def make_strings(s, hood):
         for _ in range(5):
             p[1:-1, 0] = np.minimum(p[1:-1, 0], (p[:-2, 0] + p[2:, 0]) / 2)
         p = np.concatenate([[top + (0.05, 0, 0.012)], [top + (-0.012, 0, 0.008)], p[1:]])
-        v, f = tube_along(resampled(p, 0.022), 0.0215, 10)
+        v, f = braid(resampled(p, 0.0075))
         w = np.zeros((len(v), len(BONES)))
         w[:, BONES.index(f"Drawstring.{side}")] = 1
-        add(f"Hoodie.String.{side}", "Hoodie", v, f, w, "Cord", 0, 1)
+        add(f"Hoodie.String.{side}", "Hoodie", v, f, w, "Cord", 0, 0)
         end = p[-1]
         t = unit(p[-1] - p[-3])
         run = end + t * np.array([-0.07, -0.065, 0.0, 0.085, 0.10, 0.105])[:, None]
@@ -499,7 +509,7 @@ def make_strings(s, hood):
 
 
 def make_print(s):
-    """The cream v10r mark on the wearer's left chest, laid onto the cloth."""
+    """The cream v10r mark on the wearer's left chest, embroidered: every stroke swells towards its middle."""
     import bmesh
     bpy.ops.wm.read_factory_settings(use_empty=True)
     c = bpy.data.curves.new("mark", "FONT")
@@ -512,16 +522,18 @@ def make_print(s):
     b.from_mesh(me)
     bmesh.ops.remove_doubles(b, verts=b.verts, dist=1e-5)
     for axis in (0, 1):
-        for x in np.arange(-0.3, 0.3, 0.02):
+        for x in np.arange(-0.3, 0.3, 0.007):
             no = (1, 0, 0) if axis == 0 else (0, 1, 0)
             bmesh.ops.bisect_plane(b, geom=b.verts[:] + b.edges[:] + b.faces[:], plane_co=tuple(x * q for q in no), plane_no=no)
     b.verts.index_update()
     flat = np.array([x.co[:] for x in b.verts])
     f = [tuple(x.index for x in q.verts) for q in b.faces]
+    rim = np.concatenate([np.linspace(a, c, 6) for a, c in (((e.verts[0].co[:2]), (e.verts[1].co[:2])) for e in b.edges if len(e.link_faces) == 1)])
+    deep = np.clip(cKDTree(rim).query(flat[:, :2])[0] / 0.016, 0, 1)
     v = []
-    for x, y, _ in flat:
+    for (x, y, _), k in zip(flat, deep):
         p = front_point(s, -0.64 - x, 5.62 + y, 0.95)
-        v.append(p + 0.0075 * s.smooth_normal(p))
+        v.append(p + (0.001 + 0.017 * np.sqrt(1 - (1 - k) ** 2)) * s.smooth_normal(p))
     v = np.array(v)
     q = f[0]
     if np.cross(v[q[1]] - v[q[0]], v[q[2]] - v[q[0]])[0] > 0:
@@ -538,7 +550,7 @@ def shorts_folds(v, n):
     turn = np.arctan2(c[:, 1], -c[:, 0])
     leg = 1 - smoothstep(2.85, 3.25, z)
     free = smoothstep(0.10, 0.30, b[1]) * smoothstep(0.02, 0.2, b[2])
-    d = leg * free * 0.030 * billow(np.stack([turn * 1.5 + side, z / 0.7 + 0.3 * np.sin(turn), 0 * z], 1), 12)
+    d = leg * free * 0.040 * billow(np.stack([turn * 1.5 + side, z / 0.7 + 0.3 * np.sin(turn), 0 * z], 1), 12)
     crotch = np.exp(-(((q[:, 1]) / 0.42) ** 2 + ((z - 3.05) / 0.25) ** 2))
     d += crotch * free * 0.030 * billow(np.stack([(z - 0.8 * q[:, 1]) / 0.13, v[:, 0] * 1.2, np.sign(v[:, 1])], 1), 13)
     d += free * 0.010 * billow(v / 0.22, 14)

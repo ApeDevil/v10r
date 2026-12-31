@@ -16,7 +16,7 @@ REACH = TOP + TRAVEL * len(SECTIONS) + 0.02
 
 # the place in the palm, and how far the pointer leans from the direction of the hand towards the first finger;
 # in the pouch it is held the other way round and further off the palm, so that it clears the cuff
-PALM_AT, HOLD_ANGLE = (0.0, 0.40, 0.128), 48
+PALM_AT, HOLD_ANGLE = (0.0, 0.42, 0.122), 56
 POCKET_ANGLE, POCKET_LIFT = 138, 0.12
 
 
@@ -66,7 +66,7 @@ def bone_points(name, i):
     if i < len(d["bones"]):
         t = np.linspace(0, 1, 9)
         return np.stack([0 * t, n * t, 0 * t], 1), np.interp(t, [0, 0.15, 0.5, 0.85, 1], np.array([0.95, 1.05, 0.85, 0.9, 0.95]) * r)
-    bend, thick = 0.85, r * 0.98
+    bend, thick = 1.05, r * 0.90
     t = np.linspace(0, 1, 12)
     a, arc = bend * t, n * 1.12 / bend
     return np.stack([0 * t, arc * np.sin(a) + r * 0.4, arc * (1 - np.cos(a)) - n * 0.12 * np.sin(np.pi * t * 0.8)], 1), thick * (1 - t**1.9) ** 0.95 * 0.98 + 0.013 * t
@@ -98,29 +98,56 @@ def finger(name, angles):
     return F["Hand"].local(np.concatenate(points)), np.concatenate(radii)
 
 
+def apart(p, r, q, s):
+    return np.linalg.norm(p[:, None] - q[None], axis=2) - r[:, None] - s[None]
+
+
+def off_palm(p, r):
+    """Clearance over the plate of the palm."""
+    inside = (abs(p[:, 0]) < 0.19) & (p[:, 1] > 0.12) & (p[:, 1] < 0.47)
+    return np.where(inside, p[:, 2] - r - 0.05, 1.0)
+
+
+def limits(x, first, name):
+    """Joints bend as far as they can, and rather stay where they started."""
+    x = np.asarray(x)
+    wide, rolled = (34, 40) if name == "T" else (16, 10)
+    return 2e-5 * ((x - first) ** 2).sum() + 0.05 * (np.minimum(x[2:] + 4, 0) ** 2).sum() + 0.05 * (np.maximum(x[2:] - 88, 0) ** 2).sum() + 0.02 * max(abs(x[0]) - wide, 0) ** 2 + 0.02 * max(abs(x[1]) - rolled, 0) ** 2
+
+
+def settle(cost, first):
+    best = min((minimize(cost, np.array(first, float) * k, method="Powell", options=dict(maxiter=60, xtol=0.05, ftol=1e-6)) for k in (1.0, 0.75, 1.2, 0.5)), key=lambda s: s.fun)
+    return [round(float(a), 1) for a in best.x]
+
+
 def closed():
-    """Angles that lay every finger around the pointer without pressing into it or into another finger."""
+    """Angles that lay every finger around the pointer, the thumb from the other side, without pressing into it or into each other."""
     way, place = lean(HOLD_ANGLE), np.array(PALM_AT)
     done, taken = {}, []
-    start = {"II": (4, 0, 60, 70, 60), "III": (-6, 0, 60, 55, 50, 50), "I": (14, -55, 25, 45)}
-    for name, first in start.items():
-        def cost(x, name=name):
+    for name, first in {"I": (-6, 0, 30, 70, 45), "II": (-4, 0, 45, 70, 40), "III": (-4, 0, 60, 70, 40), "T": (10, 0, 20, 40, 30)}.items():
+        def cost(x, name=name, first=first):
             p, r = finger(name, x)
             rel = p - place
             along = rel @ way
             off = np.linalg.norm(rel - along[:, None] * way, axis=1) - r - THICK
-            pressed = np.minimum(off - 0.004, 0)
-            total = 4000 * (pressed**2).sum() + 12 * np.mean(np.maximum(off - 0.01, 0)[4:] ** 2)
-            total += 4000 * (np.minimum(p[6:, 2] - r[6:] + 0.03, 0) ** 2).sum() * (name != "I")
-            for q, s in taken:
-                gap = np.linalg.norm(p[:, None] - q[None], axis=2) - r[:, None] - s[None]
-                total += 4000 * (np.minimum(gap - 0.004, 0) ** 2).sum()
-            x = np.asarray(x)
-            return total + 2e-5 * ((x - first) ** 2).sum() + 0.05 * (np.minimum(x[2:] - 4, 0) ** 2).sum() + 0.05 * (np.maximum(x[2:] - 88, 0) ** 2).sum() + 0.02 * (np.maximum(abs(x[0]) - 26, 0)) ** 2 + 0.02 * np.maximum(abs(x[1]) - (75 if name == "I" else 12), 0) ** 2
-        best = min((minimize(cost, np.array(first, float) * k, method="Powell", options=dict(maxiter=60, xtol=0.05, ftol=1e-6)) for k in (1.0, 0.75, 1.2)), key=lambda s: s.fun)
-        done[name] = [round(float(a), 1) for a in best.x]
-        taken.append(finger(name, best.x))
+            total = 4000 * (np.minimum(off - 0.004, 0) ** 2).sum() + 12 * np.mean(np.maximum(off - 0.01, 0)[4:] ** 2) + 4000 * (np.minimum(off_palm(p, r)[10:], 0) ** 2).sum()
+            return total + sum(4000 * (np.minimum(apart(p, r, q, s) - 0.006, 0) ** 2).sum() for q, s in taken) + limits(x, first, name)
+        done[name] = settle(cost, first)
+        taken.append(finger(name, done[name]))
     return done
+
+
+def pinched(gap=0.050):
+    """Angles that bring the tips of thumb and first finger together around something thin."""
+    first = np.array([0, 0, 40, 50, 30, 10, 0, 25, 25, 15], float)
+
+    def cost(x):
+        (p, r), (q, s) = finger("I", x[:5]), finger("T", x[5:])
+        between = apart(p, r, q, s)
+        tips = np.linalg.norm(p[-1] - q[-1])
+        return 60 * (tips - gap) ** 2 + 4000 * (np.minimum(between[:-3, :-3] - 0.02, 0) ** 2).sum() + 6 * (q[-1][2] - 0.42) ** 2 + limits(x[:5], first[:5], "I") + limits(x[5:], first[5:], "T")
+    x = settle(cost, first)
+    return {"I": x[:5], "T": x[5:]}
 
 
 if __name__ == "__main__":
@@ -129,3 +156,4 @@ if __name__ == "__main__":
         rel = p - np.array(PALM_AT)
         off = np.linalg.norm(rel - (rel @ lean(HOLD_ANGLE))[:, None] * lean(HOLD_ANGLE), axis=1) - r - THICK
         print(n, a, "gaps", off.round(3))
+    print(pinched())
