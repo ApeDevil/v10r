@@ -2,7 +2,7 @@
 import '#lib/components/composites/read-aloud/read-aloud.css';
 import './discipline-lead.css';
 import type { Snippet } from 'svelte';
-import { BackLink, Breadcrumbs, DisciplineMap, PageHeader } from '#lib/components/composites/index.ts';
+import { BackLink, DisciplineMap, PageHeader } from '#lib/components/composites/index.ts';
 import { PageContainer } from '#lib/components/layout/index.ts';
 import type { DisciplineHref } from '#lib/nav/disciplines.ts';
 import * as m from '#lib/paraglide/messages.js';
@@ -24,14 +24,14 @@ $effect(() => (reading ? attachReadAloud(reading) : undefined));
 </script>
 
 <PageContainer width="wide" class="pt-7">
-	<Breadcrumbs breadcrumbs={[{ label: m.nav_home(), href: '/' }, { label: m.nav_foundation(), href: '/foundation' }, { label: title }]} />
-	<DisciplineMap {current} />
-	<div class="below-tabs" bind:this={reading}>
+	<div bind:this={reading}>
 		<PageHeader
 			{title}
 			description={slots.summary}
+			breadcrumbs={[{ label: m.nav_home(), href: '/' }, { label: m.nav_foundation(), href: '/foundation' }, { label: title }]}
 			compact
 		>
+			{#snippet tabs()}<DisciplineMap {current} />{/snippet}
 			{@render listen()}
 		</PageHeader>
 		{@html slots.lead}
@@ -40,9 +40,3 @@ $effect(() => (reading ? attachReadAloud(reading) : undefined));
 
 	<BackLink href="/foundation" label={m.nav_foundation()} />
 </PageContainer>
-
-<style>
-	.below-tabs {
-		--page-header-rise: 0px;
-	}
-</style>

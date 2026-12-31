@@ -30,7 +30,7 @@ let { stations, current, label }: Props = $props();
 
 <style>
 	.station-row {
-		margin-top: var(--spacing-4);
+		margin-block: var(--spacing-4) var(--spacing-5);
 	}
 
 	ol {
