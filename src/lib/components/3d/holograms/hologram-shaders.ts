@@ -33,11 +33,13 @@ varying vec4 vState;
 varying vec4 vStretch;
 varying vec4 vLook;
 varying float vHalf;
+varying float vPulse;
 
 void main() {
 	float row = look.w;
 	vState = statePart(row, 3);
 	vStretch = stretch;
+	vPulse = statePart(row, 4).w;
 	vLook = look;
 	vec4 a = projectionMatrix * viewMatrix * vec4(placed(row, from), 1.0);
 	vec4 b = projectionMatrix * viewMatrix * vec4(placed(row, to), 1.0);
@@ -67,6 +69,7 @@ varying vec4 vState;
 varying vec4 vStretch;
 varying vec4 vLook;
 varying float vHalf;
+varying float vPulse;
 
 float wave(float s) { return sin(s * 61.0) * 0.5 + sin(s * 143.0 + 1.3) * 0.3 + sin(s * 317.0) * 0.2; }
 float hash(float s) { return fract(sin(s * 127.1) * 43758.5453); }
@@ -90,6 +93,8 @@ void main() {
 	float dash = vLook.z > 0.0 ? smoothstep(0.0, 0.12, 0.3 - abs(fract(run / vLook.z) - 0.5)) : 1.0;
 	float fresh = vState.x < 0.999 ? exp(-(vState.x - at) * 26.0) : 0.0;
 	float level = mix(0.85, 0.85, drafted) + vState.z * 0.55 + fresh * 0.9;
+	float passing = vPulse > 0.0 && vPulse < 1.0 ? exp(-abs(at - vPulse) * 22.0) : 0.0;
+	level += passing * 2.2;
 	float left = 1.0;
 	if (vState.w > 0.0) {
 		float order = hash(floor(run * 140.0) + vLook.w * 31.0);
@@ -100,7 +105,7 @@ void main() {
 	float streak = step(4.5, vLook.y);
 	level *= (1.0 - 0.5 * faint) * mix(1.0, pow(share01(at), 1.6) * smoothstep(1.0, 0.96, at), streak);
 	vec3 tone = tones[int(mix(vLook.y, 0.0, max(faint, streak)) + 0.5)];
-	vec3 color = mix(tone, vec3(1.0), core * (0.18 + 0.3 * byHand * 0.5 + fresh * 0.5) * (1.0 - drafted * 0.8));
+	vec3 color = mix(tone, vec3(1.0), core * (0.18 + 0.3 * byHand * 0.5 + fresh * 0.5) * (1.0 - drafted * 0.8) + passing * 0.7);
 	gl_FragColor = vec4(color * (core + halo) * level * dash * left * vState.y, 1.0);
 }
 `;
@@ -108,23 +113,33 @@ void main() {
 export const GLASS_VERTEX = /* glsl */ `
 ${STATE}
 attribute vec4 face;
-attribute vec3 look;
+attribute vec4 look;
 varying vec4 vState;
+varying float vSurface;
+varying vec3 vInward;
 varying vec4 vFace;
 varying vec3 vNormal;
 varying vec3 vWorld;
 varying vec3 vLocal;
-varying vec3 vLook;
+varying vec4 vLook;
+varying float vSideways;
 
 void main() {
 	vState = statePart(look.x, 3);
 	vFace = face;
 	vLook = look;
+	vSideways = 1.0 - abs(normal.z);
 	vLocal = position;
 	vWorld = placed(look.x, position);
 	vNormal = placed(look.x, normal) - placed(look.x, vec3(0.0));
+	vec3 way = cameraPosition - vWorld;
+	vec4 x = statePart(look.x, 0);
+	vec4 y = statePart(look.x, 1);
+	vec4 z = statePart(look.x, 2);
+	vInward = vec3(dot(vec3(x.x, y.x, z.x), way), dot(vec3(x.y, y.y, z.y), way), dot(vec3(x.z, y.z, z.z), way));
+	vSurface = statePart(look.x, 4).z;
 	gl_Position = projectionMatrix * viewMatrix * vec4(vWorld, 1.0);
-	if (hidden(look.x) || vState.x < 0.42) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+	if (hidden(look.x) || vSurface < 0.001) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
 }
 `;
 
@@ -137,11 +152,14 @@ uniform vec3 warmWay;
 uniform vec3 keyWay;
 uniform float inside;
 varying vec4 vState;
+varying float vSurface;
+varying vec3 vInward;
 varying vec4 vFace;
 varying vec3 vNormal;
 varying vec3 vWorld;
 varying vec3 vLocal;
-varying vec3 vLook;
+varying vec4 vLook;
+varying float vSideways;
 
 void main() {
 	vec3 normal = normalize(vNormal) * (inside > 0.5 ? -1.0 : 1.0);
@@ -150,37 +168,52 @@ void main() {
 	float rim = pow(1.0 - facing, 3.0);
 	float bend = vLook.z;
 	vec2 inner = vFace.zw - abs(vFace.xy);
-	float edge = max(min(inner.x, inner.y), 0.0) / max(min(vFace.z, vFace.w), 1e-3);
-	float depthGlow = exp(-edge * 10.0) * 0.2 + exp(-edge * 2.6) * 0.09;
+	float sideways = smoothstep(0.55, 0.95, vSideways);
+	float edge = max(mix(min(inner.x, inner.y), vLook.w - abs(vLocal.z), sideways), 0.0);
 	float height = vFace.y / vFace.w * 0.5 + 0.5;
 	float flatness = 1.0 - smoothstep(0.0, 0.5, bend);
-	float level = 0.015 + 0.045 * height + depthGlow * flatness + rim * 0.34 + bend * 0.2;
-	if (vLook.y > 0.5 && vLook.y < 1.5) {
-		vec2 cell = abs(fract(vFace.xy / 0.052) - 0.5);
-		vec2 px = fwidth(vFace.xy / 0.052);
-		level += 0.035 * flatness * max(smoothstep(0.5 - px.x * 1.2, 0.5, cell.x), smoothstep(0.5 - px.y * 1.2, 0.5, cell.y));
+	float lattice = step(0.5, vLook.y) * step(vLook.y, 1.5);
+	float fringe = exp(-edge / 0.007) * 0.42 + exp(-edge / 0.045) * 0.16;
+	float level = 0.012 + 0.03 * height + fringe * flatness + rim * 0.24 + bend * 0.26;
+
+	vec3 inward = normalize(vInward);
+	float front = flatness * step(0.4, inward.z) * (1.0 - inside);
+	if (front > 0.0) {
+		float grid = mix(0.017, 0.026, lattice);
+		float fine = 1.0 - smoothstep(0.25, 0.6, fwidth(vFace.x / grid));
+		for (int i = 1; i <= 3; i++) {
+			vec2 deep = vFace.xy - inward.xy / inward.z * float(i) * 0.02;
+			vec2 cell = floor(deep / grid);
+			float mote = smoothstep(0.2, 0.08, length(fract(deep / grid) - 0.5));
+			vec2 room = vFace.zw - abs(deep);
+			float within = smoothstep(0.0, 0.02, min(room.x, room.y));
+			float chosen = grain(vec3(cell * 0.071, float(i) * 0.37 + vLook.x * 0.013));
+			level += front * fine * mote * within * (0.05 + 0.3 * step(0.86, chosen)) * (0.5 + vState.z * 1.1) / float(i);
+		}
 	}
+
 	vec3 bounce = reflect(-view, normal);
-	float window = smoothstep(0.55, 0.8, dot(bounce, keyWay)) * (0.14 + 0.5 * bend);
-	float ember = pow(max(dot(bounce, warmWay), 0.0), 5.0) * (0.12 + 0.95 * bend + 0.5 * rim);
-	float solid = mix(0.42, 0.3, step(0.5, vLook.y)) + 0.16 * rim + 0.16 * vState.z;
-	level += vState.z * (0.12 + 0.14 * height + 0.2 * bend);
+	float band = dot(bounce, keyWay);
+	float window = smoothstep(0.5, 0.86, band) * (0.09 + 0.55 * bend) + smoothstep(0.32, 0.36, band) * smoothstep(0.44, 0.4, band) * 0.05;
+	float ember = pow(max(dot(bounce, warmWay), 0.0), 4.0) * (0.1 + 1.15 * bend + 0.6 * rim);
+	float solid = mix(0.74, 0.5, lattice) + 0.16 * rim;
+	level += vState.z * (0.1 + 0.16 * height + 0.24 * bend + 0.9 * fringe);
 	if (vLook.y > 1.5) {
-		level = 0.62 + 0.2 * height + 0.3 * bend + 0.12 * vState.z;
+		level = (0.42 + 0.34 * height + 0.12 * vState.z) * mix(1.0, 0.45, sideways) + 0.3 * bend;
 		solid = 0.95;
 	}
-	float rising = clamp((vState.x - 0.42) / 0.58, 0.0, 1.0);
-	float swept = smoothstep(0.0, 0.18, rising * 1.18 - (1.0 - height));
-	level += exp(-abs(rising * 1.18 - (1.0 - height) - 0.05) * 30.0) * step(rising, 0.999) * 0.5;
+	float sweep = vSurface * 1.2 - 0.1 - (height * 0.75 + 0.25 * (vFace.x / vFace.z * 0.5 + 0.5));
+	float swept = smoothstep(-0.02, 0.06, sweep);
+	level += exp(-abs(sweep - 0.02) * 34.0) * step(vSurface, 0.999) * 0.9;
 	float left = 1.0;
 	if (vState.w > 0.0) {
 		float order = grain(floor(vLocal * 150.0) / 150.0 + 0.37) * 0.75 + (1.0 - height) * 0.25;
 		left = smoothstep(vState.w * 1.3 - 0.2, vState.w * 1.3 - 0.05, order);
 		level += left * (1.0 - left) * 2.5;
 	}
-	float far = mix(1.0, 0.45, inside);
-	float shown = swept * left * vState.y * far;
-	vec3 color = glass * solid * 0.6 + light * level + vec3(1.0) * window * 0.5 + warm * ember;
+	float far = mix(1.0, 0.4, inside);
+	float shown = max(swept, step(0.999, vSurface)) * left * vState.y * far;
+	vec3 color = glass * solid * (0.7 + 0.5 * height) + light * level + vec3(1.0) * window * 0.55 + warm * (ember + sideways * pow(max(dot(normal, warmWay), 0.0), 2.0) * 0.3);
 	gl_FragColor = vec4(color * shown, solid * shown);
 }
 `;

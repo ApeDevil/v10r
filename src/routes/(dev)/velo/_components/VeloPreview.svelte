@@ -1,17 +1,19 @@
 <script lang="ts">
 import { isLocale } from '#lib/i18n/index.ts';
 import figure from '#lib/showcases/3d/velo/velo.glb?url';
+import { loadVeloNarration } from '#lib/showcases/3d/velo/velo-narration.ts';
 import { loadVeloWords } from '#lib/showcases/3d/velo/velo-talks.ts';
 import { page } from '$app/state';
 import VeloTalks from './VeloTalks.svelte';
 
 const asked = page.url.searchParams.get('language');
-const loading = loadVeloWords(isLocale(asked) ? asked : 'en');
+const locale = isLocale(asked) ? asked : 'en';
+const loading = Promise.all([loadVeloWords(locale), loadVeloNarration(locale)]);
 </script>
 
 <main>
-	{#await loading then words}
-		<VeloTalks {words} {figure} />
+	{#await loading then [words, narration]}
+		<VeloTalks {words} {figure} {narration} />
 	{/await}
 </main>
 

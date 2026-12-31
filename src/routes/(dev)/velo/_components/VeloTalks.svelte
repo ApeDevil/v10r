@@ -3,16 +3,19 @@ import HologramTalkPlayer from '#lib/components/3d/holograms/HologramTalkPlayer.
 import type { TalkStage } from '#lib/components/3d/holograms/talk-stage.ts';
 import { ToggleGroup } from '#lib/components/primitives/toggle-group/index.ts';
 import { FEATURE_IDS, type FeatureId } from '#lib/showcases/3d/velo/adaptive-feature-supply-talk.ts';
+import { loudnessOf, type VeloNarration } from '#lib/showcases/3d/velo/velo-narration.ts';
 import { VELO_TALK_IDS, type VeloTalkId, type VeloWords, veloTalk } from '#lib/showcases/3d/velo/velo-talks.ts';
 
 interface Props {
 	words: VeloWords;
 	figure: string | ArrayBuffer;
+	/** What he says; it exists for the first talk only. */
+	narration?: VeloNarration;
 	posters?: Partial<Record<'wide' | 'tall', string>>;
 	onready?: (stage: TalkStage) => void;
 }
 
-let { words, figure, posters = {}, onready }: Props = $props();
+let { words, figure, narration, posters = {}, onready }: Props = $props();
 
 const WIDE_FROM = 640;
 
@@ -22,7 +25,11 @@ let explained = $state<VeloTalkId>('supply');
 let feature = $state<FeatureId>('charts');
 
 const composition = $derived(width >= WIDE_FROM ? 'wide' : 'tall');
-const talk = $derived(veloTalk(explained, words, feature, composition));
+const spoken = $derived(explained === 'supply' ? narration : undefined);
+const talk = $derived({
+	...veloTalk(explained, words, feature, composition),
+	speech: spoken && loudnessOf(spoken),
+});
 
 function choose(next: string) {
 	if (!next || next === feature) return;
@@ -43,6 +50,7 @@ function explain(next: string) {
 			bind:this={player}
 			{talk}
 			{figure}
+			voice={spoken?.voice}
 			words={words.player}
 			poster={posters[composition]}
 			{onready}

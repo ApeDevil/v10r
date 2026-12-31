@@ -41,7 +41,7 @@ export function glassGeometry(holograms: readonly Hologram[]): BufferGeometry {
 			position.push(...p);
 			normal.push(...n);
 			face.push(...f);
-			look.push(row, body, bend);
+			look.push(row, body, bend, d / 2);
 			return position.length / 3 - 1;
 		};
 		const ring = (z: number, inset: number, outward: number, forward: number, bend: number) =>
@@ -76,7 +76,7 @@ export function glassGeometry(holograms: readonly Hologram[]): BufferGeometry {
 		['position', position, 3],
 		['normal', normal, 3],
 		['face', face, 4],
-		['look', look, 3],
+		['look', look, 4],
 	] as const)
 		geometry.setAttribute(name, new BufferAttribute(new Float32Array(values), size));
 	geometry.setIndex(index);

@@ -1,4 +1,9 @@
-export type StageQuality = 'full' | 'light';
+/** From everything, over a picture without its costliest passes, to one drawn in a single go. */
+export const STAGE_QUALITIES = ['full', 'lean', 'light'] as const;
+export type StageQuality = (typeof STAGE_QUALITIES)[number];
+
+export const easierThan = (quality: StageQuality): StageQuality =>
+	STAGE_QUALITIES[Math.min(STAGE_QUALITIES.indexOf(quality) + 1, STAGE_QUALITIES.length - 1)];
 
 const WATCHED_PICTURES = 24;
 const PATIENCE = 1.45;

@@ -25,6 +25,9 @@ export interface VeloPlayerWords {
 	unavailable: string;
 	turn: string;
 	step: string;
+	voice: string;
+	effects: string;
+	subtitles: string;
 }
 
 export interface VeloWords {
@@ -41,16 +44,6 @@ const CATALOGS: Record<Locale, () => Promise<{ default: VeloWords }>> = {
 
 export const loadVeloWords = async (locale: Locale) => (await CATALOGS[locale]()).default;
 
-const naming = (words: SupplyTalkWords, feature: FeatureId): SupplyTalkWords => {
-	const named = (text: string) => text.replaceAll('{feature}', words.features[feature]);
-	return {
-		...words,
-		captions: Object.fromEntries(
-			Object.entries(words.captions).map(([beat, text]) => [beat, named(text)]),
-		) as SupplyTalkWords['captions'],
-	};
-};
-
 export const veloTalk = (
 	id: VeloTalkId,
 	words: VeloWords,
@@ -58,5 +51,5 @@ export const veloTalk = (
 	composition: Composition,
 ): HologramTalk =>
 	id === 'supply'
-		? adaptiveFeatureSupplyTalk(naming(words.supply, feature), feature, composition)
+		? adaptiveFeatureSupplyTalk(words.supply, feature, composition)
 		: patternOntologyTalk(words.ontology, composition);

@@ -12,11 +12,13 @@ import { IconButton } from '#lib/components/primitives/icon-button/index.ts';
 import { Slider } from '#lib/components/primitives/slider/index.ts';
 import { PLAYBACK_SPEEDS, type PlaybackSpeed } from '#lib/explainers/explainer-playback.ts';
 import { beatAt, type HologramTalk, stillOf } from '#lib/holograms/hologram-talk.ts';
-import { PictureWatch, type StageQuality } from '#lib/holograms/stage-quality.ts';
+import { easierThan, PictureWatch, type StageQuality } from '#lib/holograms/stage-quality.ts';
+import { scoreOf } from '#lib/holograms/talk-score.ts';
 import { browser } from '$app/env';
 import { PlaybackClock } from '../explainers/playback-clock.state.svelte.ts';
 import { webglAvailable } from '../glyphs/glyph-render-backend.ts';
 import { HOLOGRAM_STAGE_COLORS, HOLOGRAM_TONES } from './hologram-palette.ts';
+import type { TalkAudio } from './talk-audio.ts';
 import type { TalkStage } from './talk-stage.ts';
 
 interface PlayerWords {
@@ -31,6 +33,9 @@ interface PlayerWords {
 	unavailable: string;
 	turn: string;
 	step: string;
+	voice: string;
+	effects: string;
+	subtitles: string;
 }
 
 interface Props {
@@ -38,6 +43,8 @@ interface Props {
 	/** Where the figure's GLB is, or the file itself. */
 	figure: string | ArrayBuffer;
 	words: PlayerWords;
+	/** Where the recording of his voice is that runs along the whole talk. */
+	voice?: string;
 	poster?: string;
 	/** Further controls of the talk, such as what to explain. */
 	choices?: Snippet;
@@ -45,7 +52,7 @@ interface Props {
 	onready?: (stage: TalkStage) => void;
 }
 
-let { talk, figure, words, poster, choices, onready }: Props = $props();
+let { talk, figure, words, voice, poster, choices, onready }: Props = $props();
 
 const PICTURES_PER_SECOND = 60;
 const DRAG_TO_RADIANS = 0.004;
@@ -56,6 +63,9 @@ const watch = new PictureWatch();
 let canvas = $state<HTMLCanvasElement>();
 let frame = $state<HTMLElement>();
 let stage = $state.raw<TalkStage>();
+let audio = $state.raw<TalkAudio>();
+let hearing = $state({ voice: true, effects: true });
+let subtitles = $state(true);
 let phase = $state<'waiting' | 'loading' | 'ready' | 'unavailable'>('waiting');
 let quality: StageQuality = 'full';
 let size = $state.raw({ width: 0, height: 0 });
@@ -88,6 +98,35 @@ $effect(() => {
 $effect(() => () => untrack(() => stage)?.dispose());
 
 $effect(() => {
+	if (phase !== 'ready' || still) return;
+	const source = voice;
+	let current: TalkAudio | undefined;
+	let left = false;
+	void import('./talk-audio.ts').then(({ TalkAudio }) => {
+		if (left) return;
+		current = new TalkAudio(source);
+		audio = current;
+	});
+	return () => {
+		left = true;
+		current?.dispose();
+		audio = undefined;
+	};
+});
+
+$effect(() => {
+	if (audio) audio.score = scoreOf(talk);
+});
+
+$effect(() => {
+	if (audio) audio.hearing = { ...hearing };
+});
+
+$effect(() => {
+	audio?.follow(seconds, playing, clock.playback.speed);
+});
+
+$effect(() => {
 	stage?.setTalk(talk);
 });
 
@@ -103,8 +142,8 @@ $effect(() => {
 		watch.pause();
 		return;
 	}
-	if (quality === 'full' && stage && watch.late(performance.now(), 1000 / PICTURES_PER_SECOND)) {
-		quality = 'light';
+	if (quality !== 'light' && stage && watch.late(performance.now(), 1000 / PICTURES_PER_SECOND)) {
+		quality = easierThan(quality);
 		stage.quality = quality;
 	}
 });
@@ -209,7 +248,7 @@ export function showBeat(id: string) {
 			{/each}
 		</ol>
 	{:else}
-		<p class="caption" aria-live={playing ? 'off' : 'polite'}>{talk.beats[beat].caption}</p>
+		<p class="caption" class:unseen={!subtitles} aria-live={playing ? 'off' : 'polite'}>{talk.beats[beat].caption}</p>
 		<div class="controls">
 			<IconButton size="md" icon="i-lucide-chevron-left" label={words.previous} disabled={beat === 0} onclick={() => step(-1)} />
 			{#if !still}
@@ -240,6 +279,34 @@ export function showBeat(id: string) {
 				/>
 			</div>
 			<span class="step">{stepName}</span>
+			{#if voice && !still}
+				<IconButton
+					size="md"
+					icon={hearing.voice ? 'i-lucide-mic' : 'i-lucide-mic-off'}
+					label={words.voice}
+					title={words.voice}
+					pressed={hearing.voice}
+					onclick={() => (hearing.voice = !hearing.voice)}
+				/>
+			{/if}
+			{#if !still}
+				<IconButton
+					size="md"
+					icon={hearing.effects ? 'i-lucide-volume-2' : 'i-lucide-volume-x'}
+					label={words.effects}
+					title={words.effects}
+					pressed={hearing.effects}
+					onclick={() => (hearing.effects = !hearing.effects)}
+				/>
+			{/if}
+			<IconButton
+				size="md"
+				icon={subtitles ? 'i-lucide-captions' : 'i-lucide-captions-off'}
+				label={words.subtitles}
+				title={words.subtitles}
+				pressed={subtitles}
+				onclick={() => (subtitles = !subtitles)}
+			/>
 			{#if !still}
 				<Button variant="outline" size="sm" aria-label="{words.speed}: {clock.playback.speed}×" onclick={changeSpeed}>
 					{clock.playback.speed}×
@@ -311,8 +378,13 @@ export function showBeat(id: string) {
 		text-wrap: pretty;
 	}
 
+	.caption.unseen {
+		opacity: 0;
+	}
+
 	.controls {
 		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
 		gap: var(--spacing-2);
 	}

@@ -20,14 +20,16 @@ import { keepHand, type PointingArm, reachTarget, turnInWorld } from './pointer-
 
 /** The movements in which Velo leads the pointer; the others keep his head and arms as they were animated. */
 const LED = new Set(['pointer_hold', 'lunge_hold']);
-const RELAXED = new Set(['idle', 'carry_build', 'carry', 'present', 'question', 'resolve']);
+const RELAXED = new Set(['idle', 'carry', 'inspect', 'balance']);
 const HOLD = 'pointer_hold';
 const GRIP = 'pointer_point';
 const FEET = ['toes_L', 'toes_R'] as const;
 
 const UP = new Vector3(0, 1, 0);
 const AHEAD = new Vector3(0, 0, 1);
-const POCKETED_ARM = ['upper_arm_R', 'forearm_R', 'hand_R'] as const;
+const FINGERTIP = 'fingertip_socket_R';
+const WIDEST_WORD = 0.16;
+const FREE_ARM = ['upper_arm_R', 'forearm_R', 'hand_R'] as const;
 const ARM_JOINTS = ['upper_arm_L', 'forearm_L', 'hand_L'] as const;
 const LOOKING: readonly (readonly [joint: string, share: number])[] = [
 	['neck_02', 0.1],
@@ -147,6 +149,19 @@ export class VeloPresenter {
 		return FEET.map((name) => this.#joint(name).getWorldPosition(new Vector3()));
 	}
 
+	get heart(): Vector3 {
+		return this.#joint('chest').getWorldPosition(new Vector3());
+	}
+
+	/** Stands upside down below the floor, for the floor to reflect. */
+	set mirrored(mirrored: boolean) {
+		this.object.scale.y = mirrored ? -1 : 1;
+		this.object.updateMatrixWorld(true);
+		this.object.traverse((part) => {
+			part.receiveShadow = !mirrored;
+		});
+	}
+
 	/** Where a prop rests on the figure in its present pose. */
 	socket(name: string): HologramFrame {
 		const { elements: e } = this.#joint(name).matrixWorld;
@@ -201,6 +216,8 @@ export class VeloPresenter {
 			this.#lean(target, cue.hold);
 			this.#reach(target, cue.hold);
 		}
+		if (cue.press) this.#press(cue.press);
+		this.#speak(cue.speaking);
 		this.#look(target, cue, viewer, seconds, Math.max(led, shareOf(RELAXED), cue.hold));
 	}
 
@@ -217,7 +234,7 @@ export class VeloPresenter {
 		const far = Math.max(0, way.length() - 0.95);
 		const forward = new Vector3(Math.sin(heading), 0, Math.cos(heading));
 		const across = UP.clone().cross(forward).normalize();
-		const pocketed = POCKETED_ARM.map((joint) => this.#joint(joint));
+		const pocketed = FREE_ARM.map((joint) => this.#joint(joint));
 		const place = pocketed[2].getWorldPosition(new Vector3());
 		const turn = pocketed[2].getWorldQuaternion(new Quaternion());
 		for (const joint of LEANING) {
@@ -241,6 +258,19 @@ export class VeloPresenter {
 		for (const [i, { section }] of this.#arm.sections.entries())
 			section.position.y = slid[i] + (section.position.y - slid[i]) * amount;
 		this.object.updateMatrixWorld(true);
+	}
+
+	#press({ at, hold }: NonNullable<PresenterCue['press']>) {
+		const arm = FREE_ARM.map((joint) => this.#joint(joint));
+		const finger = this.#joint(FINGERTIP);
+		const way = new Vector3(...at).sub(finger.getWorldPosition(new Vector3()));
+		const place = arm[2].getWorldPosition(new Vector3()).addScaledVector(way, hold);
+		keepHand(arm, place, arm[2].getWorldQuaternion(new Quaternion()));
+		if (hold >= 1) this.missing = finger.getWorldPosition(new Vector3()).distanceTo(new Vector3(...at));
+	}
+
+	#speak(loudness: number) {
+		if (loudness > 0) this.#joint('jaw').rotateX(loudness * WIDEST_WORD);
 	}
 
 	#look(target: Vector3 | undefined, { gaze, hold }: PresenterCue, viewer: Vector3, seconds: number, share: number) {

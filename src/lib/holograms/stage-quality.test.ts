@@ -1,11 +1,19 @@
 import { describe, expect, it } from 'vitest';
-import { PictureWatch } from './stage-quality.ts';
+import { easierThan, PictureWatch } from './stage-quality.ts';
 
 const play = (watch: PictureWatch, gap: number, pictures: number, planned: number) => {
 	let asked = false;
 	for (let i = 0; i < pictures; i++) asked = watch.late(i * gap, planned) || asked;
 	return asked;
 };
+
+describe('easierThan', () => {
+	it('gives way step by step and stops at the lightest', () => {
+		expect(easierThan('full')).toBe('lean');
+		expect(easierThan('lean')).toBe('light');
+		expect(easierThan('light')).toBe('light');
+	});
+});
 
 describe('PictureWatch', () => {
 	it('stays quiet while pictures come on time', () => {

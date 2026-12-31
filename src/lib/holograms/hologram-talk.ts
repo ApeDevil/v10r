@@ -40,6 +40,21 @@ export interface Hologram {
 	shape: HologramShape;
 }
 
+/** What a talk sounds like is made while it plays, from these. */
+export type SoundName =
+	| 'click'
+	| 'trace'
+	| 'sweep'
+	| 'tap'
+	| 'thud'
+	| 'glass'
+	| 'whoosh'
+	| 'dock'
+	| 'swell'
+	| 'creak'
+	| 'signal'
+	| 'cloth';
+
 export type Pace = 'smooth' | 'steady' | 'fall' | 'spring' | 'whip';
 
 interface Timed {
@@ -53,7 +68,10 @@ export type Gesture = Timed &
 		| { do: 'retrieve' | 'store' }
 		| { do: 'draw'; target: string; byHand?: boolean }
 		| { do: 'touch'; target: string; offset?: HologramPoint }
+		| { do: 'press'; target: string; offset?: HologramPoint }
 		| { do: 'glow'; targets: readonly string[]; level: number }
+		| { do: 'surface'; targets: readonly string[]; to?: 0 | 1 }
+		| { do: 'pulse'; targets: readonly string[] }
 		| { do: 'fade'; targets: readonly string[]; to: number }
 		| { do: 'move'; target: string; to: HologramPoint; arc?: number; carriedAt?: HologramPoint }
 		| { do: 'turn' | 'tilt' | 'resize'; target: string; to: number }
@@ -62,6 +80,7 @@ export type Gesture = Timed &
 		| { do: 'sway'; targets: readonly string[]; by: number }
 		| { do: 'look'; to: HologramPoint | 'viewer' }
 		| { do: 'erase'; targets: readonly string[] }
+		| { do: 'sound'; sound: SoundName; by?: string; note?: number; level?: number }
 		| { do: 'sweep'; from: HologramPoint; to: HologramPoint }
 	);
 
@@ -88,10 +107,14 @@ export interface Shot {
 	camera: CameraPose;
 	moves?: readonly (Timed & { to: CameraPose })[];
 	figure: { at: HologramPoint; turn: number };
-	/** Holograms that stay sharp while everything else falls out of focus. */
+	/** What the lens is focused on, a hologram or a part of the figure, and how soft the rest becomes. */
+	focus?: { on: string; softness: number };
+	/** Holograms that stay sharp wherever the focus is. */
 	sharp?: readonly string[];
 	/** Holograms that each lens of the figure's glasses shows, as seen from the front. */
 	lenses?: readonly [left: string, right: string];
+	/** An earlier moment that plays again next to this one, to be compared with it. */
+	beside?: { beat: string; from: number; pace: number; at: number; until: number };
 }
 
 export interface Beat {
@@ -100,6 +123,8 @@ export interface Beat {
 	end: number;
 	caption: string;
 	still?: number;
+	/** When he begins to say the caption. */
+	speaks: number;
 }
 
 /** An explanation as plain data: what appears, what happens to it, and what is said meanwhile. */
@@ -112,7 +137,11 @@ export interface HologramTalk {
 	shots: readonly Shot[];
 	beats: readonly Beat[];
 	seconds: number;
+	/** How loud he speaks, 0 to 1, `SPEECH_RATE` times a second. */
+	speech?: readonly number[];
 }
+
+export const SPEECH_RATE = 25;
 
 export interface BeatPlan {
 	id: string;
@@ -124,6 +153,8 @@ export interface BeatPlan {
 	shots?: readonly Shot[];
 	/** Seconds into the beat of the picture that stands for it. */
 	still?: number;
+	/** Seconds into the beat at which he begins to say its caption. */
+	speaks?: number;
 }
 
 export function talkOf(
@@ -138,14 +169,29 @@ export function talkOf(
 	const shots: Shot[] = [];
 	let start = 0;
 	for (const plan of plans) {
-		const { id: beat, seconds, caption, still } = plan;
-		beats.push({ id: beat, start, end: start + seconds, caption, ...(still ? { still: start + still } : {}) });
+		const { id: beat, seconds, caption, still, speaks = 0 } = plan;
+		beats.push({
+			id: beat,
+			start,
+			end: start + seconds,
+			caption,
+			speaks: start + speaks,
+			...(still ? { still: start + still } : {}),
+		});
 		for (const gesture of plan.gestures) gestures.push({ ...gesture, at: gesture.at + start });
 		for (const act of plan.acts ?? []) acts.push({ ...act, at: act.at + start });
 		for (const shot of plan.shots ?? [])
 			shots.push({
 				...shot,
 				at: shot.at + start,
+				...(shot.beside && {
+					beside: {
+						...shot.beside,
+						from: shot.beside.from + (beats.find((earlier) => earlier.id === shot.beside?.beat)?.start ?? 0),
+						at: shot.beside.at + shot.at + start,
+						until: shot.beside.until + shot.at + start,
+					},
+				}),
 				moves: shot.moves?.map((move) => ({ ...move, at: move.at + shot.at + start })),
 			});
 		start += plan.seconds;

@@ -12,7 +12,10 @@
 		"loading": "Velo ist unterwegs",
 		"unavailable": "Dieser Browser kann das 3D-Bild nicht zeigen. Der Text darunter enthält die ganze Erklärung.",
 		"turn": "Seitlich ziehen, um die Hologramme von der Seite zu sehen.",
-		"step": "Schritt {step} von {steps}"
+		"step": "Schritt {step} von {steps}",
+		"voice": "Stimme",
+		"effects": "Geräusche",
+		"subtitles": "Untertitel"
 	},
 	"supply": {
 		"title": "Adaptive Feature Supply",
@@ -22,6 +25,9 @@
 		"copy": "Kopie",
 		"original": "Original",
 		"loaded": "Schon geladen.",
+		"upFront": "Alles laden · 5 Module",
+		"onDemand": "Bei Bedarf · 1 Modul",
+		"motto": "Lade nur, was du öffnest.",
 		"features": {
 			"charts": "Charts",
 			"maps": "Karten",
@@ -30,17 +36,18 @@
 			"search": "Suche"
 		},
 		"captions": {
-			"overload": "Alle Funktionen auf einmal zu senden, ist eine schwere Last.",
-			"question": "Braucht dein Browser das alles sofort?",
-			"rethink": "Du brauchst nur die eine Funktion, die du gerade benutzen willst.",
-			"server": "Alle Funktionen bleiben auf dem Server, jede als eigenes Modul.",
-			"browser": "Dein Browser bekommt am Anfang nur ihre Namen. So siehst du, was es gibt.",
-			"request": "Du öffnest „{feature}“. Der Code ist noch nicht da, also fragt der Browser beim Server danach.",
-			"copy": "Der Server schickt eine Kopie. Das Original bleibt dort, für alle anderen.",
-			"flight": "Nur dieses eine Modul geht auf die Reise.",
-			"run": "Jetzt läuft „{feature}“ in deinem Browser.",
-			"reopen": "Öffnest du es noch einmal, wird nichts mehr heruntergeladen. Es bleibt geladen, bis du die Seite neu lädst.",
-			"clear": "Das lohnt sich bei großen Funktionen, die nur wenige öffnen. Kleine schickt man besser gleich mit."
+			"overload": "Fünf Funktionen, alle auf einmal. Nur für den Fall.",
+			"question": "Brauchst du die wirklich alle, jetzt sofort?",
+			"rethink": "Und wenn jede wartet, bis du sie öffnest?",
+			"server": "Der Server behält alle fünf, jede als eigenes Modul.",
+			"browser": "Der Browser bekommt zuerst nur ihre Namen.",
+			"request": "Du öffnest eine, und der Browser fragt genau nach der.",
+			"copy": "Der Server schickt eine Kopie. Das Original bleibt.",
+			"flight": "Nur diese Kopie reist.",
+			"run": "Es landet, und es läuft.",
+			"reopen": "Noch mal öffnen? Schon da, bis du die Seite neu lädst.",
+			"compare": "Alle fünf vorab, oder eine, wenn du sie brauchst. Der erste Klick wartet kurz, deshalb dürfen kleine Funktionen einfach mitkommen.",
+			"payoff": "Lade nur, was du öffnest."
 		}
 	},
 	"ontology": {

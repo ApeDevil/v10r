@@ -7,10 +7,11 @@ data and pure functions: no Three.js, no Svelte, no clock.
 |---|---|
 | What a talk is: holograms, gestures, beats, shots, acts | `hologram-talk.ts` |
 | Everything on stage at one moment, and where the pointer's light must be | `talk-timeline.ts` (`talkFrame`) |
-| Parts any talk can place: rack, window, module, label, construction lines, strokes | `hologram-parts.ts`, `hologram-paths.ts`, `slab-lines.ts` |
+| Parts any talk can place: glass bodies, labels, icons, construction lines, strokes, ripples, light trails | `hologram-parts.ts`, `hologram-paths.ts`, `slab-lines.ts` |
 | Where a hologram stands, also while it hangs on another or rides on a hand | `hologram-placement.ts` |
 | How a movement starts and settles | `pace.ts` |
-| Velo's movements by name and length, one after the other | `velo-acts.ts` |
+| Velo's movements by name, how long they take and when their moments come | `velo-acts.ts` |
+| What is heard and when, read from what happens | `talk-score.ts` (`scoreOf`) |
 | When a device can't keep up | `stage-quality.ts` |
 | Drawing, light, the figure and the player | `#lib/components/3d/holograms/` |
 | The talks themselves and their words | `#lib/showcases/3d/velo/` |
@@ -32,6 +33,13 @@ data and pure functions: no Three.js, no Svelte, no clock.
   `palm_socket_R`), so a stack totters with the arms that carry it.
 - **A talk costs four draws.** Glass (its back, then its front), lines and labels are one buffer each; the state
   of every hologram is one row of a small float texture, so a frame uploads a few hundred numbers.
+- **Sound is made, not downloaded.** Clicks, traces and landings follow from the gestures; a talk
+  adds a `sound` only where nothing on stage tells it. `talk-sounds.ts` builds each from oscillators
+  and noise, so the same code plays in the browser and mixes the film.
+- **The voice leads nothing.** It is one recording along the whole talk. `talk-audio.ts` keeps it
+  beside the clock, its loudness opens the jaw, and a talk without it is complete.
+- **Two moments can share the picture.** `Shot.beside` plays an earlier beat again next to the
+  present one. It is the same drawing with another number, so a comparison needs no second scene.
 - **Nothing heavy arrives before Play.** Three.js, the stage and the figure sit behind
   `open-stage.ts`. Where there is no WebGL, the captions are the explanation.
 
@@ -44,14 +52,22 @@ data and pure functions: no Three.js, no Svelte, no clock.
    far things without the hand, or draw them near and move them.
 3. Add it to `velo-talks.ts`. The tests there check the words, that every gesture finds its
    hologram, that lines grow at the pointer's light, that every movement exists in the figure and is long
-   enough, and that the stage is empty at the end.
+   enough, that only the ending stays on stage, and that every line is spoken within its beat.
 
 ## The picture
 
-`stage-finish.ts` draws into a multisampled target and adds glow, a shallow depth of field and a
-vignette; `stage-floor.ts` holds the backdrop and the floor that mirrors the holograms. Where
-`stage-quality.ts` finds the pictures late, the stage goes on without glow, blur, reflections and
-shadows, and the talk stays the same.
+`stage-finish.ts` draws into a multisampled target, darkens where surfaces close in on each other,
+blurs by real distance and adds glow and a vignette; `stage-floor.ts` is the room, the floor that
+mirrors, and the light that holograms throw on it. The two nearest holograms also light the figure.
+Where `stage-quality.ts` finds the pictures late, the stage first drops the costly passes, then
+draws in a single go; the talk stays the same.
+
+## The voice
+
+`velo-voice.<language>.mp3` was made with Qwen3-TTS 1.7B (Apache-2.0): a voice designed from a
+description, then used for all three languages. `velo-voice.<language>.json` says when each line
+starts and how loud he is, 25 times a second. A changed beat or caption needs a new recording; the
+tests find lines that no longer fit.
 
 ## Changing the figure
 

@@ -11,6 +11,7 @@ import {
 	Mesh,
 	MeshBasicMaterial,
 	type MeshStandardMaterial,
+	type Object3D,
 	OrthographicCamera,
 	PCFShadowMap,
 	PerspectiveCamera,
@@ -28,7 +29,7 @@ import {
 import { LENS_ALBUM } from '#lib/holograms/hologram-parts.ts';
 import type { HologramTalk, Shot } from '#lib/holograms/hologram-talk.ts';
 import type { StageQuality } from '#lib/holograms/stage-quality.ts';
-import { placementsOf, type ShotCue, type TalkFrame, talkFrame } from '#lib/holograms/talk-timeline.ts';
+import { placementsOf, type ShotCue, surfaceOf, type TalkFrame, talkFrame } from '#lib/holograms/talk-timeline.ts';
 import { HologramBatch } from './hologram-batch.ts';
 import { HOLOGRAM_STAGE_COLORS, HOLOGRAM_TONES } from './hologram-palette.ts';
 import { StageFinish } from './stage-finish.ts';
@@ -36,15 +37,26 @@ import { StageFloor } from './stage-floor.ts';
 import type { VeloPresenter } from './velo-presenter.ts';
 
 const FURTHEST_ORBIT = 0.42;
-const FULL_PIXELS = 2_600_000;
-const LIGHT_PIXELS = 1_100_000;
+const EFFORT: Record<StageQuality, { pixels: number; density: number; finished: boolean; detailed: boolean }> = {
+	full: { pixels: 2_600_000, density: 2, finished: true, detailed: true },
+	lean: { pixels: 1_500_000, density: 1.5, finished: true, detailed: false },
+	light: { pixels: 1_100_000, density: 1.25, finished: false, detailed: false },
+};
 const LENS_PICTURE = { width: 512, height: 256, everyFrames: 3 } as const;
 const REFLECTION_SHARE = 0.4;
+const BOUNCES = 2;
 const HELD_BY_HAND = 0.0035;
+const DIVIDER = 0.0035;
+const UP_TO_THE_EDGE = 0.9999;
 const UP = new Vector3(0, 1, 0);
 
 /** Where each light stands when the camera looks along the depth axis; the lights turn with the shot. */
-const LIGHTS = { key: [1.1, 2.6, 2.7], rim: [-2.4, 2.1, -2.6], side: [-3.2, 1.2, 0.5] } as const;
+const LIGHTS = {
+	key: [1.5, 2.7, 2.6],
+	rim: [-2.3, 2.3, -2.5],
+	side: [-3.2, 1.2, 0.5],
+	edge: [2.9, 1.9, -2.2],
+} as const;
 
 function studio(): Scene {
 	const room = new Scene();
@@ -60,12 +72,13 @@ function studio(): Scene {
 		new Mesh(
 			new BoxGeometry(20, 20, 20),
 			new MeshBasicMaterial({
-				color: new Color(HOLOGRAM_STAGE_COLORS.backdropMiddle).multiplyScalar(0.6),
+				color: new Color(HOLOGRAM_STAGE_COLORS.backdropMiddle).multiplyScalar(1.1),
 				side: BackSide,
 			}),
 		),
 	);
-	wall(HOLOGRAM_STAGE_COLORS.keyLight, 5, [2.5, 5, 7], [3.4, 2, 0.2]);
+	wall(HOLOGRAM_STAGE_COLORS.keyLight, 6, [2.6, 5.4, 7], [4.2, 1.7, 0.2]);
+	wall(HOLOGRAM_STAGE_COLORS.keyLight, 1.4, [-3.4, 4.2, 7.5], [1.4, 2.6, 0.2]);
 	wall(HOLOGRAM_STAGE_COLORS.rimLight, 9, [-8, 2, -3], [0.2, 6, 2.5]);
 	wall(HOLOGRAM_STAGE_COLORS.coolLight, 1.6, [8, 3, 4], [0.2, 4, 3]);
 	wall(HOLOGRAM_STAGE_COLORS.hologramLight, 1.2, [6, 0.5, 7], [0.4, 2, 0.2]);
@@ -93,17 +106,60 @@ function withFollowers(talk: HologramTalk, roots: readonly string[]): ReadonlySe
 	return found;
 }
 
+function rootsOf({ holograms }: HologramTalk): ReadonlyMap<string, string> {
+	const roots = new Map<string, string>();
+	for (const { id, parent } of holograms) roots.set(id, parent ? (roots.get(parent) ?? parent) : id);
+	return roots;
+}
+
+/** The part of the picture that a moment fills, from its lower left corner, and how much wider it is seen there. */
+interface Panel {
+	x: number;
+	y: number;
+	width: number;
+	height: number;
+	wider: number;
+}
+
+const WHOLE: Panel = { x: 0, y: 0, width: 1, height: 1, wider: 1 };
+const STACKED_WIDER = 0.45;
+
+/** Two moments next to each other, or above each other in an upright picture. */
+function halves(open: number, upright: boolean): readonly [beside: Panel, now: Panel] {
+	const half = open / 2;
+	if (!upright)
+		return [
+			{ ...WHOLE, width: half },
+			{ ...WHOLE, x: half, width: 1 - half },
+		];
+	return [
+		{ ...WHOLE, y: 1 - half, height: half, wider: 1 + STACKED_WIDER },
+		{ ...WHOLE, height: 1 - half, wider: 1 + STACKED_WIDER * open },
+	];
+}
+
+/** One thing on stage that shines: where, how wide, how strongly. */
+interface Shining {
+	middle: Vector3;
+	width: number;
+	light: number;
+}
+
 export class TalkStage {
 	readonly #renderer: WebGLRenderer;
 	readonly #scene = new Scene();
 	readonly #camera = new PerspectiveCamera(24, 1, 0.05, 30);
 	readonly #tipLight = new PointLight(HOLOGRAM_STAGE_COLORS.hologramLight, 0, 1.4, 2);
-	readonly #wash = new PointLight(HOLOGRAM_STAGE_COLORS.hologramLight, 0, 3.2, 1.6);
+	readonly #bounces = Array.from(
+		{ length: BOUNCES },
+		() => new PointLight(HOLOGRAM_STAGE_COLORS.hologramLight, 0, 2.6, 1.7),
+	);
 	readonly #tipGlow: Sprite;
-	readonly #key = new DirectionalLight(HOLOGRAM_STAGE_COLORS.keyLight, 1.9);
-	readonly #rim = new DirectionalLight(HOLOGRAM_STAGE_COLORS.rimLight, 8);
-	readonly #side = new DirectionalLight(HOLOGRAM_STAGE_COLORS.rimLight, 1.5);
-	readonly #reflection = new WebGLRenderTarget(1, 1, { depthBuffer: false });
+	readonly #key = new DirectionalLight(HOLOGRAM_STAGE_COLORS.keyLight, 2.5);
+	readonly #rim = new DirectionalLight(HOLOGRAM_STAGE_COLORS.rimLight, 9);
+	readonly #side = new DirectionalLight(HOLOGRAM_STAGE_COLORS.rimLight, 1.3);
+	readonly #edge = new DirectionalLight(HOLOGRAM_STAGE_COLORS.coolLight, 2.6);
+	readonly #reflection = new WebGLRenderTarget(1, 1);
 	readonly #floor = new StageFloor(this.#reflection.texture);
 	readonly #shadow = new Mesh(new PlaneGeometry(9, 9).rotateX(-Math.PI / 2), new ShadowMaterial({ opacity: 0.5 }));
 	readonly #finish: StageFinish;
@@ -117,9 +173,11 @@ export class TalkStage {
 	#talk: HologramTalk | undefined;
 	#presenter: VeloPresenter | undefined;
 	#sharp: ReadonlySet<string> = new Set();
+	#roots: ReadonlyMap<string, string> = new Map();
 	#shot: Shot | undefined;
 	#quality: StageQuality = 'full';
 	#frames = 0;
+	#panel: Panel = WHOLE;
 	#orbit = 0;
 	#size = { width: 1, height: 1, density: 1 };
 	readonly #fontFamily: string;
@@ -129,7 +187,7 @@ export class TalkStage {
 		this.#fontFamily = fontFamily;
 		renderer.toneMapping = ACESFilmicToneMapping;
 		renderer.info.autoReset = false;
-		renderer.toneMappingExposure = 1.05;
+		renderer.toneMappingExposure = 1.12;
 		renderer.shadowMap.enabled = true;
 		renderer.shadowMap.type = PCFShadowMap;
 		this.#finish = new StageFinish(renderer);
@@ -137,7 +195,7 @@ export class TalkStage {
 		const generator = new PMREMGenerator(renderer);
 		const room = studio();
 		this.#scene.environment = generator.fromScene(room, 0.02).texture;
-		this.#scene.environmentIntensity = 0.42;
+		this.#scene.environmentIntensity = 0.55;
 		generator.dispose();
 		room.traverse((part) => {
 			if (part instanceof Mesh) {
@@ -170,18 +228,18 @@ export class TalkStage {
 		this.#scene.add(
 			this.#floor.object,
 			this.#shadow,
-			...[this.#key, this.#rim, this.#side].flatMap((light) => [light, light.target]),
-			new HemisphereLight(HOLOGRAM_STAGE_COLORS.coolLight, HOLOGRAM_STAGE_COLORS.backdropEdge, 0.3),
+			...[this.#key, this.#rim, this.#side, this.#edge].flatMap((light) => [light, light.target]),
+			new HemisphereLight(HOLOGRAM_STAGE_COLORS.coolLight, HOLOGRAM_STAGE_COLORS.backdropMiddle, 0.5),
 			this.#tipLight,
-			this.#wash,
+			...this.#bounces,
 			this.#tipGlow,
 		);
 	}
 
 	set quality(quality: StageQuality) {
 		this.#quality = quality;
-		this.#key.castShadow = quality === 'full';
-		this.#rim.castShadow = quality === 'full';
+		this.#key.castShadow = EFFORT[quality].finished;
+		this.#rim.castShadow = EFFORT[quality].detailed;
 		this.resize(this.#size.width, this.#size.height, this.#size.density);
 	}
 
@@ -205,6 +263,7 @@ export class TalkStage {
 		if (this.#batch) this.#scene.remove(this.#batch.object);
 		this.#talk = talk;
 		this.#shot = undefined;
+		this.#roots = rootsOf(talk);
 		this.#batch = new HologramBatch(talk.holograms, this.#fontFamily);
 		this.#scene.add(this.#batch.object);
 	}
@@ -266,6 +325,7 @@ export class TalkStage {
 			[this.#key, LIGHTS.key],
 			[this.#rim, LIGHTS.rim],
 			[this.#side, LIGHTS.side],
+			[this.#edge, LIGHTS.edge],
 		] as const) {
 			light.target.position.copy(middle);
 			light.position.set(at[0], at[1], at[2]).applyAxisAngle(UP, yaw).add(middle);
@@ -291,31 +351,66 @@ export class TalkStage {
 			.copy(look)
 			.add(way)
 			.add(new Vector3(Math.sin(seconds * 0.63), Math.sin(seconds * 0.81 + 1), 0).multiplyScalar(drift));
-		this.#camera.fov = camera.lens;
+		const lens = (Math.atan(Math.tan((camera.lens * Math.PI) / 360) * this.#panel.wider) * 360) / Math.PI;
+		this.#camera.fov = lens;
 		this.#camera.aspect = aspect;
 		this.#camera.position.copy(eye);
 		this.#camera.lookAt(look);
 		this.#camera.updateProjectionMatrix();
+		const { x, y, width, height } = this.#panel;
+		const aside = [x * 2 + width - 1, y * 2 + height - 1] as const;
+		this.#camera.projectionMatrix.elements[8] -= aside[0];
+		this.#camera.projectionMatrix.elements[9] -= aside[1];
+		this.#camera.projectionMatrixInverse.copy(this.#camera.projectionMatrix).invert();
 		this.#camera.updateMatrixWorld();
-		this.#floor.seenFrom(eye, look, camera.lens, aspect);
+		this.#floor.seenFrom(eye, look, lens, aspect, aside);
 	}
 
 	resize(width: number, height: number, density: number) {
 		this.#size = { width, height, density };
-		const most = this.#quality === 'full' ? FULL_PIXELS : LIGHT_PIXELS;
-		const ratio = Math.min(density, this.#quality === 'full' ? 2 : 1.25, Math.sqrt(most / (width * height)));
+		const { pixels, density: densest, finished } = EFFORT[this.#quality];
+		const ratio = Math.min(density, densest, Math.sqrt(pixels / (width * height)));
 		this.#renderer.setPixelRatio(ratio);
 		this.#renderer.setSize(width, height, false);
 		const [w, h] = [width * ratio, height * ratio];
-		if (this.#quality === 'full') this.#finish.resize(w, h);
+		if (finished) this.#finish.resize(w, h);
 		this.#reflection.setSize(Math.ceil(w * REFLECTION_SHARE), Math.ceil(h * REFLECTION_SHARE));
 	}
 
 	draw(seconds: number): TalkFrame | undefined {
-		const [talk, batch, presenter] = [this.#talk, this.#batch, this.#presenter];
-		if (!talk || !batch) return undefined;
-		const frame = talkFrame(talk, seconds);
+		if (!this.#talk) return undefined;
+		const frame = talkFrame(this.#talk, seconds);
+		const { beside } = frame.shot;
 		this.#renderer.info.reset();
+		if (!beside) {
+			this.#picture(frame, seconds, WHOLE);
+			return frame;
+		}
+		const [left, right] = halves(beside.open, this.#size.width < this.#size.height);
+		this.#renderer.setClearColor(HOLOGRAM_TONES.gold);
+		this.#renderer.clear();
+		this.#renderer.setClearColor(HOLOGRAM_STAGE_COLORS.backdropEdge, 0);
+		this.#renderer.setScissorTest(true);
+		this.#picture(talkFrame(this.#talk, beside.seconds), beside.seconds, left);
+		this.#picture(frame, seconds, right);
+		this.#renderer.setScissorTest(false);
+		return frame;
+	}
+
+	#within({ x, y, width, height }: Panel) {
+		const { width: w, height: h } = this.#size;
+		const gap = Math.max(1, Math.min(w, h) * DIVIDER) / 2;
+		const [left, low] = [x > 0 ? x * w + gap : 0, y > 0 ? y * h + gap : 0];
+		const right = x + width < UP_TO_THE_EDGE ? (x + width) * w - gap : w;
+		const high = y + height < UP_TO_THE_EDGE ? (y + height) * h - gap : h;
+		this.#renderer.setScissor(left, low, Math.max(0, right - left), Math.max(0, high - low));
+	}
+
+	#picture(frame: TalkFrame, seconds: number, panel: Panel) {
+		const [talk, batch, presenter] = [this.#talk, this.#batch, this.#presenter];
+		if (!talk || !batch) return;
+		this.#panel = panel;
+		this.#within(panel);
 		this.#cutTo(frame.shot.shot);
 		this.#film(frame.shot, seconds);
 		presenter?.pose(frame.cue, seconds, this.#camera.position);
@@ -323,16 +418,52 @@ export class TalkStage {
 			? placementsOf(talk, frame.states, (name) => presenter.socket(name))
 			: frame.placements;
 		batch.show(frame.states, placements, this.#sharp);
-		const shown = this.#lightOf({ ...frame, placements });
+		const shining = this.#shiningOf({ ...frame, placements });
 		this.#lightTip(frame);
-		this.#wash.intensity = shown.level * 1.1;
-		this.#wash.position.copy(shown.middle);
-		if (presenter) this.#floor.stoodOnBy(presenter.feet);
+		if (presenter) {
+			this.#bounceOnto(presenter.heart, shining);
+			this.#floor.stoodOnBy(presenter.feet);
+		}
+		this.#floor.litBy(
+			shining.map(({ middle, width, light }) => ({
+				x: middle.x,
+				z: middle.z,
+				radius: 0.22 + width * 0.55,
+				level: (0.3 * light) / (0.6 + middle.y),
+			})),
+		);
 
-		if (presenter?.lens && this.#frames % LENS_PICTURE.everyFrames === 0) this.#paintLenses(shown.level, shown.middle);
-		this.#render(shown.level);
+		if (presenter?.lens && this.#frames % LENS_PICTURE.everyFrames === 0) this.#paintLenses(shining);
+		this.#render(this.#focusOf(placements), shining.length > 0);
 		this.#frames++;
-		return frame;
+	}
+
+	#focusOf(placements: TalkFrame['placements']): { distance: number; aperture: number } | undefined {
+		const focus = this.#shot?.focus;
+		if (!focus) return undefined;
+		const place = placements.get(focus.on)?.origin ?? this.#presenter?.socket(focus.on).origin;
+		if (!place) return undefined;
+		const ahead = this.#camera.getWorldDirection(new Vector3());
+		return {
+			distance: Math.max(0.1, new Vector3(...place).sub(this.#camera.position).dot(ahead)),
+			aperture: focus.softness,
+		};
+	}
+
+	#bounceOnto(heart: Vector3, shining: readonly Shining[]) {
+		const near = shining
+			.map(({ middle, width, light }) => {
+				const way = heart.clone().sub(middle);
+				const far = way.length();
+				const place = middle.clone().addScaledVector(way.normalize(), Math.min(far * 0.4, width * 0.35));
+				return { place, power: light / (0.2 + far * far), light };
+			})
+			.toSorted((a, b) => b.power - a.power);
+		for (const [i, bounce] of this.#bounces.entries()) {
+			const from = near[i];
+			bounce.intensity = from ? from.light * 0.85 : 0;
+			if (from) bounce.position.copy(from.place);
+		}
 	}
 
 	#lightTip({ cue }: TalkFrame) {
@@ -348,40 +479,55 @@ export class TalkStage {
 		(this.#tipGlow.material as SpriteMaterial).opacity = light;
 	}
 
-	#render(shown: number) {
-		const [renderer, batch] = [this.#renderer, this.#batch as HologramBatch];
+	#render(focus: { distance: number; aperture: number } | undefined, reflecting: boolean) {
+		const [renderer, batch, finish] = [this.#renderer, this.#batch as HologramBatch, this.#finish];
 		const ratio = renderer.getPixelRatio();
 		const [w, h] = [this.#size.width * ratio, this.#size.height * ratio];
-		const full = this.#quality === 'full';
-		const reflecting = shown > 0.01;
-		if (reflecting) this.#reflect(w, h, ratio);
-		this.#floor.shine(shown, reflecting);
+		const { finished, detailed } = EFFORT[this.#quality];
+		const mirrored = detailed && this.#feetInPicture();
+		if (mirrored || reflecting) this.#reflect(w, h, ratio, mirrored);
+		this.#floor.reflecting = mirrored || reflecting;
 		batch.resize(w, h, ratio);
-		if (!full) {
+		if (!finished) {
 			renderer.render(this.#scene, this.#camera);
 			return;
 		}
-		const defocused = this.#sharp.size > 0;
-		batch.layer = defocused ? 'soft' : 'all';
-		renderer.setRenderTarget(this.#finish.target);
+		finish.seenBy(this.#camera);
+		batch.object.visible = false;
+		renderer.setRenderTarget(finish.target);
 		renderer.render(this.#scene, this.#camera);
-		if (defocused) {
-			this.#finish.defocus(1);
+		batch.object.visible = true;
+		if (detailed) finish.shadeCrevices();
+		const layered = detailed && focus && this.#sharp.size > 0;
+		batch.layer = layered ? 'soft' : 'all';
+		this.#addHolograms();
+		if (detailed && focus) {
+			batch.distancesOnly = true;
+			this.#addHolograms();
+			batch.distancesOnly = false;
+			finish.defocus(focus.distance, focus.aperture);
+		}
+		if (layered) {
 			batch.layer = 'sharp';
-			this.#onlyHolograms(() => {
-				renderer.autoClear = false;
-				renderer.setRenderTarget(this.#finish.target);
-				renderer.clearDepth();
-				renderer.render(this.#scene, this.#camera);
-				renderer.autoClear = true;
-			});
+			this.#addHolograms();
 			batch.layer = 'all';
 		}
-		this.#finish.show();
+		finish.show();
 	}
 
-	#onlyHolograms(render: () => void) {
-		const others = this.#scene.children.filter((part) => part !== this.#batch?.object && part.visible);
+	#addHolograms() {
+		this.#onlyHolograms(() => {
+			this.#renderer.autoClear = false;
+			this.#renderer.setRenderTarget(this.#finish.target);
+			this.#renderer.render(this.#scene, this.#camera);
+			this.#renderer.autoClear = true;
+		}, [this.#tipGlow]);
+	}
+
+	#onlyHolograms(render: () => void, besides: readonly Object3D[] = []) {
+		const others = this.#scene.children.filter(
+			(part) => part !== this.#batch?.object && !besides.includes(part) && part.visible,
+		);
 		for (const part of others) part.visible = false;
 		const shadows = this.#renderer.shadowMap.autoUpdate;
 		this.#renderer.shadowMap.autoUpdate = false;
@@ -390,32 +536,50 @@ export class TalkStage {
 		for (const part of others) part.visible = true;
 	}
 
-	#reflect(width: number, height: number, ratio: number) {
+	#feetInPicture(): boolean {
+		const feet = this.#key.shadow.map ? (this.#presenter?.feet ?? []) : [];
+		return feet.some((foot) => {
+			const { x, y } = foot.project(this.#camera);
+			return Math.abs(x) < 1.2 && Math.abs(y) < 1.15;
+		});
+	}
+
+	#reflect(width: number, height: number, ratio: number, withFigure: boolean) {
 		const batch = this.#batch as HologramBatch;
+		const figure = withFigure ? this.#presenter : undefined;
+		const lights = [this.#key, this.#rim, this.#side, this.#edge];
 		batch.mirrored = true;
 		batch.resize(width * REFLECTION_SHARE, height * REFLECTION_SHARE, Math.max(0.5, ratio * REFLECTION_SHARE));
-		this.#onlyHolograms(() => {
-			this.#renderer.setRenderTarget(this.#reflection);
-			this.#renderer.clear();
-			this.#renderer.render(this.#scene, this.#camera);
-			this.#renderer.setRenderTarget(null);
-		});
+		if (figure) figure.mirrored = true;
+		for (const light of lights) light.position.y *= -1;
+		this.#onlyHolograms(
+			() => {
+				this.#renderer.setRenderTarget(this.#reflection);
+				this.#renderer.clear();
+				this.#renderer.render(this.#scene, this.#camera);
+				this.#renderer.setRenderTarget(null);
+			},
+			figure ? [figure.object, ...lights] : [],
+		);
+		for (const light of lights) light.position.y *= -1;
+		if (figure) figure.mirrored = false;
 		batch.mirrored = false;
 	}
 
-	#paintLenses(shown: number, middle: Vector3) {
+	#paintLenses(shining: readonly Shining[]) {
 		const [presenter, batch] = [this.#presenter as VeloPresenter, this.#batch as HologramBatch];
 		const album = !!this.#shot?.lenses;
+		const brightest = shining.toSorted((a, b) => b.light - a.light)[0];
 		this.#lensAlbum.value = album ? 1 : 0;
 		this.#lensPower.value = 0;
-		if (this.#quality !== 'full' || (!album && shown < 0.01)) return;
+		if (!EFFORT[this.#quality].detailed || (!album && !brightest)) return;
 		this.#lensPower.value = album ? 0.6 : 0.9;
 		if (album) {
 			this.#albumEye.position.set((LENS_ALBUM.left[0] + LENS_ALBUM.right[0]) / 2, 0, 2);
 			this.#albumEye.updateMatrixWorld();
-		} else {
+		} else if (brightest) {
 			this.#lensEye.position.copy(presenter.lensCenter);
-			this.#lensEye.lookAt(middle);
+			this.#lensEye.lookAt(brightest.middle);
 			this.#lensEye.updateMatrixWorld();
 			this.#lensView.value.multiplyMatrices(this.#lensEye.projectionMatrix, this.#lensEye.matrixWorldInverse);
 		}
@@ -428,20 +592,28 @@ export class TalkStage {
 		});
 	}
 
-	#lightOf({ states, placements }: Pick<TalkFrame, 'states' | 'placements'>): { level: number; middle: Vector3 } {
-		const middle = new Vector3();
-		let sum = 0;
+	#shiningOf({ states, placements }: Pick<TalkFrame, 'states' | 'placements'>): Shining[] {
+		const found = new Map<string, Shining>();
 		for (const { id, shape } of this.#talk?.holograms ?? []) {
 			if (shape.kind !== 'slab') continue;
 			const [state, place] = [states.get(id), placements.get(id)];
 			if (!state || !place || Math.abs(place.origin[0]) > 50) continue;
-			const face = shape.size[0] * shape.size[1] * Math.hypot(...place.x) ** 2;
-			const light = state.drawn * place.opacity * (1 - place.erased) * place.stretch * face;
-			middle.addScaledVector(new Vector3(...place.origin), light);
-			sum += light;
+			const scale = Math.hypot(...place.x);
+			const face = shape.size[0] * shape.size[1] * scale ** 2 * place.stretch;
+			const light = surfaceOf(state) * place.opacity * (1 - place.erased) * face * (0.7 + state.glow * 0.6);
+			if (light < 0.0005) continue;
+			const root = this.#roots.get(id) ?? id;
+			const sum = found.get(root) ?? { middle: new Vector3(), width: 0, light: 0 };
+			sum.middle.addScaledVector(new Vector3(...place.origin), light);
+			sum.width = Math.max(sum.width, shape.size[0] * scale);
+			sum.light += light;
+			found.set(root, sum);
 		}
-		if (sum > 0) middle.divideScalar(sum);
-		return { level: 1 - Math.exp(-sum * 2.4), middle: middle.setZ(middle.z + 0.25) };
+		return [...found.values()].map(({ middle, width, light }) => ({
+			middle: middle.divideScalar(light),
+			width,
+			light: 1 - Math.exp(-light * 4),
+		}));
 	}
 
 	dispose() {

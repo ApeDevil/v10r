@@ -8,6 +8,7 @@ import {
 	type HologramPoint,
 	type HologramTalk,
 	type Shot,
+	SPEECH_RATE,
 	type StrokeLine,
 } from './hologram-talk.ts';
 import { clamped, eased, paced } from './pace.ts';
@@ -23,6 +24,10 @@ export interface HologramState {
 	tilt: number;
 	scale: number;
 	stretch: number;
+	/** How far the glass has spread over the wires; it follows the drawing until a gesture leads it. */
+	surface?: number;
+	/** Where a spark is on its way along the lines, 0 to 1. */
+	pulse: number;
 	ride?: { socket: string; offset: HologramPoint; upright: boolean; share: number };
 }
 
@@ -49,6 +54,10 @@ export interface PresenterCue {
 	tip?: HologramPoint;
 	hold: number;
 	light: number;
+	/** What the free index finger presses, and how strictly it is held there. */
+	press?: { at: HologramPoint; hold: number };
+	/** How far the mouth is open to speak, 0 to 1. */
+	speaking: number;
 	/** Where the head turns while the pointer leads it nowhere: from one place to the next. */
 	gaze: { from: HologramPoint | 'viewer'; to: HologramPoint | 'viewer'; share: number };
 }
@@ -57,6 +66,8 @@ export interface ShotCue {
 	shot: Shot;
 	camera: CameraPose;
 	since: number;
+	/** The moment that plays next to this one, and how far its half of the picture is open, 0 to 1. */
+	beside?: { seconds: number; open: number };
 }
 
 export interface TalkFrame {
@@ -67,10 +78,16 @@ export interface TalkFrame {
 	beat: number;
 }
 
+const GLASS_FOLLOWS_AFTER = 0.42;
+
+export const surfaceOf = ({ surface, drawn }: HologramState) =>
+	surface ?? clamped((drawn - GLASS_FOLLOWS_AFTER) / (1 - GLASS_FOLLOWS_AFTER));
+
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 
 function statesAt(talk: HologramTalk, seconds: number): Map<string, HologramState> {
 	const drawable = new Set(talk.gestures.flatMap((g) => (g.do === 'draw' ? [g.target] : [])));
+	const surfaced = new Set(talk.gestures.flatMap((g) => (g.do === 'surface' ? g.targets : [])));
 	const states = new Map(
 		talk.holograms.map((h): [string, HologramState] => [
 			h.id,
@@ -84,6 +101,8 @@ function statesAt(talk: HologramTalk, seconds: number): Map<string, HologramStat
 				tilt: h.tilt ?? 0,
 				scale: h.scale ?? 1,
 				stretch: 1,
+				pulse: 0,
+				...(surfaced.has(h.id) ? { surface: 0 } : {}),
 			},
 		]),
 	);
@@ -108,6 +127,12 @@ function statesAt(talk: HologramTalk, seconds: number): Map<string, HologramStat
 				break;
 			case 'glow':
 				for (const id of gesture.targets) change(id, (s) => ({ glow: mix(s.glow, gesture.level, t) }));
+				break;
+			case 'surface':
+				for (const id of gesture.targets) change(id, (s) => ({ surface: mix(s.surface ?? 0, gesture.to ?? 1, t) }));
+				break;
+			case 'pulse':
+				for (const id of gesture.targets) change(id, () => ({ pulse: t }));
 				break;
 			case 'fade':
 				for (const id of gesture.targets) change(id, (s) => ({ opacity: mix(s.opacity, gesture.to, t) }));
@@ -136,7 +161,12 @@ function statesAt(talk: HologramTalk, seconds: number): Map<string, HologramStat
 			case 'ride': {
 				const { socket, offset, upright = false, to } = gesture;
 				change(gesture.target, (s) => ({
-					ride: { socket, offset, upright, share: mix(s.ride?.share ?? 0, to, t) },
+					ride: {
+						socket,
+						offset: s.ride?.socket === socket ? along(s.ride.offset, offset, t) : offset,
+						upright,
+						share: mix(s.ride?.share ?? 0, to, t),
+					},
 				}));
 				break;
 			}
@@ -144,12 +174,14 @@ function statesAt(talk: HologramTalk, seconds: number): Map<string, HologramStat
 				for (const [i, id] of gesture.targets.entries()) {
 					const ending = eased((gesture.at + gesture.for - seconds) / 0.3);
 					const swing = gesture.by * i * eased((seconds - gesture.at) / 0.5) * ending;
+					const shift: HologramPoint = [
+						swing * Math.sin(seconds * 3.1 - i * 0.55),
+						0,
+						swing * 0.6 * Math.sin(seconds * 2.3 - i * 0.5 + 1),
+					];
 					change(id, (s) => ({
-						at: [
-							s.at[0] + swing * Math.sin(seconds * 3.1 - i * 0.55),
-							s.at[1],
-							s.at[2] + swing * 0.6 * Math.sin(seconds * 2.3 - i * 0.5 + 1),
-						],
+						at: moved(s.at, shift),
+						...(s.ride ? { ride: { ...s.ride, offset: moved(s.ride.offset, shift) } } : {}),
 						turn: s.turn + swing * 1.6 * Math.sin(seconds * 2.7 - i * 0.6 + 2),
 					}));
 				}
@@ -296,8 +328,34 @@ function gazeAt(talk: HologramTalk, seconds: number): PresenterCue['gaze'] {
 	return { from: looks.at(-2)?.to ?? 'viewer', to: now.to, share: eased((seconds - now.at) / now.for) };
 }
 
+const FINGER_APPROACH = 0.4;
+
+function pressAt(talk: HologramTalk, seconds: number): PresenterCue['press'] {
+	const cut = shotAt(talk, seconds).at;
+	const gesture = talk.gestures.find(
+		(g) =>
+			g.do === 'press' && g.at >= cut && seconds > g.at - FINGER_APPROACH && seconds < g.at + g.for + FINGER_APPROACH,
+	);
+	if (gesture?.do !== 'press') return undefined;
+	const place = placementsOf(talk, statesAt(talk, seconds)).get(gesture.target) as HologramPlacement;
+	const early = (gesture.at - seconds) / FINGER_APPROACH;
+	const late = (seconds - gesture.at - gesture.for) / FINGER_APPROACH;
+	return { at: localToWorld(place, gesture.offset ?? [0, 0, 0]), hold: 1 - eased(Math.max(early, late, 0)) };
+}
+
+const sampled = (values: readonly number[], at: number) => {
+	const before = Math.floor(at);
+	return mix(values[before] ?? 0, values[before + 1] ?? 0, at - before);
+};
+
 function cueAt(talk: HologramTalk, seconds: number): PresenterCue {
-	const body = { acts: actsAt(talk, seconds), gaze: gazeAt(talk, seconds) };
+	const press = pressAt(talk, seconds);
+	const body = {
+		acts: actsAt(talk, seconds),
+		gaze: gazeAt(talk, seconds),
+		speaking: talk.speech ? sampled(talk.speech, seconds * SPEECH_RATE) : 0,
+		...(press ? { press } : {}),
+	};
 	const retrieve = talk.gestures.find((g) => g.do === 'retrieve');
 	const store = talk.gestures.findLast((g) => g.do === 'store');
 	const away = { ...body, pointing: false, aloft: 0, hold: 0, light: 0 };
@@ -326,12 +384,20 @@ function shotAt(talk: HologramTalk, seconds: number): Shot {
 	return shot;
 }
 
+const OPENING = 0.8;
+
+function besideAt({ beside }: Shot, seconds: number): ShotCue['beside'] {
+	if (!beside) return undefined;
+	const open = eased((seconds - beside.at) / OPENING) * (1 - eased((seconds - beside.until) / OPENING));
+	return open > 0 ? { seconds: beside.from + (seconds - beside.at) * beside.pace, open } : undefined;
+}
+
 export function shotCueAt(talk: HologramTalk, seconds: number): ShotCue {
 	const shot = shotAt(talk, seconds);
 	let camera = shot.camera;
 	for (const move of shot.moves ?? [])
 		camera = mixedPose(camera, move.to, paced(clamped((seconds - move.at) / move.for), move.pace));
-	return { shot, camera, since: seconds - shot.at };
+	return { shot, camera, since: seconds - shot.at, beside: besideAt(shot, seconds) };
 }
 
 export function talkFrame(talk: HologramTalk, seconds: number): TalkFrame {

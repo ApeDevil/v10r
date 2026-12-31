@@ -25,7 +25,7 @@ import {
 import { distance, pathLength } from '#lib/holograms/hologram-paths.ts';
 import type { Hologram, HologramTone } from '#lib/holograms/hologram-talk.ts';
 import { linesOf } from '#lib/holograms/slab-lines.ts';
-import type { HologramPlacement, HologramState } from '#lib/holograms/talk-timeline.ts';
+import { type HologramPlacement, type HologramState, surfaceOf } from '#lib/holograms/talk-timeline.ts';
 import { glassGeometry } from './glass-geometry.ts';
 import { HOLOGRAM_STAGE_COLORS, HOLOGRAM_TONES } from './hologram-palette.ts';
 import {
@@ -39,7 +39,7 @@ import {
 import { printLabels } from './label-atlas.ts';
 
 const TONES: readonly HologramTone[] = ['cyan', 'gold', 'light', 'ivory'];
-const LINE_WIDTHS: Record<HologramTone, number> = { cyan: 0.0036, gold: 0.0016, light: 0.0062, ivory: 0.003 };
+const LINE_WIDTHS: Record<HologramTone, number> = { cyan: 0.0034, gold: 0.0026, light: 0.0062, ivory: 0.003 };
 const DASH = 0.026;
 const STATE_PARTS = 5;
 const FAINT_BRUSH = 4;
@@ -96,6 +96,7 @@ export class HologramBatch {
 	readonly #states: DataTexture;
 	readonly #atlas: CanvasTexture;
 	readonly #materials: ShaderMaterial[];
+	readonly #depthOnly: Mesh;
 	readonly #resolution = { value: new Vector2(1, 1) };
 	readonly #pixel = { value: 1 };
 	readonly #mirror = { value: 1 };
@@ -189,16 +190,27 @@ export class HologramBatch {
 		);
 
 		const bodies = glassGeometry(holograms);
+		const depthOnly = glassOf(false);
+		Object.assign(depthOnly, { colorWrite: false, depthWrite: true });
+		this.#materials.push(depthOnly);
+		this.#depthOnly = new Mesh(bodies, depthOnly);
+		this.#depthOnly.visible = false;
 		for (const [order, mesh] of [
 			new Mesh(bodies, glassBehind),
 			new Mesh(bodies, glassAhead),
 			new Mesh(lineGeometry(holograms), lineMaterial),
 			new Mesh(labels, labelMaterial),
+			this.#depthOnly,
 		].entries()) {
 			mesh.frustumCulled = false;
 			mesh.renderOrder = 10 + order;
 			this.object.add(mesh);
 		}
+	}
+
+	/** Lets the glass count as something solid for whatever measures distances in the picture. */
+	set distancesOnly(distancesOnly: boolean) {
+		for (const child of this.object.children) child.visible = (child === this.#depthOnly) === distancesOnly;
 	}
 
 	resize(width: number, height: number, pixel: number) {
@@ -246,6 +258,8 @@ export class HologramBatch {
 			data[at++] = place.erased;
 			data[at++] = sharp.has(id) ? 1 : 0;
 			data[at++] = Math.hypot(...x);
+			data[at++] = surfaceOf(state);
+			data[at++] = state.pulse;
 		}
 		this.#states.needsUpdate = true;
 	}
