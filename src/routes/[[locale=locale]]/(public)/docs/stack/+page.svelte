@@ -6,7 +6,7 @@ import StackOverview from './_sections/StackOverview.svelte';
 let { data } = $props();
 </script>
 <PageContainer width="wide" class="pt-7">
-	<PatternsHead current="/docs/stack" head={data.head} />
+	<PatternsHead current="/docs/stack" description={data.description} />
 
 	<StackOverview overview={data.overview} />
 

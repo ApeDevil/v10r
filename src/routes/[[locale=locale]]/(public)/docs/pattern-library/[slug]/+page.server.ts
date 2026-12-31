@@ -37,7 +37,7 @@ export const load = async ({ params, locals: { locale } }) => {
 	if (!rendered) throw error(404, 'Doc not found');
 	const record = PATTERN_BY_ID.get(params.slug);
 	return {
-		title: `${rendered.entry.title} — Patterns`,
+		title: rendered.entry.title,
 		entry: rendered.entry,
 		html: rendered.html,
 		toc: rendered.toc,

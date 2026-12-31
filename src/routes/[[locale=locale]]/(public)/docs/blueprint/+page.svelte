@@ -23,7 +23,7 @@ const topics = $derived(
 const total = $derived(topics.reduce((sum, topic) => sum + topic.documents.length, 0));
 </script>
 <PageContainer width="wide" class="pt-7">
-	<PatternsHead current="/docs/blueprint" head={data.head} />
+	<PatternsHead current="/docs/blueprint" description={data.description} />
 
 	<div class="filter">
 		<Input type="search" bind:value={filter} placeholder="Filter by word…" aria-label="Filter the documents" />

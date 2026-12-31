@@ -1,6 +1,5 @@
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { json } from 'node:stream/consumers';
 import { TRANSCRIBER_PORT } from '../local-world/world-places.ts';
@@ -13,6 +12,8 @@ export type WorkersAiMood = 'hears' | 'allowance used up' | 'fails';
 export interface StandInWorkersAi {
 	mood: WorkersAiMood;
 	asked: number;
+	/** How long the site waited for the last answer. */
+	answerSeconds: number;
 	close(): void;
 }
 
@@ -47,16 +48,17 @@ const REFUSALS: Record<Exclude<WorkersAiMood, 'hears'>, Answer> = {
 	fails: refusal(429, 3040, 'Capacity temporarily exceeded, please try again.'),
 };
 
-/** Answers on this machine what Cloudflare Workers AI answers to a recording; the local world sends its calls here. */
-export async function openStandInWorkersAi(): Promise<StandInWorkersAi> {
-	const folder = mkdtempSync(join(tmpdir(), 'v10r-workers-ai-'));
-
+/**
+ * Answers on this machine what Cloudflare Workers AI answers to a recording; the local world sends its calls here.
+ * What it was sent stays in the folder as `received-<number>.wav`.
+ */
+export async function openStandInWorkersAi(folder: string): Promise<StandInWorkersAi> {
 	async function hear(body: { audio?: unknown; language?: unknown }): Promise<Answer> {
 		const wav = Buffer.from(String(body.audio ?? ''), 'base64');
 		const language = SPOKEN_LANGUAGES.find((known) => known === body.language);
 		if (!language || wav.toString('latin1', 0, 4) !== 'RIFF')
 			return notAsDocumented('the audio is no WAV file or the language is unknown');
-		const clip = join(folder, `${crypto.randomUUID()}.wav`);
+		const clip = join(folder, `received-${standIn.asked}.wav`);
 		writeFileSync(clip, wav);
 		const [text = ''] = await runSpeech({ hear: [{ language, wav: clip }] });
 		return {
@@ -74,6 +76,7 @@ export async function openStandInWorkersAi(): Promise<StandInWorkersAi> {
 
 	const server = createServer(async (request, response) => {
 		standIn.asked++;
+		const askedAt = performance.now();
 		let answer: Answer;
 		try {
 			if (request.method !== 'POST' || !RUN.test(request.url ?? ''))
@@ -86,6 +89,7 @@ export async function openStandInWorkersAi(): Promise<StandInWorkersAi> {
 			answer = REFUSALS.fails;
 		}
 		const { status, result, errors } = answer;
+		standIn.answerSeconds = (performance.now() - askedAt) / 1000;
 		response
 			.writeHead(status, { 'content-type': 'application/json' })
 			.end(JSON.stringify({ result, success: errors.length === 0, errors, messages: [] }));
@@ -93,10 +97,10 @@ export async function openStandInWorkersAi(): Promise<StandInWorkersAi> {
 	const standIn: StandInWorkersAi = {
 		mood: 'hears',
 		asked: 0,
+		answerSeconds: 0,
 		close() {
 			server.close();
 			server.closeAllConnections();
-			rmSync(folder, { recursive: true, force: true });
 		},
 	};
 	await new Promise<void>((resolve, reject) => {

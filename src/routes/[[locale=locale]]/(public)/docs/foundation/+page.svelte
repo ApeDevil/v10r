@@ -6,7 +6,7 @@ import { PageContainer } from '#lib/components/layout/index.ts';
 let { data } = $props();
 </script>
 <PageContainer width="wide" class="pt-7">
-	<PatternsHead current="/docs/foundation" head={data.head} />
+	<PatternsHead current="/docs/foundation" description={data.description} />
 
 	<div class="entry-list">
 		{#each data.entries as entry (entry.slug)}

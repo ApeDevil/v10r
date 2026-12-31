@@ -4,21 +4,18 @@ import { DOCS_SECTIONS } from '#lib/docs/sections.ts';
 import { localizeHref } from '#lib/i18n/index.ts';
 import * as m from '#lib/paraglide/messages.js';
 
-interface Head {
-	title: string;
-	description: string;
-	breadcrumbs: { label: string; href?: string }[];
-}
-
-let { current, head }: { current: (typeof DOCS_SECTIONS)[number]['href']; head: Head } = $props();
+let { current, description }: { current: (typeof DOCS_SECTIONS)[number]['href']; description: string } = $props();
 
 const stations = DOCS_SECTIONS.map(({ href, icon, title }) => ({ href: localizeHref(href), icon, label: title() }));
+const [patterns] = DOCS_SECTIONS;
+const title = $derived(DOCS_SECTIONS.find((section) => section.href === current)?.title() ?? '');
+const above = $derived(current === patterns.href ? [] : [{ label: patterns.title(), href: patterns.href }]);
 </script>
 
-<Breadcrumbs breadcrumbs={head.breadcrumbs} />
-<StationRow {stations} current={localizeHref(current)} label={m.nav_patterns()} />
+<Breadcrumbs breadcrumbs={[{ label: m.nav_home(), href: '/' }, ...above, { label: title }]} />
+<StationRow {stations} current={localizeHref(current)} label={patterns.title()} />
 <div class="head">
-	<PageHeader title={head.title} description={head.description} />
+	<PageHeader {title} {description} />
 </div>
 
 <style>

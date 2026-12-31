@@ -63,14 +63,7 @@ function clear() {
 {/snippet}
 
 <PageContainer width="wide" class="pt-7">
-	<PatternsHead
-		current="/docs/pattern-library"
-		head={{
-			title: copy.title,
-			description: copy.lead,
-			breadcrumbs: [{ label: copy.home, href: '/' }, { label: copy.title }],
-		}}
-	/>
+	<PatternsHead current="/docs/pattern-library" description={copy.lead} />
 
 	<search class="finder">
 		<label for="pattern-query">{copy.searchLabel}</label>

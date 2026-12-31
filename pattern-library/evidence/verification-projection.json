@@ -5,13 +5,13 @@
 	"summary": {
 		"maturity": {
 			"planned": 5,
-			"implemented": 10,
-			"demonstrated": 183,
+			"implemented": 11,
+			"demonstrated": 182,
 			"proven": 6
 		},
 		"health": {
 			"not-run": 7,
-			"stale": 26,
+			"stale": 27,
 			"unscoped": 9,
 			"unverified-showcase": 183
 		},
@@ -13372,10 +13372,15 @@
 			]
 		},
 		"prerendered-docs-site": {
-			"maturity": "demonstrated",
-			"reason": "shown working by applicable evidence; it declares no invariant, so it cannot be proven",
+			"maturity": "implemented",
+			"reason": "code exists; no applicable evidence with a stated scope",
 			"invariants": [],
 			"health": [
+				{
+					"evidence": "prerendered-docs-site/published-docs",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
 				{
 					"evidence": "prerendered-docs-site/showcase-docs",
 					"state": "unverified-showcase",
@@ -13397,14 +13402,12 @@
 				{
 					"evidence": "prerendered-docs-site/published-docs",
 					"kind": "unit-test",
-					"decision": "supports-claims",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [
-						"node"
-					],
+					"observed": [],
 					"unobserved": []
 				}
 			]
