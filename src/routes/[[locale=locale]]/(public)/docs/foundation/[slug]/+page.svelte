@@ -11,10 +11,10 @@ let { data } = $props();
 	wholeReading={data.wholeReading}
 	breadcrumbs={[
 		{ label: 'Home', href: '/' },
-		{ label: 'Docs', href: '/docs' },
-		{ label: 'Foundation', href: '/docs/foundation' },
+		{ label: 'Patterns', href: '/docs/pattern-library' },
+		{ label: 'Principles', href: '/docs/foundation' },
 		{ label: data.entry.title },
 	]}
 	backHref="/docs/foundation"
-	backLabel="Foundation"
+	backLabel="Principles"
 />

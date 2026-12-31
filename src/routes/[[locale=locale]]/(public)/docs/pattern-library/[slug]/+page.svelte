@@ -15,11 +15,11 @@ const RELATION = { builds_on: 'foundation', composes: 'part of the procedure', r
 	wholeReading={data.wholeReading}
 	breadcrumbs={[
 		{ label: 'Home', href: '/' },
-		{ label: 'Pattern Library', href: '/docs/pattern-library' },
+		{ label: 'Patterns', href: '/docs/pattern-library' },
 		{ label: data.entry.title },
 	]}
 	backHref="/docs/pattern-library"
-	backLabel="Pattern Library"
+	backLabel="Patterns"
 	foldedAs={data.lead?.copy.details}
 >
 	{#if data.lead}<PatternLead {...data.lead} />{/if}

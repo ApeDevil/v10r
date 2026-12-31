@@ -1,5 +1,5 @@
 <script lang="ts">
-import type { Snippet } from 'svelte';
+import { type Snippet, untrack } from 'svelte';
 import NotificationCard from './NotificationCard.svelte';
 import NotificationFilters from './NotificationFilters.svelte';
 
@@ -18,7 +18,7 @@ interface Props {
 	filter: string;
 	onFilterChange: (filter: string) => void;
 	onMarkRead: (id: string) => void;
-	/** Notification to highlight + scroll to (push-tap deep link: ?n=<id>). */
+	/** Notification to highlight, scroll to and mark as read (deep link: ?n=<id>). */
 	focusId?: string | null;
 	empty?: Snippet;
 }
@@ -37,6 +37,9 @@ $effect(() => {
 	const el = document.getElementById(`notification-${focusId}`);
 	el?.scrollIntoView({ block: 'center' });
 	el?.focus();
+	untrack(() => {
+		if (notifications.some(({ id, isRead }) => id === focusId && !isRead)) onMarkRead(focusId);
+	});
 });
 </script>
 

@@ -11,9 +11,10 @@ interface Props {
 	cast: DemoCast;
 	reader: DemoReader;
 	label: string;
+	purpose: string;
 }
 
-let { story, cast, reader, label }: Props = $props();
+let { story, cast, reader, label, purpose }: Props = $props();
 
 const demo = createDemoTribe(
 	untrack(() => cast),
@@ -29,7 +30,7 @@ export const letMemberWrite = () => demo.letMemberWrite();
 		<h2>{story.title}</h2>
 		<p>{story.body}</p>
 	</article>
-	<TribeEntry seed={{ type: 'story', id: 'lighthouse' }} actions={TRIBE_ACTIONS} {label} />
+	<TribeEntry seed={{ type: 'story', id: 'lighthouse' }} actions={TRIBE_ACTIONS} {label} {purpose} />
 </Card>
 
 <style>

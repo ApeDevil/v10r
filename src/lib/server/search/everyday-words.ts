@@ -19,12 +19,11 @@ export const EVERYDAY_WORDS: Readonly<Record<string, WordsByLanguage>> = {
 		de: 'verbinden, installieren, KI-Agent',
 		ru: 'подключить, установить, агент',
 	},
-	'/docs': {
-		en: 'documentation, guide, manual, help, start',
-		de: 'Dokumentation, Anleitung, Handbuch, Hilfe',
-		ru: 'документация, руководство, помощь',
+	'/docs/pattern-library': {
+		en: 'patterns, recipes, examples, docs, documentation, guide, manual, help, start',
+		de: 'Muster, Beispiele, Doku, Dokumentation, Anleitung, Handbuch, Hilfe',
+		ru: 'паттерны, примеры, документация, руководство, помощь',
 	},
-	'/docs/pattern-library': { en: 'patterns, recipes, examples', de: 'Muster, Beispiele', ru: 'паттерны, примеры' },
 	'/auth/login': {
 		en: 'login, signin, sign in, sign up, register, account, password',
 		de: 'Login, einloggen, Anmeldung, registrieren, Konto, Passwort',

@@ -14,10 +14,11 @@ export interface Task {
 	walk(stage: Stage): Promise<void>;
 }
 
-/** What someone wants on their first visit: press `opens`, then write into `ready`. */
+/** What someone wants on their first visit: press `opens` once, see `opening` while it is not ready, then write into `ready`. */
 export interface FirstUse {
 	path(stage: Stage): string;
 	opens: string | RegExp;
+	opening: string;
 	ready: string;
 }
 

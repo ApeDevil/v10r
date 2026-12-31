@@ -14,8 +14,8 @@ export interface Effort {
 	steps: number;
 }
 
-/** SvelteKit adds it once the page has started; a press before that is lost, which `time-to-usable.spec.ts` counts. */
-const STARTED = '#svelte-announcer';
+/** SvelteKit adds it once the page has started; most controls lose a press before that; `time-to-usable.spec.ts` makes one. */
+export const STARTED = '#svelte-announcer';
 const FARTHEST_CONTROL = 300;
 
 const holdsFocus = (control: Locator) => control.evaluate((element) => element === document.activeElement);

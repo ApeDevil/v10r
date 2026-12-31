@@ -82,6 +82,7 @@ _What each check covers and its current result (generated ledger)._
 - [Resource-Adaptive Architecture](/docs/pattern-library/resource-adaptive-architecture)
 - [Data Meaning Efficiency](/docs/pattern-library/data-meaning-efficiency)
 - [Formal verification](/docs/pattern-library/formal-verification)
+- [Testing with simulated users](/docs/pattern-library/testing-with-simulated-users)
 
 
 ---

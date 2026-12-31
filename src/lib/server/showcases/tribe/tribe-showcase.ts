@@ -39,6 +39,7 @@ export function tribeShowcase(locale: Locale) {
 		story: { title: storyTitle, body: words(m.showcase_tribe_story_body) },
 		cast,
 		label: m.tribe_label({}, { locale }),
+		purpose: words(m.showcase_tribe_purpose),
 		settings: words(m.showcase_tribe_settings),
 		labelField: words(m.showcase_tribe_label_field),
 		signedIn: words(m.showcase_tribe_signed_in),

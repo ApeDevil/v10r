@@ -123,45 +123,43 @@ let { id, plate, live, buildable, use, copy }: Props = $props();
 		}
 	}
 
-	svg {
+	.opening > :global(svg) {
 		width: 100%;
 		max-width: 14rem;
 	}
 
-	p,
-	dl,
-	dd,
-	ul {
+	.lead > section > :global(p),
+	.lead :global(:is(dl, dd, ul)) {
 		margin: 0;
 		line-height: 1.5;
 	}
 
-	dl {
+	.lead :global(dl) {
 		display: grid;
 		gap: var(--spacing-4);
 	}
 
-	dt {
+	.lead :global(dt) {
 		font-weight: 600;
 	}
 
-	ul {
+	.lead :global(ul) {
 		padding-left: var(--spacing-5);
 		list-style: disc;
 	}
 
-	h2 {
+	.lead > section > :global(h2) {
 		margin: 0 0 var(--spacing-2);
 		font-size: var(--text-h2);
 		font-weight: 600;
 		scroll-margin-top: 5rem;
 	}
 
-	section p {
+	.lead > section > :global(p) {
 		margin-bottom: var(--spacing-3);
 	}
 
-	.lead a:not(:global(.bg-primary)) {
+	.lead :global(a:not(.bg-primary)) {
 		color: var(--color-primary);
 		text-underline-offset: 0.2em;
 	}

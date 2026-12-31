@@ -124,6 +124,7 @@ _What each check covers and its current result (generated ledger)._
 **Referenced by**
 
 - [Read aloud](/docs/pattern-library/read-aloud)
+- [Local world](/docs/pattern-library/local-world)
 
 
 ---

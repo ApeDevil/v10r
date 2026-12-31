@@ -98,37 +98,39 @@ Every pattern in an adoption relationship, in a valid build order (foundations a
 | 90 | `source-of-truth-gate` (deep) | `v10r-integrity` | — | — | — | v10r's implementation uses relational-db, llm-provider |
 | 91 | `software-assurance` (deep) | `v10r-integrity` | — | — | — | — |
 | 92 | `risk-proportionate-assurance` (light) | `v10r-integrity` | — | — | `software-assurance` | — |
-| 93 | `derivation-key` (deep) | `v10r-integrity` | — | — | — | conditional relational-db · v10r's implementation uses llm-provider, graph-db |
-| 94 | `reproducible-artifact-build` (deep) | `v10r-integrity` | — | — | — | — |
-| 95 | `pattern-index` (deep) | `v10r-foundations` | `reproducible-artifact-build` | — | — | — |
-| 96 | `agent-experience` (deep) | `v10r-foundations` | — | `pattern-index` | — | — |
-| 97 | `agent-skills` (deep) | `v10r-foundations` | `reproducible-artifact-build` | — | — | — |
-| 98 | `provenance-record` (deep) | `v10r-integrity` | — | `derivation-key` | — | required relational-db · v10r's implementation uses vector-search |
-| 99 | `asset-production-pipeline` (deep) | `v10r-features` | `rate-limiting` | `asset-production-engine`, `derivation-key`, `provenance-record`, `hosted-mcp` (conditional), `threlte-integration` (optional) | — | — |
-| 100 | `durable-step-execution` (deep) | `v10r-integrity` | — | — | — | required relational-db |
-| 101 | `deskbot-approval-gate` (deep) | `v10r-intelligence` | `ai-tool-harness`, `ai-surfaces` | `durable-step-execution` | — | required relational-db, llm-provider |
-| 102 | `ai-deskbot` (light) | `v10r-intelligence` | `deskbot-approval-gate` | — | — | required llm-provider, relational-db |
-| 103 | `desk-ai-effects` (light) | `v10r-features` | `desk-workspace`, `ai-deskbot` | — | — | — |
-| 104 | `versioned-document-session` (deep) | `v10r-integrity` | — | — | — | required relational-db |
-| 105 | `dynamic-attributes` (deep) | `v10r-foundations` | — | `versioned-document-session` | — | v10r's implementation uses relational-db |
-| 106 | `asset-rights-manifest` (deep) | `v10r-integrity` | — | — | `source-of-truth-gate` | — |
-| 107 | `encryption-key-ring` (deep) | `v10r-identity-safety` | `job-scheduling` | — | — | required relational-db, scheduler |
-| 108 | `url-search-state` (deep) | `v10r-foundations` | — | — | `state-management` | — |
-| 109 | `form-draft-recovery` (deep) | `v10r-foundations` | `schema-validated-forms` | — | — | — |
-| 110 | `untrusted-content-boundary` (deep) | `v10r-intelligence` | `ai-tool-harness`, `deskbot-approval-gate` | — | — | required llm-provider |
-| 111 | `agent-actions` (deep) | `v10r-intelligence` | `ai-tool-harness`, `ai-surfaces`, `deskbot-approval-gate`, `untrusted-content-boundary` | — | — | required llm-provider |
-| 112 | `mcp-client` (deep) | `v10r-intelligence` | `ai-tool-harness`, `untrusted-content-boundary`, `deskbot-approval-gate` | — | — | required llm-provider, external-api, relational-db |
-| 113 | `mcp-app-provider` (deep) | `v10r-intelligence` | `hosted-mcp` | — | — | — |
-| 114 | `agentic-parametric-modeling` (deep) | `v10r-features` | `hosted-mcp` | `mcp-authorization`, `mcp-app-provider` (optional), `threlte-integration` (optional) | `asset-production-engine` | conditional web-worker |
-| 115 | `portable-experience` (deep) | `v10r-intelligence` | — | `mcp-app-provider` (conditional) | — | — |
-| 116 | `agent-to-agent` (deep) | `v10r-intelligence` | `untrusted-content-boundary`, `deskbot-approval-gate` | — | — | required relational-db, external-api |
-| 117 | `generative-ui` (deep) | `v10r-intelligence` | `component-system`, `untrusted-content-boundary` | — | — | required llm-provider · v10r's implementation uses relational-db |
-| 118 | `webmcp` (light) | `v10r-intelligence` | `agent-actions` | — | — | — |
-| 119 | `ag-ui-endpoint` (light) | `v10r-intelligence` | `agent-actions` | — | — | required llm-provider |
-| 120 | `agent-observability` (light) | `v10r-intelligence` | `turn-trace` | — | — | — |
-| 121 | `agentic-architecture` (deep) | `v10r-foundations` | — | `agent-actions`, `untrusted-content-boundary`, `turn-trace`, `mcp-protocol-evolution` (conditional), `mcp-client` (conditional), `agent-to-agent` (conditional), `ag-ui-endpoint` (conditional), `generative-ui` (conditional), `agent-skills` (conditional), `webmcp` (optional), `agent-observability` (optional), `mcp-app-provider` (optional) | — | — |
-| 122 | `ai-eval-regression-suite` (deep) | `v10r-intelligence` | `turn-trace` | — | — | required llm-provider |
-| 123 | `cost-efficient-design` (light) | `v10r-foundations` | — | — | — | — |
+| 93 | `local-world` (deep) | `v10r-integrity` | — | — | — | v10r's implementation uses relational-db, key-value-store |
+| 94 | `testing-with-simulated-users` (deep) | `v10r-integrity` | `local-world` | — | — | optional llm-provider · v10r's implementation uses relational-db |
+| 95 | `derivation-key` (deep) | `v10r-integrity` | — | — | — | conditional relational-db · v10r's implementation uses llm-provider, graph-db |
+| 96 | `reproducible-artifact-build` (deep) | `v10r-integrity` | — | — | — | — |
+| 97 | `pattern-index` (deep) | `v10r-foundations` | `reproducible-artifact-build` | — | — | — |
+| 98 | `agent-experience` (deep) | `v10r-foundations` | — | `pattern-index` | — | — |
+| 99 | `agent-skills` (deep) | `v10r-foundations` | `reproducible-artifact-build` | — | — | — |
+| 100 | `provenance-record` (deep) | `v10r-integrity` | — | `derivation-key` | — | required relational-db · v10r's implementation uses vector-search |
+| 101 | `asset-production-pipeline` (deep) | `v10r-features` | `rate-limiting` | `asset-production-engine`, `derivation-key`, `provenance-record`, `hosted-mcp` (conditional), `threlte-integration` (optional) | — | — |
+| 102 | `durable-step-execution` (deep) | `v10r-integrity` | — | — | — | required relational-db |
+| 103 | `deskbot-approval-gate` (deep) | `v10r-intelligence` | `ai-tool-harness`, `ai-surfaces` | `durable-step-execution` | — | required relational-db, llm-provider |
+| 104 | `ai-deskbot` (light) | `v10r-intelligence` | `deskbot-approval-gate` | — | — | required llm-provider, relational-db |
+| 105 | `desk-ai-effects` (light) | `v10r-features` | `desk-workspace`, `ai-deskbot` | — | — | — |
+| 106 | `versioned-document-session` (deep) | `v10r-integrity` | — | — | — | required relational-db |
+| 107 | `dynamic-attributes` (deep) | `v10r-foundations` | — | `versioned-document-session` | — | v10r's implementation uses relational-db |
+| 108 | `asset-rights-manifest` (deep) | `v10r-integrity` | — | — | `source-of-truth-gate` | — |
+| 109 | `encryption-key-ring` (deep) | `v10r-identity-safety` | `job-scheduling` | — | — | required relational-db, scheduler |
+| 110 | `url-search-state` (deep) | `v10r-foundations` | — | — | `state-management` | — |
+| 111 | `form-draft-recovery` (deep) | `v10r-foundations` | `schema-validated-forms` | — | — | — |
+| 112 | `untrusted-content-boundary` (deep) | `v10r-intelligence` | `ai-tool-harness`, `deskbot-approval-gate` | — | — | required llm-provider |
+| 113 | `agent-actions` (deep) | `v10r-intelligence` | `ai-tool-harness`, `ai-surfaces`, `deskbot-approval-gate`, `untrusted-content-boundary` | — | — | required llm-provider |
+| 114 | `mcp-client` (deep) | `v10r-intelligence` | `ai-tool-harness`, `untrusted-content-boundary`, `deskbot-approval-gate` | — | — | required llm-provider, external-api, relational-db |
+| 115 | `mcp-app-provider` (deep) | `v10r-intelligence` | `hosted-mcp` | — | — | — |
+| 116 | `agentic-parametric-modeling` (deep) | `v10r-features` | `hosted-mcp` | `mcp-authorization`, `mcp-app-provider` (optional), `threlte-integration` (optional) | `asset-production-engine` | conditional web-worker |
+| 117 | `portable-experience` (deep) | `v10r-intelligence` | — | `mcp-app-provider` (conditional) | — | — |
+| 118 | `agent-to-agent` (deep) | `v10r-intelligence` | `untrusted-content-boundary`, `deskbot-approval-gate` | — | — | required relational-db, external-api |
+| 119 | `generative-ui` (deep) | `v10r-intelligence` | `component-system`, `untrusted-content-boundary` | — | — | required llm-provider · v10r's implementation uses relational-db |
+| 120 | `webmcp` (light) | `v10r-intelligence` | `agent-actions` | — | — | — |
+| 121 | `ag-ui-endpoint` (light) | `v10r-intelligence` | `agent-actions` | — | — | required llm-provider |
+| 122 | `agent-observability` (light) | `v10r-intelligence` | `turn-trace` | — | — | — |
+| 123 | `agentic-architecture` (deep) | `v10r-foundations` | — | `agent-actions`, `untrusted-content-boundary`, `turn-trace`, `mcp-protocol-evolution` (conditional), `mcp-client` (conditional), `agent-to-agent` (conditional), `ag-ui-endpoint` (conditional), `generative-ui` (conditional), `agent-skills` (conditional), `webmcp` (optional), `agent-observability` (optional), `mcp-app-provider` (optional) | — | — |
+| 124 | `ai-eval-regression-suite` (deep) | `v10r-intelligence` | `turn-trace` | — | — | required llm-provider |
+| 125 | `cost-efficient-design` (light) | `v10r-foundations` | — | — | — | — |
 
 ## Infrastructure → patterns
 

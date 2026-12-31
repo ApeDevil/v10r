@@ -62,6 +62,12 @@ export const navItems: NavItem[] = [
 		label: m.nav_patterns,
 		icon: 'i-lucide-library',
 		keywords: ['Pattern Library'],
+		area: '/docs',
+		children: DOCS_SECTIONS.filter((section) => section.href !== '/docs/pattern-library').map((section) => ({
+			href: section.href,
+			label: section.title,
+			icon: section.icon,
+		})),
 	},
 	{
 		href: '/showcases',
@@ -105,22 +111,13 @@ export const navItems: NavItem[] = [
 		label: m.nav_trends,
 		icon: 'i-lucide-telescope',
 	},
-	{
-		href: '/docs',
-		label: m.nav_docs,
-		icon: 'i-lucide-book-open',
-		children: DOCS_SECTIONS.filter((section) => section.href !== '/docs/pattern-library').map((section) => ({
-			href: section.href,
-			label: section.title,
-		})),
-	},
 ];
 
-/** The entry a path belongs to: the one whose own or child address is the longest match, so `/docs/pattern-library` is not also Docs. */
+/** The entry a path belongs to: the one whose own or child address is the longest match. */
 export function activeNavHref(path: string, items: readonly NavItem[] = navItems): string | undefined {
 	let best: { href: string; length: number } | undefined;
 	for (const item of items)
-		for (const root of [item.href, ...(item.children ?? []).map((child) => child.href)]) {
+		for (const root of [item.area ?? item.href, ...(item.children ?? []).map((child) => child.href)]) {
 			const covers = path === root || (root !== '/' && path.startsWith(`${root}/`));
 			if (covers && root.length > (best?.length ?? 0)) best = { href: item.href, length: root.length };
 		}

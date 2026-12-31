@@ -1,6 +1,7 @@
 import { fail } from '@sveltejs/kit';
 import { type AccountHoldings, SETUP_CHANNELS } from '#lib/account-setup/account-setup.ts';
 import { setupCopy } from '#lib/account-setup/setup-copy.ts';
+import { localizeHref } from '#lib/i18n/index.ts';
 import * as m from '#lib/paraglide/messages.js';
 import { accountRecoveryCodeSummary } from '#lib/server/auth/account-recovery-codes.ts';
 import { passkeysEnabled } from '#lib/server/auth/index.ts';
@@ -130,6 +131,7 @@ export const load: PageServerLoad = async ({ locals, url, setHeaders }) => {
 			title: renderNotification(n.messageKey, n.messageParams, locals.locale),
 			createdAt: n.createdAt.toISOString(),
 			read: n.readAt !== null,
+			href: n.actionUrl ?? `${localizeHref('/account/notifications', { locale: locals.locale })}?n=${n.id}`,
 		})),
 		advanced: { id: user.id, email: shownAddress(user.email) },
 	};

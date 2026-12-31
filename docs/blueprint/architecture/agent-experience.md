@@ -30,7 +30,7 @@ Every artifact derives from an existing single source of truth, because a parall
 | The sentence of a pattern in those files, the search and the page head | `src/lib/server/patterns/record-sentences.json`: written by hand, one complete sentence of at most 120 characters per record, and a test fails for a record without one |
 | `validate_snippet` rules | `mcp/snippet-rules.json` (shared by both MCP runtimes) + the `--color-*` names extracted from `src/app.css` at load time |
 | README Pattern Index (the marker-delimited region) | `pattern-library/registry.json` via `scripts/patterns/build-derived.ts` (`patterns:build`; staleness gated by `patterns:check`) |
-| `docs/pattern-library/*.md` (one page per pattern in its own docs section, → `/docs`, RAG, `/llms.txt`) | the same registry + generator — pointer pages only, never copied prose |
+| `docs/pattern-library/*.md` (one page per pattern in its own docs section, → `/docs/pattern-library/<id>`, RAG, `/llms.txt`) | the same registry + generator — pointer pages only, never copied prose |
 | `/docs/pattern-library` (the section's catalog index: every pattern + purpose) | the same registry, projected live by `#lib/server/patterns/catalog.ts` — no build step |
 
 ## The negotiation contract

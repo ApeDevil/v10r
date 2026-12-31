@@ -23,7 +23,6 @@ const modals = getModals();
 			<p class="elsewhere-links">
 				<a href={localizeHref('/showcases')}>{m.errors_elsewhere_showcases()}</a>
 				<a href={localizeHref('/docs/pattern-library')}>{m.errors_elsewhere_patterns()}</a>
-				<a href={localizeHref('/docs')}>{m.errors_elsewhere_docs()}</a>
 			</p>
 		</div>
 	{/if}

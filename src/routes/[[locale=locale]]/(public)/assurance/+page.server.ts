@@ -42,6 +42,7 @@ const ASSURANCE_RECORDS = [
 	'software-assurance',
 	'risk-proportionate-assurance',
 	'formal-verification',
+	'testing-with-simulated-users',
 	'testing-infrastructure',
 ] as const;
 

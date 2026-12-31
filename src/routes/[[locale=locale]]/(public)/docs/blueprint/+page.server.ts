@@ -1,4 +1,8 @@
 import { getManifest } from '#lib/server/docs/loader.ts';
-import { topicsOf } from '#lib/server/docs/topics.ts';
+import { sectionHead } from '#lib/server/docs/section-head.ts';
+import { blueprintTopics } from '#lib/server/docs/topics.ts';
 
-export const load = () => ({ title: 'Blueprint — Docs', topics: topicsOf(getManifest().blueprint) });
+export const load = ({ locals: { locale } }) => ({
+	...sectionHead('blueprint', locale),
+	topics: blueprintTopics(getManifest().blueprint),
+});

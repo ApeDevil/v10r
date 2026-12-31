@@ -14,7 +14,13 @@ const data = (counts: { conversations: number; comments: number; feedback: numbe
 	counts,
 	previousSignIn: '2026-12-20T09:30:00.000Z',
 	notifications: [
-		{ id: 'n1', title: 'Your feedback was answered', createdAt: '2026-12-21T10:00:00.000Z', read: false },
+		{
+			id: 'n1',
+			title: 'Your feedback was answered',
+			createdAt: '2026-12-21T10:00:00.000Z',
+			read: false,
+			href: '/en/docs/pattern-library/toasts#tribe-pattern-toasts',
+		},
 	],
 	advanced: { id: 'user_123', email: 'reader@example.org' },
 	locale: 'en',
@@ -30,6 +36,7 @@ describe('the account overview', () => {
 		expect(html).toMatch(/<details class="advanced[^"]*">[\s\S]*user_123[\s\S]*<\/details>/);
 		expect(html).toContain('href="/account/feedback"');
 		expect(html).toContain('Your feedback was answered');
+		expect(html).toContain('href="/en/docs/pattern-library/toasts#tribe-pattern-toasts"');
 		expect(html).not.toMatch(/undefined|NaN|\[object Object\]|account_[a-z_]+/);
 	});
 

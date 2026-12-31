@@ -1,5 +1,5 @@
 <script lang="ts">
-import { EmptyState, NotificationCenter } from '#lib/components/composites/index.ts';
+import { EmptyState, markNotificationRead, NotificationCenter } from '#lib/components/composites/index.ts';
 import { Cluster, Stack } from '#lib/components/layout/index.ts';
 import { Button, buttonVariants } from '#lib/components/primitives/button/index.ts';
 import { localizeHref } from '#lib/i18n/index.ts';
@@ -14,13 +14,7 @@ const toast = getToast();
 let filter = $state('all');
 
 async function handleMarkRead(id: string) {
-	const res = await fetch(`/api/notifications/${id}/read`, {
-		method: 'POST',
-		headers: { 'X-Requested-With': 'fetch' },
-	});
-	if (res.ok) {
-		await invalidate('app:notifications');
-	}
+	if (await markNotificationRead(id)) await invalidate('app:notifications');
 }
 
 async function handleMarkAllRead() {

@@ -175,7 +175,7 @@ Every route group should have an `+error.svelte` file for graceful error handlin
 | `/+error.svelte` | Root fallback | Generic error, "Go home" link |
 | `/account/+error.svelte` | Authenticated area | Maintains app shell, "Back to dashboard" |
 | `/auth/+error.svelte` | Auth flows | Clean layout, "Try again" link |
-| `/(public)/+error.svelte` | Every public page, showcases included | A plain sentence in the reader's language, search, and links to Showcases, Pattern Library and Docs |
+| `/(public)/+error.svelte` | Every public page, showcases included | A plain sentence in the reader's language, search, and links to Showcases and Patterns |
 
 An address no route owns reaches `/(public)/[...path=unrouted]`, so an unknown page is answered with 404 inside the
 site's own frame and language. The `unrouted` matcher (`src/params.ts`) accepts nothing in the browser: a link to a file

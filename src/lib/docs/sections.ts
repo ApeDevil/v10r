@@ -1,6 +1,6 @@
 /**
- * The docs hub's four sections — ONE list read by the hub page (cards) and the
- * navigation registry (the Docs flyout / drawer children), so the two cannot
+ * The four parts of Patterns — ONE list read by the tab row on top of each part's page and by the
+ * navigation registry (the children of the Patterns row), so the two cannot
  * drift. Order = display order.
  */
 
@@ -17,7 +17,7 @@ export const DOCS_SECTIONS = [
 	{
 		href: '/docs/pattern-library',
 		icon: 'i-lucide-library',
-		title: m.docs_section_pattern_library_title,
+		title: m.nav_patterns,
 	},
 	{
 		href: '/docs/foundation',

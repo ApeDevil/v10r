@@ -2,7 +2,7 @@
 
 > Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
-One page per pattern record — 204 patterns (111 deep cards / 93 index rows) across 29 categories. Each page points to the docs that explain the pattern, the code that implements it, and the showcase that proves it; **bold** entries are deep-tier cards with invariants and emulation notes.
+One page per pattern record — 206 patterns (113 deep cards / 93 index rows) across 29 categories. Each page points to the docs that explain the pattern, the code that implements it, and the showcase that proves it; **bold** entries are deep-tier cards with invariants and emulation notes.
 
 This README is the GitHub navigation hub; in-app, this directory is the Pattern Library docs section — the catalog lives at `/docs/pattern-library` and every page below at `/docs/pattern-library/<id>`.
 
@@ -284,6 +284,8 @@ This README is the GitHub navigation hub; in-app, this directory is the Pattern 
 - [**Software Assurance**](./software-assurance.md)
 - [Risk-Proportionate Assurance](./risk-proportionate-assurance.md)
 - [**Formal verification**](./formal-verification.md)
+- [**Testing with simulated users**](./testing-with-simulated-users.md)
+- [**Local world**](./local-world.md)
 - [**Asset rights manifest**](./asset-rights-manifest.md)
 
 ### Derivation & Provenance

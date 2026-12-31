@@ -138,7 +138,7 @@ drawn markup (2026-12-10, en/de/ru):
 | Studio decision records (`/studio/architecture`, "Decision records") | 7 records of 495 to 1,129 words each (5,071 in all), every one a closed `<details>`: alternatives, benefit and drawback lists, rules written as conditions | A catalogue of closed records, like the Atlas record pages; one control would read about five thousand words of text nobody opened. The catalogue stays in the page's script because the Studio's modes read it in the browser; drawing it in the build would carry its markup twice (page and data) for the same text |
 | Studio modes (`/studio/architecture/explore`, `design`, `engineer`) | not measured: their results are computed in the browser from the visitor's own workload or draft | Controls and live results, not text in the build; build-time narration cannot reach them |
 | Credits (`/credits`) | Typefaces, Visualization & 3D, Models & Photos (60–176 words) | Attribution lists: names, licenses, links |
-| Hubs (`/docs`, `/workflows`, `/showcases`, `/studio`) | none | Cards and links |
+| Hubs (`/docs/pattern-library`, `/workflows`, `/showcases`, `/studio`) | none | Cards and links |
 | Legal (`/privacy`, `/impressum`) | not measured | Files since #317 (the routing table sends their `X-Robots-Tag`); build-time narration has not been measured for them yet. Hydrated per-locale components: the candidate is a reading drawn by their own load |
 
 The desk preview and the blog editor preview render without narration on purpose (the editor's
