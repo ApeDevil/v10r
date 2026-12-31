@@ -70,8 +70,14 @@ that names a file that no longer exists fails the build.
 | Build and performance ratchet | verification | `src/lib/server/perf/budgets.json` | The production build exists and stays under its byte ceilings | Behaviour at run time on real devices and networks |
 | Pattern evidence ledger | verification | `pattern-library/evidence/derive-maturity.ts` | Each record's invariants, by applicable, fresh, scoped evidence | Invariants no record declares |
 | Browser specs | both | `tests/browser` | Pages and interactions in headless Chromium, through the page's own surfaces | Other browsers, real devices, assistive technology in use |
+| Crowd | verification | `bun run test:crowd` | The rules and counts of one feature while many scripted people act on it at once, in the answers and in the database | Rare interleavings, speed, the interface, features without gatherings |
+| Click paths | verification | `bun run test:clicks` | Each main task of one feature within its click budget, on desktop, phone and by keyboard alone, every control named | Whether a person finds the way the script knows, or likes it |
+| AI users | validation | `bun run scouts:send` | A hint only: where a language model with a goal and a browser got stuck, each finding replayed before it counts | What real people do and feel; icons, colours, layout and motion |
 | AI answer evaluation | validation | `docs/blueprint/ai/evals.md` | Answers graded against a golden set of real questions, with a pass-rate floor | Questions outside the set, and live model drift |
 | Production acceptance | validation | `docs/stack/ops/production-acceptance.md` | The owner's checks on the production domain after a deploy | Everything a person did not try |
+
+The crowd, the click paths and the AI users run on demand on invented people, outside `validate`, and
+so far on one feature. The AI users never replace trying it with real people.
 
 One claim can sit on several rungs at once, and the words must not blur. For access to the
 hosted and local MCP surfaces, *implemented*, *tested* offline (`bun run cost:access` on the

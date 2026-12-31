@@ -26,19 +26,19 @@ export const CLAIM_STATUSES: readonly ClaimStatus[] = [
 ];
 
 const V_MODEL: readonly { level: VLevel; check: VCheck; evidence: readonly string[] }[] = [
-	{ level: 'needs', check: 'acceptance', evidence: ['Production acceptance', 'AI answer evaluation'] },
+	{ level: 'needs', check: 'acceptance', evidence: ['Production acceptance', 'AI answer evaluation', 'AI users'] },
 	{
 		level: 'requirements',
 		check: 'system',
-		evidence: ['Browser specs', 'Pattern evidence ledger', 'Build and performance ratchet'],
+		evidence: ['Browser specs', 'Crowd', 'Click paths', 'Pattern evidence ledger', 'Build and performance ratchet'],
 	},
 	{ level: 'design', check: 'integration', evidence: ['Architecture and naming gates', 'Database constraints'] },
 	{ level: 'detail', check: 'unit', evidence: ['Unit and database tests', 'Type check'] },
 ];
 
 const PYRAMID: readonly { band: PyramidBand; evidence: readonly string[] }[] = [
-	{ band: 'few', evidence: ['Production acceptance', 'AI answer evaluation'] },
-	{ band: 'middle', evidence: ['Browser specs'] },
+	{ band: 'few', evidence: ['Production acceptance', 'AI answer evaluation', 'AI users'] },
+	{ band: 'middle', evidence: ['Browser specs', 'Crowd', 'Click paths'] },
 	{ band: 'many', evidence: ['Unit and database tests'] },
 ];
 

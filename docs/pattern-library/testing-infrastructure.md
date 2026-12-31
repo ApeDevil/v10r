@@ -55,6 +55,8 @@ _What each check covers and its current result (generated ledger)._
 - [Software Assurance](/docs/pattern-library/software-assurance)
 - [Risk-Proportionate Assurance](/docs/pattern-library/risk-proportionate-assurance)
 - [Formal verification](/docs/pattern-library/formal-verification)
+- [Testing with simulated users](/docs/pattern-library/testing-with-simulated-users)
+- [Local world](/docs/pattern-library/local-world)
 
 
 ---

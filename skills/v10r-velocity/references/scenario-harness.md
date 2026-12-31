@@ -73,6 +73,10 @@ _What each check covers and its current result (generated ledger)._
 
 - [Multi-client core](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/multi-client-core.md) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs).
 
+**Referenced by**
+
+- [Testing with simulated users](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/testing-with-simulated-users.md)
+
 
 ---
 

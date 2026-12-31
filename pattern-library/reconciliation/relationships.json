@@ -2983,6 +2983,60 @@
 				"type": "references"
 			},
 			"why": "The channel that needs no other account; one device at a time. New record, issue 662, December 2026."
+		},
+		{
+			"from": "testing-with-simulated-users",
+			"to": "local-world",
+			"before": "none",
+			"after": {
+				"type": "builds_on"
+			},
+			"why": "All three steps need the running app with invented people and nothing real within reach. New record, issue 709, December 2026."
+		},
+		{
+			"from": "testing-with-simulated-users",
+			"to": "software-assurance",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "Says which question each step answers: the crowd and the click paths verify, the AI users give a weak hint for validation. New record, issue 709, December 2026."
+		},
+		{
+			"from": "testing-with-simulated-users",
+			"to": "testing-infrastructure",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "The cheaper checks that come first; a rule one test can hold needs no crowd. New record, issue 709, December 2026."
+		},
+		{
+			"from": "testing-with-simulated-users",
+			"to": "scenario-harness",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "Its counterpart for slow and failing services: it makes the surroundings adverse, this one the people. New record, issue 709, December 2026."
+		},
+		{
+			"from": "local-world",
+			"to": "testing-infrastructure",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "The faster lanes to use first; the local world is for what needs the running app. New record, issue 709, December 2026."
+		},
+		{
+			"from": "local-world",
+			"to": "voice-input",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "Its sound check runs on the local world without any simulated users, with a transcriber on the same machine. New record, issue 709, December 2026."
 		}
 	]
 }

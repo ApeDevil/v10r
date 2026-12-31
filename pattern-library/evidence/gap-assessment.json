@@ -262,5 +262,10 @@
 	},
 	"external-service-runtime#rotation-without-gap": {
 		"risk": "high"
+	},
+	"testing-with-simulated-users#question-stated": {
+		"risk": "medium",
+		"missing": "review",
+		"needed": "A review of each report: which question every result answers, and that opinions stand apart."
 	}
 }
