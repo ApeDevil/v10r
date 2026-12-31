@@ -34,4 +34,5 @@ python body/check.py study.blend 13/60
 - Forearms leave the sleeve by about as much as before (up to 0.18 units, before 0.22).
 - The lower jaw opens to 27° without touching the skull; from about 40° it grazes it by a few triangles.
 
-The browser model (`body/web.py`) has not been rebuilt from this skeleton, and the meshes are far heavier than the browser version may be.
+The mask that hides the parts of the arm bones deep inside the sleeves (`Sleeved`, made in `body/fit.py`) is not carried over, so the measured
+forearms include points that the character before hid. The browser model (`body/web.py`) has not been rebuilt from this skeleton, and the meshes are far heavier than the browser version may be.
