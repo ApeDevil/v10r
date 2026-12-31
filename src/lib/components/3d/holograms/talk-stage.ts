@@ -157,7 +157,7 @@ export class TalkStage {
 	readonly #tipGlow: Sprite;
 	readonly #key = new DirectionalLight(HOLOGRAM_STAGE_COLORS.keyLight, 2.5);
 	readonly #rim = new DirectionalLight(HOLOGRAM_STAGE_COLORS.rimLight, 9);
-	readonly #side = new DirectionalLight(HOLOGRAM_STAGE_COLORS.rimLight, 1.3);
+	readonly #side = new DirectionalLight(HOLOGRAM_STAGE_COLORS.rimLight, 0.7);
 	readonly #edge = new DirectionalLight(HOLOGRAM_STAGE_COLORS.coolLight, 2.6);
 	readonly #reflection = new WebGLRenderTarget(1, 1);
 	readonly #floor = new StageFloor(this.#reflection.texture);

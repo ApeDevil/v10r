@@ -469,6 +469,7 @@ function reopen(feature: FeatureId, { browser: standing }: SupplyArrangement): P
 			{ do: 'press', target: row, offset: [-0.1, 0, 0.012], at: contact - 0.05, for: 0.3 },
 			glow([row, `${featureNameOf(feature)}.icon`, `${featureNameOf(feature)}.name`], 1.6, contact, 0.05),
 			fade([`${BROWSER}.vacancy`], 0, contact, 0.05),
+			glow([row, `${featureNameOf(feature)}.icon`, `${featureNameOf(feature)}.name`], 0.7, contact + 0.15, 0.6),
 			fade(['opened'], 1, contact, 0.06),
 			glow(['opened.panel', ...openedParts(feature)], 1.8, contact, 0.05),
 			glow(['opened.panel', ...openedParts(feature)], 0.4, contact + 0.1, 0.8),

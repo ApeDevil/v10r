@@ -87,7 +87,7 @@ export const SUPPLY_TAKES: Record<Composition, Record<SupplyTake, Take>> = {
 			moves: [{ at: 0, for: 3.6, to: pose([-0.12, 1.5, 1.2], [0.05, 1.48, 0.1], 24) }],
 			figure: { at: [0.1, 0, 0], turn: -0.2 },
 			lenses: ['thought.all', 'thought.one'],
-			focus: { on: 'head', softness: 0.9 },
+			focus: { on: 'head', softness: 0.45 },
 		},
 		extend: {
 			camera: pose([0.42, 1.2, 1.75], [0.2, 1.24, 0.15], 34),
@@ -97,7 +97,7 @@ export const SUPPLY_TAKES: Record<Composition, Record<SupplyTake, Take>> = {
 		},
 		trace: {
 			camera: pose([-0.25, 0.9, 2.7], [-0.42, 0.78, 0], 33),
-			moves: [{ at: 0.9, for: 4.2, to: pose([-0.4, 1.12, 3.1], [-0.45, 0.84, 0], 33) }],
+			moves: [{ at: 0.9, for: 4.2, to: pose([-0.4, 1.16, 3.35], [-0.42, 0.94, 0], 33) }],
 			figure: { at: [-0.12, 0, 0.12], turn: -1.3 },
 		},
 		names: {
@@ -139,8 +139,8 @@ export const SUPPLY_TAKES: Record<Composition, Record<SupplyTake, Take>> = {
 			sharp: ['browser', 'copy', ...FEATURE_IDS.map(featureNameOf)],
 		},
 		reopen: {
-			camera: pose([0.45, 1.16, 3.0], [0.72, 0.98, -0.1], 32),
-			moves: [{ at: 0, for: 5.6, to: pose([0.5, 1.16, 2.7], [0.74, 0.98, -0.1], 32) }],
+			camera: pose([0.45, 1.16, 3.1], [0.7, 1.0, -0.1], 32),
+			moves: [{ at: 0, for: 5.6, to: pose([0.5, 1.18, 2.9], [0.7, 1.05, -0.1], 32) }],
 			figure: { at: [0.18, 0, 0.12], turn: 1.35 },
 		},
 		payoff: {
@@ -155,8 +155,8 @@ export const SUPPLY_TAKES: Record<Composition, Record<SupplyTake, Take>> = {
 	},
 	tall: {
 		overload: {
-			camera: pose([-0.1, 0.95, 4.8], [-0.14, 0.82, 0], 33),
-			moves: [{ at: 0.3, for: 5.6, to: pose([-0.22, 1.0, 4.5], [-0.14, 0.82, 0], 33) }],
+			camera: pose([-0.1, 0.95, 4.8], [-0.14, 0.79, 0], 33),
+			moves: [{ at: 0.3, for: 5.6, to: pose([-0.22, 1.0, 4.5], [-0.14, 0.79, 0], 33) }],
 			figure: { at: [0.12, 0, 0], turn: -1.2 },
 		},
 		question: {
@@ -165,11 +165,11 @@ export const SUPPLY_TAKES: Record<Composition, Record<SupplyTake, Take>> = {
 			figure: { at: [0.18, 0, 0], turn: -0.3 },
 		},
 		rethink: {
-			camera: pose([-0.18, 1.5, 2.0], [0.02, 1.42, 0.1], 38),
-			moves: [{ at: 0, for: 3.6, to: pose([-0.12, 1.5, 1.7], [0.02, 1.44, 0.1], 38) }],
+			camera: pose([-0.18, 1.5, 1.9], [0.05, 1.45, 0.1], 32),
+			moves: [{ at: 0, for: 3.6, to: pose([-0.12, 1.5, 1.6], [0.05, 1.47, 0.1], 32) }],
 			figure: { at: [0.05, 0, 0], turn: -0.2 },
 			lenses: ['thought.all', 'thought.one'],
-			focus: { on: 'head', softness: 0.9 },
+			focus: { on: 'head', softness: 0.45 },
 		},
 		extend: {
 			camera: pose([0.3, 1.1, 2.6], [0.05, 1.12, 0.15], 40),
