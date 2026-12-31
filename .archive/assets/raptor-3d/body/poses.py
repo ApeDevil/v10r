@@ -114,8 +114,8 @@ CARRYING = {
     "Root": dict(Carry=1),
     "Foot.L": dict(move=(-0.42, -0.52, 0), turn=(0, 0, 30)),
     "Foot.R": dict(move=(0.22, 0.50, 0), turn=(0, 0, -34)),
-    "HandLead.R": dict(ik=1, place=((-1.28, 0.80, 3.92), (-0.88, -0.40, 0.10), (0.05, -0.05, 1.0)), curl_I=-4, curl_II=-2, curl_III=-4, curl_T=2, spread_I=4, spread_III=-4),
-    "HandLead.L": dict(ik=1, place=((-1.28, -0.80, 3.92), (-0.88, 0.40, 0.10), (0.05, 0.05, 1.0)), curl_I=-4, curl_II=-2, curl_III=-4, curl_T=2, spread_I=4, spread_III=-4),
+    "HandLead.R": dict(ik=1, place=((-1.28, 0.80, 3.92), (-0.88, -0.40, 0.10), (0.05, -0.05, 1.0)), curl_I=-21, curl_II=-21, curl_III=-18, curl_T=-18, spread_I=4, spread_III=-4),
+    "HandLead.L": dict(ik=1, place=((-1.28, -0.80, 3.92), (-0.88, 0.40, 0.10), (0.05, 0.05, 1.0)), curl_I=-21, curl_II=-21, curl_III=-18, curl_T=-18, spread_I=4, spread_III=-4),
     "ElbowLead.R": dict(move=(0.2, 0.5, -0.4)),
     "ElbowLead.L": dict(move=(0.2, -0.5, -0.4)),
 }

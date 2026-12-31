@@ -535,8 +535,7 @@ def make_print(s):
         p = front_point(s, -0.64 - x, 5.62 + y, 0.95)
         v.append(p + (0.001 + 0.017 * np.sqrt(1 - (1 - k) ** 2)) * s.smooth_normal(p))
     v = np.array(v)
-    q = f[0]
-    if np.cross(v[q[1]] - v[q[0]], v[q[2]] - v[q[0]])[0] > 0:
+    if sum(np.cross(v[q[1]] - v[q[0]], v[q[2]] - v[q[0]])[0] for q in f) > 0:
         f = [k[::-1] for k in f]
     add("Hoodie.Mark", "Hoodie", v, f, s.weights(v), "Print")
 
