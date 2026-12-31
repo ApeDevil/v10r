@@ -4,7 +4,7 @@
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Truth & Evidence · **Tier:** deep · **Maturity (derived):** implemented (health: 5 not-run) · 0/5 invariants verified · **Risk:** low — a development tool outside the product; the danger is a run that reaches real services, which the two refusals guard
+**Category:** Truth & Evidence · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 not-run) · 0/5 invariants verified, 3 partial · **Risk:** low — a development tool outside the product; the danger is a run that reaches real services, which the two refusals guard
 
 One command starts the whole app on one machine with a throwaway database and key-value store, reachable from nowhere else, and fills it with signed-in people who have a past. The app keeps its production drivers and is told nothing. Scripts, browsers and AI users can then do everything a visitor or an administrator does, without a cloud account, a quota or a real person's data.
 
@@ -40,17 +40,17 @@ One command starts the whole app on one machine with a throwaway database and ke
 
 _What each check covers and its current result (generated ledger)._
 
-- unit-test `scripts/local-world/refusal.test.ts` — not executed · covers nothing-leaves-the-machine (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/scripts/local-world/refusal.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/scripts/local-world/refusal.test.ts))
-- unit-test `scripts/local-world/outside-addresses.test.ts` — not executed · covers nothing-leaves-the-machine (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/scripts/local-world/outside-addresses.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/scripts/local-world/outside-addresses.test.ts))
-- unit-test `scripts/local-world/test-seed.test.ts` — not executed · covers test-ground-stays-out (partly), app-is-not-told (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/scripts/local-world/test-seed.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/scripts/local-world/test-seed.test.ts))
-- unit-test `scripts/local-world/workers-ai-address.test.ts` — not executed · covers app-is-not-told (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/scripts/local-world/workers-ai-address.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/scripts/local-world/workers-ai-address.test.ts))
+- unit-test `scripts/local-world/refusal.test.ts` — partially verifies (passed, current) · covers nothing-leaves-the-machine (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/scripts/local-world/refusal.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/scripts/local-world/refusal.test.ts))
+- unit-test `scripts/local-world/outside-addresses.test.ts` — partially verifies (passed, current) · covers nothing-leaves-the-machine (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/scripts/local-world/outside-addresses.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/scripts/local-world/outside-addresses.test.ts))
+- unit-test `scripts/local-world/test-seed.test.ts` — partially verifies (passed, current) · covers test-ground-stays-out (partly), app-is-not-told (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/scripts/local-world/test-seed.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/scripts/local-world/test-seed.test.ts))
+- unit-test `scripts/local-world/workers-ai-address.test.ts` — partially verifies (passed, current) · covers app-is-not-told (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/scripts/local-world/workers-ai-address.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/scripts/local-world/workers-ai-address.test.ts))
 - workflow-run `scripts/local-world/start.ts` — not executed · covers people-without-outside-service (partly), same-command-recovers (partly) · claims: A sixth comment was refused by a limit counted in the local Redis. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/scripts/local-world/start.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/scripts/local-world/start.ts))
 
 ## Invariants
 
-- `nothing-leaves-the-machine` [not verified] It refuses to start while a variable names an address outside the machine, and every process of the running app refuses a connection that leaves it.
-- `app-is-not-told` [not verified] The app runs its production drivers against the local servers; no switch in its own source knows the local world.
-- `test-ground-stays-out` [not verified] Pages and data types made for testing are laid over a copy of the source and exist in no deployment.
+- `nothing-leaves-the-machine` [partially verified] It refuses to start while a variable names an address outside the machine, and every process of the running app refuses a connection that leaves it.
+- `app-is-not-told` [partially verified] The app runs its production drivers against the local servers; no switch in its own source knows the local world.
+- `test-ground-stays-out` [partially verified] Pages and data types made for testing are laid over a copy of the source and exist in no deployment.
 - `people-without-outside-service` [not verified] People are created with an age of account and of membership and a valid session, an administrator among them, without mail or a sign-in provider.
 - `same-command-recovers` [not verified] The start command also works a second time and after its services were killed; one more command removes everything.
 

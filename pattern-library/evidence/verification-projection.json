@@ -5,84 +5,66 @@
 	"summary": {
 		"maturity": {
 			"planned": 5,
-			"implemented": 9,
-			"demonstrated": 186,
+			"implemented": 6,
+			"demonstrated": 189,
 			"proven": 6
 		},
 		"health": {
-			"not-run": 17,
-			"stale": 20,
+			"not-run": 11,
+			"stale": 14,
 			"unscoped": 9,
 			"unverified-showcase": 175
 		},
 		"invariants": {
-			"verified": 147,
-			"partial": 352,
-			"unverified": 80,
+			"verified": 148,
+			"partial": 360,
+			"unverified": 71,
 			"failing": 0
 		}
 	},
 	"records": {
 		"multi-client-core": {
-			"maturity": "implemented",
-			"reason": "code exists; no applicable evidence with a stated scope",
+			"maturity": "demonstrated",
+			"reason": "shown working; 3 of 4 invariants not verified",
 			"invariants": [
 				{
 					"invariant": "multi-client-core#domains-framework-free",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"multi-client-core/architecture-gate-framework-free"
+					],
+					"gap": "Static import scan (static and dynamic specifiers) of src/lib/server: no @sveltejs/kit (any entry point) or $app/ import outside the adapter shapes (server/http/**, *.hook.ts, *.adapter.ts), with an empty ratchet and planted violations. $app/env variable reads are ratcheted separately (26 recorded) and the dev/building flags are allowed, so the literal 'nothing from $app/' is not asserted; a re-export through a non-domain module is not followed."
 				},
 				{
 					"invariant": "multi-client-core#tools-return-errors",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"multi-client-core/multi-client-tool-adapter"
+					],
+					"gap": "Every manifest tool that calls a domain is run with that domain rejecting: all return { error } without the driver text. Tools that reach no domain are not run."
 				},
 				{
 					"invariant": "multi-client-core#manifest-fail-closed",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"multi-client-core/profile-manifest-equivalence"
+					],
+					"gap": "Each profile, fully granted, mounts exactly the TOOL_MANIFEST tools of its surface (infrastructure tools set aside), so a tool absent from the manifest is not mounted; that AI tools get a narrower permission set than the human UI is not asserted."
 				},
 				{
 					"invariant": "multi-client-core#userid-by-closure",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "verified",
+					"by": [
+						"multi-client-core/multi-client-tool-adapter",
+						"multi-client-core/signed-out-turn"
+					]
 				}
 			],
 			"health": [
-				{
-					"evidence": "multi-client-core/handle-chain-order",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "multi-client-core/csrf-transport-gate",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "multi-client-core/architecture-gate-framework-free",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "multi-client-core/profile-manifest-equivalence",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "multi-client-core/multi-client-tool-adapter",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "multi-client-core/signed-out-turn",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
 				{
 					"evidence": "multi-client-core/showcase-showcases-cycle-form",
 					"state": "unverified-showcase",
@@ -103,45 +85,57 @@
 				{
 					"evidence": "multi-client-core/handle-chain-order",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "multi-client-core/csrf-transport-gate",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "multi-client-core/architecture-gate-framework-free",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"multi-client-core#domains-framework-free"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "multi-client-core/profile-manifest-equivalence",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"multi-client-core#manifest-fail-closed"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
@@ -180,23 +174,34 @@
 				{
 					"evidence": "multi-client-core/multi-client-tool-adapter",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "verifies",
+					"counts": true,
 					"result": "passed",
-					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"verifies": [
+						"multi-client-core#userid-by-closure"
+					],
+					"partial": [
+						"multi-client-core#tools-return-errors"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "multi-client-core/signed-out-turn",
 					"kind": "db-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "verifies",
+					"counts": true,
 					"result": "passed",
-					"verifies": [],
+					"verifies": [
+						"multi-client-core#userid-by-closure"
+					],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node",
+						"pglite"
+					],
 					"unobserved": []
 				}
 			]
@@ -18381,8 +18386,8 @@
 			"evidence": []
 		},
 		"testing-with-simulated-users": {
-			"maturity": "implemented",
-			"reason": "code exists; no applicable evidence with a stated scope",
+			"maturity": "demonstrated",
+			"reason": "shown working; 6 of 6 invariants not verified",
 			"invariants": [
 				{
 					"invariant": "testing-with-simulated-users#scripts-before-ai-users",
@@ -18393,8 +18398,11 @@
 				{
 					"invariant": "testing-with-simulated-users#browser-and-nothing-else",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"testing-with-simulated-users/ai-user-screen-and-roles"
+					],
+					"gap": "No goal of a role names a control or a press."
 				},
 				{
 					"invariant": "testing-with-simulated-users#replayed-before-it-counts",
@@ -18411,8 +18419,11 @@
 				{
 					"invariant": "testing-with-simulated-users#check-proved-to-fail",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"testing-with-simulated-users/crowd-order-and-broken-rules"
+					],
+					"gap": "Every gathering has a broken rule whose code is still in the source; that the gathering notices it is shown by the crowd's own run."
 				},
 				{
 					"invariant": "testing-with-simulated-users#question-stated",
@@ -18422,16 +18433,6 @@
 				}
 			],
 			"health": [
-				{
-					"evidence": "testing-with-simulated-users/crowd-order-and-broken-rules",
-					"state": "not-run",
-					"detail": "no recorded execution"
-				},
-				{
-					"evidence": "testing-with-simulated-users/ai-user-screen-and-roles",
-					"state": "not-run",
-					"detail": "no recorded execution"
-				},
 				{
 					"evidence": "testing-with-simulated-users/crowd-run",
 					"state": "not-run",
@@ -18452,23 +18453,31 @@
 				{
 					"evidence": "testing-with-simulated-users/crowd-order-and-broken-rules",
 					"kind": "unit-test",
-					"decision": "not-run",
-					"counts": false,
-					"result": "none",
+					"decision": "partially-verifies",
+					"counts": true,
+					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"testing-with-simulated-users#check-proved-to-fail"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "testing-with-simulated-users/ai-user-screen-and-roles",
 					"kind": "unit-test",
-					"decision": "not-run",
-					"counts": false,
-					"result": "none",
+					"decision": "partially-verifies",
+					"counts": true,
+					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"testing-with-simulated-users#browser-and-nothing-else"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
@@ -18507,26 +18516,37 @@
 			]
 		},
 		"local-world": {
-			"maturity": "implemented",
-			"reason": "code exists; no applicable evidence with a stated scope",
+			"maturity": "demonstrated",
+			"reason": "shown working; 5 of 5 invariants not verified",
 			"invariants": [
 				{
 					"invariant": "local-world#nothing-leaves-the-machine",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"local-world/refusal",
+						"local-world/outside-addresses"
+					],
+					"gap": "The start command and one guarded Node process, over fetch, HTTPS, TCP, TLS and WebSocket; not that every process of the site is started with the guard, nor what a browser on the machine loads.; Which values count as an address outside the machine."
 				},
 				{
 					"invariant": "local-world#app-is-not-told",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"local-world/test-seed",
+						"local-world/workers-ai-address"
+					],
+					"gap": "No file under src mentions the local world.; Transcription outside the local world goes to its provider, whatever the variables say."
 				},
 				{
 					"invariant": "local-world#test-ground-stays-out",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"local-world/test-seed"
+					],
+					"gap": "The one test seed there is: refused by the site's own seed types and named nowhere in its source."
 				},
 				{
 					"invariant": "local-world#people-without-outside-service",
@@ -18543,26 +18563,6 @@
 			],
 			"health": [
 				{
-					"evidence": "local-world/refusal",
-					"state": "not-run",
-					"detail": "no recorded execution"
-				},
-				{
-					"evidence": "local-world/outside-addresses",
-					"state": "not-run",
-					"detail": "no recorded execution"
-				},
-				{
-					"evidence": "local-world/test-seed",
-					"state": "not-run",
-					"detail": "no recorded execution"
-				},
-				{
-					"evidence": "local-world/workers-ai-address",
-					"state": "not-run",
-					"detail": "no recorded execution"
-				},
-				{
 					"evidence": "local-world/started-and-lived-in",
 					"state": "not-run",
 					"detail": "no recorded execution"
@@ -18572,45 +18572,62 @@
 				{
 					"evidence": "local-world/refusal",
 					"kind": "unit-test",
-					"decision": "not-run",
-					"counts": false,
-					"result": "none",
+					"decision": "partially-verifies",
+					"counts": true,
+					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"local-world#nothing-leaves-the-machine"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "local-world/outside-addresses",
 					"kind": "unit-test",
-					"decision": "not-run",
-					"counts": false,
-					"result": "none",
+					"decision": "partially-verifies",
+					"counts": true,
+					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"local-world#nothing-leaves-the-machine"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "local-world/test-seed",
 					"kind": "unit-test",
-					"decision": "not-run",
-					"counts": false,
-					"result": "none",
+					"decision": "partially-verifies",
+					"counts": true,
+					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"local-world#app-is-not-told",
+						"local-world#test-ground-stays-out"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "local-world/workers-ai-address",
 					"kind": "unit-test",
-					"decision": "not-run",
-					"counts": false,
-					"result": "none",
+					"decision": "partially-verifies",
+					"counts": true,
+					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"local-world#app-is-not-told"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{

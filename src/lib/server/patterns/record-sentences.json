@@ -203,6 +203,6 @@
 	"bounded-observability": "Keeps logs small even when many things go wrong at once.",
 	"portable-workspace": "People keep their documents in a folder on their own computer, and can take them anywhere.",
 	"consented-remote-run": "Work on private documents stays on the device unless the person agrees to send exactly these.",
-	"testing-with-simulated-users": "Invented people try a feature before real ones do: many at once, then click by click, then a few AI users.",
-	"local-world": "Starts the whole app on one machine with invented people, and nothing in it can reach the outside."
+	"testing-with-simulated-users": "Invented people try a feature first: many at once, click by click, then a few AI users.",
+	"local-world": "Runs the whole app on one machine with invented people, cut off from the outside."
 }

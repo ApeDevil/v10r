@@ -4,7 +4,7 @@
 
 **Kind:** workflow — perform it as a procedure against an existing project; nothing builds on it
 
-**Category:** Truth & Evidence · **Tier:** deep · **Maturity (derived):** implemented (health: 5 not-run) · 0/6 invariants verified · **Risk:** low — runs beside the product on invented people; the danger is reading an AI user's remark as a person's opinion
+**Category:** Truth & Evidence · **Tier:** deep · **Maturity (derived):** demonstrated (health: 3 not-run) · 0/6 invariants verified, 2 partial · **Risk:** low — runs beside the product on invented people; the danger is reading an AI user's remark as a person's opinion
 
 Try a feature with invented people before real ones, cheapest first. A crowd of scripted people acts at the same moment and shows whether the rules hold; click paths do each main task in a real browser within a budget; then a few AI users with a goal and only a browser report where they got stuck. The first two are verification. The third only hints at fitness for use and never replaces trying it with real people.
 
@@ -47,8 +47,8 @@ Try a feature with invented people before real ones, cheapest first. A crowd of 
 
 _What each check covers and its current result (generated ledger)._
 
-- unit-test `tests/crowd/crowd.test.ts` — not executed · covers check-proved-to-fail (partly) · claims: One seed gives one order of people for a gathering, and another seed another. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/tests/crowd/crowd.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/tests/crowd/crowd.test.ts))
-- unit-test `tests/scouts/scouts.test.ts` — not executed · covers browser-and-nothing-else (partly) · claims: An AI user reads the page as text without addresses, a long page in parts, and after an action only what changed. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/tests/scouts/scouts.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/tests/scouts/scouts.test.ts))
+- unit-test `tests/crowd/crowd.test.ts` — partially verifies (passed, current) · covers check-proved-to-fail (partly) · claims: One seed gives one order of people for a gathering, and another seed another. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/tests/crowd/crowd.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/tests/crowd/crowd.test.ts))
+- unit-test `tests/scouts/scouts.test.ts` — partially verifies (passed, current) · covers browser-and-nothing-else (partly) · claims: An AI user reads the page as text without addresses, a long page in parts, and after an action only what changed. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/tests/scouts/scouts.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/tests/scouts/scouts.test.ts))
 - workflow-run `tests/crowd/run.ts` — not executed · covers check-proved-to-fail (partly) · claims: Nine gatherings on Tribe held in 18.6 s after start-up. The crowd found a real defect: deleting an account while its owner posted could deadlock and leave the account in place. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/tests/crowd/run.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/tests/crowd/run.ts))
 - workflow-run `tests/click-paths/click-paths.spec.ts` — not executed · covers check-proved-to-fail (partly), confirmed-becomes-script (partly) · claims: 44 of 44 passed on the production build: Tribe's main tasks on desktop, phone and by keyboard alone, within their budgets. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/tests/click-paths/click-paths.spec.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/tests/click-paths/click-paths.spec.ts))
 - workflow-run `tests/scouts/send.ts` — not executed · covers browser-and-nothing-else (partly), scripts-before-ai-users (partly), replayed-before-it-counts (partly) · claims: The first run found two defects that no script had looked for; the second, after the fixes, found none, and all eight reached the feature at the first press instead of losing two on the way. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/tests/scouts/send.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/tests/scouts/send.ts))
@@ -56,10 +56,10 @@ _What each check covers and its current result (generated ledger)._
 ## Invariants
 
 - `scripts-before-ai-users` [not verified] The AI users start only after the crowd and the click paths have passed; what a script finds needs no AI.
-- `browser-and-nothing-else` [not verified] An AI user has a browser and nothing else: no shell, no files, no source code, and no hint where a control is.
+- `browser-and-nothing-else` [partially verified] An AI user has a browser and nothing else: no shell, no files, no source code, and no hint where a control is.
 - `replayed-before-it-counts` [not verified] What an AI user reports counts as a finding only after it was replayed on the app; everything else is an opinion or a fault of the tool, and is reported as such.
 - `confirmed-becomes-script` [not verified] A confirmed finding becomes a script that fails without the fix.
-- `check-proved-to-fail` [not verified] Each scripted check is shown to fail: every gathering of the crowd has a rule that is taken out on purpose, and a longer path or a control without a name breaks the click paths.
+- `check-proved-to-fail` [partially verified] Each scripted check is shown to fail: every gathering of the crowd has a rule that is taken out on purpose, and a longer path or a control without a name breaks the click paths.
 - `question-stated` [not verified] A report says which question each result answers and never presents an AI user's words as what people feel.
 
 ## Emulation notes
