@@ -137,9 +137,14 @@ An action without a control is simply absent, so each works without the others.
 
 ## The entry point and its drawer
 
-`TribeEntry` (`#lib/components/tribe/index.ts`) is what a page places on a seed: an icon with the count
-the page already has. It takes `seed`, the `actions` the app switched on, `postCount` and an own
-`label`. Without a count it shows the label. Before a press it loads no tribe code and sends no request. Opening costs one
+`TribeEntry` (`#lib/components/tribe/index.ts`) is what a page places on a seed: a button that says
+"Tribe: people talk about this page here", with the count where the page already has it. It takes `seed`, the
+`actions` the app switched on, `postCount`, an own `label` and an own `purpose`, the words after the label.
+Before a press it loads no tribe code and sends no request.
+
+A press before the page's scripts run is not lost: the button is also the invoker of a native popover, which the
+browser opens by itself. It says that the tribe is opening, or that this failed; on mount the entry finds it open and loads the
+drawer. Closing it, by Escape or a press elsewhere, withdraws the wish. Opening costs one
 `GET /api/tribe`, every older page one more, and the conversation is read again after a post, a
 deletion, joining and leaving.
 

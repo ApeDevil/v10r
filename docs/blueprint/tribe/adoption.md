@@ -63,7 +63,8 @@ Each seed type switches on what it needs. An action that is off has no control, 
    Leave out what does not exist or is not public, and nobody can open a tribe about it.
    `pattern-seed-type.ts` is the one v10r uses.
 4. **Your label.** Place the entry on the page: `<TribeEntry seed={{ type: 'recipe', id }} actions={…} label="Kitchen table" />`.
-   The label names the button and the drawer; without one it reads "Tribe". Pass `postCount` only where the page has it
+   The label names the button and the drawer; without one it reads "Tribe". The button adds what is behind it,
+   "people talk about this page here"; pass `purpose` where the seed is not the page. Pass `postCount` only where the page has it
    anyway: `/api/tribe/counts` answers for up to 50 seeds at once.
 5. **Your app's side.** Replace sign-in guards, rate limiter, notifications and the list of administrators
    with yours. Call `eraseTribeParticipation` when an account is deleted, and add a person's posts, ratings,

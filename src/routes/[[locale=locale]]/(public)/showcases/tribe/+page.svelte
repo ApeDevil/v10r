@@ -42,6 +42,7 @@ function startAgain() {
 				cast={copy.cast}
 				reader={{ isSignedIn, hasProvenAge }}
 				label={label.trim() || copy.label}
+				purpose={copy.purpose}
 			/>
 		{/key}
 

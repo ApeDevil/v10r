@@ -1,5 +1,5 @@
 <script lang="ts">
-import { Card } from '#lib/components/composites/index.ts';
+import { Card, markNotificationRead } from '#lib/components/composites/index.ts';
 import { Stack } from '#lib/components/layout/index.ts';
 import { Button } from '#lib/components/primitives/index.ts';
 import { formatDate, localizeHref } from '#lib/i18n/index.ts';
@@ -139,7 +139,10 @@ function when(iso: string): string {
 			<ul class="activity">
 				{#each data.notifications as notification (notification.id)}
 					<li class:unread={!notification.read}>
-						<a href="{localizeHref('/account/notifications')}?n={notification.id}">{notification.title}</a>
+						<a
+							href={notification.href}
+							onclick={() => !notification.read && void markNotificationRead(notification.id)}>{notification.title}</a
+						>
 						<time class="text-sm text-muted" datetime={notification.createdAt}>{when(notification.createdAt)}</time>
 					</li>
 				{/each}
