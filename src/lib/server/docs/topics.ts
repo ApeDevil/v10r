@@ -34,7 +34,11 @@ function topicsOf(entries: readonly DocEntry[]): DocTopic[] {
 
 /** The topics of the Blueprint, whose general one opens with the documents about the whole repository. */
 export function blueprintTopics(entries: readonly DocEntry[]): DocTopic[] {
-	const wholeRepository = ROOT_DOCS.map(({ slug, title, description }) => ({ href: `/docs/${slug}`, title, description }));
+	const wholeRepository = ROOT_DOCS.map(({ slug, title, description }) => ({
+		href: `/docs/${slug}`,
+		title,
+		description,
+	}));
 	return topicsOf(entries).map((topic) =>
 		topic.id === GENERAL_TOPIC ? { ...topic, documents: [...wholeRepository, ...topic.documents] } : topic,
 	);

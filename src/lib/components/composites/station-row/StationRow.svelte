@@ -47,7 +47,8 @@ let { stations, current, label, sticky = false }: Props = $props();
 	.station-row ol {
 		position: relative;
 		display: grid;
-		grid-template-columns: repeat(5, minmax(0, 1fr));
+		grid-auto-flow: column;
+		grid-auto-columns: minmax(0, 1fr);
 		list-style: none;
 		margin: 0;
 		padding: 0;
@@ -128,13 +129,13 @@ let { stations, current, label, sticky = false }: Props = $props();
 			max-width: none;
 			white-space: nowrap;
 		}
-		li:first-child .name {
+		ol:has(> li:nth-child(5)) li:first-child .name {
 			align-self: flex-start;
 		}
-		li:last-child .name {
+		ol:has(> li:nth-child(5)) li:last-child .name {
 			align-self: flex-end;
 		}
-		li:not(.here) .name {
+		ol:has(> li:nth-child(5)) li:not(.here) .name {
 			position: absolute;
 			clip-path: inset(50%);
 		}

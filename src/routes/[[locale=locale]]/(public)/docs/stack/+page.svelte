@@ -1,14 +1,12 @@
 <script lang="ts">
-import { PageHeader } from '#lib/components/composites/index.ts';
-import PatternsTabs from '#lib/components/docs/PatternsTabs.svelte';
+import PatternsHead from '#lib/components/docs/PatternsHead.svelte';
 import { PageContainer } from '#lib/components/layout/index.ts';
 import StackOverview from './_sections/StackOverview.svelte';
 
 let { data } = $props();
 </script>
 <PageContainer width="wide" class="pt-7">
-	<PatternsTabs />
-	<PageHeader {...data.head} />
+	<PatternsHead current="/docs/stack" head={data.head} />
 
 	<StackOverview overview={data.overview} />
 

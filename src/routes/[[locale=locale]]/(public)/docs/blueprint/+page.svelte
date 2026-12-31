@@ -1,7 +1,7 @@
 <script lang="ts">
-import { EmptyState, PageHeader } from '#lib/components/composites/index.ts';
+import { EmptyState } from '#lib/components/composites/index.ts';
+import PatternsHead from '#lib/components/docs/PatternsHead.svelte';
 import { Input, LinkCard } from '#lib/components/index.ts';
-import PatternsTabs from '#lib/components/docs/PatternsTabs.svelte';
 import { PageContainer } from '#lib/components/layout/index.ts';
 import { tokenize } from '#lib/search/match.ts';
 
@@ -23,8 +23,7 @@ const topics = $derived(
 const total = $derived(topics.reduce((sum, topic) => sum + topic.documents.length, 0));
 </script>
 <PageContainer width="wide" class="pt-7">
-	<PatternsTabs />
-	<PageHeader {...data.head} />
+	<PatternsHead current="/docs/blueprint" head={data.head} />
 
 	<div class="filter">
 		<Input type="search" bind:value={filter} placeholder="Filter by word…" aria-label="Filter the documents" />

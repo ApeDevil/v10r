@@ -69,7 +69,13 @@ const STATIC_REFERENCE: ApplicationType = {
 		{
 			name: 'Reach every reference page by its links',
 			async use() {
-				const reached = new Set(['/docs/pattern-library', '/docs/blueprint', '/docs/foundation', '/docs/stack', '/ontology']);
+				const reached = new Set([
+					'/docs/pattern-library',
+					'/docs/blueprint',
+					'/docs/foundation',
+					'/docs/stack',
+					'/ontology',
+				]);
 				const withoutFile: string[] = [];
 				for (const address of reached) {
 					const page = await site.answer(address, BROWSER_CLIENT, false);
