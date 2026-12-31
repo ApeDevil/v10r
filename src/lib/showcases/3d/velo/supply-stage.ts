@@ -28,18 +28,18 @@ const WIDE_SERVER: Standing = { at: [-1.22, 0.62, -0.2], turn: 0.42, scale: 1 };
 export const SUPPLY_ARRANGEMENTS: Record<Composition, SupplyArrangement> = {
 	wide: {
 		server: WIDE_SERVER,
-		serverNear: WIDE_SERVER,
+		serverNear: { at: [-0.86, 0.7, 0.12], turn: 0.36, scale: 1 },
 		browser: { at: [1.18, 0.86, -0.2], turn: -0.42, scale: 1.06 },
 		originalAt: -0.42,
 		request: { from: [0.68, 1.02, 0.12], to: [-0.86, 1.06, 0.12], rise: -0.06, label: [-0.5, 1.2, 0.12] },
 		flight: { near: [0.3, 1.02, 0.95], turn: 0.5 },
 		loaded: { at: [1.2, 0.3, 0.05], width: 0.8, height: 0.1 },
 		tally: { all: [-0.1, 0.05, 0.72], one: [-0.25, 0.05, 0.72] },
-		motto: { at: [0.72, 1.2, 0], width: 1.5, height: 0.13 },
+		motto: { at: [0.9, 1.2, 0], width: 1.44, height: 0.13 },
 	},
 	tall: {
 		server: { at: [-0.2, 2.24, -0.6], turn: 0.18, scale: 0.86 },
-		serverNear: { at: [-0.72, 0.66, 0.05], turn: 0.5, scale: 0.86 },
+		serverNear: { at: [-0.62, 0.72, 0.16], turn: 0.42, scale: 0.86 },
 		browser: { at: [0.42, 0.9, -0.5], turn: -0.3, scale: 0.86 },
 		originalAt: -0.4,
 		request: { from: [0.5, 1.36, -0.3], to: [0.12, 1.96, -0.4], rise: 0.05, label: [0.62, 1.78, -0.3] },
@@ -90,14 +90,14 @@ export const SUPPLY_TAKES: Record<Composition, Record<SupplyTake, Take>> = {
 			focus: { on: 'head', softness: 0.9 },
 		},
 		extend: {
-			camera: pose([0.35, 1.05, 1.9], [0.1, 1.05, 0.15], 30),
-			moves: [{ at: 0.4, for: 1.6, to: pose([0.42, 1.12, 2.1], [0.02, 1.1, 0.2], 32) }],
+			camera: pose([0.42, 1.2, 1.75], [0.2, 1.24, 0.15], 34),
+			moves: [{ at: 0.4, for: 1.6, to: pose([0.66, 1.3, 1.85], [0.26, 1.42, 0.15], 34) }],
 			figure: { at: [0, 0, 0], turn: -0.15 },
 			focus: { on: 'pointer_tip', softness: 0.7 },
 		},
 		trace: {
-			camera: pose([-0.35, 0.85, 2.5], [-0.72, 0.66, 0], 32),
-			moves: [{ at: 0.9, for: 4.2, to: pose([-0.5, 1.12, 2.95], [-0.72, 0.8, 0], 32) }],
+			camera: pose([-0.25, 0.9, 2.7], [-0.42, 0.78, 0], 33),
+			moves: [{ at: 0.9, for: 4.2, to: pose([-0.4, 1.12, 3.1], [-0.45, 0.84, 0], 33) }],
 			figure: { at: [-0.12, 0, 0.12], turn: -1.3 },
 		},
 		names: {
@@ -116,8 +116,8 @@ export const SUPPLY_TAKES: Record<Composition, Record<SupplyTake, Take>> = {
 			figure: { at: [-0.05, 0, -0.35], turn: 0.1 },
 		},
 		copy: {
-			camera: pose([-0.32, 1.14, 2.75], [-0.66, 0.98, -0.05], 29),
-			moves: [{ at: 0.6, for: 4, to: pose([-0.3, 1.16, 2.45], [-0.6, 1.02, 0], 29) }],
+			camera: pose([-0.32, 1.2, 2.85], [-0.56, 1.1, -0.05], 31),
+			moves: [{ at: 0.6, for: 4, to: pose([-0.3, 1.2, 2.5], [-0.6, 1.09, 0], 30) }],
 			figure: { at: [-0.16, 0, 0.05], turn: -0.35 },
 		},
 		throw: {

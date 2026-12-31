@@ -172,14 +172,15 @@ function question(near: Standing): Plan {
 		gestures: FEATURE_IDS.flatMap((id, i): Gesture[] => {
 			const target = moduleOf(id);
 			const [x, y, z] = slotOf(id);
+			const leaves = release + NOTES[id] * 0.05;
 			const loose = Math.sin(i * 2.4 + 1);
 			return [
 				move(target, onto(near, [x + loose * 0.09, y + 0.03, z + 0.12 + Math.cos(i * 2.4) * 0.05]), 0, AT_ONCE),
-				turn(target, near.turn + loose * 0.16, release + i * 0.07, 1.1),
-				resize(target, near.scale, release + i * 0.07, 1.1),
-				ride(target, 'carry_socket', [0, stackHeight(id), IN_ARMS], 0, release + i * 0.07, 1.1),
+				turn(target, near.turn + loose * 0.16, leaves, 1.1),
+				resize(target, near.scale, leaves, 1.1),
+				ride(target, 'carry_socket', [0, stackHeight(id), IN_ARMS], 0, leaves, 0.5),
 				glow([bodyOf(id)], 0, hung, 0.5),
-				sound('glass', release + i * 0.07 + 1, 0.6, { note: NOTES[id], by: target, level: 0.4 }),
+				sound('glass', leaves + 1, 0.6, { note: NOTES[id], by: target, level: 0.4 }),
 			];
 		}).concat([
 			fade(['tally.all'], 0, 0, 0.15),
@@ -214,9 +215,15 @@ function server({ serverNear: near, server: settled }: SupplyArrangement): Plan 
 		seconds,
 		still: 7.9,
 		speaks: 4.3,
-		acts: [...pointer.acts.slice(0, 1), ...inTurn(drawing, ['draw_lunge'], 'lunge_hold')],
+		acts: [
+			...pointer.acts.slice(0, 1),
+			...inTurn(drawing, ['draw_lunge'], 'lunge_hold'),
+			...inTurn(seconds - 1.25, ['lunge_out']),
+		],
 		gestures: [
 			...pointer.gestures,
+			fade(FEATURE_IDS.map(moduleOf), 0, 0, AT_ONCE),
+			fade(FEATURE_IDS.map(moduleOf), 1, drawing, AT_ONCE),
 			{ do: 'draw', target: `${SERVER}.anchor`, at: drawing + 0.9, for: 0.7 },
 			{ do: 'draw', target: `${SERVER}.base`, at: drawing + 1.6, for: 1.4 },
 			quiet(`${SERVER}.marks`, drawing + 2, 1.2),
@@ -282,7 +289,7 @@ function browser({ server: rack, browser: standing }: SupplyArrangement): Plan {
 					resize(name, rack.scale, 0, AT_ONCE),
 					...flash([bodyOf(id)], 0.8, at),
 					fade([name], 1, at, 0.15),
-					move(name, onto(standing, rowOf(id)), at, 1.05, { arc: 0.3 }),
+					move(name, onto(standing, rowOf(id)), at, 1.05, { arc: -0.12 }),
 					turn(name, standing.turn, at, 1.05),
 					resize(name, standing.scale, at, 1.05),
 					glow([`${name}.icon`, `${name}.name`, featureCardOf(id)], 0.9, at, 0.2),
@@ -309,7 +316,7 @@ function request(feature: FeatureId, { server: rack, browser: standing }: Supply
 		acts: [act('idle', 0), ...inTurn(PRESSING, ['press'], 'idle')],
 		gestures: [
 			{ do: 'look', to: onto(standing, rowOf(feature)), at: 0, for: AT_ONCE },
-			{ do: 'press', target: row, offset: [0.06, 0, 0.012], at: contact - 0.05, for: 0.35 },
+			{ do: 'press', target: row, offset: [-0.1, 0, 0.012], at: contact - 0.05, for: 0.35 },
 			fade([row], 1, contact, 0.05),
 			glow([row, `${name}.icon`, `${name}.name`], 1.5, contact, 0.1),
 			glow([row, `${name}.icon`, `${name}.name`], 0.7, contact + 0.3, 0.8),
@@ -459,7 +466,7 @@ function reopen(feature: FeatureId, { browser: standing }: SupplyArrangement): P
 			sound('dock', contact + 0.04, 1, { note: NOTES[feature], by: BROWSER, level: 0.5 }),
 			glow([row, `${featureNameOf(feature)}.icon`, `${featureNameOf(feature)}.name`], 0, 0.5, 0.3),
 			fade([`${BROWSER}.vacancy`], 1, 0.6, 0.3),
-			{ do: 'press', target: row, offset: [0.06, 0, 0.012], at: contact - 0.05, for: 0.3 },
+			{ do: 'press', target: row, offset: [-0.1, 0, 0.012], at: contact - 0.05, for: 0.3 },
 			glow([row, `${featureNameOf(feature)}.icon`, `${featureNameOf(feature)}.name`], 1.6, contact, 0.05),
 			fade([`${BROWSER}.vacancy`], 0, contact, 0.05),
 			fade(['opened'], 1, contact, 0.06),
@@ -493,7 +500,8 @@ function compare(feature: FeatureId): Plan {
 			resize(COPY, 1, 0, AT_ONCE),
 			turn(COPY, 0.1, 0, AT_ONCE),
 			ride(COPY, 'palm_socket_R', ON_PALM, 1, 0, AT_ONCE, { upright: true }),
-			fade([COPY], 1, 0, AT_ONCE),
+			fade([COPY], 1, toss - 0.4, 0.25),
+			glow([`${COPY}.body`], 1.4, toss - 0.4, 0.25),
 			ride(COPY, 'palm_socket_R', [0, 0.42, 0], 1, toss, (land - toss) * 0.55, { upright: true }),
 			ride(COPY, 'fingertip_socket_R', [0, 0.36, 0], 1, toss + (land - toss) * 0.55, AT_ONCE, { upright: true }),
 			ride(COPY, 'fingertip_socket_R', ON_FINGERTIP, 1, toss + (land - toss) * 0.56, (land - toss) * 0.44, {
@@ -520,8 +528,8 @@ const payoff = (feature: FeatureId): Plan => ({
 		fade(['tally.one'], 0, 0, 0.5),
 		sound('tap', 0.6 + MOVEMENTS.balance_nudge.touch, 0.2, { level: 0.35 }),
 		sound('swell', 0.9, 3, { note: NOTES[feature], level: 0.8 }),
-		quiet('motto', 0.9, 0.9),
-		quiet('title', 1.6, 0.7),
+		quiet('motto', 1.2, 0.8),
+		quiet('title', 1.8, 0.7),
 	],
 });
 

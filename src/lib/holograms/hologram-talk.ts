@@ -47,6 +47,7 @@ export type SoundName =
 	| 'sweep'
 	| 'tap'
 	| 'thud'
+	| 'step'
 	| 'glass'
 	| 'whoosh'
 	| 'dock'

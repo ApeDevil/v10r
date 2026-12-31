@@ -1,6 +1,6 @@
 import type { Gesture, HologramTalk, SoundName } from './hologram-talk.ts';
 import { talkFrame } from './talk-timeline.ts';
-import { MOVEMENTS } from './velo-acts.ts';
+import { MOVEMENTS, stepsOf } from './velo-acts.ts';
 
 /** One sound of a talk: when, how long, how high on the scale, how loud, and from which side, -1 to 1. */
 export interface SoundCue {
@@ -28,8 +28,8 @@ function soundsOf(gesture: Gesture): Sounding[] {
 				level,
 			}));
 		case 'retrieve': {
-			const { extend_1, extend_2, extend_3, extend_4 } = MOVEMENTS.pointer_retrieve;
-			return [extend_1, extend_2, extend_3, extend_4].map((moment, note) => ({
+			const { extend_1, extend_2, extend_3, ready } = MOVEMENTS.pointer_retrieve;
+			return [extend_1, extend_2, extend_3, ready].map((moment, note) => ({
 				at: at + moment,
 				for: 0.12,
 				sound: 'click',
@@ -61,6 +61,11 @@ const targetOf = (gesture: Gesture) =>
 
 /** Everything to be heard in a talk besides the voice, read from what happens in it. */
 export function scoreOf(talk: HologramTalk): SoundCue[] {
+	const steps = talk.acts.flatMap(({ clip, at }) =>
+		stepsOf(clip).map(
+			(moment, i): SoundCue => ({ at: at + moment, for: 0.15, sound: 'step', note: i % 2, level: 1, side: 0 }),
+		),
+	);
 	return talk.gestures
 		.flatMap((gesture) =>
 			soundsOf(gesture).map((cue): SoundCue => {
@@ -71,5 +76,6 @@ export function scoreOf(talk: HologramTalk): SoundCue[] {
 				return { note: 0, level: 1, ...cue, side };
 			}),
 		)
+		.concat(steps)
 		.toSorted((a, b) => a.at - b.at);
 }

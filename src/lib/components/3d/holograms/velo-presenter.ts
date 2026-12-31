@@ -28,7 +28,7 @@ const FEET = ['toes_L', 'toes_R'] as const;
 const UP = new Vector3(0, 1, 0);
 const AHEAD = new Vector3(0, 0, 1);
 const FINGERTIP = 'fingertip_socket_R';
-const WIDEST_WORD = 0.16;
+const WIDEST_WORD = 0.18;
 const FREE_ARM = ['upper_arm_R', 'forearm_R', 'hand_R'] as const;
 const ARM_JOINTS = ['upper_arm_L', 'forearm_L', 'hand_L'] as const;
 const LOOKING: readonly (readonly [joint: string, share: number])[] = [
@@ -43,7 +43,9 @@ const FURTHEST_LOOK = 1.05;
 const FURTHEST_NOD = 0.8;
 const TURNS_HEAD = 0.8;
 const NODS_HEAD = 0.4;
-const FURTHEST_LEAN = 0.28;
+const FURTHEST_LEAN = 0.46;
+const LEANS_TO_PRESS = 3.4;
+const FURTHEST_PRESS = 0.8;
 const SETTLE = 0.35;
 const LINING_LIGHT = 0.08;
 const RELAXED_LENGTH = 0.45;
@@ -263,14 +265,26 @@ export class VeloPresenter {
 	#press({ at, hold }: NonNullable<PresenterCue['press']>) {
 		const arm = FREE_ARM.map((joint) => this.#joint(joint));
 		const finger = this.#joint(FINGERTIP);
-		const way = new Vector3(...at).sub(finger.getWorldPosition(new Vector3()));
-		const place = arm[2].getWorldPosition(new Vector3()).addScaledVector(way, hold);
-		keepHand(arm, place, arm[2].getWorldQuaternion(new Quaternion()));
-		if (hold >= 1) this.missing = finger.getWorldPosition(new Vector3()).distanceTo(new Vector3(...at));
+		const target = new Vector3(...at);
+		const turn = arm[2].getWorldQuaternion(new Quaternion());
+		const gap = () => target.clone().sub(finger.getWorldPosition(new Vector3()));
+		const resting = arm.map((joint) => joint.quaternion.clone());
+		const place = arm[2].getWorldPosition(new Vector3()).add(gap());
+		keepHand(arm, place, turn);
+		const short = gap();
+		for (const [i, joint] of arm.entries()) joint.quaternion.copy(resting[i]);
+		this.object.updateMatrixWorld(true);
+		const ahead = target.clone().sub(this.heart).setY(0);
+		const across = UP.clone().cross(ahead).normalize();
+		const lean = Math.min(FURTHEST_PRESS, short.length() * LEANS_TO_PRESS) * hold;
+		for (const joint of LEANING) turnInWorld(this.#joint(joint), across, lean / LEANING.length);
+		const hand = arm[2].getWorldPosition(new Vector3());
+		keepHand(arm, hand.lerp(place, hold), turn);
+		if (hold >= 1) this.missing = gap().length();
 	}
 
 	#speak(loudness: number) {
-		if (loudness > 0) this.#joint('jaw').rotateX(loudness * WIDEST_WORD);
+		if (loudness > 0) this.#joint('jaw').rotateY(-loudness * WIDEST_WORD);
 	}
 
 	#look(target: Vector3 | undefined, { gaze, hold }: PresenterCue, viewer: Vector3, seconds: number, share: number) {
@@ -309,6 +323,8 @@ export class VeloPresenter {
 			for (const material of [mesh.material].flat() as MeshStandardMaterial[]) {
 				material.map?.dispose();
 				material.normalMap?.dispose();
+				material.aoMap?.dispose();
+				material.roughnessMap?.dispose();
 				material.dispose();
 			}
 		});

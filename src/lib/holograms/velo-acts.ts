@@ -2,23 +2,56 @@ import type { Act, BeatPlan } from './hologram-talk.ts';
 
 /** Velo's movements that end, as they are in his file: how long each takes and when its moments come. */
 export const MOVEMENTS = {
-	carry_build: { seconds: 3.8, land_1: 0.5, land_2: 1.1, land_3: 1.7, land_4: 2.3, land_5: 2.9 },
-	carry_totter: { seconds: 1.8, tip: 0.5, catch: 1.1 },
-	carry_drop: { seconds: 1.4, release: 0.1 },
-	skeptic: { seconds: 2.2 },
-	discover: { seconds: 1.8 },
-	pointer_retrieve: { seconds: 2, extend_1: 1.1, extend_2: 1.25, extend_3: 1.4, extend_4: 1.55, ready: 1.7 },
-	draw_lunge: { seconds: 1.25 },
-	conduct: { seconds: 1.8, start: 0.4, end: 1.3 },
-	pointer_store: { seconds: 1.8, shut: 0.6, pocket: 1.4 },
-	press: { seconds: 1.4, contact: 0.7 },
-	call_in: { seconds: 1.6, catch: 1.1 },
-	throw: { seconds: 1.8, load: 0.6, release: 0.95, settle: 1.5 },
-	satisfied: { seconds: 1.5 },
-	balance_in: { seconds: 2, toss: 0.4, land: 1.1 },
-	balance_nudge: { seconds: 1.6, touch: 0.6 },
+	carry_build: {
+		seconds: 3.8,
+		land_1: 0.5,
+		land_2: 1.08,
+		land_3: 1.66,
+		land_4: 2.24,
+		land_5: 2.82,
+		step_l: 1.46,
+		step_r: 2.62,
+	},
+	carry_totter: { seconds: 1.8, tip: 0.4, catch: 0.98, step_l: 0.98, step_l_2: 1.8 },
+	carry_drop: { seconds: 1.42, release: 0.16, step_r: 0.62, step_l: 0.86 },
+	skeptic: { seconds: 2.2, step_l: 1.05, step_r: 1.25 },
+	discover: { seconds: 1.8, see: 0.3 },
+	pointer_retrieve: {
+		seconds: 1.96,
+		extend_1: 1.12,
+		extend_2: 1.25,
+		extend_3: 1.38,
+		ready: 1.55,
+		step_r: 0.84,
+		step_l: 1.05,
+	},
+	draw_lunge: { seconds: 1.25, step_l: 0.6, step_r: 0.86 },
+	lunge_out: { seconds: 1.21, step_r: 0.47, step_l: 0.72 },
+	conduct: { seconds: 1.8, start: 0.58, end: 1.2 },
+	pointer_store: { seconds: 1.8, shut: 0.72, pocket: 1.45, step_l: 0.99, step_r: 1.18 },
+	press: { seconds: 1.42, contact: 0.74, step_l: 0.52, step_l_2: 1.16 },
+	call_in: { seconds: 1.58, catch: 1.05 },
+	throw: {
+		seconds: 1.8,
+		load: 0.72,
+		release: 0.98,
+		settle: 1.34,
+		step_r: 0.48,
+		step_l: 0.66,
+		step_r_2: 0.98,
+		step_r_3: 1.57,
+		step_l_2: 1.8,
+	},
+	satisfied: { seconds: 2.42, nod: 1.12 },
+	balance_in: { seconds: 2, toss: 0.82, land: 1.36 },
+	balance_nudge: { seconds: 1.58, touch: 0.78 },
 } as const;
 export type Movement = keyof typeof MOVEMENTS;
+
+export function stepsOf(clip: string): number[] {
+	const moments: Record<string, number> = clip in MOVEMENTS ? MOVEMENTS[clip as Movement] : {};
+	return Object.entries(moments).flatMap(([moment, at]) => (moment.startsWith('step_') ? [at] : []));
+}
 
 const JOIN = 0.12;
 

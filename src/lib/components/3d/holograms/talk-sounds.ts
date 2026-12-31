@@ -161,6 +161,10 @@ export class TalkSounds {
 			this.#air(out, at, 0.09, 0.32, [420, 160], { attack: 0.002, narrow: 0.7 });
 			this.#bar(out, at, SCALE[note], 0.17, 0.75);
 		},
+		step: (out, at, _, note) => {
+			this.#tone(out, at, 0.11, 0.13, [96 + note * 10, 52], { attack: 0.003 });
+			this.#air(out, at, 0.025, 0.07, [1500 + note * 200, 900], { attack: 0.001, narrow: 1.4 });
+		},
 		glass: (out, at, seconds, note) => this.#bar(out, at, SCALE[note] * 2, 0.15, Math.max(0.3, seconds)),
 		whoosh: (out, at, seconds) => {
 			this.#air(out, at, seconds * 0.55, 0.42, [420, 2300], { attack: seconds * 0.45, narrow: 0.9 });
