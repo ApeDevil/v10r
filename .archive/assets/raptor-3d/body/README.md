@@ -117,6 +117,7 @@ Thirteen trunk vertebrae, exact lengths of single bones, joint ranges, colour an
 - It samples every sixth frame of `Performance` and `RigTest` and every third or twelfth of `Pointer` and every fifth of the acting clips, not every pose the controls allow. Extreme poses can push bones through the cloth.
 - With the old hood the jaw was clear up to 28 degrees; the new hood is soft and lies open behind the neck, so the jaw no longer meets it in the clips. Poses beyond the clips were not measured.
 - The clothes exist only for the simulated clips. A new clip takes about a minute of simulation per 2 seconds on 4 processors, and the browser file has to be written again.
+- With both arms held straight up for a while, the heavier cord can slide back into the neckline. No clip holds that pose; the film of the joint ranges kept the cords in front with a light push.
 - The upper halves of the forearm bones and the upper arm bones are masked while he wears the hoodie (modifier `Sleeved`).
 - The browser version replays shared shapes instead of simulating, so folds are slightly rounder than in the renders and the finest ones are carried by the pictures of the surface.
 - Bones that clothes always cover (ribs, shoulder girdle, most of the back) are left out of the browser version.
