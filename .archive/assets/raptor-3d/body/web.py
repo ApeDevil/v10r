@@ -11,7 +11,7 @@ import sys
 import tempfile
 import bpy
 import numpy as np
-from mathutils import Matrix, Vector
+from mathutils import Matrix, Quaternion, Vector
 from scipy.ndimage import binary_dilation
 from scipy.spatial import cKDTree
 
@@ -42,6 +42,8 @@ SHARE = {
 }
 BAKED = ("bone", "hoodie", "shorts")
 STEEL, GRAPHITE, LIGHT = ((0.62, 0.62, 0.64), 0.24, 1.0), ((0.016, 0.016, 0.018), 0.58, 0.0), ((0.02, 0.32, 0.36), 0.4, 0.0)
+# the stowed pointer is this much shorter from the bottom, so that its foot stays behind the seam of the pouch
+IN_POUCH = 0.92
 MORPHS = {"relaxed": ("Relaxed",), "hold": ("Hold",), "point": ("Point",), "explain": ("Explaining",), "walk": tuple(f"Walk.{k}" for k in range(4)),
           "carry": ("Carry",), "question": ("Question",), "touch": ("Touch",), "lunge": ("Lunge",), "inspect": ("Inspect",), "flick": ("Flick",), "present": ("Present",), "resolve": ("Resolve",), "load": ("Load",), "throw": ("Throw",), "balance": ("Balance",)}
 # what the hands offer to a scene: name, side
@@ -438,7 +440,9 @@ class Stick:
         cap = b.add("nodes", name="pointer_stored_light", mesh=glow, translation=[0, (pointer.TOP + 0.012) * self.size, 0])
         bones = joints.rig.data.bones
         at, turn = self.split(np.linalg.inv(joints.turned(bones["Dorsal.03"].matrix_local)) @ joints.turned(bones["PointerPocket"].matrix_local))
-        stored = b.add("nodes", name="pointer_stored", mesh=grip, translation=at, rotation=turn, children=[cap])
+        up = np.array(Quaternion((turn[3], *turn[:3])) @ Vector((0, 1, 0)))
+        at = [float(x) for x in np.array(at) + up * (1 - IN_POUCH) * pointer.TOP * self.size]
+        stored = b.add("nodes", name="pointer_stored", mesh=grip, translation=at, rotation=turn, scale=[1, IN_POUCH, 1], children=[cap])
         b.doc["nodes"][joints.index["Dorsal.03"]].setdefault("children", []).append(stored)
 
     def primitive(self, v, f, material):
