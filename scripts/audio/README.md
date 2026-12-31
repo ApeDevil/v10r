@@ -9,7 +9,7 @@ bun run audio say en "The door is open." door.wav     # text to clip
 bun run audio hear en door.wav                        # clip to text
 bun run audio check en door.wav "The door is open."   # score a clip; exit 1 above the limit
 bun run audio selftest                                # do the tools still tell good clips from bad ones?
-bun run audio chat                                    # speak to the chat of the site and score what arrives
+bun run audio chat [--keep <folder>]                  # speak to the chat of the site and score what arrives
 bun run audio room -- <command>                       # run a command with a private speaker and speech service
 bun run audio:read-aloud                              # listen to the site reading aloud, on a production build
 bun run test:audio                                    # unit tests of the scoring, no installation needed
@@ -21,7 +21,17 @@ Outside a cloud session `setup` changes nothing unless it is called with `--here
 
 `bun run audio chat` starts the production build in the [local world](../local-world/README.md), opens a page as a
 signed-in person, types a few words, agrees to the Cloudflare notice, speaks a clip into the microphone button and
-reads the composer. It takes about 70 s, and about 2.5 minutes more when the site has to be built first.
+reads the composer. It takes about 2 minutes, and about 3 more when the site has to be built first.
+
+The clips are spoken one after the other, because each one starts a transcriber of its own. On 2026-12-31 the longest
+answer came after about 6 s that way, against the 20 s the site waits. With all four at once it took about 19 s on an
+idle machine, and one run in two failed. The clean clips are heard before the chat, because the first transcription after a
+start also reads the model from disk: two at once took 28 s then, and 8 s the next time. Each `service` line says how long
+the site waited.
+
+`--keep <folder>` keeps the clips that were spoken and, as `received-<number>.wav`, what the service was sent, in the order
+of the cases. After a run the local world stays up, so the next one starts at once; `bun run world:stop` removes it. The
+list of refused connections may name `redirector.gvt1.com`: Chromium asks for it, not the site, and the check does not need it.
 
 | Case | Must happen |
 |---|---|
@@ -48,8 +58,9 @@ finish, and the online service ended with `not-allowed`.
 ## What it installs
 
 About 1.1 GB in `~/.cache/v10r-audio` (or `V10R_AUDIO_HOME`): 418 MB of Python packages and 645 MB of models,
-plus five Ubuntu packages. In a cloud session on 2026-12-30 the first run took 17 s and a repeated run 4 s,
-most of it spent checking the SHA-256 of every model file.
+plus five Ubuntu packages. In cloud sessions on 2026-12-30 and 2026-12-31 the first run took 17 s and 9 s,
+a repeated run 4 s and 1 s, most of it spent checking the SHA-256 of every model file. It needs no `node_modules`; `chat` and
+`audio:read-aloud` do, and `bash scripts/cloud/session-start.sh` installs them.
 
 `sources.json` is the one record of where each file comes from: repository, pinned revision, size, SHA-256,
 license and credit, and the versions of the Ubuntu packages it was tested with. `requirements.lock` pins the Python packages with their

@@ -56,6 +56,11 @@ Per-page header inside the main content area. **Not a global header** — each p
 page with sticky parts below it. Actions are the children. The last breadcrumb is the page itself:
 it is never a link and carries `aria-current="page"`.
 
+Where a page is one of a few siblings, the choice between them comes before the title: the `tabs`
+snippet stands between the breadcrumbs and the title and holds a `StationRow`, which marks the active
+page (the Foundation disciplines through `DisciplineMap`). A jump to the sections of the page itself is
+no such choice: that is a `NavSection` below the header, as on `/showcases`.
+
 ---
 
 ## Usage

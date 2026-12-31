@@ -11,31 +11,16 @@ const plateOf = (href: string) => `${plates}#${href.slice('/showcases/'.length)}
 
 const domainGroups = groupByDomain(showcases);
 
-const STARTERS = ['/showcases/3d', '/showcases/read-aloud', '/showcases/ui'];
-const starters = showcases.filter(({ href }) => STARTERS.includes(href));
-
-const sections = $derived(domainGroups.map((g) => ({ id: g.domain.id, label: g.domain.label(), icon: g.domain.icon })));
+const sections = domainGroups.map(({ domain: { id, label, icon } }) => ({ id, label: label(), icon }));
 </script>
 <PageContainer width="wide" class="pt-7">
 	<PageHeader
 		title={m.showcase_index_title()}
 		description={m.showcase_index_description()}
-		breadcrumbs={[
-			{ label: m.nav_home(), href: '/' },
-			{ label: m.showcase_breadcrumb_showcases() }
-		]}
+		breadcrumbs={[{ label: m.nav_home(), href: '/' }, { label: m.showcase_breadcrumb_showcases() }]}
 	/>
 
-	<section class="starters" aria-labelledby="starters-title">
-		<h2 id="starters-title" class="domain-title">{m.showcase_index_start_title()}</h2>
-		<NavGrid>
-			{#each starters as card (card.href)}
-				<LinkCard href={card.href} plate={plateOf(card.href)} title={card.title()} description={card.description()} />
-			{/each}
-		</NavGrid>
-	</section>
-
-	<NavSection {sections} ariaLabel={m.showcase_index_jumpnav_aria()} />
+	<NavSection {sections} ariaLabel={m.showcase_index_jumpnav_aria()} --section-nav-gap="var(--spacing-5)" />
 
 	<div class="domains">
 		{#each domainGroups as group}
@@ -62,15 +47,11 @@ const sections = $derived(domainGroups.map((g) => ({ id: g.domain.id, label: g.d
 </PageContainer>
 
 <style>
-	.starters {
-		margin-bottom: var(--spacing-6);
-	}
-
 	.domains {
 		display: flex;
 		flex-direction: column;
 		gap: var(--spacing-7);
-		padding-block: var(--spacing-6);
+		padding-bottom: var(--spacing-6);
 	}
 
 	/* Anchor jumps must clear the sticky NavSection chip bar. */

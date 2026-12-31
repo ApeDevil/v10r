@@ -213,11 +213,11 @@ const RELATIONSHIP_LABEL = $derived<Record<string, { out: string; in: string }>>
 			breadcrumbs={[{ label: m.nav_home(), href: '/' }, { label: m.nav_foundation(), href: '/foundation' }, { label: m.nav_ontology() }]}
 			compact
 		>
+			{#snippet tabs()}<DisciplineMap current="/ontology" />{/snippet}
 			<div class="read-aloud-whole">{@html data.wholeReading}</div>
 		</PageHeader>
 		{@html data.narrationTemplate}
 	</div>
-	<DisciplineMap current="/ontology" />
 
 	{#if view.projectionRefused}
 		<p class="notice" role="alert">

@@ -18,6 +18,7 @@ interface Props {
 	/** Bindable rendered height (px) — lets sticky consumers set scroll-margin offsets. */
 	headerHeight?: number;
 	class?: string;
+	tabs?: import('svelte').Snippet;
 	children?: import('svelte').Snippet;
 	details?: import('svelte').Snippet;
 }
@@ -30,6 +31,7 @@ let {
 	centered = false,
 	headerHeight = $bindable(0),
 	class: className,
+	tabs,
 	children,
 	details,
 }: Props = $props();
@@ -56,14 +58,13 @@ const processedBreadcrumbs = $derived(
 						{:else}
 							<span aria-current={i === processedBreadcrumbs.length - 1 ? 'page' : undefined}>{breadcrumb.label}</span>
 						{/if}
-						{#if i < processedBreadcrumbs.length - 1}
-							<span class="separator" aria-hidden="true">/</span>
-						{/if}
 					</li>
 				{/each}
 			</ol>
 		</nav>
 	{/if}
+
+	{@render tabs?.()}
 
 	<div class="header-content">
 		<div class="header-text">
@@ -146,9 +147,10 @@ const processedBreadcrumbs = $derived(
 		font-weight: 500;
 	}
 
-	.separator {
+	.breadcrumbs li + li::before {
+		content: '/';
+		content: '/' / '';
 		color: var(--color-muted);
-		user-select: none;
 	}
 
 	.header-content {
