@@ -45,6 +45,7 @@ export * from './showcase-head';
 export * from './showcase-layout';
 export * from './sign-in-notice';
 export * from './split-button';
+export * from './station-row';
 export * from './step-up-dialog';
 export * from './tag-input';
 export * from './toast';

@@ -1,5 +1,5 @@
 <script lang="ts">
-import { BackLink, NavGrid, NavSection, PageHeader } from '#lib/components/composites/index.ts';
+import { BackLink, createScrollSpy, NavGrid, PageHeader, StationRow } from '#lib/components/composites/index.ts';
 import { LinkCard } from '#lib/components/index.ts';
 import { PageContainer } from '#lib/components/layout/index.ts';
 import * as m from '#lib/paraglide/messages.js';
@@ -11,12 +11,17 @@ const plateOf = (href: string) => `${plates}#${href.slice('/showcases/'.length)}
 
 const domainGroups = groupByDomain(showcases);
 
-const STARTERS = ['/showcases/3d', '/showcases/read-aloud', '/showcases/ui'];
-const starters = showcases.filter(({ href }) => STARTERS.includes(href));
-
-const sections = $derived(domainGroups.map((g) => ({ id: g.domain.id, label: g.domain.label(), icon: g.domain.icon })));
+const domains = domainGroups.map(({ domain }) => ({
+	href: `#${domain.id}`,
+	label: domain.label(),
+	icon: domain.icon,
+}));
+const spy = createScrollSpy(() => domainGroups.map(({ domain }) => domain.id));
 </script>
 <PageContainer width="wide" class="pt-7">
+	<StationRow stations={domains} current="#{spy.current}" label={m.showcase_index_jumpnav_aria()} sticky />
+
+	<div class="below-tabs">
 	<PageHeader
 		title={m.showcase_index_title()}
 		description={m.showcase_index_description()}
@@ -25,17 +30,7 @@ const sections = $derived(domainGroups.map((g) => ({ id: g.domain.id, label: g.d
 			{ label: m.showcase_breadcrumb_showcases() }
 		]}
 	/>
-
-	<section class="starters" aria-labelledby="starters-title">
-		<h2 id="starters-title" class="domain-title">{m.showcase_index_start_title()}</h2>
-		<NavGrid>
-			{#each starters as card (card.href)}
-				<LinkCard href={card.href} plate={plateOf(card.href)} title={card.title()} description={card.description()} />
-			{/each}
-		</NavGrid>
-	</section>
-
-	<NavSection {sections} ariaLabel={m.showcase_index_jumpnav_aria()} />
+	</div>
 
 	<div class="domains">
 		{#each domainGroups as group}
@@ -62,20 +57,20 @@ const sections = $derived(domainGroups.map((g) => ({ id: g.domain.id, label: g.d
 </PageContainer>
 
 <style>
-	.starters {
-		margin-bottom: var(--spacing-6);
+	.below-tabs {
+		--page-header-rise: 0px;
 	}
 
 	.domains {
 		display: flex;
 		flex-direction: column;
 		gap: var(--spacing-7);
-		padding-block: var(--spacing-6);
+		padding-bottom: var(--spacing-6);
 	}
 
-	/* Anchor jumps must clear the sticky NavSection chip bar. */
+	/* Anchor jumps must clear the sticky row of domains. */
 	.domain-section {
-		scroll-margin-top: 5rem;
+		scroll-margin-top: 7rem;
 	}
 
 	.domain-title {
