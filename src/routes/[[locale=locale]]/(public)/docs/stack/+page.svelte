@@ -1,16 +1,12 @@
 <script lang="ts">
-import { BackLink, PageHeader } from '#lib/components/composites/index.ts';
+import PatternsHead from '#lib/components/docs/PatternsHead.svelte';
 import { PageContainer } from '#lib/components/layout/index.ts';
 import StackOverview from './_sections/StackOverview.svelte';
 
 let { data } = $props();
 </script>
 <PageContainer width="wide" class="pt-7">
-	<PageHeader
-		title="Stack"
-		description="Every tool, why it was chosen, and how to use it."
-		breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Docs', href: '/docs' }, { label: 'Stack' }]}
-	/>
+	<PatternsHead current="/docs/stack" description={data.description} />
 
 	<StackOverview overview={data.overview} />
 
@@ -30,7 +26,6 @@ let { data } = $props();
 		{/each}
 	</div>
 
-	<BackLink href="/docs" label="Docs" />
 </PageContainer>
 
 <style>

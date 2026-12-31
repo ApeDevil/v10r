@@ -96,9 +96,17 @@ let { stations, current, label }: Props = $props();
 	}
 
 	@media (max-width: 640px) {
+		.station-row:not(.crowded) li {
+			flex: 1 1 auto;
+			min-width: min-content;
+		}
+		.station-row:not(.crowded) .name {
+			overflow-wrap: break-word;
+		}
 		.station-row:not(.crowded) a {
 			flex-direction: column;
 			gap: var(--spacing-1);
+			padding-inline: var(--spacing-1);
 			font-size: var(--text-fluid-xs);
 		}
 

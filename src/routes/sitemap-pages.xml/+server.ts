@@ -20,7 +20,6 @@ import type { RequestHandler } from './$types';
 const BASE_PATHS = [
 	'/',
 	'/credits',
-	'/docs',
 	'/docs/blueprint',
 	'/docs/codebase-organization',
 	'/docs/foundation',

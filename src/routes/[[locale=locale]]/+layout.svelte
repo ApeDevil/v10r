@@ -146,12 +146,12 @@ $effect(() => {
 		action: () => goto(localizeHref('/account/settings')),
 	});
 
-	const unregisterDocs = registerShortcut({
-		id: 'nav-docs',
+	const unregisterPatterns = registerShortcut({
+		id: 'nav-patterns',
 		keys: 'g d',
-		description: 'Navigate docs',
+		description: 'Navigate patterns and docs',
 		category: 'navigation',
-		action: () => goto(localizeHref('/docs')),
+		action: () => goto(localizeHref('/docs/pattern-library')),
 	});
 
 	const unregisterShuffle = registerShortcut({
@@ -170,7 +170,7 @@ $effect(() => {
 		unregisterEscape();
 		unregisterHome();
 		unregisterSettings();
-		unregisterDocs();
+		unregisterPatterns();
 		unregisterShuffle();
 	};
 });

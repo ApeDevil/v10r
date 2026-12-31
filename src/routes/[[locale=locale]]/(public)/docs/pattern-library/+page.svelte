@@ -1,5 +1,5 @@
 <script lang="ts">
-import { PageHeader } from '#lib/components/composites/index.ts';
+import PatternsHead from '#lib/components/docs/PatternsHead.svelte';
 import { PageContainer } from '#lib/components/layout/index.ts';
 import { Button, Input } from '#lib/components/primitives/index.ts';
 import { localizeHref } from '#lib/i18n/index.ts';
@@ -63,11 +63,7 @@ function clear() {
 {/snippet}
 
 <PageContainer width="wide" class="pt-7">
-	<PageHeader
-		title={copy.title}
-		description={copy.lead}
-		breadcrumbs={[{ label: copy.home, href: '/' }, { label: copy.title }]}
-	/>
+	<PatternsHead current="/docs/pattern-library" description={copy.lead} />
 
 	<search class="finder">
 		<label for="pattern-query">{copy.searchLabel}</label>

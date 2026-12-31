@@ -16,7 +16,7 @@ describe('messages are named where they are used, so a bundle carries only its o
 		const head = "import * as m from '#lib/paraglide/messages.js';\n";
 		expect(usesTheWholeModule(`${head}const all = m as unknown as Record<string, () => string>;`)).toBe(true);
 		expect(usesTheWholeModule(`${head}const text = m[key]();`)).toBe(true);
-		expect(usesTheWholeModule(`${head}const text = m.nav_docs();`)).toBe(false);
+		expect(usesTheWholeModule(`${head}const text = m.nav_home();`)).toBe(false);
 	});
 
 	it('finds none in the app', () => {

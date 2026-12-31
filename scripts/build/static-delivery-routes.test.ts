@@ -142,6 +142,8 @@ describe('staticDeliveryRoutes', () => {
 			['/ced', '/cost-efficiency'],
 			['/de/ced', '/de/cost-efficiency'],
 			['/ru/ced/', '/ru/cost-efficiency'],
+			['/docs', '/docs/pattern-library'],
+			['/de/docs/', '/de/docs/pattern-library'],
 		])
 			expect(request(from)).toMatchObject({ answeredBy: 'route', status: 308, headers: { Location: to } });
 		expect(request('/ced-notes').status).not.toBe(308);

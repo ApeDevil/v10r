@@ -104,10 +104,23 @@ test('the menu leads to Patterns, and the footer to the blog', async ({ page }) 
 		'Workflows',
 		'Studio',
 		'Trends',
-		'Docs',
 	]);
 	await expect(menu.locator('[aria-current="page"]')).toHaveText('Patterns');
 	await expect(page.locator('footer').getByRole('link', { name: 'Blog' })).toHaveAttribute('href', '/blog');
+});
+
+test('the former Docs address opens Patterns, whose tabs lead to the documents', async ({ page }) => {
+	await page.goto('/docs');
+	await expect(page).toHaveURL(/\/docs\/pattern-library$/);
+	const tabs = page.getByRole('navigation', { name: 'Patterns', exact: true });
+	for (const name of ['Principles', 'Stack', 'Blueprint']) {
+		await tabs.getByRole('link', { name }).click();
+		await expect(page.getByRole('heading', { level: 1 })).toHaveText(name);
+		await expect(tabs.locator('[aria-current="page"]')).toHaveText(name);
+	}
+	await page.getByText('Across the app').click();
+	await page.getByRole('link', { name: 'System Abstraction' }).click();
+	await expect(page).toHaveURL(/\/docs\/system-abstraction$/);
 });
 
 test('a pattern page opens with plain words and keeps the full record closed', async ({ page }) => {

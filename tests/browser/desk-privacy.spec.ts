@@ -134,7 +134,7 @@ test('with analytics allowed, mode changes and a thrown error still tell nobody 
 	await desk(page).getByRole('button', { name: 'Save now' }).click();
 	await expect(status(page)).toHaveText('Saved in Velociraptor');
 	expect(await files(page)).toEqual({ 'Secret plan.md': 'secret words again' });
-	await page.goto('/docs');
+	await page.goto('/docs/pattern-library');
 	await expect(page.getByRole('heading').first()).toBeVisible();
 
 	expect(requests.some((request) => request.includes('/api/analytics/'))).toBe(true);

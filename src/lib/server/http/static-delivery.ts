@@ -147,7 +147,10 @@ export const SIGNED_OUT_PAGE_FILES: readonly string[] = [
 export const signedOutPageFile = (pagePath: string) => `${pagePath}/_signed-out.html`;
 
 /** Pages that moved, former address to present one: the routing table redirects each, so old links keep working. */
-export const MOVED_PAGES: Readonly<Record<string, string>> = { '/ced': '/cost-efficiency' };
+export const MOVED_PAGES: Readonly<Record<string, string>> = {
+	'/ced': '/cost-efficiency',
+	'/docs': '/docs/pattern-library',
+};
 
 /**
  * Public pages whose file leaves with response headers of its own, by page path: the routing table

@@ -1,5 +1,6 @@
 import { type DocEntry, STACK_LAYER_ORDER } from '#lib/docs/types.ts';
 import { getManifest } from '#lib/server/docs/loader.ts';
+import { sectionHead } from '#lib/server/docs/section-head.ts';
 import { stackOverview } from './_sections/stack-overview.ts';
 
 export const load = ({ locals: { locale } }) => {
@@ -19,5 +20,5 @@ export const load = ({ locals: { locale } }) => {
 			ordered.push({ layer: layer as (typeof STACK_LAYER_ORDER)[number], items });
 		}
 	}
-	return { title: 'Stack — Docs', overview: stackOverview(locale), layers: ordered };
+	return { ...sectionHead('stack', locale), overview: stackOverview(locale), layers: ordered };
 };

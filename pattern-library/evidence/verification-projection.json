@@ -11,9 +11,9 @@
 		},
 		"health": {
 			"not-run": 11,
-			"stale": 14,
+			"stale": 15,
 			"unscoped": 9,
-			"unverified-showcase": 175
+			"unverified-showcase": 183
 		},
 		"invariants": {
 			"verified": 148,
@@ -2864,17 +2864,63 @@
 					"by": []
 				}
 			],
-			"health": [],
+			"health": [
+				{
+					"evidence": "component-system/ui-showcases",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
+				{
+					"evidence": "component-system/showcase-showcases-ui-components",
+					"state": "unverified-showcase",
+					"detail": "its check component-system/ui-showcases has no applicable passing result"
+				},
+				{
+					"evidence": "component-system/showcase-showcases-ui-layouts",
+					"state": "unverified-showcase",
+					"detail": "its check component-system/ui-showcases has no applicable passing result"
+				},
+				{
+					"evidence": "component-system/showcase-showcases-ui-tokens",
+					"state": "unverified-showcase",
+					"detail": "its check component-system/ui-showcases has no applicable passing result"
+				},
+				{
+					"evidence": "component-system/showcase-showcases-ui-components-primitives",
+					"state": "unverified-showcase",
+					"detail": "its check component-system/ui-showcases has no applicable passing result"
+				},
+				{
+					"evidence": "component-system/showcase-showcases-ui-components-composites",
+					"state": "unverified-showcase",
+					"detail": "its check component-system/ui-showcases has no applicable passing result"
+				},
+				{
+					"evidence": "component-system/showcase-showcases-ui-tables",
+					"state": "unverified-showcase",
+					"detail": "its check component-system/ui-showcases has no applicable passing result"
+				},
+				{
+					"evidence": "component-system/showcase-showcases-ui-menus",
+					"state": "unverified-showcase",
+					"detail": "its check component-system/ui-showcases has no applicable passing result"
+				},
+				{
+					"evidence": "component-system/showcase-showcases-ui-splits",
+					"state": "unverified-showcase",
+					"detail": "its check component-system/ui-showcases has no applicable passing result"
+				}
+			],
 			"evidence": [
 				{
 					"evidence": "component-system/showcase-showcases-ui-components",
 					"kind": "showcase",
-					"decision": "demonstrates",
-					"counts": true,
+					"decision": "unverified-showcase",
+					"counts": false,
 					"result": "none",
 					"via": {
 						"evidence": "component-system/ui-showcases",
-						"decision": "supports-claims"
+						"decision": "stale"
 					},
 					"verifies": [],
 					"partial": [],
@@ -2884,12 +2930,12 @@
 				{
 					"evidence": "component-system/showcase-showcases-ui-layouts",
 					"kind": "showcase",
-					"decision": "demonstrates",
-					"counts": true,
+					"decision": "unverified-showcase",
+					"counts": false,
 					"result": "none",
 					"via": {
 						"evidence": "component-system/ui-showcases",
-						"decision": "supports-claims"
+						"decision": "stale"
 					},
 					"verifies": [],
 					"partial": [],
@@ -2899,12 +2945,12 @@
 				{
 					"evidence": "component-system/showcase-showcases-ui-tokens",
 					"kind": "showcase",
-					"decision": "demonstrates",
-					"counts": true,
+					"decision": "unverified-showcase",
+					"counts": false,
 					"result": "none",
 					"via": {
 						"evidence": "component-system/ui-showcases",
-						"decision": "supports-claims"
+						"decision": "stale"
 					},
 					"verifies": [],
 					"partial": [],
@@ -2914,12 +2960,12 @@
 				{
 					"evidence": "component-system/showcase-showcases-ui-components-primitives",
 					"kind": "showcase",
-					"decision": "demonstrates",
-					"counts": true,
+					"decision": "unverified-showcase",
+					"counts": false,
 					"result": "none",
 					"via": {
 						"evidence": "component-system/ui-showcases",
-						"decision": "supports-claims"
+						"decision": "stale"
 					},
 					"verifies": [],
 					"partial": [],
@@ -2929,12 +2975,12 @@
 				{
 					"evidence": "component-system/showcase-showcases-ui-components-composites",
 					"kind": "showcase",
-					"decision": "demonstrates",
-					"counts": true,
+					"decision": "unverified-showcase",
+					"counts": false,
 					"result": "none",
 					"via": {
 						"evidence": "component-system/ui-showcases",
-						"decision": "supports-claims"
+						"decision": "stale"
 					},
 					"verifies": [],
 					"partial": [],
@@ -2944,12 +2990,12 @@
 				{
 					"evidence": "component-system/showcase-showcases-ui-tables",
 					"kind": "showcase",
-					"decision": "demonstrates",
-					"counts": true,
+					"decision": "unverified-showcase",
+					"counts": false,
 					"result": "none",
 					"via": {
 						"evidence": "component-system/ui-showcases",
-						"decision": "supports-claims"
+						"decision": "stale"
 					},
 					"verifies": [],
 					"partial": [],
@@ -2959,12 +3005,12 @@
 				{
 					"evidence": "component-system/showcase-showcases-ui-menus",
 					"kind": "showcase",
-					"decision": "demonstrates",
-					"counts": true,
+					"decision": "unverified-showcase",
+					"counts": false,
 					"result": "none",
 					"via": {
 						"evidence": "component-system/ui-showcases",
-						"decision": "supports-claims"
+						"decision": "stale"
 					},
 					"verifies": [],
 					"partial": [],
@@ -2974,12 +3020,12 @@
 				{
 					"evidence": "component-system/showcase-showcases-ui-splits",
 					"kind": "showcase",
-					"decision": "demonstrates",
-					"counts": true,
+					"decision": "unverified-showcase",
+					"counts": false,
 					"result": "none",
 					"via": {
 						"evidence": "component-system/ui-showcases",
-						"decision": "supports-claims"
+						"decision": "stale"
 					},
 					"verifies": [],
 					"partial": [],
@@ -2989,15 +3035,12 @@
 				{
 					"evidence": "component-system/ui-showcases",
 					"kind": "browser-test",
-					"decision": "supports-claims",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [
-						"browser",
-						"chromium"
-					],
+					"observed": [],
 					"unobserved": []
 				},
 				{
