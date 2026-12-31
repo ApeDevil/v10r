@@ -6095,7 +6095,12 @@
 						}
 					],
 					"environments": ["chromium"],
-					"dependsOn": ["scripts/audio/read-aloud/scenarios.ts", "scripts/audio/read-aloud/site.ts", "scripts/audio/word-errors.ts", "scripts/audio/sentences.json"],
+					"dependsOn": [
+						"scripts/audio/read-aloud/scenarios.ts",
+						"scripts/audio/read-aloud/site.ts",
+						"scripts/audio/word-errors.ts",
+						"scripts/audio/sentences.json"
+					],
 					"note": "Run on demand in a cloud session (procedure: docs/blueprint/testing/audio-self-test.md), not in bun run validate; no recorder writes its result into the ledger."
 				},
 				{
@@ -6571,7 +6576,11 @@
 						}
 					],
 					"environments": ["chromium"],
-					"dependsOn": ["scripts/audio/stand-in-workers-ai.ts", "scripts/audio/word-errors.ts", "scripts/audio/sentences.json"],
+					"dependsOn": [
+						"scripts/audio/stand-in-workers-ai.ts",
+						"scripts/audio/word-errors.ts",
+						"scripts/audio/sentences.json"
+					],
 					"note": "Run on demand in a cloud session (procedure: docs/blueprint/testing/audio-self-test.md), not in bun run validate; no recorder writes its result into the ledger."
 				},
 				{
@@ -28925,6 +28934,465 @@
 				"Rerun the proof with the code and the specification, like any other evidence; a proof of an old revision is stale."
 			],
 			"risk": "low in Velociraptor (performed nowhere yet); high cost to maintain wherever it is adopted"
+		},
+		{
+			"id": "testing-with-simulated-users",
+			"kind": "workflow",
+			"tier": "deep",
+			"title": "Testing with simulated users",
+			"short_title": "Simulated Users",
+			"category": "integrity-truth",
+			"summary": "Try a feature with invented people before real ones, cheapest first. A crowd of scripted people acts at the same moment and shows whether the rules hold; click paths do each main task in a real browser within a budget; then a few AI users with a goal and only a browser report where they got stuck. The first two are verification. The third only hints at fitness for use and never replaces trying it with real people.",
+			"when_to_use": "Perform on a feature that several people use together or whose interface is new or changed: posting, reporting, sharing, deciding, booking. The scripts alone are a good first step and may be all a feature needs.",
+			"avoid_when": [
+				"The question is whether people want or enjoy it: only real people answer that",
+				"The feature has one user, no shared state and one obvious control: ordinary tests are enough",
+				"Colours, icons, layout or motion are in question: the AI users read text and see none of them",
+				"It would run against a live site or real people's data"
+			],
+			"alternatives": [
+				{
+					"approach": "Moderated sessions with a few real people",
+					"prefer_when": "they can be found: they answer what this only hints at"
+				},
+				{
+					"approach": "A load test",
+					"prefer_when": "the question is speed or capacity, which a crowd on one machine does not show"
+				},
+				{
+					"approach": "Browser specs with pretend answers",
+					"prefer_when": "one control or state of one page is in question"
+				}
+			],
+			"needs": [
+				{
+					"need": "relational-db",
+					"level": "implementation",
+					"why": "the crowd reads the outcome in the local world's database; any store the test can read serves"
+				},
+				{
+					"need": "llm-provider",
+					"level": "optional",
+					"why": "only the AI users ask a model; the crowd and the click paths need none"
+				}
+			],
+			"capabilities": [
+				"scripted crowd",
+				"click budget",
+				"AI users with a browser only",
+				"findings replayed",
+				"planted broken rules"
+			],
+			"keywords": [
+				"simulated users",
+				"virtual users",
+				"synthetic users",
+				"AI users",
+				"many users",
+				"concurrent users",
+				"usability",
+				"click budget",
+				"crowd",
+				"persona",
+				"exploratory testing"
+			],
+			"builds_on": [
+				{
+					"id": "local-world",
+					"why": "All three steps need the running app with invented people and nothing real within reach."
+				}
+			],
+			"composes": [],
+			"specializes": null,
+			"references": [
+				{
+					"id": "software-assurance",
+					"why": "Says which question each step answers: the crowd and the click paths verify, the AI users give a weak hint for validation."
+				},
+				{
+					"id": "testing-infrastructure",
+					"why": "The cheaper checks that come first; a rule one test can hold needs no crowd."
+				},
+				{
+					"id": "scenario-harness",
+					"why": "Its counterpart for slow and failing services: it makes the surroundings adverse, this one the people."
+				}
+			],
+			"docs": [
+				{
+					"path": "docs/foundation/software-assurance.md#evidence-in-velociraptor",
+					"note": "What each of the three covers and leaves open"
+				},
+				{
+					"path": "docs/blueprint/testing/strategy.md",
+					"note": "Where they stand beside the test lanes"
+				}
+			],
+			"code": [
+				{
+					"path": "tests/crowd/README.md",
+					"note": "The crowd, its seed and its broken rules"
+				},
+				{
+					"path": "tests/crowd",
+					"kind": "dir"
+				},
+				{
+					"path": "tests/click-paths/README.md",
+					"note": "What counts as a click, and the budgets"
+				},
+				{
+					"path": "tests/click-paths",
+					"kind": "dir"
+				},
+				{
+					"path": "tests/scouts/README.md",
+					"note": "The AI users: roles, sorting what they say, and their limits"
+				},
+				{
+					"path": "tests/scouts",
+					"kind": "dir"
+				}
+			],
+			"invariants": [
+				{
+					"key": "scripts-before-ai-users",
+					"text": "The AI users start only after the crowd and the click paths have passed; what a script finds needs no AI."
+				},
+				{
+					"key": "browser-and-nothing-else",
+					"text": "An AI user has a browser and nothing else: no shell, no files, no source code, and no hint where a control is."
+				},
+				{
+					"key": "replayed-before-it-counts",
+					"text": "What an AI user reports counts as a finding only after it was replayed on the app; everything else is an opinion or a fault of the tool, and is reported as such."
+				},
+				{
+					"key": "confirmed-becomes-script",
+					"text": "A confirmed finding becomes a script that fails without the fix."
+				},
+				{
+					"key": "check-proved-to-fail",
+					"text": "Each scripted check is shown to fail: every gathering of the crowd has a rule that is taken out on purpose, and a longer path or a control without a name breaks the click paths."
+				},
+				{
+					"key": "question-stated",
+					"text": "A report says which question each result answers and never presents an AI user's words as what people feel."
+				}
+			],
+			"evidence": [
+				{
+					"id": "crowd-order-and-broken-rules",
+					"kind": "unit-test",
+					"path": "tests/crowd/crowd.test.ts",
+					"covers": [
+						{
+							"invariant": "check-proved-to-fail",
+							"partial": "Every gathering has a broken rule whose code is still in the source; that the gathering notices it is shown by the crowd's own run."
+						}
+					],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "One seed gives one order of people for a gathering, and another seed another."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "ai-user-screen-and-roles",
+					"kind": "unit-test",
+					"path": "tests/scouts/scouts.test.ts",
+					"covers": [
+						{
+							"invariant": "browser-and-nothing-else",
+							"partial": "No goal of a role names a control or a press."
+						}
+					],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "An AI user reads the page as text without addresses, a long page in parts, and after an action only what changed."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "crowd-run",
+					"kind": "workflow-run",
+					"path": "tests/crowd/run.ts",
+					"covers": [
+						{
+							"invariant": "check-proved-to-fail",
+							"partial": "All nine rules taken out of Tribe were noticed; one feature."
+						}
+					],
+					"claims": [
+						{
+							"scope": "integration",
+							"claim": "Nine gatherings on Tribe held in 18.6 s after start-up. The crowd found a real defect: deleting an account while its owner posted could deadlock and leave the account in place."
+						}
+					],
+					"environments": ["node"],
+					"note": "Run in cloud sessions for issues 691 and 705, not in bun run validate; no recorder writes its result into the ledger."
+				},
+				{
+					"id": "click-path-run",
+					"kind": "workflow-run",
+					"path": "tests/click-paths/click-paths.spec.ts",
+					"covers": [
+						{
+							"invariant": "check-proved-to-fail",
+							"partial": "A longer path, a control without a name and one that Tab does not reach each fail; one feature, Chromium."
+						},
+						{
+							"invariant": "confirmed-becomes-script",
+							"partial": "Three findings of the AI users (a notice that led nowhere, a doubled notice, a search field without a name) are held by click paths that failed on the old build."
+						}
+					],
+					"claims": [
+						{
+							"scope": "integration",
+							"claim": "44 of 44 passed on the production build: Tribe's main tasks on desktop, phone and by keyboard alone, within their budgets."
+						}
+					],
+					"environments": ["chromium"],
+					"dependsOn": ["tests/click-paths/harness.spec.ts", "tests/click-paths/tribe/tribe.ts"],
+					"note": "Run in cloud sessions for issues 692, 693 and 705, not in bun run validate; no recorder writes its result into the ledger."
+				},
+				{
+					"id": "ai-user-run",
+					"kind": "workflow-run",
+					"path": "tests/scouts/send.ts",
+					"covers": [
+						{
+							"invariant": "browser-and-nothing-else",
+							"partial": "Eight AI users in each of two runs, stopped if they had any other tool."
+						},
+						{
+							"invariant": "scripts-before-ai-users",
+							"partial": "Both runs began after the crowd and the click paths had passed."
+						},
+						{
+							"invariant": "replayed-before-it-counts",
+							"partial": "The first run's defects were replayed as click paths and its opinions listed apart; the second had no new defect."
+						}
+					],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "The first run found two defects that no script had looked for; the second, after the fixes, found none, and all eight reached the feature at the first press instead of losing two on the way."
+						}
+					],
+					"environments": ["chromium"],
+					"dependsOn": ["tests/scouts/start.ts", "tests/scouts/scout-browser.ts", "tests/scouts/instructions.md"],
+					"note": "Two runs on Tribe with one small language model (reports on issues 693 and 705), not in bun run validate; no recorder writes its result into the ledger."
+				}
+			],
+			"emulation_notes": [
+				"Begin with the crowd and the click paths. They cost no tokens, repeat, and found defects by themselves; add AI users when an interface is new or changed.",
+				"Another project supplies a local world, the main tasks of one feature with a click budget each, the rules that must hold afterwards, and an element that says a page has started.",
+				"Expected cost of the AI users: eight of them with the cheapest model took 45,000 to 72,000 newly read tokens a run, 384,000 to 656,000 from cache and 13,000 to 19,000 written, in about 90 seconds. The scripts take one to two minutes and no tokens.",
+				"Give a role a goal and limits in two or three sentences, never the way. A few that differ (new, signed out, hostile, wronged, without a mouse) notice more than many alike.",
+				"Let them come in waves, so a later one meets what an earlier one left behind.",
+				"Check the crowd's outcome in the database as well as in the answers, print the seed, and find controls in click paths by role and visible name, never by test ids.",
+				"Say how far it has been tried: in v10r on one feature, Tribe, in Chromium. Two runs of AI users differ, so one remark is a hint and not a count."
+			],
+			"risk": "low — runs beside the product on invented people; the danger is reading an AI user's remark as a person's opinion"
+		},
+		{
+			"id": "local-world",
+			"kind": "pattern",
+			"tier": "deep",
+			"title": "Local world",
+			"short_title": "Local World",
+			"category": "integrity-truth",
+			"summary": "One command starts the whole app on one machine with a throwaway database and key-value store, reachable from nowhere else, and fills it with signed-in people who have a past. The app keeps its production drivers and is told nothing. Scripts, browsers and AI users can then do everything a visitor or an administrator does, without a cloud account, a quota or a real person's data.",
+			"when_to_use": "Use when a check needs the running app with sign-in, stored data and limits that count, and the hosted database is out of reach, metered or shared. Also when a feature behaves differently for old accounts, new members or administrators.",
+			"avoid_when": [
+				"One module or one query is in question: a unit test or an in-process database answers in a second",
+				"The question is about the hosted service itself: its sleep, quota, network distance or production data"
+			],
+			"alternatives": [
+				{
+					"approach": "an in-process database per test file (`testing-infrastructure`)",
+					"prefer_when": "the guarantee sits in server code and no browser or second process takes part"
+				},
+				{
+					"approach": "a branch of the hosted database",
+					"prefer_when": "production's own data or the provider's behaviour is the subject, and its quota allows it"
+				},
+				{
+					"approach": "containers for each service (Docker Compose, Testcontainers)",
+					"prefer_when": "the machine runs containers and the app can be pointed at other addresses by configuration alone"
+				}
+			],
+			"needs": [
+				{
+					"need": "relational-db",
+					"level": "implementation",
+					"why": "a throwaway PostgreSQL from the server programs of the machine; an app with another database starts that one"
+				},
+				{
+					"need": "key-value-store",
+					"level": "implementation",
+					"why": "a throwaway Redis, so rate limits really count; leave it out when the app has none"
+				}
+			],
+			"capabilities": [
+				"app started with throwaway services",
+				"isolation from the network",
+				"people with a past",
+				"test ground outside the product"
+			],
+			"keywords": [
+				"local world",
+				"local environment",
+				"throwaway database",
+				"offline",
+				"seed users",
+				"test accounts",
+				"ephemeral environment",
+				"full stack locally"
+			],
+			"builds_on": [],
+			"composes": [],
+			"specializes": null,
+			"references": [
+				{
+					"id": "testing-infrastructure",
+					"why": "The faster lanes to use first; the local world is for what needs the running app."
+				},
+				{
+					"id": "voice-input",
+					"why": "Its sound check runs on the local world without any simulated users, with a transcriber on the same machine."
+				}
+			],
+			"docs": [
+				{
+					"path": "docs/foundation/development-environment.md#the-local-world-database-redis-and-signed-in-people-in-the-cloud",
+					"note": "What runs there and what still does not"
+				}
+			],
+			"code": [
+				{
+					"path": "scripts/local-world/README.md",
+					"note": "Commands, parts and limits"
+				},
+				{
+					"path": "scripts/local-world",
+					"kind": "dir"
+				}
+			],
+			"invariants": [
+				{
+					"key": "nothing-leaves-the-machine",
+					"text": "It refuses to start while a variable names an address outside the machine, and every process of the running app refuses a connection that leaves it."
+				},
+				{
+					"key": "app-is-not-told",
+					"text": "The app runs its production drivers against the local servers; no switch in its own source knows the local world."
+				},
+				{
+					"key": "test-ground-stays-out",
+					"text": "Pages and data types made for testing are laid over a copy of the source and exist in no deployment."
+				},
+				{
+					"key": "people-without-outside-service",
+					"text": "People are created with an age of account and of membership and a valid session, an administrator among them, without mail or a sign-in provider."
+				},
+				{
+					"key": "same-command-recovers",
+					"text": "The start command also works a second time and after its services were killed; one more command removes everything."
+				}
+			],
+			"evidence": [
+				{
+					"id": "refusal",
+					"kind": "unit-test",
+					"path": "scripts/local-world/refusal.test.ts",
+					"covers": [
+						{
+							"invariant": "nothing-leaves-the-machine",
+							"partial": "The start command and one guarded Node process, over fetch, HTTPS, TCP, TLS and WebSocket; not that every process of the site is started with the guard, nor what a browser on the machine loads."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "outside-addresses",
+					"kind": "unit-test",
+					"path": "scripts/local-world/outside-addresses.test.ts",
+					"covers": [
+						{
+							"invariant": "nothing-leaves-the-machine",
+							"partial": "Which values count as an address outside the machine."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "test-seed",
+					"kind": "unit-test",
+					"path": "scripts/local-world/test-seed.test.ts",
+					"covers": [
+						{
+							"invariant": "test-ground-stays-out",
+							"partial": "The one test seed there is: refused by the site's own seed types and named nowhere in its source."
+						},
+						{
+							"invariant": "app-is-not-told",
+							"partial": "No file under src mentions the local world."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "workers-ai-address",
+					"kind": "unit-test",
+					"path": "scripts/local-world/workers-ai-address.test.ts",
+					"covers": [
+						{
+							"invariant": "app-is-not-told",
+							"partial": "Transcription outside the local world goes to its provider, whatever the variables say."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "started-and-lived-in",
+					"kind": "workflow-run",
+					"path": "scripts/local-world/start.ts",
+					"covers": [
+						{
+							"invariant": "people-without-outside-service",
+							"partial": "Sign-in, admin pages, a rating, an age vote and comments, on the dev server and the production build."
+						},
+						{
+							"invariant": "same-command-recovers",
+							"partial": "A second start, a start after every service was killed, and removal, on one Linux cloud machine."
+						}
+					],
+					"claims": [
+						{
+							"scope": "integration",
+							"claim": "A sixth comment was refused by a limit counted in the local Redis."
+						}
+					],
+					"environments": ["node", "chromium"],
+					"dependsOn": ["scripts/local-world/create-residents.ts", "scripts/local-world/stop.ts"],
+					"note": "Run in a cloud session for issue 690 on 2026-12-30, not in bun run validate; no recorder writes its result into the ledger."
+				}
+			],
+			"emulation_notes": [
+				"Another project supplies three things: how to start its database and other services on the machine, how to write a signed-in person with an age into them, and the list of its variables that can hold an address.",
+				"Refuse twice: read the configuration before starting, then guard the running processes. A forgotten key in the shell is caught by the first, an address inside a library by the second.",
+				"Bridge below the driver instead of adding a test mode to the app. A switch in the product is one more thing that can be wrong in production.",
+				"Run from a copy of the source, so builds, generated files and test pages never touch the checkout.",
+				"Offer the production build too. Times on a dev server say nothing.",
+				"Name what does not run there: in v10r mail, provider sign-in, AI answers, search by meaning, the graph and file storage."
+			],
+			"risk": "low — a development tool outside the product; the danger is a run that reaches real services, which the two refusals guard"
 		},
 		{
 			"id": "derivation-key",

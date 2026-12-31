@@ -4,7 +4,7 @@ description: "v10r reference patterns for Foundations in SvelteKit + TypeScript 
 license: MIT
 metadata:
   source: "v10r pattern-library registry"
-  registry-digest: "d37924820662f45a"
+  registry-digest: "fd5f6b844d1e1eed"
   generated: "true"
 ---
 
@@ -33,7 +33,7 @@ Maturity is derived from the evidence, never declared: **proven** = every declar
 
 ### Architecture & Request Pipeline
 
-- **[Multi-client core](references/multi-client-core.md)** (**demonstrated** · needs v10r's implementation uses llm-provider, relational-db) — One backend operations layer (#lib/server/[domain]/) serves four clients — human UI, AI tools, REST API, background jobs — via…
+- **[Multi-client core](references/multi-client-core.md)** (**implemented** · needs v10r's implementation uses llm-provider, relational-db) — One backend operations layer (#lib/server/[domain]/) serves four clients — human UI, AI tools, REST API, background jobs — via…
   - Avoid when: An operation with one consumer that is a single data call — the extraction rules keep it in the route, unwrapped
 - Middleware hook chain (`middleware-hook-chain`, **demonstrated**) — The ordered SvelteKit hook chain in src/hooks.server.ts (recorders, security headers, cheap…
 - REST API conventions (`rest-api-conventions`, **demonstrated**) — Defines the file-based +server.ts convention for REST endpoints: Valibot validation, one returned…
@@ -68,7 +68,7 @@ Maturity is derived from the evidence, never declared: **proven** = every declar
   - Avoid when: Every page is personal (behind sign-in) — there is nothing to serve as a file
 - **[Bounded address space](references/bounded-address-space.md)** (**demonstrated**) — The number of distinct addresses a non-interactive client can make the server render is finite and small: each public route…
   - Avoid when: The route is never linked and never read by crawlers — but a shared link is enough to make it linked
-- **[Resource-consumption contract](references/resource-consumption-contract.md)** (**demonstrated**) — A claim about what an operation costs ("this page runs no function", "this route renders at most 60 times a minute") is a typed…
+- **[Resource-consumption contract](references/resource-consumption-contract.md)** (**implemented**) — A claim about what an operation costs ("this page runs no function", "this route renders at most 60 times a minute") is a typed…
   - Avoid when: No test can hold the declaration true — then it is documentation, and belongs in a doc
 - Bounded observability (`bounded-observability`, **demonstrated**) — What the application logs and records for operators grows with time, not with traffic: a failure…
 
