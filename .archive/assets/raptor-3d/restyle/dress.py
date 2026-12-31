@@ -6,6 +6,7 @@ import bpy
 import numpy as np
 
 sys.path[:0] = [str(pathlib.Path(__file__).parents[1]), str(pathlib.Path(__file__).parents[1] / "body")]
+from fit import behind_the_sleeve  # noqa: E402
 from surface import material, mix, node, noise, ramp  # noqa: E402
 
 SCALE, CENTRE, JAW = 0.01, np.array([1.65, 0, 0.4]), np.array([1.6502, 0, -0.1104])
@@ -114,10 +115,9 @@ def restyled(blend, folder, tone):
             if o is None:
                 continue
             at = np.array(o.matrix_basis.translation)
-            sleeved = "Sleeved" in o.modifiers
             swap(o, mesh(o.name, part["frame"].world(part["points"]) * (1, s, 1) - at, part, s < 0, [bone, claw]))
-            if sleeved:
-                o["sleeved"] = True
+            o.vertex_groups.clear()
+    behind_the_sleeve(d["VeloRig"])
 
 
 if __name__ == "__main__":

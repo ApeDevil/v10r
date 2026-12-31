@@ -181,7 +181,20 @@ def humerus(q):
     d = join(d, fin(p[..., 2], p[..., 1], p[..., 0], [(n - 0.30, 0), (n - 0.16, 0.112), (n - 0.05, 0.142), (n - 0.05, -0.142), (n - 0.16, -0.112), (n - 0.30, 0)], 0.045), 0.016)
     d = carved(d, p, [(0.0, n * 0.50, 0.078, 0.008), (0, n * 0.76, 0.092, 0.034), (0, n - 0.10, 0.130, 0.046)], 0.010)
     d = carved(d, p, [(0.0, n * 0.56, -0.072, 0.008), (0, n - 0.12, -0.120, 0.052)], 0.010)
+    d = cut(d, most([0.046 - p[..., 2], n - 0.27 - p[..., 1] + 0.9 * (0.046 - p[..., 2])], 0.02), 0.02)
     return join(d, elbow(p), 0.012)
+
+
+BENDS = (92, 104, 116)
+
+
+def clear_of_the_bent_arm(d, p):
+    """Takes from a forearm bone what the upper arm needs when the elbow is bent."""
+    n = F["UpperArm"].length
+    for a in np.radians(BENDS):
+        turned = np.stack([p[..., 0], n + p[..., 1] * np.cos(a) - p[..., 2] * np.sin(a), p[..., 1] * np.sin(a) + p[..., 2] * np.cos(a)], -1).astype(np.float32)
+        d = cut(d, humerus(old.Seen(turned)) - GAP * 0.8, 0.012)
+    return d
 
 
 FLAT = [(0, 0.82), (180, 0.82), (55, 1.0), (-55, 1.0), (125, 1.0), (-125, 1.0)]
@@ -192,14 +205,14 @@ def ulna(q):
     d = blade(p, [(0.040, -0.06, -0.120, 0.052), (0.045, 0.08, -0.060, 0.088), (0.072, 0.28, -0.045, 0.054), (0.075, n * 0.60, -0.04, 0.043), (0.052, n - 0.13, -0.012, 0.060), (0.045, n - 0.05, 0, 0.066)], (1, 0, 0), FLAT, 0.010)
     d = carved(d, p, [(0.125, 0.12, -0.05, 0.022), (0.128, 0.34, -0.045, 0.020), (0.120, n * 0.62, -0.04, 0.006)], 0.008)
     d = join(d, old.wrist_half(p, 1), 0.014)
-    return cut(d, elbow(q.seen_from(F["UpperArm"])) - GAP, 0.007)
+    return clear_of_the_bent_arm(cut(d, elbow(q.seen_from(F["UpperArm"])) - GAP, 0.007), p)
 
 
 def radius(q):
     p, n = q.p, F["Forearm"].length
     d = blade(p, [(-0.050, 0.08, 0.02, 0.080), (-0.062, 0.18, 0.04, 0.060), (-0.068, 0.34, 0.05, 0.041), (-0.064, n * 0.6, 0.045, 0.038), (-0.050, n - 0.13, 0.010, 0.058), (-0.045, n - 0.05, 0, 0.064)], (-1, 0, 0), FLAT, 0.010)
     d = join(d, old.wrist_half(p, -1), 0.014)
-    return cut(cut(d, elbow(q.seen_from(F["UpperArm"])) - GAP, 0.007), ulna(q) - 0.011, 0.006)
+    return clear_of_the_bent_arm(cut(cut(d, elbow(q.seen_from(F["UpperArm"])) - GAP, 0.007), ulna(q) - 0.011, 0.006), p)
 
 
 def carpus(q):

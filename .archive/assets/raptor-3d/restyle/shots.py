@@ -42,6 +42,7 @@ SHOTS = {
     "hips": dict(pose={}, around=48, up=4, look=(0.2, 0, 3.1), far=8.5, dressed=False),
     "leg": dict(pose={}, around=40, up=8, look=(-0.1, 0.1, 0.9), far=9, dressed=False),
     "hand": dict(pose=poses.PRESENTING, around=70, up=8, look=(-1.1, 1.55, 5.0), far=8.5, dressed=False),
+    "elbow": dict(pose=poses.TOUCHING, around=40, up=6, look=(-0.35, 1.5, 5.2), far=6.5, dressed=False),
     "tail": dict(pose={}, around=-40, up=14, look=(2.6, 0, 3.0), far=11, dressed=False),
 }
 

@@ -1,9 +1,9 @@
-# Velo's designed skeleton (study)
+# Velo's designed skeleton
 
 ApeDevil's two pictures of 31 December 2026 ask for one skeleton: the skull shape of the first (short broad snout, two-lobed brow, wide grin,
 made for the sunglasses) and the bone design of the second (bevelled collars, turned hinges, crisp fins, dark claws, "slightly like a hard surface
-designed structure"). This folder redraws every bone that way on the finished character. It is a study: `body/` is unchanged and stays the source
-of the character until ApeDevil accepts the look.
+designed structure"). This folder redraws every bone that way on the finished character. ApeDevil accepted the look
+on 31 December 2026, in the `warm` finish. `body/` still builds the older bones; `dress.py` exchanges them on the finished character.
 
 The rig, the clothes, the sunglasses and the pointer are not touched. Joint centres, bone lengths and the balls and hollows of the joints come from
 `body/skeleton.py`, so poses and clothes keep fitting; only the meshes are exchanged.
@@ -26,13 +26,13 @@ python body/check.py study.blend 13/60
 
 ## Compared with the character before
 
-`body/check.py` on the same four of sixty shares of the motion, before and after:
+`body/check.py` on the same three of sixty shares of the motion, before and after:
 
 - No joint opens, the feet stay on the ground and the pointer stays on its line, before and after.
 - Spine, hips and tail no longer touch the cloth in the sampled poses; before they did by up to 0.045 units.
-- New: at strongly bent elbows upper arm and radius overlap by up to 0.06 units, inside the sleeve.
-- Forearms leave the sleeve by about as much as before (up to 0.18 units, before 0.22).
-- The lower jaw opens to 27° without touching the skull; from about 40° it grazes it by a few triangles.
+- Upper arm and forearm stay clear of each other up to the strongest bend of the clips (116°); `clear_of_the_bent_arm` takes the room from the forearm.
+- Forearms leave the sleeve by as much as before (up to 0.22 units).
+- In the throw the right shoulder overlaps by 0.08 units, before by 0.07, under the hoodie.
+- The lower jaw opens to its full 48° without touching the skull.
 
-The mask that hides the parts of the arm bones deep inside the sleeves (`Sleeved`, made in `body/fit.py`) is not carried over, so the measured
-forearms include points that the character before hid. The browser model (`body/web.py`) has not been rebuilt from this skeleton, and the meshes are far heavier than the browser version may be.
+The browser model (`body/web.py`) has not been rebuilt from this skeleton, and the meshes are far heavier than the browser version may be.

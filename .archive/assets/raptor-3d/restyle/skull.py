@@ -258,7 +258,7 @@ def mandible(step, side):
     bone = meet(bone, X - 177, 3.5)
     bone = join(bone, meet(np.hypot(X - HINGE[0], Z - HINGE[1]) - 11.2, np.abs(Y - HINGE_Y) - 8.6, 1.6), 2.0)
     bone = cut(bone, np.hypot(X - HINGE[0], Z - HINGE[1]) - 7.7, 0.8)
-    bone = cut(bone, np.maximum(HINGE[1] - 1.0 - Z, np.abs(X - HINGE[0]) - 9.6), 1.0)
+    bone = cut(bone, np.maximum(HINGE[1] - 1.0 - Z, np.maximum(HINGE[0] - 9.6 - X, X - HINGE[0] - 11.2)), 1.0)
     return g, sockets(g, bone, teeth, 1).astype(np.float32)
 
 
