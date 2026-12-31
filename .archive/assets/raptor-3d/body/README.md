@@ -25,7 +25,7 @@ bl/bin/python body/web.py /tmp/velo/velo.blend /tmp/velo/velo.glb           # li
 | `pointer.py` | The telescopic pointer: measures, mesh, and a solver that closes the fingers around it |
 | `poses.py`, `motion.py` | Poses and the walk as numbers; the three scenes on the timeline |
 | `telling.py` | How the hand draws out, swings and stores the pointer, and the line it draws |
-| `acting.py` | The movement engine and all 41 clips |
+| `acting.py` | The movement engine and all 42 clips |
 | `fit.py` | Cloth settled in every pose, stored as shape keys; pouch, hood and waist kept clear |
 | `check.py` | Joints, gaps, crossings, cloth and floor and pointer measured through all scenes |
 | `render.py` | Stills, turntable, films |
