@@ -206,7 +206,8 @@ const RELATIONSHIP_LABEL = $derived<Record<string, { out: string; in: string }>>
 </script>
 
 <PageContainer width="wide" class="pt-7">
-	<div id="atlas-intro" bind:this={intro}>
+	<DisciplineMap current="/ontology" />
+	<div id="atlas-intro" class="below-tabs" bind:this={intro}>
 		<PageHeader
 			title={m.nav_ontology()}
 			description={data.description}
@@ -217,7 +218,6 @@ const RELATIONSHIP_LABEL = $derived<Record<string, { out: string; in: string }>>
 		</PageHeader>
 		{@html data.narrationTemplate}
 	</div>
-	<DisciplineMap current="/ontology" />
 
 	{#if view.projectionRefused}
 		<p class="notice" role="alert">
@@ -479,6 +479,9 @@ const RELATIONSHIP_LABEL = $derived<Record<string, { out: string; in: string }>>
 </PageContainer>
 
 <style>
+	.below-tabs {
+		--page-header-rise: 0px;
+	}
 	.controls {
 		display: flex;
 		flex-wrap: wrap;

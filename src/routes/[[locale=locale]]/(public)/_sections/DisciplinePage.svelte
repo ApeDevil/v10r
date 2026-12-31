@@ -24,7 +24,8 @@ $effect(() => (reading ? attachReadAloud(reading) : undefined));
 </script>
 
 <PageContainer width="wide" class="pt-7">
-	<div bind:this={reading}>
+	<DisciplineMap {current} />
+	<div class="below-tabs" bind:this={reading}>
 		<PageHeader
 			{title}
 			description={slots.summary}
@@ -33,10 +34,15 @@ $effect(() => (reading ? attachReadAloud(reading) : undefined));
 		>
 			{@render listen()}
 		</PageHeader>
-		<DisciplineMap {current} />
 		{@html slots.lead}
 		{@render children()}
 	</div>
 
 	<BackLink href="/foundation" label={m.nav_foundation()} />
 </PageContainer>
+
+<style>
+	.below-tabs {
+		--page-header-rise: 0px;
+	}
+</style>

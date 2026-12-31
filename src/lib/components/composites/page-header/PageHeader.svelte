@@ -88,7 +88,7 @@ const processedBreadcrumbs = $derived(
 		background: var(--color-bg);
 		border-bottom: 1px solid var(--color-border);
 		padding: var(--spacing-7) var(--page-gutter) var(--spacing-6);
-		margin: calc(-1 * var(--spacing-7)) calc(-1 * var(--page-gutter)) var(--spacing-7);
+		margin: var(--page-header-rise, calc(-1 * var(--spacing-7))) calc(-1 * var(--page-gutter)) var(--spacing-7);
 		width: calc(100% + var(--page-gutter) * 2);
 		box-sizing: border-box;
 	}
@@ -189,7 +189,7 @@ const processedBreadcrumbs = $derived(
 		.page-header,
 		.page-header.compact {
 			padding-block: var(--spacing-4);
-			margin-block: calc(-1 * var(--spacing-4)) var(--spacing-4);
+			margin-block: var(--page-header-rise, calc(-1 * var(--spacing-4))) var(--spacing-4);
 		}
 
 		.header-content {
