@@ -178,7 +178,10 @@ export const SUPPLY_TAKES: Record<Composition, Record<SupplyTake, Take>> = {
 		},
 		trace: {
 			camera: pose([-0.1, 0.95, 3.3], [-0.36, 0.86, 0], 38),
-			moves: [{ at: 0.9, for: 4.2, to: pose([-0.14, 1.12, 3.6], [-0.36, 0.92, 0], 38) }],
+			moves: [
+				{ at: 0.9, for: 3.6, to: pose([-0.14, 1.12, 3.6], [-0.36, 0.92, 0], 38) },
+				{ at: 4.6, for: 1.3, to: pose([0, 1.3, 4.9], [0.04, 1.26, -0.1], 36) },
+			],
 			figure: { at: [0.28, 0, 0.3], turn: -1.3 },
 		},
 		names: {
