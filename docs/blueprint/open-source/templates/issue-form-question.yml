@@ -1,0 +1,15 @@
+name: Question
+description: Ask how something works
+labels: ["question"]
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: What would you like to know?
+    validations:
+      required: true
+  - type: textarea
+    id: tried
+    attributes:
+      label: What have you read or tried so far?
+      description: It helps me improve the docs.
