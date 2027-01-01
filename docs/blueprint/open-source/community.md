@@ -56,7 +56,7 @@ Decline early. A clear no after a day is kinder than silence for a year. Decline
 
 - does not fit what the project is for,
 - you would have to maintain and do not want to,
-- brings code, art or text whose licence is unclear,
+- brings code, art or text whose licence is unclear ([licensing.md](./licensing.md)),
 - is too large to review in one sitting.
 
 Three sentences do it: thanks, the reason, the way that is open.
