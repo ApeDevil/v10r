@@ -380,7 +380,7 @@ def made(rig):
 
     clear, up = r(telling.drawn_out()), r(telling.raised())
     keys = [(0, s["relaxed"], ""), (0.30, on("relaxed", {"Head": dict(turn=(-8, -4, 10)), "Body": dict(turn=(-2, 2, -2)), **hand("L", 0.02, 0.02, -0.05)}), ""), (0.62, clear, ""), (1.05, up, "burst"), (1.45, on("holding", {"Hips": dict(move=(0, -0.05, 0.03)), "Body": dict(turn=(2, 2, 0)), **hand("L", -0.05, -0.08, 0.10)}), ""), (1.95, s["holding"], "")]
-    played("pointer_retrieve", keys, "hand", also=swung(1.02, 0.13, 0.52, 1.02), out=0.6, **{f"extend_{i + 1}": round(1.12 + 0.13 * i, 2) for i in range(3)}, ready=1.55)
+    played("pointer_retrieve", keys, "hand", also=swung(1.02, 0.13, 0.52, 1.02, rest=-0.17), out=0.6, **{f"extend_{i + 1}": round(1.12 + 0.13 * i, 2) for i in range(3)}, ready=1.55)
     keys = [(0, s["holding"], ""), (0.38, on("holding", {**hand("L", -0.02, 0.05, -0.12), "Head": dict(turn=(-10, 3, 4))}), ""), (0.80, up, ""), (1.18, clear, ""), (1.55, on("relaxed", {"Head": dict(turn=(-5, -3, 6))}), ""), (1.8, s["relaxed"], "")]
     played("pointer_store", keys, "hand", also=swung(0.92, 0.10, 0.52, 0.94, back=1.62, rest=0.18), shut=0.72, pocket=1.45)
     living("pointer_hold", "holding", "hand", [
