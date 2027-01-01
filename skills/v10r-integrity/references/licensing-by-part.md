@@ -4,7 +4,7 @@
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Truth & Evidence · **Tier:** deep · **Maturity (derived):** demonstrated (health: 2 not-run) · 0/5 invariants verified, 1 partial · **Risk:** medium — a wrong licence is hard to take back once others rely on it; this explains and links, and does not replace a lawyer
+**Category:** Truth & Evidence · **Tier:** deep · **Maturity (derived):** demonstrated · 0/5 invariants verified, 3 partial · **Risk:** medium — a wrong licence is hard to take back once others rely on it; this explains and links, and does not replace a lawyer
 
 Give each part of a project the licence made for its kind of work, and write it where people and tools find it: CERN-OHL for hardware, GPL or MIT for firmware and software, Creative Commons for docs and pictures. First decide whether changed versions must stay open, then pick the licence per part, state it per file or folder, and keep the licences of everything you did not make yourself.
 
@@ -40,8 +40,8 @@ Give each part of a project the licence made for its kind of work, and write it 
 
 _What each check covers and its current result (generated ledger)._
 
-- unit-test `scripts/open-source/going-public-check.test.ts` (2 selected test groups) — not executed · covers every-file-has-a-licence (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/scripts/open-source/going-public-check.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/scripts/open-source/going-public-check.test.ts))
-- unit-test `src/lib/server/showcases/open-source/open-source-showcase.test.ts` — not executed · covers licence-fits-the-work (partly), official-text-counts (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/showcases/open-source/open-source-showcase.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/showcases/open-source/open-source-showcase.test.ts))
+- unit-test `scripts/open-source/going-public-check.test.ts` (2 selected test groups) — partially verifies (passed, current) · covers every-file-has-a-licence (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/scripts/open-source/going-public-check.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/scripts/open-source/going-public-check.test.ts))
+- unit-test `src/lib/server/showcases/open-source/open-source-showcase.test.ts` — partially verifies (passed, current) · covers licence-fits-the-work (partly), official-text-counts (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/showcases/open-source/open-source-showcase.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/showcases/open-source/open-source-showcase.test.ts))
 - browser-test `tests/browser/open-source-showcase.spec.ts` — partially verifies (passed, current) · covers official-text-counts (partly) · claims: In Chromium, a visitor picks a part by pointer or keyboard, reads its licence, why, and what others may and must do; the page fits a phone in three languages and asks no server. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/tests/browser/open-source-showcase.spec.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/tests/browser/open-source-showcase.spec.ts))
 
 ## Proof
@@ -50,8 +50,8 @@ _What each check covers and its current result (generated ledger)._
 
 ## Invariants
 
-- `every-file-has-a-licence` [not verified] Every published file has a licence, stated in the file, beside it or for its folder.
-- `licence-fits-the-work` [not verified] The kind of work decides the licence: a hardware licence for designs, a software licence for programs, Creative Commons for texts and pictures, and never one for the other.
+- `every-file-has-a-licence` [partially verified] Every published file has a licence, stated in the file, beside it or for its folder.
+- `licence-fits-the-work` [partially verified] The kind of work decides the licence: a hardware licence for designs, a software licence for programs, Creative Commons for texts and pictures, and never one for the other.
 - `others-keep-their-licence` [not verified] Work by other people keeps its own licence and notice. What may not be passed on is left out and linked instead.
 - `permissions-before-contributions` [not verified] An extra permission, for example for a closed library, is settled before the first outside contribution, because afterwards every author has to agree.
 - `official-text-counts` [partially verified] An explanation of a licence links the official text, says that the text counts, and is not presented as legal advice.

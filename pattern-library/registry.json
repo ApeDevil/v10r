@@ -11911,10 +11911,7 @@
 					"id": "form-labels",
 					"kind": "unit-test",
 					"path": "src/lib/server/docs/open-source-templates.gate.test.ts",
-					"tests": [
-						"open-source templates > offer a form for a bug, a question and a proposal goal",
-						"open-source templates > %s sets one label, and it starts nothing"
-					],
+					"tests": ["open-source templates"],
 					"covers": [
 						{
 							"invariant": "templates-start-nothing",
