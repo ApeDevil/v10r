@@ -5,7 +5,7 @@ Units are those of the head file (1 unit = 100 drawn mm). Velo looks along -x, z
 import numpy as np
 from scipy.interpolate import CubicSpline
 
-HEAD_AT, HEAD_SIZE = np.array([-1.42, 0.0, 7.22]), 1.07
+HEAD_AT, HEAD_SIZE = np.array([-1.42, 0.0, 7.22]), 0.963
 NECK, DORSAL, TAIL = 10, 13, 32
 SPINE = [(0.52, 3.46), (0.40, 3.70), (0.33, 4.0), (0.33, 4.5), (0.34, 5.0), (0.29, 5.5), (0.15, 5.98), (0.17, 6.29), (0.30, 6.58), (0.445, 6.83), (0.46, 7.01), (0.345, 7.12)]
 HEAD_JOINT = np.array([0.365, 0.0, 7.385])
@@ -14,7 +14,7 @@ TAIL_JOINTS = (1, 7, 13, 19, 26)
 SACRUM_TOP, NECK_BASE = (0.33, 4.0), (0.15, 5.98)
 
 LEG = dict(hip=(0.06, 0.36, 3.34), knee=(-0.24, 0.60, 2.40), ankle=(0.14, 0.62, 1.40), ball=(-0.10, 0.62, 0.36))
-ARM = dict(shoulder=(0.02, 0.84, 5.64), elbow=(0.10, 1.43, 4.78), wrist=(-0.10, 1.92, 4.04))
+ARM = dict(shoulder=(0.02, 0.924, 5.64), elbow=(0.10, 1.514, 4.78), wrist=(-0.10, 2.004, 4.04))
 BROADER = ARM["shoulder"][1] - 0.66
 HAND_AIM = (-0.16, 0.24, -1.0)
 PALM = (0.60, -0.80, 0.0)

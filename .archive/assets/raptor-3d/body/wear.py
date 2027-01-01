@@ -323,7 +323,7 @@ class Wearing:
         out = {}
         for s, home in self.pouch_place.items():
             wrist = b.d["still"][b.i[f"Hand.{s}"]]
-            joint = np.array([-0.10, 1.92 if s == "R" else -1.92, 4.04])
+            joint = np.array(tailor.ARM["wrist"]) * [1, 1 if s == "R" else -1, 1]
             p = m[b.i[f"Hand.{s}"]]
             now = p[:, :3] @ joint + p[:, 3]
             t = m[b.i["Chest"]]

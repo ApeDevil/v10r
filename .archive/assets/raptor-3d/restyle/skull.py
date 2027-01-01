@@ -13,7 +13,6 @@ from scipy.interpolate import RegularGridInterpolator
 
 HERE = pathlib.Path(__file__).parent
 sys.path[:0] = [str(HERE.parent)]
-import eyewear  # noqa: E402
 from dentition import Tooth, planted  # noqa: E402
 from forms import surface  # noqa: E402
 from solid import Half, along, ball, bar, closed, cut, even, grain, join, meet, oval, region, ridge, stroke  # noqa: E402
@@ -23,16 +22,19 @@ TIP = 11.0
 
 LIP = along({TIP - 3: -4.4, TIP: -4.4, 16: -4.0, 26: -2.8, 40: 0.4, 55: 5.0, 70: 9.6, 84: 12.8, 96: 14.2, 108: 14.2, 122: 13, 140: 12, 180: 10})
 WIDE = along({TIP - 3: 0, TIP: 0.5, 11.4: 6.0, 12.4: 11.5, 14.5: 17.5, 18: 23.0, 23: 27.8, 30: 32.2, 40: 36.6, 52: 40.6, 66: 45.2, 80: 50.4, 95: 55, 108: 57.4, 125: 57, 185: 50})
-TOP = along({TIP - 3: 2, TIP: 7, 11.8: 13, 13.5: 18.5, 17: 24.5, 23: 30.5, 31: 35.6, 42: 40.4, 54: 44.6, 66: 48.2, 76: 51, 90: 55, 110: 60, 190: 60})
-CREST = along({TIP - 3: 0, TIP: 0.5, 12: 5, 15: 9.0, 20: 11.6, 30: 13.4, 45: 13.0, 60: 11.0, 74: 9.6, 90: 14, 110: 24, 190: 24})
-BOW = along({TIP: 1.0, 30: 0.92, 60: 0.72, 90: 0.6, 190: 0.6})
+TOP = along({TIP - 3: 2, TIP: 7, 11.8: 13, 13.5: 18.5, 17: 24.5, 23: 30.5, 31: 35.6, 42: 40.4, 54: 44.2, 66: 47.6, 76: 50.4, 90: 54, 110: 60, 190: 60})
+CREST = along({TIP - 3: 0, TIP: 0.5, 12: 5, 15: 9.0, 20: 11.6, 30: 13.4, 45: 13.0, 58: 9.5, 72: 7.0, 86: 7.0, 96: 10, 110: 20, 190: 24})
+BOW = along({TIP: 1.0, 30: 0.92, 46: 0.76, 60: 0.50, 72: 0.30, 90: 0.27, 190: 0.27})
 RIM = along({8: -17.6, 14: -17.8, 26: -16.8, 40: -13.6, 55: -8.6, 70: -3.2, 84: 1.6, 96: 5.0, 106: 6.6, 116: 6.2, 128: 3.0, 142: -2.0, 156: -5.2, 166: -4.4, 174: -6.4, 180: -12, 190: -16})
 KEEL = along({8: -25.5, 11: -30, 16: -33.6, 26: -35.4, 40: -34.0, 56: -29.4, 72: -24.4, 90: -20.4, 110: -19.4, 130: -21.0, 148: -23.2, 162: -22.4, 174: -18.6, 184: -14})
+ORBIT = [(88, 23, 42, 5.0), (93, 34, 25.5, 5.0), (105, 48, 20, 5.4), (120, 54, 26, 5.6), (126.5, 52.5, 42, 5.4), (119, 50, 57, 5.6), (104, 43, 63, 6.4), (91, 29, 58, 6.0)]
+EYE, HOLLOW, LOOKS = (107, 40, 41.5), (21.5, 17.0, 18.0), 42
 NARIS = oval(0, 0, 4.4, 6.6, -20, 0.10)
 NARIS_AT, NARIS_TURN = np.array([23.0, 13.2, 27.2]), np.radians(48)
 
 
 SHORTER, BRIDGE = 0.84, 76.0
+MIDLINE = 0.2
 
 
 def ahead(x):
@@ -121,43 +123,35 @@ def sockets(g, bone, teeth, way):
     return bone
 
 
-def pane(g):
-    """How far a point lies behind the sheet of the lenses."""
-    return g.X - (eyewear.SEAT[0] + eyewear.SCALE * eyewear.front(g.Y / eyewear.SCALE, (g.Z - eyewear.SEAT[2]) / eyewear.SCALE))
-
-
-def frame_room(g, clear=1.3):
-    """The space the sunglasses take up: rims and lenses with a little air."""
-    outline = eyewear.opening(eyewear.DESIGNS["Wayfarer"])
-    y, z = np.arange(0, 72, 0.4), np.arange(-22, 100, 0.4)
-    look = RegularGridInterpolator((y, z), region(outline)(y, z), bounds_error=False, fill_value=30.0)
-    grid = np.stack(np.broadcast_arrays(np.broadcast_to(g.Y[0], (1, *g.shape[1:]))[0], np.broadcast_to(g.Z[0], (1, *g.shape[1:]))[0]), -1)
-    inside = look(grid).astype(np.float32)[None]
-    return meet(-inside - clear, np.abs(pane(g) - 0.9) - 4.6, 1.2)
-
-
 def muzzle(g):
     X, Y, Z = g.X, g.Y, g.Z
     lip, top = LIP(X), TOP(X)
     t = np.clip((Z - lip) / np.maximum(top - lip, 1), 0, 1.2)
     side = CREST(X) + (WIDE(X) - CREST(X)) * (1 - np.clip((t - 0.13) / 0.87, 0, 1.0) ** BOW(X))
     flat = np.broadcast_to(Y - side, g.shape).astype(np.float32)
-    lid = Z - (top - 0.022 * Y ** 2 - 0.9 * np.maximum(0, 1.6 - Y))
+    lid = Z - (top - 0.022 * Y ** 2)
     d = meet(even(flat, g.step), lid, 3.2)
     return meet(meet(d, TIP - X, 1.5), X - 112 - 0.004 * (Z - 22) ** 2, 9.0)
 
 
 def dome(g):
-    """Two rounded halves with a groove between them and a brow over each lens."""
+    """One round vault with a brow over each lens; a fine line marks the middle."""
     X, Y, Z = g.X, g.Y, g.Z
-    long, tall = np.where(X > 130, 51, 58), np.where(Z > 44, 46, 34)
-    u, w, v = np.abs(X - 130) / long, np.abs(Z - 44) / tall, np.abs(Y - 1.5) / 52.5
+    long, tall = np.where(X > 130, 51, 45), np.where(Z > 44, 46, 34)
+    u, w, v = np.abs(X - 130) / long, np.abs(Z - 44) / tall, Y / 54
     d = (((u ** 2.2 + w ** 2.2) + v ** 2.2) ** (1 / 2.2) - 1) * 46
-    d = d + 2.6 * np.exp(-Y / 3.4) * np.clip((Z - 48) / 14, 0, 1)
-    brow = bar(g, [(82, 9, 60, 6.5), (86, 26, 66.5, 8.5), (95, 42, 62, 8), (108, 51, 53, 5)])
-    d = join(d, brow, 5.0)
+    d = d + MIDLINE * ridge(Y, 0.5) * np.clip((Z - 48) / 14, 0, 1)
+    brow = bar(g, [(93, 8, 58, 6.5), (96, 25, 60.5, 6.8), (102, 40, 59, 7.0), (110, 49, 54, 5)])
+    d = join(d, brow, 8.0)
     d = d + 1.3 * ridge(g.side(stroke([(92, 72), (108, 71), (124, 78), (142, 80), (160, 72)])), 1.8) * np.clip((Y - 14) / 8, 0, 1) * np.clip((46 - Y) / 8, 0, 1)
-    return meet(d, 8.4 - pane(g), 3.0).astype(np.float32)
+    return d.astype(np.float32)
+
+
+def bowl(g):
+    """The eye socket: a smooth hollow that looks forwards and outwards, inside its ring of bone."""
+    (x, y, z), (long, tall, deep), a = EYE, HOLLOW, np.radians(LOOKS)
+    u, w = (g.X - x) * np.cos(a) + (g.Y - y) * np.sin(a), -(g.X - x) * np.sin(a) + (g.Y - y) * np.cos(a)
+    return ((np.sqrt((u / long) ** 2 + (w / deep) ** 2 + ((g.Z - z) / tall) ** 2) - 1) * min(HOLLOW)).astype(np.float32)
 
 
 def cranium(step, side):
@@ -168,19 +162,18 @@ def cranium(step, side):
     teeth = row("Upper", side)
     face = muzzle(g)
     shell = face
-    bone = join(face, dome(g), 5.0)
+    bone = join(face, dome(g), 9.0)
 
-    cheek = bar(g, [(70, 41, 14, 4.0), (84, 49, 15.5, 4.8), (96, 53, 18.0, 6.4), (108, 56, 20.5, 8.6), (117, 56, 22.5, 8.0)], 0.86, "y")
-    cheek = join(cheek, bar(g, [(114, 57, 23, 7.4), (127, 55, 27, 7), (137, 53, 37, 7.2), (142, 52, 47, 7)], 0.8, "y"), 3.0)
+    cheek = bar(g, [(70, 41, 14, 4.0), (84, 48, 13.0, 4.4), (96, 51.5, 14.0, 5.2), (108, 56, 20.5, 8.6), (117, 56, 22.5, 8.0)], 0.86, "y")
+    cheek = join(cheek, bar(g, [(114, 57, 23, 7.4), (127, 55, 27, 7), (137, 51.5, 37, 7.0), (142, 50, 47, 6.5)], 0.8, "y"), 3.0)
     cheek = join(cheek, bar(g, [(128, 54.5, 25.5, 6), (142, 53, 22, 6.6), (155, 50, 19, 7.6), (164, 46.5, 21, 8.2), (166, 45, 33, 8.4), (160, 46, 45, 8)], 0.85, "y"), 2.4)
     bone = join(bone, cheek, 6.0)
     bone = join(bone, bar(g, [(164, 42, 16, 7.6), (166, 39.5, 4, 5.4), (HINGE[0], HINGE_Y, HINGE[1] + 5, 5.0)]), 3.0)
     bone = join(bone, bar(g, [(168, 34, 40, 9), (174, 26, 30, 9), (175, 12, 24, 9), (175, 0, 22, 9)]), 5.0)
     bone = join(bone, bar(g, [(176, 0, 16, 6.5), (182, 0, 13, 6.0)]), 2.0)
 
-    socket = ball(g, (100, 37, 43), (25, 21, 18.5))
-    bone = cut(bone, meet(socket, 3.0 - pane(g), 2.0), 1.6)
-    bone = cut(bone, np.maximum(g.side(region(oval(120, 42, 12.0, 10.4, -12, 0.1))), 38 - Y), 1.6)
+    bone = join(bone, bar(g, ORBIT + ORBIT[:1]), 3.5)
+    bone = cut(bone, bowl(g), 1.6)
     bone = cut(bone, np.maximum(g.side(region(closed([(147, 45), (153, 43), (156.5, 36), (155, 29.5), (149, 28.5), (145, 33), (144.5, 40)]))), 33 - Y), 1.2)
 
     inner = join(shell + 9.0, np.maximum(ball(g, (118, 0, 4), (60, 42, 12)), Z - 14), 3.0)
@@ -210,7 +203,7 @@ def cranium(step, side):
         beside, inward, above = around(g, t)
         lift = np.sqrt((beside + 0.06 * above) ** 2 + np.maximum(0, above - t.size * 0.5) ** 2 + np.maximum(0, np.abs(inward) - 9) ** 2)
         relief += 0.75 * ridge(lift, 0.24 * t.size)
-    seam = front * ridge(Y, 0.55) * (Z > 1)
+    seam = MIDLINE / 0.75 * front * ridge(Y, 0.5) * (Z > 1)
     for pts, k in [([(36, 2), (37, 9), (41, 15), (43, 19)], 1), ([(122, 17), (125, 25), (123, 33)], 3), ([(150, 14), (150, 21), (147, 27)], 4)]:
         seam = np.maximum(seam, np.clip((Y - 12) / 4, 0, 1) * ridge(g.side(stroke(pts, 0.18, k + odd)), 0.42))
     pores = 0.0
@@ -220,7 +213,6 @@ def cranium(step, side):
         pores = np.maximum(pores, ridge(np.hypot((X - x) / 1.0, (Z - LIP(np.array(x)) - h) / 1.5), r))
     bone = bone - relief + 0.75 * seam + 1.7 * pores * np.clip((Y - 6) / 3, 0, 1)
 
-    bone = cut(bone, frame_room(g), 0.8)
     condyle = meet(np.hypot(X - HINGE[0], Z - HINGE[1]) - 6.0, np.abs(Y - HINGE_Y) - 9.5, 1.6)
     bone = join(bone, condyle, 1.4)
     return g, sockets(g, bone, teeth, -1).astype(np.float32)
@@ -248,14 +240,14 @@ def mandible(step, side):
         beside, inward, above = around(g, t)
         r = np.sqrt(beside ** 2 + np.minimum(0, above + t.size * 0.6) ** 2 + np.maximum(0, np.abs(inward) - 9) ** 2)
         relief += 0.6 * ridge(r, 0.24 * t.size)
-    seam = ridge(Y, 0.55) * (X < 40)
+    seam = MIDLINE / 0.75 * ridge(Y, 0.5) * (X < 40)
     seam = np.maximum(seam, ridge(g.side(stroke([(90, 4), (92, -4), (88, -12), (92, -20)], 0.18, 7 + 100 * (side == "R"))), 0.42) * (Y > 20))
     pores = 0.0
     for k in range(13):
         x, z, r = 15 + 6 * k + rng.normal(0, 1.2), rng.choice([-5.5, -8.5, -12]) + rng.normal(0, 0.8), rng.uniform(0.55, 0.95)
         pores = np.maximum(pores, ridge(np.hypot(X - x, (Z - RIM(np.array(x)) - z) / 1.5), r))
     bone = bone + np.where(outer > -thick / 2, -relief + 0.75 * seam + 1.7 * pores, 0)
-    bone = meet(bone, X - 177, 3.5)
+    bone = meet(meet(bone, X - 177, 3.5), TIP - 0.3 - X, 1.5)
     bone = join(bone, meet(np.hypot(X - HINGE[0], Z - HINGE[1]) - 11.2, np.abs(Y - HINGE_Y) - 8.6, 1.6), 2.0)
     bone = cut(bone, np.hypot(X - HINGE[0], Z - HINGE[1]) - 7.7, 0.8)
     bone = cut(bone, np.maximum(HINGE[1] - 1.0 - Z, np.maximum(HINGE[0] - 9.6 - X, X - HINGE[0] - 11.2)), 1.0)

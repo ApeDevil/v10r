@@ -18,7 +18,7 @@ from telling import FPS, ease, merged
 
 SIDE = {"R": 1, "L": -1}
 # hinge and lower rim of the glasses in the resting head; where the tossed slab is when the pointer meets it
-CORNER = (-0.60, 0.67, 7.60), (-0.56, 0.57, 7.15)
+CORNER = (-0.506, 0.603, 7.552), (-0.470, 0.513, 7.147)
 SLAB_AT = (-2.30, 0.0, 5.62)
 STRIKE_WAY = (-0.75, 0.65, -0.05)
 # how much later than the hips a part sets out, and the spring that carries it: speed, damping

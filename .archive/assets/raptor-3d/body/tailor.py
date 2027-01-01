@@ -108,7 +108,7 @@ def cut(piece, counts, gap, seed=0):
 # ---------------------------------------------------------------- hoodie
 
 CHEST, NECK_WIDE, NECK_FRONT, NECK_BACK = 1.50, 0.44, 0.40, 0.10
-SHOULDER, UNDERARM, BODY_LONG = (1.14, -0.30), -1.40, 2.74
+SHOULDER, UNDERARM, BODY_LONG = (1.20, -0.30), -1.40, 2.74
 SLEEVE_WIDE, SLEEVE_CAP, SLEEVE_LONG, SLEEVE_END = 1.10, 0.36, 2.02, 0.72
 CUFF_LONG, CUFF_ROUND = 0.31, 0.94
 BAND_LONG, BAND_ROUND = 0.30, 4.35
