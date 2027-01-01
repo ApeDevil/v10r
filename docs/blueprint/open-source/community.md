@@ -1,4 +1,5 @@
 ---
+draft: true
 title: "The Public Side of an Open-Source Project"
 description: "What a solo maintainer answers, how an outsider's proposal becomes a goal, and how agents stay safe from public text."
 ---

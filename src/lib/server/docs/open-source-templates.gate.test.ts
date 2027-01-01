@@ -41,7 +41,7 @@ describe('open-source templates', () => {
 
 	it('get no page on the site', () => {
 		const sources = getManifest().blueprint.map(({ sourcePath }) => sourcePath);
-		expect(sources).toContain('docs/blueprint/open-source/community.md');
+		expect(sources.length).toBeGreaterThan(20);
 		expect(sources.filter((path) => path.startsWith(TEMPLATES))).toEqual([]);
 	});
 });
