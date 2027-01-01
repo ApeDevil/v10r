@@ -13,14 +13,16 @@ sys.path[:0] = [str(pathlib.Path(__file__).parents[1])]
 import tailor  # noqa: E402
 from tailor import smoothstep  # noqa: E402
 from trims import Finish, thread, thread_faces, unit, DIP  # noqa: E402
-from wear import Body, Outfit  # noqa: E402
+from wear import POUCH_PLACE, Body, Outfit  # noqa: E402
 
 BONES = ["Hips", "Dorsal.03", "Chest", "UpperArm.R", "UpperArm.L", "Forearm.R", "Forearm.L", "Thigh.R", "Thigh.L"]
 LIGHT = "--light" in sys.argv
 GAPS = {"hoodie": 0.118, "shorts": 0.108} if LIGHT else {"hoodie": 0.081, "shorts": 0.074}
 SHAPES = 18 if LIGHT else 28
 # cords and print show a small error most, because they lie on the cloth; through the pouch a hand would show
-CARE = dict(cords=5.0, tips=5.0, embroidery=2.0, Pouch=2.5)
+CARE = dict(cords=5.0, tips=5.0, embroidery=2.0, Pouch=3.5)
+# the pouch opens for a few frames only, so the frames with a hand on its way in or out count more
+OPENING = 3.0
 APART = 7.0
 
 
@@ -151,6 +153,18 @@ class Light:
         return np.concatenate([m[0] for m in made]), np.concatenate([m[1] for m in made])
 
 
+def opening(body, clip):
+    """How much every frame is one with a hand on its way into or out of the pouch."""
+    m = body.clip(clip)
+    chest, most = m[:, body.i["Chest"]], np.zeros(len(m))
+    for side, home in POUCH_PLACE.items():
+        p = m[:, body.i[f"Hand.{side}"]]
+        wrist = p[:, :, :3] @ (np.array(tailor.ARM["wrist"]) * [1, 1 if side == "R" else -1, 1]) + p[:, :, 3]
+        far = np.linalg.norm(np.einsum("fji,fj->fi", chest[:, :, :3], wrist - chest[:, :, 3]) - home, axis=1)
+        most = np.maximum(most, np.clip((far - 0.06) / 0.12, 0, 1) * np.clip((0.85 - far) / 0.2, 0, 1))
+    return most
+
+
 def folded(light, body, sims):
     """All frames as shapes and amounts."""
     share = np.concatenate([g["share"] for g in light.groups.values()])
@@ -179,7 +193,8 @@ def folded(light, body, sims):
     care[: len(light.groups["hoodie"]["piece"])][light.groups["hoodie"]["piece"] == light.f.o.names.index("Pouch")] = CARE["Pouch"]
     seen = d * np.repeat(care, 3)[None].astype("f")
     gram = (seen @ seen.T).astype(float)
-    rare = np.ones(len(d))
+    rare = 1 + (OPENING - 1) * np.concatenate([opening(body, c) for c in body.clips])
+    busy = rare > (1 + OPENING) / 2
     for _ in range(2):
         val, vec = np.linalg.eigh(gram * rare[:, None] * rare)
         pick = np.argsort(-val)[:SHAPES]
@@ -194,6 +209,8 @@ def folded(light, body, sims):
     amount, shapes, turned = amount / size, shapes * size[:, None], turned * size[:, None]
     off = np.linalg.norm((amount @ shapes - d).reshape(points.shape), axis=2)
     print(f"{SHAPES} shapes hold {1 - (left**2).sum() / np.trace(gram):.2%}; off by {off.mean():.4f} on average, 95% {np.percentile(off, 95):.4f}, worst {off.max():.3f}")
+    pouch = np.flatnonzero(care == CARE["Pouch"])
+    print(f"pouch off by {off[:, pouch].mean():.4f}, while a hand goes in or out {off[busy][:, pouch].mean():.4f} ({busy.sum()} frames)")
     print("least like the simulation:", worst(off.mean(1)))
     at = 0
     for k, g in light.groups.items():

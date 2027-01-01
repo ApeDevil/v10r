@@ -23,6 +23,7 @@ THICK, KEEP_OFF, ARM_LIFT = 0.030, 0.044, 0.034
 FRONT, BACK = np.array([-1.0, 0, 0]), np.array([1.0, 0, 0])
 HANDS = ("Hand", "Finger", "Forearm", "Pointer")
 YOKE, BAND_AT, BAND_GRIP, CUFF_GRIP = 0.56, 3.70, 700.0, 600.0
+POUCH_PLACE = {"R": np.array([-0.80, 0.69, 4.46]), "L": np.array([-0.80, -0.69, 4.46])}
 WORN_OUT = 1.07
 COLLAR, COLLAR_GRIP = 0.80, 500.0
 CORD_GAP, CORD_LONG = 0.046, 1.02
@@ -315,13 +316,12 @@ class Wearing:
         self.lent = np.zeros_like(self.x)
         self.seat = o.points[o.pinned]
         self.hands = np.array([n.startswith(HANDS) for n in body.names])
-        self.pouch_place = {s: np.array([-0.80, k * 0.69, 4.46]) for s, k in (("R", 1), ("L", -1))}
 
     def in_pouch(self, m):
         """Which hands are in the pouch: seen from the trunk, the wrist is where the pouch wants it."""
         b = self.b
         out = {}
-        for s, home in self.pouch_place.items():
+        for s, home in POUCH_PLACE.items():
             wrist = b.d["still"][b.i[f"Hand.{s}"]]
             joint = np.array(tailor.ARM["wrist"]) * [1, 1 if s == "R" else -1, 1]
             p = m[b.i[f"Hand.{s}"]]
