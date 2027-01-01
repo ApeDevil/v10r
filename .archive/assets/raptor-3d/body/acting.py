@@ -511,7 +511,7 @@ def made(rig):
     tossing = of("holding", {"HandLead.R": {**poses.WINDING_UP["HandLead.R"], "place": raised(poses.WINDING_UP, "R", -0.65)}, "HandLead.L": poses.wand((-1.30, -1.35, 5.30), (-0.20, 0.10, 0.95), poses.HOLDING_PALM), "Body": dict(turn=(1, 0, 1))})
     hit = r(a.struck(poses.STRIKING, SLAB_AT, STRIKE_WAY, 0.5))
     after_hit = of("flick", {"Head": dict(turn=(4, -4, 22), gape=6), "HandLead.L": {**poses.FLICKING["HandLead.L"], **wand((-1.12, -2.16, 5.40), (-0.42, -0.88, -0.10), poses.PALM_OVER)}})
-    played("flick", [(0, s["holding"], ""), (0.15, tossing, ""), (0.33, s["windup"], "burst"), (0.38, s["windup"], ""), (0.56, hit, "gather"), (0.76, after_hit, "burst"), (1.1, s["flick"], ""), (1.4, s["flick"], "")], "hand", strike=0.56)
+    played("flick", [(0, s["holding"], ""), (0.24, out_of_pouch, ""), (0.42, tossing, ""), (0.60, s["windup"], "burst"), (0.65, s["windup"], ""), (0.83, hit, "gather"), (1.03, after_hit, "burst"), (1.37, s["flick"], ""), (1.67, s["flick"], "")], "hand", strike=0.83)
     played("flick_back", [(0, s["flick"], ""), (0.45, out_of_pouch, ""), (1.0, s["holding"], "")], "hand")
 
     offered = of("present", {"HandLead.L": {**poses.PRESENTING["HandLead.L"], **left_out}})

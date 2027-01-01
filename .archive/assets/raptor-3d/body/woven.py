@@ -89,7 +89,7 @@ class Light:
         w = w[weld]
         i, s, top = (np.concatenate([q[k] for q in spots]) for k in range(3))
         # few shapes round off the folds: the waist stays under the hoodie, the legs stay clear of the knees
-        tuck = 0.07 * smoothstep(0.70, 1.00, flat[:, 1]) - 0.05 * (1 - smoothstep(-0.30, 0.40, flat[:, 1])) if garment == "shorts" else 0.0
+        tuck = (0.11 if LIGHT else 0.07) * smoothstep(0.70, 1.00, flat[:, 1]) - 0.05 * (1 - smoothstep(-0.30, 0.40, flat[:, 1])) if garment == "shorts" else 0.0
         first = (one.multiply(1 / count[:, None])).tocsr()
         n = at
         edge = weld[np.concatenate([faces[:, [0, 1]], faces[:, [1, 2]], faces[:, [2, 0]]])]
