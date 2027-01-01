@@ -105,6 +105,12 @@ Implementation designs and feature specifications. How to build features using t
 |------|-------------|
 | **[tribe/](./tribe/)** | • [README.md](./tribe/README.md): Tribe, a small community around one seed — the contract of tables, shapes, endpoints and registration points that the action pieces build on<br>• [adoption.md](./tribe/adoption.md): adopting Tribe or the age gate alone, with an own label and seed types |
 
+## Open Source
+
+| File | Main Topics |
+|------|-------------|
+| **[open-source/](./open-source/)** | • [publishing.md](./open-source/publishing.md): from a private repository to a clean public one — order of work, fresh root commit, `bun run open-source:check` and its exceptions, what a scan cannot decide, settings of the new repository, workflow rules for forks, backups |
+
 ## Data
 
 | File | Main Topics |
