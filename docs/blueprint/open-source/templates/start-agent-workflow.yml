@@ -1,0 +1,43 @@
+name: start-agent
+
+on:
+  issues:
+    types: [labeled]
+
+permissions:
+  issues: write
+
+concurrency:
+  group: start-agent-${{ github.event.issue.number }}
+
+jobs:
+  start-agent:
+    if: github.event.label.name == 'go'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      ISSUE: ${{ github.event.issue.number }}
+      SENDER: ${{ github.event.sender.login }}
+      AUTHOR: ${{ github.event.issue.user.login }}
+    steps:
+      - name: Refuse unless sender and author may write here
+        run: |
+          for person in "$SENDER" "$AUTHOR"; do
+            permission="$(gh api "repos/$REPO/collaborators/$person/permission" --jq .permission)" || permission="unknown"
+            case "$permission" in
+              admin | write) ;;
+              *)
+                echo "::error::$person has permission '$permission' here. Nothing was started."
+                exit 1
+                ;;
+            esac
+          done
+
+      - name: Lock the goal so that outsiders cannot add to it
+        run: gh api -X PUT "repos/$REPO/issues/$ISSUE/lock"
+
+      - name: Start the agent
+        run: |
+          echo "Replace this step. Pass the agent the issue number only, never the title or the text."
+          exit 1

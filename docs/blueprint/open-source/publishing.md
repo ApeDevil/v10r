@@ -202,6 +202,9 @@ give that code anything of value.
 - **No self-hosted runner** for a public repository. It would run the code of strangers on your
   machine.
 
+What you answer once strangers write, and how to keep agents safe from their text:
+[the public side](./community.md).
+
 ## Backups
 
 A clone holds the branch you work on. A backup holds all of them, and what is not in Git at all.

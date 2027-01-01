@@ -5,6 +5,7 @@ const rawModules = import.meta.glob(
 	[
 		'/docs/**/*.md',
 		'!/docs/afs/**',
+		'!/docs/blueprint/open-source/templates/**',
 		'!/docs/blueprint/tribe/{README,age}.md',
 		'!/docs/blueprint/payments/{design-review,stripe-sandbox}.md',
 		'!/docs/naming.md',
