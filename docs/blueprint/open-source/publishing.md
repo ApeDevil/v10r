@@ -81,7 +81,7 @@ Exit code 0 means nothing is open, 1 means there are findings, 2 means the check
   Without a network each link is reported as `could-not-be-checked`.
 - **Licences:** a licence file covers its folder and everything below. Once a project has a
   `LICENSES` folder or a `REUSE.toml`, the licence at the top no longer covers everything, and each
-  file needs its own statement after the [REUSE](https://reuse.software/spec-3.3/) convention.
+  file needs its own statement after the REUSE convention ([several licences in one project](./licensing.md#several-licences-in-one-project)).
 
 ### Exceptions
 
