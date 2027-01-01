@@ -1,4 +1,6 @@
 ---
+draft: true
+title: "Publish a Private Repository Safely"
 description: "From a private repository to a clean public one: the order of work, a check that reports leaks, and the settings of the new repository."
 ---
 
