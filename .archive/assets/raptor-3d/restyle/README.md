@@ -5,6 +5,10 @@ made for the sunglasses) and the bone design of the second (bevelled collars, tu
 designed structure"). This folder redraws every bone that way on the finished character. ApeDevil accepted the look
 on 31 December 2026, in the `warm` finish. `body/run.sh` builds the older bones first, for their joints, and `dress.py` exchanges them.
 
+On 1 January 2027 he asked for a skull that needs no cut-outs for the glasses, for a closed split, wider shoulders and a smaller head. The eye sockets
+are now whole rings of bone, the snout narrows to one ridge that carries the bridge of the glasses, and the seam is a fine line. `HEAD_SIZE` and `ARM`
+in `body/plan.py` hold the proportions: head and glasses a tenth smaller, shoulder joints a tenth further apart.
+
 The rig, the sunglasses and the pointer are not touched. Joint centres, bone lengths and the balls and hollows of the joints come from
 `body/skeleton.py`, so poses and clothes keep fitting; only the meshes are exchanged.
 
@@ -31,7 +35,8 @@ python body/check.py study.blend 13/60
 - No joint opens, the feet stay on the ground and the pointer stays on its line, before and after.
 - Spine, hips and tail no longer touch the cloth in the sampled poses; before they did by up to 0.045 units.
 - Upper arm and forearm stay clear of each other up to the strongest bend of the clips (116°); `clear_of_the_bent_arm` takes the room from the forearm.
+- Forearms leave the sleeve by as much as before (up to 0.22 units).
 - In the throw the right shoulder overlaps by 0.08 units, before by 0.07, under the hoodie.
 - The lower jaw opens to its full 48° without touching the skull.
 
-The browser version is thinned from these meshes by `body/web.py`.
+These figures were taken before the changes of 1 January 2027. Since then no part of the sunglasses crosses skull or jaw; the frame rests on the snout.

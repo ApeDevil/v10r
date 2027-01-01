@@ -39,10 +39,10 @@ def family(name):
     return name if name.startswith("Tail") else name.split(".")[0]
 
 
-def beside_pouch(side, out=0.80):
+def beside_pouch(side, out=0.80, ahead=0.26):
     """The hand just out of the pouch, clear of the cloth."""
     at, way, palm = IN_POUCH[side]
-    return dict(place=((at[0] - 0.26, at[1] + SIDE[side] * out, at[2] + 0.36), way, palm))
+    return dict(place=((at[0] - ahead, at[1] + SIDE[side] * out, at[2] + 0.36), way, palm))
 
 
 def both(at, way, palm, **more):
@@ -503,7 +503,8 @@ def made(rig):
 
     aim = on("inspect", {"Head": dict(turn=(10, 0, 46)), "Neck": dict(turn=(4, 6, 0)), "Body": dict(turn=(4, 2, 0))})
     hung = on("load", {"Hips": dict(move=(0.04, 0.03, -0.05)), "Body": dict(turn=(1, -3, 0)), **hand("R", 0.05, 0.03, -0.03)})
-    played("throw", [(0, s["inspect"], ""), (0.30, aim, ""), (0.66, s["load"], ""), (0.78, hung, ""), (0.98, s["throw"], "gather"), (1.16, s["follow"], "burst"), (1.34, on("follow", {"Hips": dict(move=(0.03, 0.05, 0.04)), "Head": dict(turn=(2, 0, 6))}), ""), (1.8, s["holding"], "")], "hand", load=0.72, release=0.98, settle=1.34)
+    before_pouch = of("holding", {"HandLead.R": {**RELAXED["HandLead.R"], **beside_pouch("R", 0.35, 0.95)}})
+    played("throw", [(0, s["inspect"], ""), (0.30, aim, ""), (0.66, s["load"], ""), (0.78, hung, ""), (0.98, s["throw"], "gather"), (1.16, s["follow"], "burst"), (1.34, on("follow", {"Hips": dict(move=(0.03, 0.05, 0.04)), "Head": dict(turn=(2, 0, 6))}), ""), (1.56, before_pouch, ""), (1.80, out_of_pouch, ""), (2.1, s["holding"], "")], "hand", load=0.72, release=0.98, settle=1.34)
 
     tossing = of("holding", {"HandLead.R": {**poses.WINDING_UP["HandLead.R"], "place": raised(poses.WINDING_UP, "R", -0.65)}, "HandLead.L": poses.wand((-1.30, -1.35, 5.30), (-0.20, 0.10, 0.95), poses.HOLDING_PALM), "Body": dict(turn=(1, 0, 1))})
     hit = r(a.struck(poses.STRIKING, SLAB_AT, STRIKE_WAY, 0.5))

@@ -19,8 +19,8 @@ BONES = ["Hips", "Dorsal.03", "Chest", "UpperArm.R", "UpperArm.L", "Forearm.R", 
 LIGHT = "--light" in sys.argv
 GAPS = {"hoodie": 0.118, "shorts": 0.108} if LIGHT else {"hoodie": 0.081, "shorts": 0.074}
 SHAPES = 18 if LIGHT else 28
-# cords and print show a small error most, because they lie on the cloth
-CARE = dict(cords=5.0, tips=5.0, embroidery=2.0)
+# cords and print show a small error most, because they lie on the cloth; through the pouch a hand would show
+CARE = dict(cords=5.0, tips=5.0, embroidery=2.0, Pouch=2.5)
 APART = 7.0
 
 
@@ -176,6 +176,7 @@ def folded(light, body, sims):
     base = points.mean(0)
     d = (points - base).reshape(len(points), -1)
     care = np.concatenate([np.full(len(g["share"]), CARE.get(k, 1.0)) for k, g in light.groups.items()])
+    care[: len(light.groups["hoodie"]["piece"])][light.groups["hoodie"]["piece"] == light.f.o.names.index("Pouch")] = CARE["Pouch"]
     seen = d * np.repeat(care, 3)[None].astype("f")
     gram = (seen @ seen.T).astype(float)
     rare = np.ones(len(d))

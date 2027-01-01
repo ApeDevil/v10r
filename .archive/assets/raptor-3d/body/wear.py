@@ -18,7 +18,7 @@ from tailor import CLOTH, bound, smoothstep, to_line  # noqa: E402
 
 GAPS = {"hoodie": 0.050, "shorts": 0.047}
 FPS, STEPS, STRIDE, GRAVITY = 24, 22, 0.035, 44.6
-CARRIED = 0.85
+CARRIED, CORD_LEAD = 0.85, 200.0
 THICK, KEEP_OFF, ARM_LIFT = 0.030, 0.044, 0.034
 FRONT, BACK = np.array([-1.0, 0, 0]), np.array([1.0, 0, 0])
 HANDS = ("Hand", "Finger", "Forearm", "Pointer")
@@ -375,6 +375,7 @@ class Wearing:
         stowed = np.array([n.startswith("Pointer") for n in b.names]) & pocketed["L"]
         pairs, mode = pairs[~stowed[pairs[:, 1]]], mode[~stowed[pairs[:, 1]]]
         self.pairs = np.concatenate([pairs, mode[:, None]], 1)
+        self.free_cords(away[0])
         lay = self.layers()
         apart = self.apart()
         h = 1 / FPS / self.steps
@@ -402,6 +403,12 @@ class Wearing:
         p = (self.x[f].mean(1) - t[:, 3]) @ t[:, :3]
         out = np.stack([p[:, 0] - 0.05, p[:, 1], 0.9 * smoothstep(5.2, 5.9, p[:, 2]) * np.hypot(p[:, 0], p[:, 1])], 1)
         return out / np.linalg.norm(out, axis=1)[:, None] @ t[:, :3].T
+
+    def free_cords(self, ahead):
+        """A cord that swings back over the neckline is led out again, or it would lie in the hood for good."""
+        for i in self.o.cords.values():
+            back = (self.x[i[0]] - self.x[i[1:]]) @ ahead
+            self.v[i[1:]] += np.clip(back, 0, 0.10)[:, None] * CORD_LEAD * ahead
 
     def layers(self):
         o, x = self.o, self.x
@@ -480,7 +487,7 @@ def dress(outfit, body, folder, say=print):
     return s.x
 
 
-REST, CLOSE, MEET, FAR = 40, 12, 8, 0.2
+REST, CLOSE, MEET, FAR = 40, 12, 8, 0.17
 
 
 def stances(body):
