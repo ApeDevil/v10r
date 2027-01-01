@@ -1,10 +1,10 @@
 ---
 name: v10r-identity-safety
-description: "v10r reference patterns for Identity & Safety in SvelteKit + TypeScript apps (Identity & Access; Anti-Abuse; Admin & Privacy). Use when designing, building or reviewing: magic link, oauth sign-in, authorization guards, capability grants, passkeys, account setup, step-up totp, cross-device sign-in, proof-of-work, hidden field trap, sliding window, token budget, decision aggregation, admin area layout, data aggregation, consent state, scheduled purge, pairing code, audit log, age levels on content, caller class from validated identity — before writing it from scratch, read the matching pattern's contraindications, invariants and emulation notes. 24 patterns, 11 with full emulation cards."
+description: "v10r reference patterns for Identity & Safety in SvelteKit + TypeScript apps (Identity & Access; Anti-Abuse; Admin & Privacy). Use when designing, building or reviewing: magic link, oauth sign-in, authorization guards, capability grants, passkeys, account setup, step-up totp, cross-device sign-in, proof-of-work, hidden field trap, sliding window, token budget, decision aggregation, issue triage, admin area layout, data aggregation, consent state, scheduled purge, pairing code, audit log, age levels on content — before writing it from scratch, read the matching pattern's contraindications, invariants and emulation notes. 25 patterns, 12 with full emulation cards."
 license: MIT
 metadata:
   source: "v10r pattern-library registry"
-  registry-digest: "fd5f6b844d1e1eed"
+  registry-digest: "326d34a0f0743b92"
   generated: "true"
 ---
 
@@ -61,6 +61,9 @@ Maturity is derived from the evidence, never declared: **proven** = every declar
   - Avoid when: Only a few known callers reach the endpoint: a cap on body size and a deadline are enough
 - AI daily token budget (`ai-token-budget`, **demonstrated**) — A per-user daily token cap, under a site-wide one, that prevents a single authenticated user from…
 - Bot decision & abuse audit (`bot-decision-audit`, **demonstrated**) — A shared Decision type for the anti-abuse layers (captcha, honeypot, rate limits), one place that…
+- **[Contributions from outside](references/outside-contributions.md)** (**implemented**) — Let strangers report, ask and propose in a public repository without giving their text any power over your agents. Questions…
+  - Use in any public repository, above all when an AI agent or a workflow reads issues, comments or pull requests there. It also…
+  - Avoid when: Nobody outside can write there: the repository is private, or issues and pull requests are closed to strangers
 - **[Resource Entitlement](references/resource-entitlement.md)** (principle, **demonstrated**) — Cost-Efficient Design read for who may spend a scarce resource. Public knowledge is a file for every caller, crawlers included…
   - Read before adding an operation that spends paid or free-tier compute, model tokens or a shared pool per request, before putting…
   - Avoid when: The operation is the same for every caller and can be a file: deliver it as a file and decide nothing per caller

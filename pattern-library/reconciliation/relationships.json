@@ -3037,6 +3037,73 @@
 				"type": "references"
 			},
 			"why": "Its sound check runs on the local world without any simulated users, with a transcriber on the same machine. New record, issue 709, December 2026."
+		},
+		{
+			"from": "open-source-project",
+			"to": "licensing-by-part",
+			"before": "none",
+			"after": {
+				"type": "composes",
+				"level": "required"
+			},
+			"why": "Without a licence nobody else may copy or change the work, so a public repository without one is not open source. New record, issue 717, January 2027."
+		},
+		{
+			"from": "open-source-project",
+			"to": "outside-contributions",
+			"before": "none",
+			"after": {
+				"type": "composes",
+				"level": "required"
+			},
+			"why": "Once a repository is public, strangers can write in it, and agents may read what they write. New record, issue 717, January 2027."
+		},
+		{
+			"from": "open-source-project",
+			"to": "asset-rights-manifest",
+			"before": "none",
+			"after": {
+				"type": "composes",
+				"level": "conditional",
+				"when": "the project passes on pictures, fonts, sounds or models made by others"
+			},
+			"why": "Each such file needs its author, licence and source on record before it is published. New record, issue 717, January 2027."
+		},
+		{
+			"from": "open-source-project",
+			"to": "encryption-key-ring",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "Keys that were ever committed are replaced before publishing; this shows how to change a key without losing what it protects. New record, issue 717, January 2027."
+		},
+		{
+			"from": "licensing-by-part",
+			"to": "asset-rights-manifest",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "Keeps author, licence and source of other people's pictures, fonts and models; this record decides the licence of your own work. New record, issue 717, January 2027."
+		},
+		{
+			"from": "outside-contributions",
+			"to": "untrusted-content-boundary",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "The same rule inside an application's own AI tools: outside text is data. There the tool layer enforces it, here the repository's checks do. New record, issue 717, January 2027."
+		},
+		{
+			"from": "outside-contributions",
+			"to": "deskbot-approval-gate",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "Another form of a person deciding before an agent changes something, inside an app instead of a repository. New record, issue 717, January 2027."
 		}
 	]
 }

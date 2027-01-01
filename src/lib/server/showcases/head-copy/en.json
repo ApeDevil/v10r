@@ -597,6 +597,10 @@
 		"use": "People should secure their account themselves, without email and without being pushed.",
 		"first": "Press Add passkey, then break something further down."
 	},
+	"/showcases/open-source": {
+		"use": "You want to publish a project and don't know which licence fits which part.",
+		"first": "Pick Firmware and compare it with Hardware."
+	},
 	"/showcases/abuse": {
 		"title": "Protection at a glance",
 		"see": "Which protections are switched on right now, and which part of the site each one guards.",

@@ -204,5 +204,8 @@
 	"portable-workspace": "People keep their documents in a folder on their own computer, and can take them anywhere.",
 	"consented-remote-run": "Work on private documents stays on the device unless the person agrees to send exactly these.",
 	"testing-with-simulated-users": "Invented people try a feature first: many at once, click by click, then a few AI users.",
-	"local-world": "Runs the whole app on one machine with invented people, cut off from the outside."
+	"local-world": "Runs the whole app on one machine with invented people, cut off from the outside.",
+	"open-source-project": "Takes a private project public without leaking anything, and keeps it safe afterwards.",
+	"licensing-by-part": "Gives hardware, code and docs each the licence that fits, and says it in every file.",
+	"outside-contributions": "Strangers can ask and propose in public, but nothing they write starts an agent."
 }

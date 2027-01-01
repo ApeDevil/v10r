@@ -19685,6 +19685,52 @@
 			"run": "81ec7b1c-fce3-43ca-8154-9da5ffff15df"
 		},
 		{
+			"evidence": "licensing-by-part/showcase-browser",
+			"record": "licensing-by-part",
+			"kind": "browser-test",
+			"lane": "playwright",
+			"result": "passed",
+			"counts": {
+				"passed": 6,
+				"failed": 0,
+				"expectedFailures": 0,
+				"unexpectedPasses": 0,
+				"skipped": 0,
+				"missing": 0
+			},
+			"missing": [],
+			"failures": [],
+			"covers": [
+				{
+					"invariant": "official-text-counts",
+					"partial": "The page links the official text and says that it is not legal advice, in English in Chromium."
+				}
+			],
+			"declaredEnvironments": [
+				"browser"
+			],
+			"observed": {
+				"runner": "playwright 1.56.1",
+				"runtime": "node 22.24.0",
+				"platform": "linux-x64",
+				"environments": [
+					"browser",
+					"chromium"
+				]
+			},
+			"executedAt": "2027-01-01T14:45:25.554Z",
+			"contentIdentity": "827341b1c1d0d1ae13498de31b4d81f0",
+			"packages": {},
+			"invariantDigests": {
+				"licensing-by-part#official-text-counts": "aec21be345ed00c9"
+			},
+			"provenance": {
+				"by": "cloud",
+				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
+			},
+			"run": "70cd00ba-cb6a-4cb7-a308-31ec1316eef3"
+		},
+		{
 			"evidence": "loading-states/skeleton-render",
 			"record": "loading-states",
 			"kind": "unit-test",
@@ -24264,6 +24310,45 @@
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
 			"run": "242c0590-1f3d-4673-bebd-fba5918fa51c"
+		},
+		{
+			"evidence": "open-source-project/rules-browser",
+			"record": "open-source-project",
+			"kind": "browser-test",
+			"lane": "playwright",
+			"result": "passed",
+			"counts": {
+				"passed": 1,
+				"failed": 0,
+				"expectedFailures": 0,
+				"unexpectedPasses": 0,
+				"skipped": 0,
+				"missing": 0
+			},
+			"missing": [],
+			"failures": [],
+			"covers": [],
+			"declaredEnvironments": [
+				"browser"
+			],
+			"observed": {
+				"runner": "playwright 1.56.1",
+				"runtime": "node 22.24.0",
+				"platform": "linux-x64",
+				"environments": [
+					"browser",
+					"chromium"
+				]
+			},
+			"executedAt": "2027-01-01T14:45:25.554Z",
+			"contentIdentity": "0751f9b0ad69387b31397390e0a0a519",
+			"packages": {},
+			"invariantDigests": {},
+			"provenance": {
+				"by": "cloud",
+				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
+			},
+			"run": "70cd00ba-cb6a-4cb7-a308-31ec1316eef3"
 		},
 		{
 			"evidence": "optimistic-mutation/bound-request",

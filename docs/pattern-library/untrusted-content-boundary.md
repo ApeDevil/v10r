@@ -99,6 +99,10 @@ _What each check covers and its current result (generated ledger)._
 - [Agent to agent](/docs/pattern-library/agent-to-agent)
 - [Generative UI](/docs/pattern-library/generative-ui)
 
+**Referenced by**
+
+- [Contributions from outside](/docs/pattern-library/outside-contributions)
+
 
 ---
 

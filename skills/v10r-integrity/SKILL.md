@@ -1,10 +1,10 @@
 ---
 name: v10r-integrity
-description: "v10r reference patterns for Integrity in SvelteKit + TypeScript apps (Truth & Evidence; Derivation & Provenance; Durable Execution). Use when designing, building or reviewing: anchor validation, incremental legacy transformation, single source of truth, coverage reporting, verification and validation apart, risk reading by seven factors, machine-checked proof, scripted crowd, app started with throwaway services, incremental recomputation, generated artifact check, attribution, durable execution, autosave, license metadata — before writing it from scratch, read the matching pattern's contraindications, invariants and emulation notes. 15 patterns, 13 with full emulation cards."
+description: "v10r reference patterns for Integrity in SvelteKit + TypeScript apps (Truth & Evidence; Derivation & Provenance; Durable Execution). Use when designing, building or reviewing: anchor validation, incremental legacy transformation, single source of truth, coverage reporting, verification and validation apart, risk reading by seven factors, machine-checked proof, scripted crowd, app started with throwaway services, incremental recomputation, generated artifact check, attribution, durable execution, autosave, license metadata — before writing it from scratch, read the matching pattern's contraindications, invariants and emulation notes. 17 patterns, 15 with full emulation cards."
 license: MIT
 metadata:
   source: "v10r pattern-library registry"
-  registry-digest: "fd5f6b844d1e1eed"
+  registry-digest: "326d34a0f0743b92"
   generated: "true"
 ---
 
@@ -59,6 +59,12 @@ Maturity is derived from the evidence, never declared: **proven** = every declar
 - **[Asset rights manifest](references/asset-rights-manifest.md)** (**demonstrated**) — Every third-party file the app ships carries one AssetRights record (author, SPDX license, source) owned by the module that uses…
   - Use when the app ships third-party media — models, photos, fonts, sounds — whose licenses require attribution or restrict use.
   - Avoid when: Every asset is first-party — there is no author to credit and no license to record
+- **[Secure open-source project](references/open-source-project.md)** (workflow, **demonstrated**) — Take a project from a private repository to a public one without leaking anything, and run it safely afterwards. Clean it while…
+  - Perform before a private project, its website included, becomes public: software, firmware, hardware designs or docs. It is…
+  - Avoid when: The code may not be published at all: an employer, a customer or a contract owns part of it
+- **[Licensing by part](references/licensing-by-part.md)** (**demonstrated**) — Give each part of a project the licence made for its kind of work, and write it where people and tools find it: CERN-OHL for…
+  - Use when a project is about to be published, when it mixes hardware, code and docs, or when a public repository has no licence…
+  - Avoid when: You need an answer for a contract, a dispute or a product you sell: ask a lawyer
 
 ### Derivation & Provenance
 

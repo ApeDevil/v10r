@@ -2063,5 +2063,30 @@
 		"make sure a test run never touches production",
 		"I need accounts that are months old to try a rule",
 		"docker compose for development, localstack, ephemeral environment, throwaway postgres, sandboxed copy of the site, seeded accounts"
+	],
+	"open-source-project": [
+		"I want to run my hobby project in the open so others can build on it",
+		"put our closed code on GitHub for everybody without leaking anything",
+		"what must be cleaned before everyone can see the code",
+		"old commits still hold passwords and customer names",
+		"turn a private repository public",
+		"open sourcing, going public, publish a private repository, gitleaks, trufflehog, git filter-repo, BFG"
+	],
+	"licensing-by-part": [
+		"which licence should I choose",
+		"may a company sell what I built and keep its changes closed",
+		"GPL or MIT",
+		"somebody copied my circuit board and sells it",
+		"can I put MIT code into a GPL program",
+		"my repo has no LICENSE file",
+		"Apache, BSD, LGPL, MPL, Unlicense, CC BY-SA, copyleft or permissive, choosealicense"
+	],
+	"outside-contributions": [
+		"strangers open issues and I can't keep up",
+		"a comment on GitHub told my coding agent to do something",
+		"prompt injection in issues",
+		"how do I say no to a pull request",
+		"outsiders suggest work that an agent then does",
+		"CONTRIBUTING.md, SECURITY.md, issue templates, Dependabot, Code of Conduct, pull_request_target, triage bot"
 	]
 }

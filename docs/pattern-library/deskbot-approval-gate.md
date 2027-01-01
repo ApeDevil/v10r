@@ -123,6 +123,10 @@ _What each check covers and its current result (generated ledger)._
 - [MCP client](/docs/pattern-library/mcp-client)
 - [Agent to agent](/docs/pattern-library/agent-to-agent)
 
+**Referenced by**
+
+- [Contributions from outside](/docs/pattern-library/outside-contributions)
+
 
 ---
 

@@ -597,6 +597,10 @@
 		"use": "Menschen sollen ihr Konto selbst absichern, ohne E-Mail und ohne Drängen.",
 		"first": "Drücken Sie auf „Passkey hinzufügen“ und lassen Sie dann weiter unten etwas schiefgehen."
 	},
+	"/showcases/open-source": {
+		"use": "Sie möchten ein Projekt veröffentlichen und wissen nicht, welche Lizenz zu welchem Teil passt.",
+		"first": "Wählen Sie „Firmware“ und vergleichen Sie mit „Hardware“."
+	},
 	"/showcases/abuse": {
 		"title": "Schutz auf einen Blick",
 		"see": "Welche Schutzmaßnahmen gerade eingeschaltet sind und was jede bewacht.",

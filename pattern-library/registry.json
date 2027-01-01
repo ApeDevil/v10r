@@ -11781,6 +11781,160 @@
 			"risk": "medium — central point for abuse-signal correctness and auditability"
 		},
 		{
+			"id": "outside-contributions",
+			"kind": "pattern",
+			"tier": "deep",
+			"title": "Contributions from outside",
+			"short_title": "Outside Contributions",
+			"category": "anti-abuse",
+			"summary": "Let strangers report, ask and propose in a public repository without giving their text any power over your agents. Questions, bugs, proposals and security reports each have a door. A proposal is only read; work starts from a new issue in the maintainer's own words, started by someone with write access and locked while an agent works on it. Checks outside the agent enforce this, not its instructions.",
+			"when_to_use": "Use in any public repository, above all when an AI agent or a workflow reads issues, comments or pull requests there. It also fits a project that has been public for years and now adds an agent.",
+			"avoid_when": [
+				"Nobody outside can write there: the repository is private, or issues and pull requests are closed to strangers",
+				"The untrusted text comes in through your own application, not through the repository: take `untrusted-content-boundary`"
+			],
+			"alternatives": [
+				{
+					"approach": "No agent reads the repository at all",
+					"prefer_when": "the project is small enough to run by hand"
+				},
+				{
+					"approach": "Interaction limits for everyone but collaborators",
+					"prefer_when": "a wave of spam arrives, or you are away for a while"
+				}
+			],
+			"needs": [],
+			"capabilities": [
+				"issue triage",
+				"proposal goals",
+				"agent start check",
+				"community templates",
+				"safe agent start"
+			],
+			"keywords": [
+				"issues",
+				"pull request",
+				"contributor",
+				"contributing",
+				"security policy",
+				"code of conduct",
+				"issue forms",
+				"fork",
+				"github actions",
+				"triage",
+				"maintainer",
+				"agent safety"
+			],
+			"builds_on": [],
+			"composes": [],
+			"specializes": null,
+			"references": [
+				{
+					"id": "untrusted-content-boundary",
+					"why": "The same rule inside an application's own AI tools: outside text is data. There the tool layer enforces it, here the repository's checks do."
+				},
+				{
+					"id": "deskbot-approval-gate",
+					"why": "Another form of a person deciding before an agent changes something, inside an app instead of a repository."
+				}
+			],
+			"docs": [
+				{
+					"path": "docs/blueprint/open-source/community.md",
+					"note": "What to answer, proposal goals, and what enforces agent safety"
+				}
+			],
+			"code": [
+				{
+					"path": "docs/blueprint/open-source/templates/README.md",
+					"note": "The files to copy and what to set up first"
+				},
+				{
+					"path": "docs/blueprint/open-source/templates/start-agent-workflow.yml",
+					"note": "Checks who set the label and who wrote the issue, locks it, then starts"
+				},
+				{
+					"path": "docs/blueprint/open-source/templates/issue-form-proposal-goal.yml",
+					"note": "The form for a proposal"
+				}
+			],
+			"invariants": [
+				{
+					"key": "public-text-starts-no-agent",
+					"text": "Public text never starts an agent: both who set the starting label and who wrote the issue need write access, and an error counts as a no."
+				},
+				{
+					"key": "templates-start-nothing",
+					"text": "No issue form or template sets a label that starts work."
+				},
+				{
+					"key": "goal-in-own-words",
+					"text": "Work an agent does is written by the maintainer as a new issue; the text of a proposal is never copied into it."
+				},
+				{
+					"key": "outside-text-filtered-first",
+					"text": "Comments by people without write access are left out before the agent reads, and the issue is locked when work starts."
+				},
+				{
+					"key": "stranger-code-without-secrets",
+					"text": "Code from a fork never runs with secrets or a write token."
+				},
+				{
+					"key": "person-decides",
+					"text": "A person starts a goal, approves changes to workflows, secrets and access, and releases."
+				},
+				{
+					"key": "readiness-stated",
+					"text": "The README says what is not ready and what happens if somebody uses it anyway."
+				}
+			],
+			"evidence": [
+				{
+					"id": "start-check",
+					"kind": "unit-test",
+					"path": "src/lib/server/docs/open-source-templates.gate.test.ts",
+					"tests": ["the workflow that starts an agent"],
+					"covers": [
+						{
+							"invariant": "public-text-starts-no-agent",
+							"partial": "The permission check of the template ran with stand-in answers for a maintainer, a writer, a triager, a stranger and an error; never on a live repository."
+						},
+						{
+							"invariant": "outside-text-filtered-first",
+							"partial": "The template locks the issue between the check and the start; the filter for comments is a command in the guide and is not tested."
+						}
+					],
+					"environments": ["node"],
+					"dependsOn": ["docs/blueprint/open-source/templates/start-agent-workflow.yml"]
+				},
+				{
+					"id": "form-labels",
+					"kind": "unit-test",
+					"path": "src/lib/server/docs/open-source-templates.gate.test.ts",
+					"tests": [
+						"open-source templates > offer a form for a bug, a question and a proposal goal",
+						"open-source templates > %s sets one label, and it starts nothing"
+					],
+					"covers": [
+						{
+							"invariant": "templates-start-nothing",
+							"partial": "The three forms of v10r's templates."
+						}
+					],
+					"environments": ["node"],
+					"dependsOn": ["docs/blueprint/open-source/templates"]
+				}
+			],
+			"emulation_notes": [
+				"No project has used these files yet. Before an agent is switched on, try it with a second account: open an issue, comment, and see that nothing starts.",
+				"Alone, answer in one fixed slot a week, promise a first answer and never a date for a fix, and decline early and kindly.",
+				"Telling an agent to ignore strangers is no protection. Use checks that run before it and a token that cannot do harm.",
+				"An agent that posts through your account counts as the owner. The author field then says whose account it was, not that a person wrote it.",
+				"Keep apart reading outside text, holding secrets, and being able to change or send something. An agent with all three can be turned against you by one comment."
+			],
+			"risk": "high — one comment can misuse an agent that has rights; the start check, the lock and narrow rights limit the harm and cannot rule it out"
+		},
+		{
 			"id": "admin-area",
 			"kind": "pattern",
 			"tier": "light",
@@ -31265,6 +31419,379 @@
 				"Say what the check does not prove in the doc and the test header; an inventory that looks like legal review is worse than none."
 			],
 			"risk": "low — the failure mode is an un-credited asset, which the directory comparison turns into a red gate"
+		},
+		{
+			"id": "open-source-project",
+			"kind": "workflow",
+			"tier": "deep",
+			"title": "Secure open-source project",
+			"short_title": "Open Source",
+			"category": "integrity-truth",
+			"summary": "Take a project from a private repository to a public one without leaking anything, and run it safely afterwards. Clean it while it is private, give each part a licence, check it, publish one fresh commit without the old history, check the arrived copy, and let a person make it public. From then on strangers can write in it, and nothing they write starts an agent.",
+			"when_to_use": "Perform before a private project, its website included, becomes public: software, firmware, hardware designs or docs. It is written for one maintainer who works with AI agents.",
+			"avoid_when": [
+				"The code may not be published at all: an employer, a customer or a contract owns part of it",
+				"The project is already public and only the licence or the handling of strangers' text is missing: take that record alone",
+				"Only a finished product should be public, not its source"
+			],
+			"alternatives": [
+				{
+					"approach": "Rewrite the old history and publish it",
+					"prefer_when": "the history itself is worth showing, few people ever committed, and somebody can check every old version, branch and tag"
+				},
+				{
+					"approach": "Keep the repository private and publish releases only",
+					"prefer_when": "people should use the work but not change it"
+				},
+				{
+					"approach": "Start in public from the first commit",
+					"prefer_when": "the project is new: then there is no private past to clean"
+				}
+			],
+			"needs": [],
+			"capabilities": ["open source release", "going public check", "fresh public history", "solo maintainer routine"],
+			"keywords": [
+				"open source",
+				"open-source project",
+				"go public",
+				"publish repository",
+				"private repository",
+				"github",
+				"leaked secret",
+				"git history",
+				"secret scanning",
+				"maintainer",
+				"community files"
+			],
+			"builds_on": [],
+			"composes": [
+				{
+					"id": "licensing-by-part",
+					"level": "required",
+					"why": "Without a licence nobody else may copy or change the work, so a public repository without one is not open source."
+				},
+				{
+					"id": "outside-contributions",
+					"level": "required",
+					"why": "Once a repository is public, strangers can write in it, and agents may read what they write."
+				},
+				{
+					"id": "asset-rights-manifest",
+					"level": "conditional",
+					"when": "the project passes on pictures, fonts, sounds or models made by others",
+					"why": "Each such file needs its author, licence and source on record before it is published."
+				}
+			],
+			"specializes": null,
+			"references": [
+				{
+					"id": "encryption-key-ring",
+					"why": "Keys that were ever committed are replaced before publishing; this shows how to change a key without losing what it protects."
+				}
+			],
+			"docs": [
+				{
+					"path": "docs/blueprint/open-source/README.md#the-checklist",
+					"note": "The whole way as one ordered checklist, and what was run"
+				},
+				{
+					"path": "docs/blueprint/open-source/publishing.md",
+					"note": "Cleaning, the check, the fresh commit, settings and backups"
+				}
+			],
+			"code": [
+				{
+					"path": "scripts/open-source",
+					"kind": "dir",
+					"note": "The going public check"
+				},
+				{
+					"path": "docs/blueprint/open-source/templates/README.md",
+					"note": "Files to copy into the new repository"
+				}
+			],
+			"invariants": [
+				{
+					"key": "private-history-stays-private",
+					"text": "Private history is never published: the public repository starts from one fresh commit, and no private commit, branch or tag reaches it."
+				},
+				{
+					"key": "person-makes-public",
+					"text": "A human makes a repository public. No agent and no workflow does."
+				},
+				{
+					"key": "checked-before-and-after",
+					"text": "The going public check has no open finding before the fresh commit and again on a new clone of what arrived; what it could not read counts as a finding."
+				},
+				{
+					"key": "findings-hide-values",
+					"text": "A finding names file, line and kind, and never prints the value it found."
+				},
+				{
+					"key": "committed-key-replaced",
+					"text": "A key that was ever committed is revoked and replaced, also when the old history is never published."
+				},
+				{
+					"key": "exceptions-have-reasons",
+					"text": "A finding is accepted only by a written exception with a reason and an exact count. A comment in the code cannot silence the check."
+				}
+			],
+			"evidence": [
+				{
+					"id": "fresh-commit-commands",
+					"kind": "unit-test",
+					"path": "scripts/open-source/fresh-history.test.ts",
+					"covers": [
+						{
+							"invariant": "private-history-stays-private",
+							"partial": "The guide's own commands, run against a local repository with a branch, a tag and a removed file: one commit, one branch and no old object arrive. Not run against GitHub."
+						}
+					],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "A file removed before publishing, an untracked file and the private author's name do not reach the published repository."
+						}
+					],
+					"environments": ["node"],
+					"dependsOn": ["docs/blueprint/open-source/publishing.md"]
+				},
+				{
+					"id": "going-public-check",
+					"kind": "unit-test",
+					"path": "scripts/open-source/going-public-check.test.ts",
+					"covers": [
+						{
+							"invariant": "findings-hide-values"
+						},
+						{
+							"invariant": "exceptions-have-reasons"
+						},
+						{
+							"invariant": "checked-before-and-after",
+							"partial": "An unreadable file, an unreachable host and an outdated exception keep the check from passing; that a person runs it twice is not tested."
+						}
+					],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "It finds planted keys, home paths, addresses, private links, files without a licence and large files, passes a clean example, and changes nothing in the checkout."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "rules-browser",
+					"kind": "browser-test",
+					"path": "tests/browser/open-source-showcase.spec.ts",
+					"tests": ["names the four rules, its limits and that nobody has done all of it yet"],
+					"routes": ["/showcases/open-source"],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "The page names the four rules for going public and says that no project has gone through all of it yet."
+						}
+					],
+					"environments": ["browser"]
+				},
+				{
+					"id": "open-source-rules-showcase",
+					"kind": "showcase",
+					"path": "/showcases/open-source",
+					"covers": [],
+					"environments": ["browser"],
+					"verifiedBy": "rules-browser",
+					"note": "The four rules for going public, below the licences"
+				}
+			],
+			"emulation_notes": [
+				"No project has gone through the whole checklist yet. The check and the fresh commit were tested on planted examples; LYNXware is meant to be the first real one.",
+				"Alone, do it on one or two free days and leave the switch to public for another day. Nothing is lost by waiting, and nothing can be taken back afterwards.",
+				"Write a public version of the agent instructions instead of trimming the private one: what is left after trimming still draws a map.",
+				"Keep the private repository as an archive, and never add it as a remote of the public checkout: one push of an old branch brings everything along.",
+				"A clean check means that no known pattern was found. Read what a scan cannot decide by hand.",
+				"Without v10r at hand, a secret scanner, a search for home paths and addresses, and reuse lint cover most of the check."
+			],
+			"risk": "high — publishing cannot be undone; the order of work, two checks and a person's decision stand between a mistake and the public"
+		},
+		{
+			"id": "licensing-by-part",
+			"kind": "pattern",
+			"tier": "deep",
+			"title": "Licensing by part",
+			"short_title": "Licensing",
+			"category": "integrity-truth",
+			"summary": "Give each part of a project the licence made for its kind of work, and write it where people and tools find it: CERN-OHL for hardware, GPL or MIT for firmware and software, Creative Commons for docs and pictures. First decide whether changed versions must stay open, then pick the licence per part, state it per file or folder, and keep the licences of everything you did not make yourself.",
+			"when_to_use": "Use when a project is about to be published, when it mixes hardware, code and docs, or when a public repository has no licence or one licence that does not fit every part.",
+			"avoid_when": [
+				"You need an answer for a contract, a dispute or a product you sell: ask a lawyer",
+				"The work stays private and nobody else receives it",
+				"Someone else holds the rights: they choose the licence"
+			],
+			"alternatives": [
+				{
+					"approach": "One licence for the whole repository",
+					"prefer_when": "it holds one kind of work, for example only software"
+				},
+				{
+					"approach": "Two licences for the same work, one open and one paid",
+					"prefer_when": "you hold all rights and want to sell closed use; every contributor then has to agree to it"
+				},
+				{
+					"approach": "A source-available licence that forbids selling",
+					"prefer_when": "commercial use must be excluded; the project is then not open source"
+				}
+			],
+			"needs": [],
+			"capabilities": [
+				"licence choice per part",
+				"share-alike or permissive",
+				"licence per file",
+				"name and logo policy",
+				"contribution terms"
+			],
+			"keywords": [
+				"licence",
+				"license",
+				"GPL",
+				"AGPL",
+				"MIT",
+				"CERN-OHL",
+				"open hardware",
+				"hardware licence",
+				"copyleft",
+				"share-alike",
+				"permissive",
+				"creative commons",
+				"SPDX",
+				"REUSE",
+				"trademark",
+				"DCO",
+				"CLA"
+			],
+			"builds_on": [],
+			"composes": [],
+			"specializes": null,
+			"references": [
+				{
+					"id": "asset-rights-manifest",
+					"why": "Keeps author, licence and source of other people's pictures, fonts and models; this record decides the licence of your own work."
+				}
+			],
+			"docs": [
+				{
+					"path": "docs/blueprint/open-source/licensing.md",
+					"note": "Which licence, what it allows and asks for, three worked examples, several licences in one project"
+				}
+			],
+			"code": [
+				{
+					"path": "scripts/open-source/licence-coverage.ts",
+					"note": "Which files no licence covers, also with REUSE"
+				},
+				{
+					"path": "src/lib/server/showcases/open-source/open-source-showcase.ts",
+					"note": "The three parts with licence, reason, rights and duties"
+				},
+				{
+					"path": "scripts/build/third-party-licenses.ts",
+					"note": "Collects the notices of the packages a website ships"
+				}
+			],
+			"invariants": [
+				{
+					"key": "every-file-has-a-licence",
+					"text": "Every published file has a licence, stated in the file, beside it or for its folder."
+				},
+				{
+					"key": "licence-fits-the-work",
+					"text": "The kind of work decides the licence: a hardware licence for designs, a software licence for programs, Creative Commons for texts and pictures, and never one for the other."
+				},
+				{
+					"key": "others-keep-their-licence",
+					"text": "Work by other people keeps its own licence and notice. What may not be passed on is left out and linked instead."
+				},
+				{
+					"key": "permissions-before-contributions",
+					"text": "An extra permission, for example for a closed library, is settled before the first outside contribution, because afterwards every author has to agree."
+				},
+				{
+					"key": "official-text-counts",
+					"text": "An explanation of a licence links the official text, says that the text counts, and is not presented as legal advice."
+				}
+			],
+			"evidence": [
+				{
+					"id": "files-without-licence",
+					"kind": "unit-test",
+					"path": "scripts/open-source/going-public-check.test.ts",
+					"tests": [
+						"going public check > finds files without a licence when the project has none",
+						"going public check > asks for a licence per file once the project declares licences per file"
+					],
+					"covers": [
+						{
+							"invariant": "every-file-has-a-licence",
+							"partial": "The check reports each tracked file without a licence, on small planted projects; it does not judge whether the licence is valid."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "licence-per-part",
+					"kind": "unit-test",
+					"path": "src/lib/server/showcases/open-source/open-source-showcase.test.ts",
+					"covers": [
+						{
+							"invariant": "licence-fits-the-work",
+							"partial": "The showcase gives hardware, firmware and software the licence the guide gives; docs and pictures are not on the page."
+						},
+						{
+							"invariant": "official-text-counts",
+							"partial": "Each licence on the page links an official text that the guide cites."
+						}
+					],
+					"environments": ["node"],
+					"dependsOn": ["docs/blueprint/open-source/licensing.md"]
+				},
+				{
+					"id": "showcase-browser",
+					"kind": "browser-test",
+					"path": "tests/browser/open-source-showcase.spec.ts",
+					"routes": ["/showcases/open-source"],
+					"covers": [
+						{
+							"invariant": "official-text-counts",
+							"partial": "The page links the official text and says that it is not legal advice, in English in Chromium."
+						}
+					],
+					"environments": ["browser"],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "In Chromium, a visitor picks a part by pointer or keyboard, reads its licence, why, and what others may and must do; the page fits a phone in three languages and asks no server."
+						}
+					]
+				},
+				{
+					"id": "open-source-showcase",
+					"kind": "showcase",
+					"path": "/showcases/open-source",
+					"covers": [],
+					"environments": ["browser"],
+					"verifiedBy": "showcase-browser",
+					"note": "Pick hardware, firmware or software"
+				}
+			],
+			"emulation_notes": [
+				"Start from what you want, not from a licence name: may a changed version be closed? No leads to GPL and CERN-OHL-S, yes to MIT and CERN-OHL-P.",
+				"Alone, accept contributions under the licence of the files they change, and write that one sentence into CONTRIBUTING. A separate agreement costs more than it gives.",
+				"GPL for a website does not reach someone who only runs a changed copy on a server. Take the AGPL if that matters.",
+				"A licence gives away the work, not the name. Say in a short policy what others may call their version.",
+				"No project has been licensed with this record yet. The claims were read against the official texts, and no lawyer has looked at them."
+			],
+			"risk": "medium — a wrong licence is hard to take back once others rely on it; this explains and links, and does not replace a lawyer"
 		},
 		{
 			"id": "encryption-key-ring",
