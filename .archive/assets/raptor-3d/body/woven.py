@@ -54,6 +54,14 @@ def share_of(name, uv):
     return w
 
 
+def behind_pouch(flat):
+    """How far a flat place of the front lies behind the pouch: nothing at its seams, all in the middle."""
+    u, v = np.abs(flat[:, 0]), flat[:, 1]
+    q = tailor.POUCH
+    wide = np.interp(v, [q["bend"], q["top"]], [q["wide"], q["narrow"]])
+    return smoothstep(q["low"], q["low"] + 0.25, v) * (1 - smoothstep(q["top"] - 0.25, q["top"], v)) * (1 - smoothstep(wide - 0.25, wide, u))
+
+
 class Light:
     """The light clothes: points tied to places on the simulated cloth, split wherever the picture has an edge."""
 
@@ -88,8 +96,12 @@ class Light:
             w = 0.5 * w + 0.5 * (near @ w) / ring
         w = w[weld]
         i, s, top = (np.concatenate([q[k] for q in spots]) for k in range(3))
-        # few shapes round off the folds: the waist stays under the hoodie, the legs stay clear of the knees
-        tuck = (0.11 if LIGHT else 0.07) * smoothstep(0.70, 1.00, flat[:, 1]) - 0.05 * (1 - smoothstep(-0.30, 0.40, flat[:, 1])) if garment == "shorts" else 0.0
+        # few shapes round off the folds: the waist stays under the band, the front under its pouch, the legs stay clear of the knees
+        if garment == "shorts":
+            tuck = (0.11 if LIGHT else 0.07) * smoothstep(0.70, 1.00, flat[:, 1]) - 0.05 * (1 - smoothstep(-0.30, 0.40, flat[:, 1]))
+        else:
+            band = np.isin(piece, [k for k, n in enumerate(self.f.o.names) if n.startswith("Band")])
+            tuck = 0.07 * behind_pouch(flat) * (piece == self.f.o.names.index("Front")) - 0.05 * band
         first = (one.multiply(1 / count[:, None])).tocsr()
         n = at
         edge = weld[np.concatenate([faces[:, [0, 1]], faces[:, [1, 2]], faces[:, [2, 0]]])]
