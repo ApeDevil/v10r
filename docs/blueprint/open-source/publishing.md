@@ -4,9 +4,8 @@ description: "From a private repository to a clean public one: the order of work
 
 # Publish a private repository safely
 
-Publishing cannot be taken back. Whatever was public for a minute may have been cloned, forked or
-indexed. So the work happens while everything is still private, a check runs twice, and a human
-makes the repository public as the very last step.
+Publishing cannot be taken back: a minute is enough for a clone. So the work happens while
+everything is still private, a check runs twice, and a human makes the repository public last.
 
 ## The order of work
 
@@ -22,13 +21,13 @@ makes the repository public as the very last step.
 ## Why a fresh history
 
 The check reads the files of one version. An old repository has thousands of versions, and a file
-deleted yesterday is still in every commit before it. Rewriting the history to remove it is
-possible, but it is easy to miss a branch, a tag or a pull request, and GitHub
+deleted yesterday is still in every commit before it. Rewriting the history
+can miss a branch or a tag, and GitHub
 [may still serve the old commits](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository)
 through cached views, pull requests and forks. A single new commit in a new repository has nothing
 behind it. That is the default here.
 
-It has a price:
+What is lost with it:
 
 - **The story of the code**: `git blame`, `git bisect`, old tags and releases.
 - **Credit.** If other people contributed, name them in the new repository, and keep every copyright
@@ -43,9 +42,7 @@ push of an old branch brings the whole history along.
 
 Deleting a key from the code does not make it secret again. It may be in clones, backups, build logs
 and old commits. **Revoke it at the service that issued it and create a new one**, also when the old
-history is never published. GitHub gives the same advice:
-[revoke or rotate first](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository).
-Then load the new key from the environment or a secret store.
+history is never published. Then load the new key from the environment or a secret store.
 
 ## The check
 
@@ -92,22 +89,14 @@ Some findings are right as they are, such as a public contact address. They go i
 `going-public-exceptions.json` at the top of the checked project, or into another file given with
 `--exceptions`:
 
-```json
+```text
 {
-	"accepted": [
-		{
-			"kind": "email-address",
-			"path": "SECURITY.md",
-			"findings": 1,
-			"reason": "The public contact for security reports."
-		}
-	],
-	"publicRepositories": [
-		{
-			"repository": "github.com/maker/keyboard",
-			"reason": "This repository. It becomes public in the last step."
-		}
-	]
+  "accepted": [
+    { "kind": "email-address", "path": "SECURITY.md", "findings": 1, "reason": "The public contact." }
+  ],
+  "publicRepositories": [
+    { "repository": "github.com/maker/keyboard", "reason": "This repository, public in the last step." }
+  ]
 }
 ```
 
@@ -132,7 +121,7 @@ A clean result means that no known pattern was found. It does not mean that publ
   run the project themselves.
 - **Pictures and documents.** Look at screenshots, and remove the metadata: photos can hold a
   location, PDF and CAD files the name of their author.
-- **Words.** Customer names, prices, jokes about a supplier, an unannounced product.
+- **Words.** Customer names, prices, an unannounced product.
 - **Who the commits are signed as.** Name, address and time zone of a commit are public for good.
   Use the [no-reply address](https://docs.github.com/en/account-and-profile/how-tos/email-preferences/setting-your-commit-email-address)
   GitHub gives you, and decide whether agents appear as co-authors. Commit messages can also carry
@@ -228,36 +217,14 @@ R=maker/keyboard
 gh api --paginate "repos/$R/issues?state=all&per_page=100" > issues.json
 gh api --paginate "repos/$R/issues/comments?per_page=100" > issue-comments.json
 gh api --paginate "repos/$R/pulls/comments?per_page=100" > review-comments.json
-gh api graphql --paginate -F owner="${R%/*}" -F name="${R#*/}" -f query='
-query($owner: String!, $name: String!, $endCursor: String) {
-  repository(owner: $owner, name: $name) {
-    discussions(first: 20, after: $endCursor) {
-      pageInfo { hasNextPage endCursor }
-      nodes {
-        number title body createdAt author { login } category { name }
-        comments(first: 100) {
-          totalCount
-          nodes {
-            body createdAt isAnswer author { login }
-            replies(first: 50) { totalCount nodes { body createdAt author { login } } }
-          }
-        }
-      }
-    }
-  }
-}' > discussions.json
+gh api graphql --paginate -F owner="${R%/*}" -F name="${R#*/}" \
+  -F query=@scripts/open-source/discussions.graphql > discussions.json
 ```
 
-The issue export includes pull requests. In the discussions, a `totalCount` above 100 comments or 50
+The query file is part of v10r. The issue export includes pull requests. In the discussions, a `totalCount` above 100 comments or 50
 replies means that some are missing. Pictures in issues are only links. GitHub's own
 [migration archive](https://docs.github.com/en/repositories/archiving-a-github-repository/backing-up-a-repository)
 leaves discussions out.
 
 Keep the backup outside GitHub, encrypted if the repository is private, and make a new one at a fixed
-interval. Restore it once into an empty private repository. Until then it is only a hope.
-
-## Related
-
-- [Release and sync](../../stack/ops/shipping.md): how v10r itself reaches its public repository.
-- [Asset rights manifest](../integrity/truth.md#asset-rights-manifest): who owns which picture, model
-  and font.
+interval. Restore it once into an empty private repository.
