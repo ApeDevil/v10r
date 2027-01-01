@@ -1,4 +1,5 @@
 ---
+draft: true
 title: "Licensing an Open-Source Project"
 description: "Choose a licence for each part of a project (hardware, firmware, software, docs) and know what it allows and asks for."
 ---
@@ -48,8 +49,8 @@ where almost anything goes is MIT.
 
 The CERN sections are in the [CERN-OHL-S-2.0 text](https://spdx.org/licenses/CERN-OHL-S-2.0.html).
 
-Two limits surprise people. Nobody has to send changes back to you, they owe the source to the
-people they gave the work to. And nobody has to ask or tell you first.
+Two limits surprise people. Nobody has to send changes back to you: they owe the source to the
+people they gave the work to. And nobody has to ask you first.
 
 ## Three worked examples
 
