@@ -8,6 +8,7 @@ on 31 December 2026, in the `warm` finish. `body/run.sh` builds the older bones 
 On 1 January 2027 he asked for a skull that needs no cut-outs for the glasses, for a closed split, wider shoulders and a smaller head. The eye sockets
 are now whole rings of bone, the snout narrows to one ridge that carries the bridge of the glasses, and the seam is a fine line. `HEAD_SIZE` and `ARM`
 in `body/plan.py` hold the proportions: head and glasses a tenth smaller, shoulder joints a tenth further apart.
+Later that day he asked for smaller pits on the face, "more like texture": `PORE` and `PORE_DEEP` in `skull.py` set their size and depth.
 
 The rig, the sunglasses and the pointer are not touched. Joint centres, bone lengths and the balls and hollows of the joints come from
 `body/skeleton.py`, so poses and clothes keep fitting; only the meshes are exchanged.

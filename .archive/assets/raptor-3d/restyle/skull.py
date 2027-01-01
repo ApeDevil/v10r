@@ -35,6 +35,7 @@ NARIS_AT, NARIS_TURN = np.array([23.0, 13.2, 27.2]), np.radians(48)
 
 SHORTER, BRIDGE = 0.84, 76.0
 MIDLINE = 0.2
+PORE, PORE_DEEP = 0.62, 1.0
 
 
 def ahead(x):
@@ -210,8 +211,8 @@ def cranium(step, side):
     dots = [(17 + 7 * k + rng.normal(0, 0.9), 9 + 0.9 * k + rng.normal(0, 2.6), rng.uniform(0.5, 1.0)) for k in range(9)]
     dots += [(rng.uniform(24, 64), rng.uniform(14, 26), rng.uniform(0.5, 0.85)) for _ in range(5)] + [(88, 24, 1.1), (99, 27, 0.8), (109, 24, 1.2), (134, 26, 0.9)]
     for x, h, r in dots:
-        pores = np.maximum(pores, ridge(np.hypot((X - x) / 1.0, (Z - LIP(np.array(x)) - h) / 1.5), r))
-    bone = bone - relief + 0.75 * seam + 1.7 * pores * np.clip((Y - 6) / 3, 0, 1)
+        pores = np.maximum(pores, ridge(np.hypot((X - x) / 1.0, (Z - LIP(np.array(x)) - h) / 1.5), PORE * r))
+    bone = bone - relief + 0.75 * seam + PORE_DEEP * pores * np.clip((Y - 6) / 3, 0, 1)
 
     condyle = meet(np.hypot(X - HINGE[0], Z - HINGE[1]) - 6.0, np.abs(Y - HINGE_Y) - 9.5, 1.6)
     bone = join(bone, condyle, 1.4)
@@ -245,8 +246,8 @@ def mandible(step, side):
     pores = 0.0
     for k in range(13):
         x, z, r = 15 + 6 * k + rng.normal(0, 1.2), rng.choice([-5.5, -8.5, -12]) + rng.normal(0, 0.8), rng.uniform(0.55, 0.95)
-        pores = np.maximum(pores, ridge(np.hypot(X - x, (Z - RIM(np.array(x)) - z) / 1.5), r))
-    bone = bone + np.where(outer > -thick / 2, -relief + 0.75 * seam + 1.7 * pores, 0)
+        pores = np.maximum(pores, ridge(np.hypot(X - x, (Z - RIM(np.array(x)) - z) / 1.5), PORE * r))
+    bone = bone + np.where(outer > -thick / 2, -relief + 0.75 * seam + PORE_DEEP * pores, 0)
     bone = meet(meet(bone, X - 177, 3.5), TIP - 0.3 - X, 1.5)
     bone = join(bone, meet(np.hypot(X - HINGE[0], Z - HINGE[1]) - 11.2, np.abs(Y - HINGE_Y) - 8.6, 1.6), 2.0)
     bone = cut(bone, np.hypot(X - HINGE[0], Z - HINGE[1]) - 7.7, 0.8)
