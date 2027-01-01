@@ -46,11 +46,12 @@ const WORKING_PAPERS = [
 
 export const UNPUBLISHED_DOCS: ReadonlySet<string> = new Set([...DOCUMENTS_WITHOUT_PAGES, ...WORKING_PAPERS]);
 
-/** Folders without pages: guides, and working papers kept together. */
+/** Folders without pages: guides, files to copy into other repositories, and working papers kept together. */
 export const UNPUBLISHED_PREFIXES: readonly string[] = [
 	'docs/guides/',
 	'docs/blueprint/desk/',
 	'docs/blueprint/feedback/',
+	'docs/blueprint/open-source/templates/',
 	'docs/blueprint/architecture/mcp-evolution/',
 	'docs/blueprint/architecture/pattern-ontology-engineering/',
 ];

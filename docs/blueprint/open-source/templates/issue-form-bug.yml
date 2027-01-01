@@ -1,0 +1,35 @@
+name: Something is broken
+description: A bug you can repeat
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for telling me. I look through reports about once a week.
+        **Is it a security problem?** Please don't write it here. Use "Report a vulnerability" in the Security tab.
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can I repeat it?
+      placeholder: |
+        1. …
+        2. …
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version, commit or hardware revision
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Logs or pictures
+      description: Please remove keys, addresses and names first. Everything here is public.

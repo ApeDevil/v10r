@@ -1,0 +1,35 @@
+name: Proposal
+description: Suggest work for this project
+labels: ["proposal"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A proposal starts nothing by itself. I read it, and if it fits I write a goal in my own words that links here.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is missing or annoying, and for whom?
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: How would it be when it is solved?
+      description: Describe the result you would see, not how to build it.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What do you do today instead?
+  - type: dropdown
+    id: help
+    attributes:
+      label: Would you like to help?
+      options:
+        - I can build it
+        - I can test it
+        - I'm only suggesting it
+    validations:
+      required: true
