@@ -1,0 +1,43 @@
+query ExportDiscussions($owner: String!, $name: String!, $endCursor: String) {
+	repository(owner: $owner, name: $name) {
+		discussions(first: 20, after: $endCursor) {
+			pageInfo {
+				hasNextPage
+				endCursor
+			}
+			nodes {
+				number
+				title
+				body
+				createdAt
+				author {
+					login
+				}
+				category {
+					name
+				}
+				comments(first: 100) {
+					totalCount
+					nodes {
+						body
+						createdAt
+						isAnswer
+						author {
+							login
+						}
+						replies(first: 50) {
+							totalCount
+							nodes {
+								body
+								createdAt
+								author {
+									login
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+}
