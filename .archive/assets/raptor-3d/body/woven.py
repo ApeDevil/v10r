@@ -23,6 +23,8 @@ SHAPES = 18 if LIGHT else 28
 CARE = dict(cords=5.0, tips=5.0, embroidery=2.0, Pouch=3.5)
 # the pouch opens for a few frames only, so the frames with a hand on its way in or out count more
 OPENING = 3.0
+# the light cloth cuts the corners that a hand needs, so the pouch stands off a little, and this much while one passes
+REST_PUFF, PUFF = 0.025, 0.08
 APART = 7.0
 
 
@@ -154,15 +156,23 @@ class Light:
 
 
 def opening(body, clip):
-    """How much every frame is one with a hand on its way into or out of the pouch."""
+    """How much every frame is one with the right and with the left hand on its way into or out of the pouch."""
     m = body.clip(clip)
-    chest, most = m[:, body.i["Chest"]], np.zeros(len(m))
+    chest, out = m[:, body.i["Chest"]], []
     for side, home in POUCH_PLACE.items():
         p = m[:, body.i[f"Hand.{side}"]]
         wrist = p[:, :, :3] @ (np.array(tailor.ARM["wrist"]) * [1, 1 if side == "R" else -1, 1]) + p[:, :, 3]
         far = np.linalg.norm(np.einsum("fji,fj->fi", chest[:, :, :3], wrist - chest[:, :, 3]) - home, axis=1)
-        most = np.maximum(most, np.clip((far - 0.06) / 0.12, 0, 1) * np.clip((0.85 - far) / 0.2, 0, 1))
-    return most
+        out.append(smoothstep(0.06, 0.18, far) * (1 - smoothstep(0.65, 0.85, far)))
+    return np.stack(out, 1)
+
+
+def standing_off(hoodie, pouch):
+    """Where the pouch gives way to the right and to the left hand: most behind the mouth, nothing along its seams."""
+    u, v = hoodie["flat"].T
+    q = tailor.POUCH
+    free = smoothstep(q["bend"] - 0.25, q["bend"] + 0.10, v) * (1 - smoothstep(q["top"] - 0.35, q["top"], v))
+    return np.stack([free * smoothstep(-0.30, 0.40, k * u) * (hoodie["piece"] == pouch) for k in (1, -1)])
 
 
 def folded(light, body, sims):
@@ -175,11 +185,14 @@ def folded(light, body, sims):
     w /= w.sum(1)[:, None]
     led = [body.i[b] for b in BONES]
     points, normals, frames = [], [], {}
+    off = standing_off(light.groups["hoodie"], light.f.o.names.index("Pouch"))
+    passing = {c: opening(body, c) for c in body.clips}
     for c in body.clips:
         run, places = np.load(sims / f"{c}.npy", mmap_mode="r"), body.clip(c)[:, led]
         at = len(points)
         for k in range(len(run)):
             p, n = light.frame(run[k])
+            p[: off.shape[1]] -= (np.maximum(REST_PUFF, PUFF * passing[c][k]) @ off)[:, None] * places[k, BONES.index("Chest")][:, 0]
             m = (places[k][top] * w[..., None, None]).sum(1)
             back = np.linalg.inv(m[:, :, :3])
             points.append(np.einsum("nij,nj->ni", back, p - m[:, :, 3]).astype("f"))
@@ -193,7 +206,7 @@ def folded(light, body, sims):
     care[: len(light.groups["hoodie"]["piece"])][light.groups["hoodie"]["piece"] == light.f.o.names.index("Pouch")] = CARE["Pouch"]
     seen = d * np.repeat(care, 3)[None].astype("f")
     gram = (seen @ seen.T).astype(float)
-    rare = 1 + (OPENING - 1) * np.concatenate([opening(body, c) for c in body.clips])
+    rare = 1 + (OPENING - 1) * np.concatenate([passing[c].max(1) for c in body.clips])
     busy = rare > (1 + OPENING) / 2
     for _ in range(2):
         val, vec = np.linalg.eigh(gram * rare[:, None] * rare)

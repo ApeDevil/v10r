@@ -24,7 +24,7 @@ STRIKE_WAY = (-0.75, 0.65, -0.05)
 # how much later than the hips a part sets out, and the spring that carries it: speed, damping
 LATE = {"Head": -0.10, "Neck": -0.06, "Body": 0.03, "HandLead": 0.07, "ElbowLead": 0.05, **{f"Tail.{k}": 0.04 + 0.05 * k for k in range(1, 6)}}
 SPRING = {"Hips": (15, 0.86), "Body": (15, 0.76), "Neck": (15, 0.74), "Head": (15, 0.70), "HandLead": (18, 0.76), "ElbowLead": (14, 0.80), "Root": (12, 0.80), **{f"Tail.{k}": (11 - k, 0.55) for k in range(1, 6)}}
-FINGERS_LATE, SETTLING, STEP = 0.05, 0.40, 0.42
+FINGERS_LATE, SETTLING, STEP, GRASP = 0.05, 0.40, 0.42, 0.45
 TRUNK_AXIS = {"R": Vector((0.45, 0.30, 4.9)), "L": Vector((0.45, -0.30, 4.9))}
 SHAPED = {"gather": ((0.6, 0.22),), "burst": ((0.35, 0.68),)}
 SLABS, FIRST_SLAB, SLAB_EVERY = 5, 0.5, 0.58
@@ -371,18 +371,18 @@ def made(rig):
         look = {"Head": dict(turn=(0, -5 * k, (34 if k > 0 else -26))), "Neck": dict(turn=(-1, 7 * k, 0)), "Body": dict(turn=(0, 4 * k, 0)), "Hips": dict(turn=(0, 2 * k, 0))}
         played(f"look_{side}", [(0, s["relaxed"], ""), (0.42, on("relaxed", look), ""), (1.15, on("relaxed", nudged(look, {"Head": dict(turn=(-2, -2 * k, 3 * k))})), ""), (1.6, s["relaxed"], "")], "pocket", there=0.4, back=1.2)
 
-    def swung(first, every, turn_from, turn_to, back=None):
+    def swung(first, every, turn_from, turn_to, back=None, rest=0.0):
         """Lays the pointer into the hand while the arm does its work; `back` runs it in reverse from that second."""
         def also(t, state):
             t = t if back is None else back - t
-            return telling.swung(state, min(1, max(0, (t - turn_from) / (turn_to - turn_from))), 0.75 * extended(t, first, every))
+            return telling.swung(state, min(1, max(0, (t - turn_from) / (turn_to - turn_from))), 0.75 * extended(t, first, every), ease((t + rest) / GRASP))
         return also
 
     clear, up = r(telling.drawn_out()), r(telling.raised())
     keys = [(0, s["relaxed"], ""), (0.30, on("relaxed", {"Head": dict(turn=(-8, -4, 10)), "Body": dict(turn=(-2, 2, -2)), **hand("L", 0.02, 0.02, -0.05)}), ""), (0.62, clear, ""), (1.05, up, "burst"), (1.45, on("holding", {"Hips": dict(move=(0, -0.05, 0.03)), "Body": dict(turn=(2, 2, 0)), **hand("L", -0.05, -0.08, 0.10)}), ""), (1.95, s["holding"], "")]
     played("pointer_retrieve", keys, "hand", also=swung(1.02, 0.13, 0.52, 1.02), out=0.6, **{f"extend_{i + 1}": round(1.12 + 0.13 * i, 2) for i in range(3)}, ready=1.55)
     keys = [(0, s["holding"], ""), (0.38, on("holding", {**hand("L", -0.02, 0.05, -0.12), "Head": dict(turn=(-10, 3, 4))}), ""), (0.80, up, ""), (1.18, clear, ""), (1.55, on("relaxed", {"Head": dict(turn=(-5, -3, 6))}), ""), (1.8, s["relaxed"], "")]
-    played("pointer_store", keys, "hand", also=swung(0.92, 0.10, 0.52, 0.94, back=1.62), shut=0.72, pocket=1.45)
+    played("pointer_store", keys, "hand", also=swung(0.92, 0.10, 0.52, 0.94, back=1.62, rest=0.18), shut=0.72, pocket=1.45)
     living("pointer_hold", "holding", "hand", [
         (1.2, weight(-0.04, 1) | hand("L", 0, 0.02, 0.05) | {"Head": dict(turn=(1, 2, -8)), "Tail.5": dict(turn=(4, 0, 10))}),
         (2.4, weight(-0.09, 2, 1) | hand("L", -0.04, -0.03, 0.02) | {"Head": dict(turn=(-1, 6, -14)), "Neck": dict(turn=(0, -3, 0)), "Tail.4": dict(turn=(0, 0, -6)), "Tail.5": dict(turn=(-4, 0, -10))}),

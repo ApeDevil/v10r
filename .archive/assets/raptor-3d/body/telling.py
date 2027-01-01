@@ -34,15 +34,15 @@ def ease(t):
     return t * t * (3 - 2 * t)
 
 
-def swung(state, k, extend):
-    """Puts the pointer into the left hand at a share of the swing from the pocket grip (0) to the writing grip (1)."""
+def swung(state, k, extend, closed=1.0):
+    """Puts the pointer into the left hand at a share of the swing from the pocket grip (0) to the writing grip (1); `closed` is how far the relaxed fingers have taken hold."""
     angle, lift, *fingers = (float(np.interp(k, SWING[:, 0], SWING[:, i])) for i in range(1, SWING.shape[1]))
     out = dict(state)
     out["Pointer"] = Vector((0, 0, lift)), Quaternion((0, 0, 1), math.radians(angle - pointer.HOLD_ANGLE)), dict(pocketed=0.0, extend=extend, light=ease((extend - 0.1) / 0.5))
     move, turn, props = out["HandLead.L"]
     more = dict(zip(("grip_I", "grip_II", "grip_III", "grip_T"), fingers))
     more |= {f"curl_{n}": 0.0 for n in ("I", "II", "III", "T")} | dict(spread_T=0.0)
-    out["HandLead.L"] = move, turn, {**props, **more}
+    out["HandLead.L"] = move, turn, {**props, **{p: props.get(p, 0.0) + (v - props.get(p, 0.0)) * closed for p, v in more.items()}}
     return out
 
 
