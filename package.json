@@ -127,6 +127,7 @@
 		"patterns:lexicon-holdout": "bun run scripts/patterns/lexicon-holdout-bench.ts",
 		"mcp:conformance": "bun run scripts/mcp/conformance.ts",
 		"mcp:client:interop": "bun run scripts/mcp-client/interop.ts",
+		"crossings:measure": "node --experimental-strip-types scripts/crossings/run.ts",
 		"open-source:check": "bun run scripts/open-source/run.ts",
 		"patterns:build": "bun run scripts/patterns/build-derived.ts",
 		"patterns:check": "bun run scripts/patterns/build-derived.ts --check",
