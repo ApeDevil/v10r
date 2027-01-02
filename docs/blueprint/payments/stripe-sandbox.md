@@ -237,18 +237,9 @@ Stop and ask before any step that shows a price. Never add a payment card for th
    production), from the checkout linked to the new project:
    `vercel pull --environment=payments-sandbox`, `vercel build --target=payments-sandbox`,
    `vercel deploy --prebuilt --target=payments-sandbox`. **Unverified** in this repository.
-9. **Run.** Sign in on the origin, open `/admin/payments`, check that it says "Sandbox ready", then:
-   - pay €10 with `4242 4242 4242 4242`: the result shows `paid`, credited once;
-   - start again and pay with `4000 0000 0000 0002`: Checkout shows the decline, the attempt stays
-     `open`, nothing is credited;
-   - start again and press back on Checkout: nothing is credited; the attempt expires when Stripe
-     sends `checkout.session.expired` (24 hours by default);
-   - resend the paid event from the dashboard: the webhook answers `duplicate`, still one credit;
-   - open the page on another deployment address of the project: 404;
-   - after rotating the bypass secret, an old-secret delivery is stopped by Vercel, not the app.
-10. **Teardown.** In Stripe, delete the webhook endpoint, revoke the key, then delete the sandbox. In
-    Vercel, revoke the bypass secret, then delete the `v10r-payments-sandbox` project (its domain,
-    environment and variables go with it). In Neon, delete both projects. Remove the separate GitHub OAuth app.
+9. **Run and tear down** with [owner-acceptance.md](./owner-acceptance.md): desktop and phone
+   steps for a €10 payment, decline, cancel, retry, duplicate delivery, reset and teardown, with a
+   result table.
 
 The dashboard link on the page opens `https://dashboard.stripe.com/test/payments`; Stripe's switch
 to the right sandbox is the owner's, and the link is unverified until that run.
@@ -276,16 +267,16 @@ to the right sandbox is the owner's, and the link is unverified until that run.
   That Stripe reaches the webhook through Deployment Protection with the dedicated project's bypass
   secret, with the real `whsec_`, and that its event shape still matches, is shown only by the
   owner run.
-- **PostgreSQL concurrency.** PGlite runs one connection, so the concurrency cases prove the logic
-  serialised, not two database sessions racing. Under real Postgres the same guarantees rest on the
-  advisory lock, the row lock in `recordEvent` and the unique keys; two simultaneous deliveries on
-  Neon are part of the owner run (resend twice quickly).
+- **PostgreSQL concurrency** is no longer only serialised: #270 runs the same store against a
+  throwaway local PostgreSQL 16 with 16 connections (`scripts/payments/postgres-concurrency-rehearsal.ts`,
+  see [owner-acceptance.md § Offline evidence](./owner-acceptance.md#offline-evidence)). Neon itself
+  is part of the owner run.
 - **Neon and Vercel identity.** The fixtures use the documented shapes of Neon hosts and Vercel
   system variables. That `VERCEL_TARGET_ENV` carries the custom environment's name at run time,
   and that a SQL-created Neon role is outside `neon_superuser`, is confirmed only when the page says
   "Sandbox ready" on the real deployment.
 - **Desktop and mobile acceptance.** Hosted Checkout on a phone and a desktop browser, end to end,
-  belongs to #270 and is not claimed here.
+  is the owner run in [owner-acceptance.md](./owner-acceptance.md), pending.
 
 ## Retained from the simulator (#273 at 229552a)
 

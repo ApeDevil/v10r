@@ -91,6 +91,28 @@ describe('Stripe webhook refusals', () => {
 		expect(database.pools).toEqual([]);
 	});
 
+	it('answers 400 to a bad signature and to a live event without opening the database', async () => {
+		for (const refused of [{ kind: 'invalid_signature' }, { kind: 'live' }]) {
+			adapter.readStripeSandboxDelivery.mockResolvedValueOnce(refused);
+			expect((await POST(delivery())).status).toBe(400);
+		}
+		expect(database.pools).toEqual([]);
+	});
+
+	it('answers 413 to an oversized body before checking its signature', async () => {
+		const oversized = delivery();
+		Object.assign(oversized, {
+			request: new Request(oversized.url, {
+				method: 'POST',
+				headers: { 'stripe-signature': 't=1,v1=00' },
+				body: 'x'.repeat(64 * 1024 + 1),
+			}),
+		});
+		expect((await POST(oversized)).status).toBe(413);
+		expect(adapter.readStripeSandboxDelivery).not.toHaveBeenCalled();
+		expect(database.pools).toEqual([]);
+	});
+
 	it('refuses a privileged connected role before creating the schema or recording', async () => {
 		database.connected = connectedRoleRow({ neon_superuser: true });
 		expect((await POST(delivery())).status).toBe(503);
