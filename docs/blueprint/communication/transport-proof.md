@@ -7,7 +7,7 @@ draft: true
 # Transport proof
 
 A provider's statement that its service uses post-quantum key exchange is a claim. This check turns
-it into dated evidence: `bun run crossings:measure` asks each host and writes down what it did.
+it into dated evidence, a [transport proof](../../foundation/secure-by-design.md#crossings): `bun run crossings:measure` asks each host and writes down what it did.
 
 ## What it asks
 
