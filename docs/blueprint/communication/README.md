@@ -1,4 +1,5 @@
 ---
+draft: true
 description: "How two parties that do not automatically trust each other exchange data, by kind of connection."
 ---
 
