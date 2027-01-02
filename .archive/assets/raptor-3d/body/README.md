@@ -14,6 +14,13 @@ bl/bin/python body/render.py /tmp/velo/velo.blend /tmp/velo/sims /tmp/velo clip:
 
 A new pose or clip needs `inner.py` and `wear.py` again, a new cut of the cloth only `wear.py`. Everything after that reads the stored frames.
 
+To make the review film:
+
+```bash
+bl/bin/python body/performing.py /tmp/velo/velo-rigged.blend /tmp/velo/inner.npz /tmp/velo/acts
+bl/bin/python body/performance_cloth.py /tmp/velo/inner.npz /tmp/velo/sims /tmp/velo/acts walk /tmp/velo/worn/walk.npy
+SP=2 LESS=1 bl/bin/python body/film.py /tmp/velo/velo-rigged.blend /tmp/velo/acts /tmp/velo/worn /tmp/velo/sims/mark.npz /tmp/velo/film all
+```
 
 | File | What it holds |
 |---|---|
@@ -34,6 +41,10 @@ A new pose or clip needs `inner.py` and `wear.py` again, a new cut of the cloth 
 | `poses.py`, `motion.py` | Poses and the walk as numbers; the three scenes on the timeline |
 | `telling.py` | Everything Velo does with the pointer, as short clips that chain, and the line he draws |
 | `acting.py` | The clips of an explanation: overload, question, lunge, inspect, strike, present, rest, with the moves between them |
+| `performing.py` | Seven long acts for the review film at 60 pictures a second, with breath, unrest, speech and a real walk through the room |
+| `performance_cloth.py` | The clothes through one of these acts |
+| `hologram.py` | What he draws, lifts, throws and lights with the pointer in these acts |
+| `shots.py`, `film.py` | Camera shots, and the film picture by picture in front of a plain dark studio |
 | `check.py` | Joints, gaps, crossings, floor and pointer measured through all scenes |
 | `render.py` | Stills, turntable, films |
 | `web.py`, `glb.py` | Browser version: fewer triangles, baked pictures, clips, one glTF file that needs no decoder |
