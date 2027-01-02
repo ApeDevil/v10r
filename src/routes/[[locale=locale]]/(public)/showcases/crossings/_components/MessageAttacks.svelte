@@ -15,7 +15,7 @@ let { words, questions }: Props = $props();
 const attacks = $derived<{ attack: MessageAttack; icon: string; question: string; protections: MessageProtection[] }[]>(
 	[
 		{ attack: 'open-later', icon: 'i-lucide-archive', question: questions.contain, protections: ['fresh-keys'] },
-		{ attack: 'send-again', icon: 'i-lucide-repeat', question: questions.protect, protections: ['counted-once'] },
+		{ attack: 'send-again', icon: 'i-lucide-refresh-cw', question: questions.protect, protections: ['counted-once'] },
 		{
 			attack: 'steal-pass',
 			icon: 'i-lucide-copy',

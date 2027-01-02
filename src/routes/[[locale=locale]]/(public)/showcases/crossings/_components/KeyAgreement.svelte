@@ -16,14 +16,14 @@ const listening = $derived(view === 'eavesdropper');
 
 async function agree() {
 	try {
-		const { createExchangePair, agreeOnKey, exposeKey, exposeSecret, seal, unseal } = await import(
+		const { createExchangePair, agreeOnKey, exposeKey, exposeSecret, sealText, unsealText } = await import(
 			'#lib/showcases/crossings/browser-cryptography.ts'
 		);
 		const { shownBytes } = await import('#lib/showcases/crossings/attack-report.ts');
 		const [phone, site] = await Promise.all([createExchangePair(), createExchangePair()]);
 		const phoneKey = await agreeOnKey(phone.secret, site.open);
 		const siteKey = await agreeOnKey(site.secret, phone.open);
-		const sealed = await seal(phoneKey, words.messageText);
+		const sealed = await sealText(phoneKey, words.messageText);
 		const shown = async (pair: typeof phone, key: CryptoKey): Promise<Side> => ({
 			secret: shownBytes(await exposeSecret(pair.secret)),
 			open: shownBytes(pair.open),
@@ -33,7 +33,7 @@ async function agree() {
 			phone: await shown(phone, phoneKey),
 			site: await shown(site, siteKey),
 			sealed: shownBytes(sealed.bytes),
-			unsealed: await unseal(siteKey, sealed),
+			unsealed: await unsealText(siteKey, sealed),
 		};
 	} catch {
 		unsupported = true;
@@ -96,7 +96,7 @@ async function agree() {
 <style>
 	.sides {
 		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+		grid-template-columns: repeat(2, minmax(0, 1fr));
 		gap: var(--spacing-3);
 	}
 
@@ -154,5 +154,11 @@ async function agree() {
 
 	.icon {
 		flex: none;
+	}
+
+	@media (max-width: 40rem) {
+		.sides {
+			grid-template-columns: minmax(0, 1fr);
+		}
 	}
 </style>

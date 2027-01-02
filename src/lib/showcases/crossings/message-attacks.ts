@@ -1,5 +1,12 @@
 import { type AttackReport, type AttackStep, type AttackVerdict, shownBytes } from './attack-report';
-import { agreeOnKey, createExchangePair, createSigner, type Signer, seal, unseal } from './browser-cryptography';
+import {
+	agreeOnKey,
+	createExchangePair,
+	createSigner,
+	type Signer,
+	sealText,
+	unsealText,
+} from './browser-cryptography';
 
 export const MESSAGE_ATTACKS = {
 	'open-later': ['fresh-keys'],
@@ -25,10 +32,10 @@ async function openLater(protections: Protections, message: string): Promise<Att
 	const siteKeyOfTheDay = protections.has('fresh-keys') ? await createExchangePair() : siteMainKey;
 	const recorded = {
 		visitorOpenValue: visitor.open,
-		sealed: await seal(await agreeOnKey(visitor.secret, siteKeyOfTheDay.open), message),
+		sealed: await sealText(await agreeOnKey(visitor.secret, siteKeyOfTheDay.open), message),
 	};
 	const leakedMainKey = siteMainKey.secret;
-	const opened = await unseal(await agreeOnKey(leakedMainKey, recorded.visitorOpenValue), recorded.sealed);
+	const opened = await unsealText(await agreeOnKey(leakedMainKey, recorded.visitorOpenValue), recorded.sealed);
 	const bytes = shownBytes(recorded.sealed.bytes);
 	return {
 		steps: [

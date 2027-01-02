@@ -16,7 +16,7 @@ let { words, questions }: Props = $props();
 
 const attacks = $derived<{ attack: GarageAttack; icon: string; question: string; protections: GarageProtection[] }[]>([
 	{ attack: 'open-later', icon: 'i-lucide-archive', question: questions.contain, protections: ['FreshExchange'] },
-	{ attack: 'send-again', icon: 'i-lucide-repeat', question: questions.protect, protections: ['ReplayMemory'] },
+	{ attack: 'send-again', icon: 'i-lucide-refresh-cw', question: questions.protect, protections: ['ReplayMemory'] },
 	{ attack: 'pose-as-remote', icon: 'i-lucide-copy', question: questions.identify, protections: ['Authentication'] },
 ]);
 
@@ -83,8 +83,7 @@ $effect(() => () => {
 
 {#snippet scene()}
 	<div class="scene">
-		<svg viewBox="0 0 240 170" role="img" aria-labelledby="garage-door" data-door={doorOpen ? 'open' : 'closed'}>
-			<title id="garage-door">{doorOpen ? words.doorOpen : words.doorClosed}</title>
+		<svg viewBox="0 0 240 170" aria-hidden="true" data-door={doorOpen ? 'open' : 'closed'}>
 			<defs><clipPath id="garage-opening"><rect x="50" y="68" width="140" height="92" /></clipPath></defs>
 			<path class="roof" d="M20 62 120 12l100 50z" />
 			<path class="wall" d="M32 62h176v98H32z" />

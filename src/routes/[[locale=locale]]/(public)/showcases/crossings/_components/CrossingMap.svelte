@@ -8,7 +8,7 @@ const KIND_ICONS = {
 	browser: 'i-lucide-globe',
 	store: 'i-lucide-database',
 	'outside-service': 'i-lucide-cloud',
-	'incoming-call': 'i-lucide-webhook',
+	'incoming-call': 'i-lucide-inbox',
 	agent: 'i-lucide-bot',
 	'own-service': 'i-lucide-server',
 	'name-lookup': 'i-lucide-search',

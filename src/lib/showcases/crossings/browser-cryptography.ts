@@ -36,14 +36,14 @@ export async function exposeKey(key: CryptoKey): Promise<Bytes> {
 	return new Uint8Array(await crypto.subtle.exportKey('raw', key));
 }
 
-export async function seal(key: CryptoKey, text: string): Promise<SealedMessage> {
+export async function sealText(key: CryptoKey, text: string): Promise<SealedMessage> {
 	const nonce = crypto.getRandomValues(new Uint8Array(12));
 	const sealed = await crypto.subtle.encrypt({ name: 'AES-GCM', iv: nonce }, key, new TextEncoder().encode(text));
 	return { nonce, bytes: new Uint8Array(sealed) };
 }
 
 /** Returns `null` when the key does not fit or a byte was changed. */
-export async function unseal(key: CryptoKey, { nonce, bytes }: SealedMessage): Promise<string | null> {
+export async function unsealText(key: CryptoKey, { nonce, bytes }: SealedMessage): Promise<string | null> {
 	try {
 		return new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: nonce }, key, bytes));
 	} catch (refusal) {

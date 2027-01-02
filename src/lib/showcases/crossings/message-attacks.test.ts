@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { agreeOnKey, createExchangePair, exposeKey, seal, unseal } from './browser-cryptography';
+import { agreeOnKey, createExchangePair, exposeKey, sealText, unsealText } from './browser-cryptography';
 import { attackMessage, MESSAGE_ATTACKS, type MessageAttack, type MessageProtection } from './message-attacks';
 
 const run = (attack: MessageAttack, protections: MessageProtection[] = []) =>
@@ -53,8 +53,8 @@ describe('agreeing on a key in public', () => {
 		const phoneKey = await agreeOnKey(phone.secret, site.open);
 		const siteKey = await agreeOnKey(site.secret, phone.open);
 		expect(await exposeKey(phoneKey)).toEqual(await exposeKey(siteKey));
-		const sealed = await seal(phoneKey, 'See you at six');
-		expect(await unseal(siteKey, sealed)).toBe('See you at six');
-		expect(await unseal(await agreeOnKey(listener.secret, phone.open), sealed)).toBeNull();
+		const sealed = await sealText(phoneKey, 'See you at six');
+		expect(await unsealText(siteKey, sealed)).toBe('See you at six');
+		expect(await unsealText(await agreeOnKey(listener.secret, phone.open), sealed)).toBeNull();
 	});
 });

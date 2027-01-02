@@ -19,7 +19,7 @@ interface Props {
 let { attacks, words, perform, busy = $bindable(false), scene }: Props = $props();
 
 const STEP_PAUSE_MS = 700;
-const ACTOR_ICONS = { you: 'i-lucide-user', attacker: 'i-lucide-ghost', target: 'i-lucide-shield' };
+const ACTOR_ICONS = { you: 'i-lucide-user', attacker: 'i-lucide-venetian-mask', target: 'i-lucide-shield' };
 const VERDICT_ICONS = { worked: 'i-lucide-triangle-alert', limited: 'i-lucide-clock', failed: 'i-lucide-shield-check' };
 
 // svelte-ignore state_referenced_locally
@@ -96,7 +96,7 @@ async function run() {
 		{#if unsupported}
 			<p role="alert">{words.unsupported}</p>
 		{:else}
-			<div><Button icon="i-lucide-ghost" disabled={busy} onclick={run}>{words.run}</Button></div>
+			<div><Button icon="i-lucide-venetian-mask" disabled={busy} onclick={run}>{words.run}</Button></div>
 		{/if}
 		<div class="story" aria-live="polite" data-verdict={verdict}>
 			<ol>
@@ -155,6 +155,11 @@ async function run() {
 		display: grid;
 	}
 
+	.story {
+		display: grid;
+		gap: var(--spacing-3);
+	}
+
 	.protection-heading {
 		font-weight: 600;
 	}
@@ -196,7 +201,6 @@ async function run() {
 	}
 
 	.verdict {
-		margin-block-start: var(--spacing-3);
 		padding: var(--spacing-3);
 		border-radius: var(--radius-card);
 		font-weight: 600;
