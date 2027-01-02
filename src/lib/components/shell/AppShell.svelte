@@ -1,5 +1,5 @@
 <script lang="ts">
-import { onDestroy, onMount } from 'svelte';
+import { onDestroy, onMount, untrack } from 'svelte';
 import type { CommandPaletteItem } from '#lib/components/composites/command-palette/index.ts';
 import { ToastContainer } from '#lib/components/composites/toast/index.ts';
 import { DESK_PANELS } from '#lib/desk/panels.ts';
@@ -92,18 +92,17 @@ const chatDocked = $derived(chatbotConversation.phase === 'open' && !chatbotConv
 // gate). Reactive, not onMount-only: client-side logout (signOutAndFlush →
 // refreshAll → goto) updates the session prop WITHOUT remounting this shell, and the gate
 // must flip to 'auth_required' and the previous account's live threads end right then.
+// On a page served as a file the user arrives after mount, so the thread this tab had before
+// a full page load comes back here (signed-in only: an anonymous visitor must not adopt it).
 $effect(() => {
-	if (chatbotConversation.setUser(session?.user?.id)) resetDeskBotSessions();
+	const userId = session?.user?.id;
+	if (chatbotConversation.setUser(userId)) resetDeskBotSessions();
+	if (userId) untrack(() => chatbotConversation.hydratePointer());
 });
 
-// If this tab had a live thread before a reload, surface the minimized indicator
-// (AI-SDK-free; signed-in only — an anonymous visitor must not adopt a stale pointer).
-// Then honor a one-shot reopen intent from the sign-in round-trip: reopen Velo even if
+// Honor a one-shot reopen intent from the sign-in round-trip: reopen Velo even if
 // auth was abandoned — the panel just shows the gate again, which is honest continuity.
 onMount(() => {
-	if (session?.user?.id) {
-		chatbotConversation.hydratePointer();
-	}
 	if (chatbotConversation.consumeReopenIntent()) void chatbotConversation.open();
 });
 

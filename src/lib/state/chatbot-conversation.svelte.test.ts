@@ -139,3 +139,58 @@ describe('resuming a stored thread', () => {
 		expect(chatbotConversation.conversationId).toBe(kept ? 'conv_1' : undefined);
 	});
 });
+
+describe('a full page load', () => {
+	const loadPage = async () => {
+		vi.resetModules();
+		const next = (await import('./chatbot-conversation.svelte')).chatbotConversation;
+		next.setUser('user_1');
+		next.hydratePointer();
+		return next;
+	};
+
+	beforeEach(() => {
+		const stored = new Map<string, string>();
+		vi.stubGlobal('sessionStorage', {
+			getItem: (key: string) => stored.get(key) ?? null,
+			setItem: (key: string, value: string) => stored.set(key, value),
+			removeItem: (key: string) => stored.delete(key),
+		});
+		vi.stubGlobal(
+			'fetch',
+			vi.fn(async () => Response.json({ data: { messages: [{ id: 'm1', role: 'user', content: 'Hello' }] } })),
+		);
+	});
+
+	it('brings an open thread back open, with its messages', async () => {
+		await chatbotConversation.open();
+		await chatbotConversation.adoptConversation('conv_1');
+		const next = await loadPage();
+		expect(next.phase).toBe('open');
+		await vi.waitFor(() => expect(next.chat?.messages).toHaveLength(1));
+	});
+
+	it('brings a minimized thread back minimized, without reading it', async () => {
+		await chatbotConversation.open();
+		await chatbotConversation.adoptConversation('conv_1');
+		chatbotConversation.minimize();
+		vi.mocked(fetch).mockClear();
+		const next = await loadPage();
+		expect(next.phase).toBe('minimized');
+		expect(fetch).not.toHaveBeenCalled();
+	});
+
+	it('leaves a closed thread closed', async () => {
+		await chatbotConversation.open();
+		await chatbotConversation.adoptConversation('conv_1');
+		chatbotConversation.close();
+		expect((await loadPage()).phase).toBe('closed');
+	});
+
+	it('never parks a thread that is already open when the account is stated again', async () => {
+		await chatbotConversation.open();
+		await chatbotConversation.adoptConversation('conv_1');
+		chatbotConversation.hydratePointer();
+		expect(chatbotConversation.phase).toBe('open');
+	});
+});

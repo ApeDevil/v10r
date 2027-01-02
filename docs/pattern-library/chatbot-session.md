@@ -14,7 +14,7 @@ _Index card — the docs below are the canonical explanation._
 
 **Category:** AI · **Tier:** light · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · **Risk:** low — client-side state only, no external calls
 
-A client-side Svelte state machine keeps Velo's conversation alive across page navigation, minimizing the panel instead of closing it when the user follows a link.
+A client-side Svelte state machine keeps Velo's conversation alive across page navigation, leaving the docked panel open until the user closes it; on a phone the sheet steps aside for the page a link opens.
 
 **When to use:** Use when a floating chat widget must survive route changes and reloads without losing the live thread.
 
@@ -44,7 +44,7 @@ A client-side Svelte state machine keeps Velo's conversation alive across page n
 
 _What each check covers and its current result (generated ledger)._
 
-- unit-test `src/lib/state/chatbot-conversation.svelte.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: A page can host the thread: opening does not dock it, a thread started there is parked when the visitor leaves, and reset keeps the host. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/state/chatbot-conversation.svelte.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/state/chatbot-conversation.svelte.test.ts))
+- unit-test `src/lib/state/chatbot-conversation.svelte.test.ts` (2 selected test groups) — supports claims only (passed, current; covers no invariant) · claims: A page can host the thread: opening does not dock it, a thread started there is parked when the visitor leaves, and reset keeps the host. A full page load brings the thread back as it was left: open, minimized or closed. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/state/chatbot-conversation.svelte.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/state/chatbot-conversation.svelte.test.ts))
 
 ## Proof
 
