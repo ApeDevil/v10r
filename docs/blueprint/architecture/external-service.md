@@ -36,7 +36,8 @@ The browser never talks to the service: no CORS, no public proxy, no credential 
 | `services/runtime-lab/src/http.rs` | Routes, bearer auth, body limit, request timeout, request id, `Server-Timing`, one log line | Everything observable at the boundary, nowhere else |
 | `services/runtime-lab/src/main.rs` | The accept loop: header-read timeout, header-size cap, connection cap, graceful drain | Connection-level protection `axum::serve` does not expose |
 | `services/runtime-lab/src/log.rs` | The one log writer: a bounded queue drained by one thread | Logging never blocks or fails a request ([why](#logging-never-stops-the-service)) |
-| `services/runtime-lab/src/config.rs` | `SERVICE_TOKEN`, `SERVICE_TOKEN_PREVIOUS`, `PORT`, `HOST` | Fail closed: no valid credential, no process |
+| `services/runtime-lab/src/config.rs` | `SERVICE_TOKEN`, `SERVICE_TOKEN_PREVIOUS`, `CALLER_*`, `PORT`, `HOST` | Fail closed: no valid credential and no trusted caller, no process |
+| `services/runtime-lab/src/caller_identity.rs`, `issuer_keys.rs` | Optional: the caller shown by a short-lived Vercel token, checked against the issuer's published keys | Off until configured; every doubt is a refusal ([Caller identity](#caller-identity)) |
 | `src/lib/server/showcases/external-service/client.ts` | `callService()` — the service client, the only way v10r calls the service | Framework-free; never throws for anything the network can do |
 | `…/targets.ts` + `targets.adapter.ts` | Where the service lives (`local`, `remote`) | The only `$app/env/private` read (the adapter); origin-only URLs; TLS off private hosts |
 | `…/contract.ts` | valibot mirrors of the contract + `contractDrift()` | Pinned to the generated types at compile time and to `openapi.json` at test time |
@@ -114,6 +115,7 @@ Considered and not adopted: **oasdiff** (breaking-change detection, supports 3.1
 |---|---|---|
 | `unreachable` | no response: refused, reset before a response, DNS | retry later; the service is down or the address is wrong |
 | `timed_out` | no complete answer in the deadline, or the service's own `408` | retry later; on a sleeping free host, after it wakes |
+| `identity_unavailable` | the platform issued no identity token; nothing was sent ([Caller identity](#caller-identity)) | retry later; if it stays, fix configuration |
 | `unauthorized` | `401` — the service refused the credential | fix configuration; never retry |
 | `invalid_request` | `400` from the service, or rejected by the client before sending (`httpStatus: null`) | fix the request |
 | `too_large` | `413` | fix the request |
@@ -136,11 +138,11 @@ What it guarantees, and where the code for each lives:
 
 **A static bearer credential, server to server**, compared in constant time (`subtle::ConstantTimeEq`; only the length can leak), printable ASCII without spaces and at least 32 characters, required by the service at startup (a trailing newline from `echo` would otherwise make every caller's credential mismatch while liveness stays green). It is enough for this reference because exactly one trusted server calls the service, over TLS on the public hop, and the service holds no data. Its limits, stated plainly:
 
-- It is **shared and static**: anyone holding it is "the app"; it carries no user identity and no per-request binding, so a captured request can be replayed until the credential is rotated.
+- It is **shared and static**: anyone holding it is "the app"; it carries no user identity and no per-request binding, so a captured request can be replayed until the credential is rotated. [Caller identity](#caller-identity) replaces it with a token that expires.
 - **Rotation** needs an overlap window, and has one — see [Rotating the credential](#rotating-the-credential). Named after v10r's key ring (`ENCRYPTION_KEY` + `ENCRYPTION_KEY_PREVIOUS`): `SERVICE_TOKEN` + `SERVICE_TOKEN_PREVIOUS`.
 - It authenticates the **caller**, not the end user. Authorization of what a user may do stays in v10r; the service trusts its one caller.
 
-Production upgrades, in rising order of effort: **OIDC workload identity** (Vercel issues short-lived OIDC tokens to functions on every plan — issuer `https://oidc.vercel.com/<team>`, subject `owner:<team>:project:<project>:environment:<env>`; the service checks `iss`, `aud`, `sub` and the signature against the issuer's JWKS — no shared secret at all), **HMAC request signing** (binds method, path, body and a timestamp; stops replay and tampering), **mTLS**, and **private networking** where both ends share a provider. Do not build a general auth framework into a service like this one; pick the smallest of these that matches the threat. **When to move past the static bearer:** when the credential guards writes, data or spend; when there is more than one caller (each needs its own identity and revocation); or when a party in the path (a proxy you do not run) must not be able to replay or alter requests — that last one is HMAC's case. None holds for the reference today.
+Production upgrades, in rising order of effort: **OIDC workload identity** (built in, off until configured: [Caller identity](#caller-identity)), **HMAC request signing** (binds method, path, body and a timestamp; stops replay and tampering), **mTLS**, and **private networking** where both ends share a provider. Do not build a general auth framework into a service like this one; pick the smallest of these that matches the threat. **When to move past the static bearer:** when the credential guards writes, data or spend; when there is more than one caller (each needs its own identity and revocation); or when a party in the path (a proxy you do not run) must not be able to replay or alter requests — that last one is HMAC's case. None holds for the reference today.
 
 ### Rotating the credential
 
@@ -154,13 +156,54 @@ The service accepts `SERVICE_TOKEN` and, when set, `SERVICE_TOKEN_PREVIOUS` — 
 
 Locally: `EXTERNAL_SERVICE_LOCAL_TOKEN_PREVIOUS` in `.env` feeds the compose service's `SERVICE_TOKEN_PREVIOUS`.
 
+### Caller identity
+
+Vercel gives every function a signed token that names its project and environment and expires within two hours. With the settings below the app exchanges it for one made out to this service, and the service checks it instead of a shared secret. Without them both sides behave as before. Only the `remote` target can use it: a token issued for development names another environment and is refused.
+
+| Where | Setting | Value |
+|---|---|---|
+| Service | `CALLER_ISSUER` | `https://oidc.vercel.com/<team slug>` |
+| Service | `CALLER_AUDIENCE` | the service's own origin |
+| Service | `CALLER_PROJECT_ID` | the Vercel project's id, `prj_…` |
+| Service | `CALLER_ENVIRONMENT` | `production` |
+| Service | `CALLER_ALGORITHMS` | optional; `RS256` when unset, `ES384` is the other one supported |
+| App | `EXTERNAL_SERVICE_REMOTE_AUDIENCE` | the same value as `CALLER_AUDIENCE` |
+
+The first four go together: a partial set, an issuer without TLS or an unsupported algorithm stops the service at startup.
+
+**What is checked**, in order: the algorithm is on the declared list; the key id is among the issuer's published keys, and that key is for this algorithm; signature, expiry, issuer and audience (60 s of clock skew allowed); then `project_id` and `environment`, compared exactly. The id is used and not the project name, because a renamed or deleted project frees its name. The audience is this service's own, because Vercel's default audience is the whole team: a token some other backend received would open this one too. The caller always reads the same `401`; the log line says which check failed (`"identityRefused":"expired"`, `wrong_signature`, `wrong_audience`, …), and an accepted call reads `"credential":"identity"`.
+
+**Key bounds.** Keys are held for 10 minutes, which is also how long a withdrawn key stays accepted. An unknown key id causes a new fetch, at most one every 10 s whatever callers send; a fetch has 3 s and 64 KiB and follows no redirect. When the keys have run out and cannot be fetched, every identity token is refused (`keys_unavailable`): old keys are never used past their time. So an outage at the issuer longer than 10 minutes stops the lab. That is the price of having no fallback, and right for an optional service.
+
+**No silent fallback.** With an audience set the app never sends the static token, even while `EXTERNAL_SERVICE_REMOTE_TOKEN` is still there. If no token can be obtained the call ends as `identity_unavailable` and nothing is sent.
+
+**Cost.** Off: none. On: one signature check per authenticated request, one key fetch at most every 10 s, and one exchange per function token, which `@vercel/oidc` keeps in memory until it expires. Neither side needs a paid plan.
+
+**Libraries.** v10r implements no cryptography: `jsonwebtoken` reads and checks the token, AWS-LC (through `aws-lc-rs`) verifies the signature, `rustls` carries the key fetch. We found no published independent audit of `jsonwebtoken` or `aws-lc-rs`; AWS-LC's FIPS validation covers a separate module build, not this one. rustls was audited by Cure53 in 2020, years before this version.
+
+**ML-DSA.** Vercel has announced that its tokens will move from RS256 to ML-DSA, a signature scheme built to withstand quantum computers, without a date or a parameter set (blog, 30 December 2026). This is not yet a configuration step. Missing: `jsonwebtoken` 12 cannot read `ML-DSA-44`, `-65` or `-87` tokens (the names RFC 9964 gives them), so the service refuses them as `unreadable`. `aws-lc-rs` can already verify those signatures, the published key set still parses when such a key appears beside the old one (tested), and the largest token expected fits the 16 KiB head limit. Once the library supports it, the work is one line in `config.rs` and a value in `CALLER_ALGORITHMS`. It has to be deployed before Vercel stops signing with RS256.
+
+**What the checks cannot show.** A captured token can be replayed until it expires. The token names the app, not the visitor. The tests use a local issuer: no token from Vercel has been checked yet, because the development sandbox cannot reach `oidc.vercel.com`. Step 4 below is that check.
+
+#### Switching over
+
+The service accepts both kinds while `SERVICE_TOKEN` is set, so no call is refused on the way.
+
+1. **Vercel:** in the project's settings, confirm that OIDC federation is on with the **Team** issuer mode, and copy the project id.
+2. **Render:** deploy release 0.1.2 or later, then set the four `CALLER_` values. The `listening` log line must read `"callerIdentity":true,"staticToken":true`.
+3. **Vercel:** set `EXTERNAL_SERVICE_REMOTE_AUDIENCE` for Production and redeploy.
+4. **Check:** run *Check* on the *Remote host* card. Render's log must show `"credential":"identity"` for `/v1/status`. If it shows `identityRefused` instead, the value names the setting to correct. To go back, remove the audience in Vercel and redeploy.
+5. **Retire the static token** once the log shows no `"credential":"current"` for a few days: remove `SERVICE_TOKEN` (and `SERVICE_TOKEN_PREVIOUS`) on Render, deploy, and expect `"staticToken":false`. Then remove `EXTERNAL_SERVICE_REMOTE_TOKEN` in Vercel. `verify.ts --target remote` needs a static token, so run it before this step or set one for the run.
+
+Rolling the service back below 0.1.2 after step 5 needs `SERVICE_TOKEN` again: older releases do not start without it.
+
 ### Against OWASP API Security Top 10 (2023)
 
 | Risk | Applies because | Control here |
 |---|---|---|
-| API2 Broken Authentication | a public URL serves functional routes | bearer required by the service on every functional route; ≥32 printable chars; constant-time compare; fail-closed config; rotation without a refusal window |
+| API2 Broken Authentication | a public URL serves functional routes | bearer required by the service on every functional route; ≥32 printable chars; constant-time compare; fail-closed config; rotation without a refusal window; optionally a token that expires ([Caller identity](#caller-identity)) |
 | API4 Unrestricted Resource Consumption | anyone can reach the URL; the app's lab is public | 8 KiB body, ≤64 events, 16 KiB request head, 5 s head and request timeouts, 256 connections; in the app: honeypot, per-IP and global limiters, deadlines, 64 KiB bounded reads |
-| API7 Server-Side Request Forgery | the app makes the outbound call | targets are server-configured ids; origin-only URLs; no redirect following; the service fetches nothing |
+| API7 Server-Side Request Forgery | the app makes the outbound call | targets are server-configured ids; origin-only URLs; no redirect following; the service fetches only its configured issuer's keys, never an address from a token |
 | API8 Security Misconfiguration | two deployables, two configs | the service refuses to start misconfigured; the client reports `misconfigured` with the rule; TLS required off private hosts; no stack traces — one error envelope; read-only, capability-free container |
 | API9 Improper Inventory Management | a second, versioned API | one generated spec, `release` in `/v1/status`, `contract-releases.json`, skew reported ([Evolving the contract](#evolving-the-contract)); no debug or admin routes |
 | API10 Unsafe Consumption of APIs | the app consumes the service's answers | responses validated against the contract, bounded reads, deadlines, redirects classified not followed, error bodies not trusted as prose |
@@ -183,6 +226,8 @@ Invariants, each with its proof:
 | Input is bounded and validated by the service itself | 8 KiB body, ≤64 events, value ranges, `deny_unknown_fields`; `invalid_input_never_reaches_the_rules`; the `unvalidated` drill |
 | Hostile bytes, slow clients and connection floods do not take the service down | `hostile_utf8_is_clipped_not_panicked_on`; smoke's unfinished-head and 20 KB-head (`431`) checks; the connection cap |
 | A rotation never refuses the caller, and never weakens the credential | `config.rs` `a_previous_credential_is_optional_and_held_to_the_same_rules`; `http.rs` `the_previous_credential_is_accepted_during_a_rotation_and_nothing_else_is`; smoke |
+| An identity token is accepted only from the trusted project and environment, and never on doubt | `caller_identity.rs` tests against a local issuer: expired, other key, other audience, other issuer, other project or environment, undeclared algorithm, unreachable issuer; `http.rs` `an_identity_token_opens_the_functional_routes_without_any_static_credential` |
+| The app never falls back to the static token | `targets.test.ts`, `client.test.ts` |
 | Logging can neither stall nor crash a request | `log.rs` tests (a writer that blocks, one that always fails); the host reproduction in [Measurement](#measurement) |
 | The upstream is not caller-controlled | closed-list ids in the form; origin-only URLs; no redirect following |
 | Plain HTTP never carries the credential off a private network | `remote` must be `https:`; `local` may use `http:` only to loopback, private or single-label hosts (`targets.test.ts`) |

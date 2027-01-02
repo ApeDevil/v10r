@@ -2,20 +2,22 @@
 	"runner": "host rustc 1.97.1 (8bab26f4f 2026-07-14)",
 	"checks": "cargo fmt --check && cargo clippy --locked --all-targets -- -D warnings && cargo test --locked",
 	"inputs": {
-		"services/runtime-lab/Cargo.lock": "5f36dc9cd73c6feed8f4c88f07e24fd3c41f94e5aa9e386ee74440a5552565e6",
-		"services/runtime-lab/Cargo.toml": "1257026dffc12e6e4d7703a993ed721f30f08295dd7982ca17d5ba752a9c662a",
+		"services/runtime-lab/Cargo.lock": "7a20081e63f937e5b7f0fc8975f22ba3a1a3fe4153eac7b89a5df57316b019e8",
+		"services/runtime-lab/Cargo.toml": "01fe9703f8f5a9d86c904a0b0a8faa70a4c2397b788c580147a27ff163739004",
 		"services/runtime-lab/Containerfile": "87f382dc07672a5b9a7366ff7ce4fb901ec2081474c19c345f8c2a6a8c0117a6",
 		"services/runtime-lab/.dockerignore": "004338ffb4345d29451a2d770467ee03da28e7395d400bc43a0adbc3ade7f4f8",
 		"services/runtime-lab/rust-toolchain.toml": "0e1df4765baf8734ca66b9217c5e3647c37a9fee6461bdc6ce7d4f002ed5f776",
 		"scripts/external-service/check.sh": "b0470e1c409a97a36aae3e6371834a6cde80c111f4d31cb5b9012dd3920a54a6",
-		"services/runtime-lab/src/config.rs": "77165a5bb95c2e1a0c41fe869c9edad1ae004200b54574f5fcb901728b8536fd",
+		"services/runtime-lab/src/caller_identity.rs": "a3d787e5c25a86c938d59520db4b90fe3ba8e3f73807b13ce2a2604db8963fb9",
+		"services/runtime-lab/src/config.rs": "90958d1bdfa7b948c5e0af9c997722bc2431e222bccd77741690ec127a46a4e2",
 		"services/runtime-lab/src/contract.rs": "b07af77fb858f4077f562ecda3fe58414bf24cb4f756b4536aedd3dce9560c74",
-		"services/runtime-lab/src/http.rs": "41fbe37fe22ca35afd875f1b0a946dc5a18abae92052d2f0f8fa9eed7c1109b6",
+		"services/runtime-lab/src/http.rs": "24170f8b3a2290e94c1f495b2bef4369af47261292e6f58d41bf71a77f0dbdc1",
+		"services/runtime-lab/src/issuer_keys.rs": "bec702789798b94baa72b66185813617d87f68ac68710bd5d547567808737e36",
 		"services/runtime-lab/src/log.rs": "82aee3668ab819d890cb10769a0dd25108c628be25c6c80d1ccca30f9a9ad5f2",
-		"services/runtime-lab/src/main.rs": "b1419c779ad884a01aeba3564fc9d09997c4e1f326d4505be8a56764371bfb06",
+		"services/runtime-lab/src/main.rs": "56b6bad04b7fb94a9a434c469885104955811a8de7e0b26b50a703e31d6a1e41",
 		"services/runtime-lab/src/order.rs": "bc1b7e12330b2bc06366cec84344eff581e7765e19c9ba1836905c0929882708"
 	},
 	"outputs": {
-		"services/runtime-lab/openapi.json": "cc99eb74704fc1215eea31d8e586b9b1a43dc273a60960bde0721e339dbcde91"
+		"services/runtime-lab/openapi.json": "50cdc61173f52020aafe9ed83b4b02b6f259e54b41d36d15a45a33043fb5adde"
 	}
 }
