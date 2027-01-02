@@ -77,12 +77,10 @@ _What each check covers and its current result (generated ledger)._
 
 - [Secure by Design](/docs/pattern-library/secure-by-design) — The seven questions each contract answers, and why they come in this order.
 - [Resource-consumption contract](/docs/pattern-library/resource-consumption-contract) — The same construction for cost: a typed declaration beside the code and a gate that holds it true.
-- [External service runtime](/docs/pattern-library/external-service-runtime) — A crossing to an own service: a fixed secret or a token that expires, limits and deadlines.
-- [MCP authorization](/docs/pattern-library/mcp-authorization) — A crossing where an agent acts for a person, with access that can be withdrawn.
 
 **Applies (principles to review the work against)**
 
-- [Secure by Design](/docs/pattern-library/secure-by-design) — Records that add a connection, a secret, an endpoint or stored personal data answer its seven questions in order, and write down an answer that does not hold.
+- [Secure by Design](/docs/pattern-library/secure-by-design) — A new connection, secret, endpoint or kind of stored personal data answers its seven questions first.
 
 **Assumes (platform conventions in scope)**
 

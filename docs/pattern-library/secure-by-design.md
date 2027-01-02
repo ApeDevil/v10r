@@ -42,9 +42,7 @@ Security is decided when a change is designed, not when it is reviewed. Seven qu
 
 - [Crossing contract](/docs/pattern-library/crossing-contract) — Where the seven answers are kept: one contract per crossing, held complete by a gate.
 - [Route guards & per-route authorization](/docs/pattern-library/route-guards) — Identify and Limit for a page or an endpoint: who may enter, decided on the server.
-- [Step-up verification](/docs/pattern-library/step-up-verification) — Contain: a stolen session alone cannot do what matters most.
 - [Encryption key ring](/docs/pattern-library/encryption-key-ring) — Replace: a key changes while everything it sealed still opens.
-- [Untrusted-content boundary](/docs/pattern-library/untrusted-content-boundary) — Protect inside an AI turn: text from outside is data and never an instruction.
 - [Software Assurance](/docs/pattern-library/software-assurance) — Prove uses its words: what evidence shows, and how much a risk needs.
 - [Cost-Efficient Design](/docs/pattern-library/cost-efficient-design) — Its counterpart for cost: that one bounds the work, this one decides who may cause it.
 

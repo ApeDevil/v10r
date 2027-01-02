@@ -269,7 +269,7 @@
 					"untrusted-content-boundary"
 				]
 			},
-			"why": "Records that add a connection, a secret, an endpoint or stored personal data answer its seven questions in order, and write down an answer that does not hold."
+			"why": "A new connection, secret, endpoint or kind of stored personal data answers its seven questions first."
 		}
 	],
 	"patterns": [
@@ -37543,16 +37543,8 @@
 					"why": "Identify and Limit for a page or an endpoint: who may enter, decided on the server."
 				},
 				{
-					"id": "step-up-verification",
-					"why": "Contain: a stolen session alone cannot do what matters most."
-				},
-				{
 					"id": "encryption-key-ring",
 					"why": "Replace: a key changes while everything it sealed still opens."
-				},
-				{
-					"id": "untrusted-content-boundary",
-					"why": "Protect inside an AI turn: text from outside is data and never an instruction."
 				},
 				{
 					"id": "software-assurance",
@@ -37643,14 +37635,6 @@
 				{
 					"id": "resource-consumption-contract",
 					"why": "The same construction for cost: a typed declaration beside the code and a gate that holds it true."
-				},
-				{
-					"id": "external-service-runtime",
-					"why": "A crossing to an own service: a fixed secret or a token that expires, limits and deadlines."
-				},
-				{
-					"id": "mcp-authorization",
-					"why": "A crossing where an agent acts for a person, with access that can be withdrawn."
 				}
 			],
 			"docs": [

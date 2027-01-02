@@ -77,7 +77,7 @@ _What each check covers and its current result (generated ledger)._
 **Applies (principles to review the work against)**
 
 - [Agent-harness audit lens](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/agent-harness-lens.md) — Records that add or move an agent-harness primitive (loop, context, policy, tools) are audited with the lens, so each primitive has exactly one owning slice.
-- [Secure by Design](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/secure-by-design.md) — Records that add a connection, a secret, an endpoint or stored personal data answer its seven questions in order, and write down an answer that does not hold.
+- [Secure by Design](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/secure-by-design.md) — A new connection, secret, endpoint or kind of stored personal data answers its seven questions first.
 
 **Assumes (platform conventions in scope)**
 
@@ -97,7 +97,6 @@ _What each check covers and its current result (generated ledger)._
 **Referenced by**
 
 - [Contributions from outside](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/outside-contributions.md)
-- [Secure by Design](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/secure-by-design.md)
 
 
 ---

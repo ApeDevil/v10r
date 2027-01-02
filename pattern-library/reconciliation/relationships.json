@@ -3125,30 +3125,12 @@
 		},
 		{
 			"from": "secure-by-design",
-			"to": "step-up-verification",
-			"before": "none",
-			"after": {
-				"type": "references"
-			},
-			"why": "Contain: a stolen session alone cannot do what matters most. New record, issue 733, January 2027."
-		},
-		{
-			"from": "secure-by-design",
 			"to": "encryption-key-ring",
 			"before": "none",
 			"after": {
 				"type": "references"
 			},
 			"why": "Replace: a key changes while everything it sealed still opens. New record, issue 733, January 2027."
-		},
-		{
-			"from": "secure-by-design",
-			"to": "untrusted-content-boundary",
-			"before": "none",
-			"after": {
-				"type": "references"
-			},
-			"why": "Protect inside an AI turn: text from outside is data and never an instruction. New record, issue 733, January 2027."
 		},
 		{
 			"from": "secure-by-design",
@@ -3185,24 +3167,6 @@
 				"type": "references"
 			},
 			"why": "The same construction for cost: a typed declaration beside the code and a gate that holds it true. New record, issue 733, January 2027."
-		},
-		{
-			"from": "crossing-contract",
-			"to": "external-service-runtime",
-			"before": "none",
-			"after": {
-				"type": "references"
-			},
-			"why": "A crossing to an own service: a fixed secret or a token that expires, limits and deadlines. New record, issue 733, January 2027."
-		},
-		{
-			"from": "crossing-contract",
-			"to": "mcp-authorization",
-			"before": "none",
-			"after": {
-				"type": "references"
-			},
-			"why": "A crossing where an agent acts for a person, with access that can be withdrawn. New record, issue 733, January 2027."
 		},
 		{
 			"from": "postgres-connection",

@@ -71,12 +71,10 @@ _What each check covers and its current result (generated ledger)._
 
 - [Secure by Design](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/secure-by-design.md) — The seven questions each contract answers, and why they come in this order.
 - [Resource-consumption contract](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/resource-consumption-contract.md) — The same construction for cost: a typed declaration beside the code and a gate that holds it true.
-- [External service runtime](external-service-runtime.md) — A crossing to an own service: a fixed secret or a token that expires, limits and deadlines.
-- [MCP authorization](mcp-authorization.md) — A crossing where an agent acts for a person, with access that can be withdrawn.
 
 **Applies (principles to review the work against)**
 
-- [Secure by Design](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/secure-by-design.md) — Records that add a connection, a secret, an endpoint or stored personal data answer its seven questions in order, and write down an answer that does not hold.
+- [Secure by Design](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/secure-by-design.md) — A new connection, secret, endpoint or kind of stored personal data answers its seven questions first.
 
 **Assumes (platform conventions in scope)**
 
