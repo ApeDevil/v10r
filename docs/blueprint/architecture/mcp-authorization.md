@@ -102,6 +102,12 @@ for clients that were never authorized is deferred until it is observed.
   audience is a JWT in Better Auth. It lives 15 minutes (`MCP_ACCESS_TOKEN_TTL`). It is verified
   in-process by upstream's `verifyAccessTokenRequest` against the instance's own JWKS
   (signature, `iss`, `aud`, `exp`, required scope).
+- **Signing key:** ES512 (P-521), because NIST ends new use of Ed25519 after 2027
+  (`ACCESS_TOKEN_SIGNING_KEY`). It is not post-quantum. Better Auth keeps signing with a stored
+  key of another algorithm unless `keyPairConfigs` names that algorithm. Ed25519 is named there,
+  so a deployment that holds an Ed25519 key creates an ES512 key at the next signature. Ed25519
+  tokens verify until they expire and their key stays published. Only ES512 and, for this
+  transition, Ed25519 are accepted.
 - **Refresh token:** opaque, hashed at rest. It lives 30 days and is rotated on every use, so a
   spent token is refused. The resource's `allowedScopes` must include `offline_access`, because
   the plugin filters protocol scopes by it too; without it the first refresh returns no new
