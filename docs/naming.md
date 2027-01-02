@@ -22,6 +22,7 @@ For *translation* vocabulary (en/de/ru term lock, voice per locale) see
 | The three-tier retrieval pipeline | `retrieval` | `rag`, `nRAG`, `rag-shared` |
 | A user's authenticated login | `Session` | — |
 | A browser signed in by a code it shows, approved on a signed-in device | **device sign-in** (`auth/device-sign-in.ts`); not *pairing* (`server/pairing/`) | — |
+| Two small devices that recognise each other by a pairing key over a radio anyone can use | **device link** (`crates/device-link`, `#lib/device-link`); its two roles are the *portable* and the *base* | `peer`, `channel` |
 | An anonymous analytics visit | `analytics.sessions` row | analytics-local `Session` type |
 | An AI model vendor | `provider` | — |
 | An external notification transport | `channel` | `NotificationProvider`, `notifications/providers/` |

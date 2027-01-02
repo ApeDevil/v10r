@@ -1,0 +1,30 @@
+{
+	"image": "docker.io/library/rust:1.97-slim@sha256:8e8cf8f7fd54a2d23d5a743b3a03f56e26b6c774276c33fa0595111704ebb15c",
+	"bindgenVersion": "0.2.127",
+	"inputs": {
+		"crates/device-link/Cargo.lock": "2050bcebdf79009e7892e19df97dc038a7394662a030e7f0c024d2639280ca41",
+		"crates/device-link/Cargo.toml": "4eaa82814723881efffa0ff0d1cbbb91eac9144dfc64ed63ab4278e1fc20a5e7",
+		"crates/device-link/rust-toolchain.toml": "284b7e5e7894aa4968d00f9f42c9ed5b57ee2b52efefbe75d027ba565d2f573e",
+		"crates/device-link/src/base.rs": "0e2428df600565488051b3730bba397221e08bcea4aa34ab41efd48ff4b39901",
+		"crates/device-link/src/browser.rs": "a5a56d8a844a1b724c11cc964c25aaa9917aa57efab2dbe118c662eed7995201",
+		"crates/device-link/src/household.rs": "fd5cfeb56daf3f545198573d95a128cd94659d74da147646626322d337d6daab",
+		"crates/device-link/src/key_exchange.rs": "321e3a64a354642da45bbc8f0ab8d5fc770edab34ca83017057be668b22e4232",
+		"crates/device-link/src/lib.rs": "d25f077634ed12898feedf82ec05adaad941f841dc585cc7cd99c936d81f7e5f",
+		"crates/device-link/src/message.rs": "b9c694ea58ada301c8baf3c80f9f111e8d76ca95a63390f20a3578d3315cee66",
+		"crates/device-link/src/pairing.rs": "0777b25b7058a81cc5ebca272395fca9b5d1b336e278aa792ae0b1eaf00bdac1",
+		"crates/device-link/src/portable.rs": "c83d3b03a97a5760f49fcc19e1273764b70749304cbd523d60c6cd2cd1d30807",
+		"crates/device-link/src/protection.rs": "b1a94b55044bc9dfe5440c9f345b055b360e1fb1a3bcc8c9e799c4fbb291c344",
+		"crates/device-link/src/refusal.rs": "1f851387060ed26489f3a611dbaa05c0741f6fa9475a6c9dc565dbcef3c57ae0",
+		"crates/device-link/src/seal.rs": "cadca517e1fff56a2cb157047a158cce2459249b5411f0f24ff29fc25f76d6f7",
+		"crates/device-link/src/simulation.rs": "5223f962375ec96a9a141fa7603b812867173367f78b5b84543906e0b0cdb6da",
+		"crates/device-link/tests/attacks.rs": "8d736c3deb69defa3c6ce7da7ec92c8f06e517fd8e14d2b2c696508d01bd4ef0",
+		"crates/device-link/tests/household.rs": "5ad69ee1f162a20f08c3c218c777bf5c54dcb8b0a9d9e54312d6c2d051cc91c3",
+		"scripts/device-link/build.sh": "5b8ce34da9cb7f2b9ceb44566875714899cef05fe7bcd4d44f0ec8c8aeee6a3f"
+	},
+	"outputs": {
+		"src/lib/device-link/wasm/device_link.d.ts": "3443119c9d45977a042e5697302e6c8adcd8ae3c034853bab37cb73474a5c5b6",
+		"src/lib/device-link/wasm/device_link.js": "8580b0a53bda1655df206c7883201bc35393860019e8c80303c755c7f7f7866d",
+		"src/lib/device-link/wasm/device_link_bg.wasm": "0c7b7f69742127f5112e6194618555ff89218de7f2c309b8dabc216b6a87853d",
+		"src/lib/device-link/wasm/device_link_bg.wasm.d.ts": "2bb90435e2eb6e72beb42962072281ae281ebca53e2ab9ab98a86dc8d7cbc88a"
+	}
+}
