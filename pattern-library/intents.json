@@ -790,7 +790,7 @@
 		"typing a password on a test handset is risky and annoying",
 		"Let staff connect a test phone by scanning a code on screen",
 		"Show the visits from my own handset separately in the analytics dashboard",
-		"device linking, signed cookie, one-time code, like whatsapp web link, chromecast style code",
+		"phone linking, signed cookie, one-time code, like whatsapp web link, chromecast style code",
 		"mobile QA on production, second screen handoff, scan to connect, tester device attribution"
 	],
 	"visitor-style-resolution": [

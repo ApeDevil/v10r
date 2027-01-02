@@ -16,7 +16,7 @@ A device or a person checks who made a release before running it. The maker sign
 
 **When to use:** Use when you ship firmware or a program that is downloaded through places you do not control, and that must stay updatable for years.
 
-**Capabilities:** release signing · firmware update check · downgrade protection · signing key replacement · owner key
+**Capabilities:** release signing · firmware update check · downgrade protection · signing key change · owner key
 
 [Explore its composition, dependencies, evidence and adoption plan](/ontology/signed-update)
 

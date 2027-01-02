@@ -6,11 +6,11 @@
 
 **Category:** Crossings · **Tier:** deep · **Maturity (derived):** implemented (health: 4 not-run) · 0/6 invariants verified · **Risk:** medium — a complete list says nothing about correct use, and entries about libraries and providers were read, not measured
 
-Every algorithm in use stands on one typed list with its purpose, its places in the code, who chose it, its status and the way out. A gate fails when code names an algorithm that is not listed. Three rules keep a replacement possible: never implement an algorithm, let every value name its algorithm or key, and never fall back in silence.
+Every algorithm in use stands on one typed list with its purpose, its places in the code, who chose it, its status and the way out. A gate fails when code names an algorithm that is not listed. Three rules keep the way out open: never implement an algorithm, let every value name its algorithm or key, and never fall back in silence.
 
 **When to use:** Use when a project signs, encrypts or hashes in more than one place, or keeps encrypted values for years.
 
-**Capabilities:** algorithm inventory · cryptographic agility · unlisted algorithm gate · algorithm replacement plan · post-quantum migration plan
+**Capabilities:** algorithm inventory · cryptographic agility · unlisted algorithm gate · way out of an algorithm · post-quantum migration plan
 
 [Explore its composition, dependencies, evidence and adoption plan](https://www.v10r.dev/ontology/replaceable-cryptography)
 

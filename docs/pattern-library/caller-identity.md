@@ -82,7 +82,7 @@ _What each check covers and its current result (generated ledger)._
 **References (context only, never a step)**
 
 - [Crossing contract](/docs/pattern-library/crossing-contract) — Identify, answered for a service: the application proves itself with a token that expires.
-- [Replaceable cryptography](/docs/pattern-library/replaceable-cryptography) — The accepted signing algorithms are declared, and what their replacement waits for is on its list.
+- [Replaceable cryptography](/docs/pattern-library/replaceable-cryptography) — The accepted signing algorithms are declared, and what their successor waits for is on its list.
 
 **Applies (principles to review the work against)**
 

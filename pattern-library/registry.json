@@ -37995,7 +37995,7 @@
 			"title": "Replaceable cryptography",
 			"short_title": "Replaceable Crypto",
 			"category": "crossings",
-			"summary": "Every algorithm in use stands on one typed list with its purpose, its places in the code, who chose it, its status and the way out. A gate fails when code names an algorithm that is not listed. Three rules keep a replacement possible: never implement an algorithm, let every value name its algorithm or key, and never fall back in silence.",
+			"summary": "Every algorithm in use stands on one typed list with its purpose, its places in the code, who chose it, its status and the way out. A gate fails when code names an algorithm that is not listed. Three rules keep the way out open: never implement an algorithm, let every value name its algorithm or key, and never fall back in silence.",
 			"when_to_use": "Use when a project signs, encrypts or hashes in more than one place, or keeps encrypted values for years.",
 			"avoid_when": [
 				"One library does all of it and keeps nothing: its version number already says what is in use",
@@ -38016,7 +38016,7 @@
 				"algorithm inventory",
 				"cryptographic agility",
 				"unlisted algorithm gate",
-				"algorithm replacement plan",
+				"way out of an algorithm",
 				"post-quantum migration plan"
 			],
 			"keywords": [
@@ -38229,7 +38229,7 @@
 				},
 				{
 					"id": "replaceable-cryptography",
-					"why": "The accepted signing algorithms are declared, and what their replacement waits for is on its list."
+					"why": "The accepted signing algorithms are declared, and what their successor waits for is on its list."
 				}
 			],
 			"docs": [
@@ -38663,7 +38663,7 @@
 				"release signing",
 				"firmware update check",
 				"downgrade protection",
-				"signing key replacement",
+				"signing key change",
 				"owner key"
 			],
 			"keywords": [

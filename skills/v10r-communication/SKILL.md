@@ -4,7 +4,7 @@ description: "v10r reference patterns for Communication in SvelteKit + TypeScrip
 license: MIT
 metadata:
   source: "v10r pattern-library registry"
-  registry-digest: "dbc93b17b72fdaab"
+  registry-digest: "5d973154833d9fde"
   generated: "true"
 ---
 
