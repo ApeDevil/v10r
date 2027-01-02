@@ -1,4 +1,5 @@
 ---
+draft: true
 description: "How a device or a person checks who made a file before running it, and how the signing key is replaced."
 ---
 
