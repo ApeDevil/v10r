@@ -4357,8 +4357,8 @@
 					"pglite"
 				]
 			},
-			"executedAt": "2026-12-30T08:15:18.647Z",
-			"contentIdentity": "40062c5dea8be4b413d75fcbee06d8c7",
+			"executedAt": "2027-01-02T08:53:07.401Z",
+			"contentIdentity": "a760d1e49c449f88dcbd3dce23228117",
 			"packages": {
 				"@electric-sql/pglite": "0.3.15",
 				"better-auth": "1.7.28",
@@ -4371,7 +4371,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "73b65220-5c86-4baa-b5d2-65b06e560efc"
+			"run": "48afe186-b83f-442b-9c1e-0684f0671c52"
 		},
 		{
 			"evidence": "agentic-parametric-modeling/service-separation",
@@ -20731,8 +20731,8 @@
 					"pglite"
 				]
 			},
-			"executedAt": "2026-12-30T13:43:09.014Z",
-			"contentIdentity": "aa135a994650ce33d647bb426fbd8fc7",
+			"executedAt": "2027-01-02T08:53:07.401Z",
+			"contentIdentity": "2cf94473c875d085ca734a522fe9615b",
 			"packages": {
 				"@electric-sql/pglite": "0.3.15",
 				"better-auth": "1.7.28",
@@ -20743,7 +20743,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "4bdab96f-6e41-416f-864c-017a9fd9646a"
+			"run": "48afe186-b83f-442b-9c1e-0684f0671c52"
 		},
 		{
 			"evidence": "mcp-authorization/challenge",
@@ -20783,8 +20783,8 @@
 					"pglite"
 				]
 			},
-			"executedAt": "2026-12-30T13:43:09.014Z",
-			"contentIdentity": "a67994e46eb6dac2aaff8360daddc755",
+			"executedAt": "2027-01-02T08:53:07.401Z",
+			"contentIdentity": "6890d6af81b760e0ad254be0905eed01",
 			"packages": {
 				"@electric-sql/pglite": "0.3.15",
 				"better-auth": "1.7.28",
@@ -20798,7 +20798,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "4bdab96f-6e41-416f-864c-017a9fd9646a"
+			"run": "48afe186-b83f-442b-9c1e-0684f0671c52"
 		},
 		{
 			"evidence": "mcp-authorization/client-identity",
@@ -20874,8 +20874,8 @@
 					"pglite"
 				]
 			},
-			"executedAt": "2026-12-30T13:43:09.014Z",
-			"contentIdentity": "073e586120c70bd87d4406df4de412bf",
+			"executedAt": "2027-01-02T08:53:07.401Z",
+			"contentIdentity": "f6abdc5bfb5da69cc2b2b8b5f2c9d190",
 			"packages": {
 				"@electric-sql/pglite": "0.3.15",
 				"better-auth": "1.7.28",
@@ -20886,7 +20886,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "4bdab96f-6e41-416f-864c-017a9fd9646a"
+			"run": "48afe186-b83f-442b-9c1e-0684f0671c52"
 		},
 		{
 			"evidence": "mcp-authorization/live-discovery",
@@ -21048,8 +21048,8 @@
 					"pglite"
 				]
 			},
-			"executedAt": "2026-12-30T13:43:09.014Z",
-			"contentIdentity": "c87944f4966585caa83c109edd08c305",
+			"executedAt": "2027-01-02T08:53:07.401Z",
+			"contentIdentity": "918da5418a1d3cb139847f127446e119",
 			"packages": {
 				"@electric-sql/pglite": "0.3.15",
 				"better-auth": "1.7.28",
@@ -21062,7 +21062,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "4bdab96f-6e41-416f-864c-017a9fd9646a"
+			"run": "48afe186-b83f-442b-9c1e-0684f0671c52"
 		},
 		{
 			"evidence": "mcp-authorization/scope",
@@ -21102,8 +21102,8 @@
 					"pglite"
 				]
 			},
-			"executedAt": "2026-12-30T13:43:09.014Z",
-			"contentIdentity": "e3bfdfca04e8582020cd84aa0d49e669",
+			"executedAt": "2027-01-02T08:53:07.401Z",
+			"contentIdentity": "9a203a4e8bd5698dbb17f43e039acfae",
 			"packages": {
 				"@electric-sql/pglite": "0.3.15",
 				"better-auth": "1.7.28",
@@ -21117,7 +21117,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "4bdab96f-6e41-416f-864c-017a9fd9646a"
+			"run": "48afe186-b83f-442b-9c1e-0684f0671c52"
 		},
 		{
 			"evidence": "mcp-authorization/secret-logging",
@@ -21154,8 +21154,8 @@
 					"pglite"
 				]
 			},
-			"executedAt": "2026-12-30T13:43:09.014Z",
-			"contentIdentity": "57f8113065169b9cbd10dbf3dd089e6e",
+			"executedAt": "2027-01-02T08:53:07.401Z",
+			"contentIdentity": "c86a4634b52114d131338946e9a1dbc2",
 			"packages": {
 				"@electric-sql/pglite": "0.3.15",
 				"better-auth": "1.7.28",
@@ -21168,7 +21168,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "4bdab96f-6e41-416f-864c-017a9fd9646a"
+			"run": "48afe186-b83f-442b-9c1e-0684f0671c52"
 		},
 		{
 			"evidence": "mcp-authorization/self-declared-registration",
@@ -21204,8 +21204,8 @@
 					"pglite"
 				]
 			},
-			"executedAt": "2026-12-30T13:43:09.014Z",
-			"contentIdentity": "5745facacec7ea95ec4fd53fe31a26c3",
+			"executedAt": "2027-01-02T08:53:07.401Z",
+			"contentIdentity": "e444b152c9665168853cefcc46fe363c",
 			"packages": {
 				"@electric-sql/pglite": "0.3.15",
 				"better-auth": "1.7.28",
@@ -21218,7 +21218,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "4bdab96f-6e41-416f-864c-017a9fd9646a"
+			"run": "48afe186-b83f-442b-9c1e-0684f0671c52"
 		},
 		{
 			"evidence": "mcp-client/approved-call",
