@@ -4,7 +4,7 @@
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Crossings · **Tier:** deep · **Maturity (derived):** implemented (health: 4 not-run) · 0/7 invariants verified · **Risk:** medium — a complete list can be mistaken for a safe system; the gate shows that every crossing was considered, not that its protection holds
+**Category:** Crossings · **Tier:** deep · **Maturity (derived):** demonstrated · 4/7 invariants verified, 3 partial · **Risk:** medium — a complete list can be mistaken for a safe system; the gate shows that every crossing was considered, not that its protection holds
 
 Every point where data passes between two parties that do not automatically trust each other is declared once, as typed data, with the same seven security answers. An answer is enforced and names its code, decided, weak with its gap, or missing. A gate reads the server code and the browser's content security policy and fails when one opens a connection or accepts a secret that no contract declares.
 
@@ -42,20 +42,20 @@ Every point where data passes between two parties that do not automatically trus
 
 _What each check covers and its current result (generated ledger)._
 
-- unit-test `src/lib/server/crossings/crossings.gate.test.ts` (1 selected test group) — not executed · covers every-crossing-declared (partly), enforcer-exists (partly), no-stale-declaration ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/crossings/crossings.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/crossings/crossings.gate.test.ts))
-- unit-test `src/lib/server/crossings/crossings.gate.test.ts` (1 selected test group) — not executed · covers seven-answers, gap-written-down, enforcer-exists (partly), key-exchange-by-source (partly) · claims: The words of the contracts name no host, setting or file. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/crossings/crossings.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/crossings/crossings.gate.test.ts))
-- unit-test `src/lib/server/crossings/crossings.gate.test.ts` (1 selected test group) — not executed · covers gate-seen-to-fail, every-crossing-declared (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/crossings/crossings.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/crossings/crossings.gate.test.ts))
-- unit-test `src/lib/server/crossings/crossings.gate.test.ts` (1 selected test group) — not executed · claims: The list loads no server code, package or setting and survives being written to a file, so a static page can show it. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/crossings/crossings.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/crossings/crossings.gate.test.ts))
+- unit-test `src/lib/server/crossings/crossings.gate.test.ts` (1 selected test group) — verifies (passed, current) · covers every-crossing-declared (partly), enforcer-exists (partly), no-stale-declaration ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/crossings/crossings.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/crossings/crossings.gate.test.ts))
+- unit-test `src/lib/server/crossings/crossings.gate.test.ts` (1 selected test group) — verifies (passed, current) · covers seven-answers, gap-written-down, enforcer-exists (partly), key-exchange-by-source (partly) · claims: The words of the contracts name no host, setting or file. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/crossings/crossings.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/crossings/crossings.gate.test.ts))
+- unit-test `src/lib/server/crossings/crossings.gate.test.ts` (1 selected test group) — verifies (passed, current) · covers gate-seen-to-fail, every-crossing-declared (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/crossings/crossings.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/crossings/crossings.gate.test.ts))
+- unit-test `src/lib/server/crossings/crossings.gate.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: The list loads no server code, package or setting and survives being written to a file, so a static page can show it. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/crossings/crossings.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/crossings/crossings.gate.test.ts))
 
 ## Invariants
 
-- `every-crossing-declared` [not verified] A new outgoing connection, accepted secret or host the browser may reach fails the build until a contract declares it.
-- `seven-answers` [not verified] Every contract answers all seven questions, in the same order; none is left out.
-- `gap-written-down` [not verified] An answer that is weak or missing states its gap.
-- `enforcer-exists` [not verified] An answer called enforced names the code that enforces it, and that code exists.
-- `no-stale-declaration` [not verified] A declaration whose code is gone, or no longer does what was declared, fails the build.
-- `key-exchange-by-source` [not verified] Key exchange is measured with its date, stated by the provider with its source, or unknown; an offer by the provider is never written as a measurement.
-- `gate-seen-to-fail` [not verified] Each kind of violation the gate looks for is planted and seen to fail.
+- `every-crossing-declared` [partially verified] A new outgoing connection, accepted secret or host the browser may reach fails the build until a contract declares it.
+- `seven-answers` [verified] Every contract answers all seven questions, in the same order; none is left out.
+- `gap-written-down` [verified] An answer that is weak or missing states its gap.
+- `enforcer-exists` [partially verified] An answer called enforced names the code that enforces it, and that code exists.
+- `no-stale-declaration` [verified] A declaration whose code is gone, or no longer does what was declared, fails the build.
+- `key-exchange-by-source` [partially verified] Key exchange is measured with its date, stated by the provider with its source, or unknown; an offer by the provider is never written as a measurement.
+- `gate-seen-to-fail` [verified] Each kind of violation the gate looks for is planted and seen to fail.
 
 ## Emulation notes
 

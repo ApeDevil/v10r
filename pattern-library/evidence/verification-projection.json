@@ -5,84 +5,67 @@
 	"summary": {
 		"maturity": {
 			"planned": 6,
-			"implemented": 12,
-			"demonstrated": 188,
-			"proven": 5
+			"implemented": 7,
+			"demonstrated": 192,
+			"proven": 6
 		},
 		"health": {
-			"not-run": 15,
-			"stale": 39,
+			"failed": 3,
+			"not-run": 11,
+			"stale": 17,
 			"unscoped": 9,
 			"unverified-showcase": 185
 		},
 		"invariants": {
-			"verified": 138,
-			"partial": 361,
-			"unverified": 105,
-			"failing": 0
+			"verified": 154,
+			"partial": 370,
+			"unverified": 79,
+			"failing": 1
 		}
 	},
 	"records": {
 		"multi-client-core": {
-			"maturity": "implemented",
-			"reason": "code exists; no applicable evidence with a stated scope",
+			"maturity": "demonstrated",
+			"reason": "shown working; 3 of 4 invariants not verified",
 			"invariants": [
 				{
 					"invariant": "multi-client-core#domains-framework-free",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"multi-client-core/architecture-gate-framework-free"
+					],
+					"gap": "Static import scan (static and dynamic specifiers) of src/lib/server: no @sveltejs/kit (any entry point) or $app/ import outside the adapter shapes (server/http/**, *.hook.ts, *.adapter.ts), with an empty ratchet and planted violations. $app/env variable reads are ratcheted separately (26 recorded) and the dev/building flags are allowed, so the literal 'nothing from $app/' is not asserted; a re-export through a non-domain module is not followed."
 				},
 				{
 					"invariant": "multi-client-core#tools-return-errors",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"multi-client-core/multi-client-tool-adapter"
+					],
+					"gap": "Every manifest tool that calls a domain is run with that domain rejecting: all return { error } without the driver text. Tools that reach no domain are not run."
 				},
 				{
 					"invariant": "multi-client-core#manifest-fail-closed",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"multi-client-core/profile-manifest-equivalence"
+					],
+					"gap": "Each profile, fully granted, mounts exactly the TOOL_MANIFEST tools of its surface (infrastructure tools set aside), so a tool absent from the manifest is not mounted; that AI tools get a narrower permission set than the human UI is not asserted."
 				},
 				{
 					"invariant": "multi-client-core#userid-by-closure",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "verified",
+					"by": [
+						"multi-client-core/multi-client-tool-adapter",
+						"multi-client-core/signed-out-turn"
+					]
 				}
 			],
 			"health": [
-				{
-					"evidence": "multi-client-core/handle-chain-order",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "multi-client-core/csrf-transport-gate",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "multi-client-core/architecture-gate-framework-free",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "multi-client-core/profile-manifest-equivalence",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "multi-client-core/multi-client-tool-adapter",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "multi-client-core/signed-out-turn",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
 				{
 					"evidence": "multi-client-core/showcase-showcases-cycle-form",
 					"state": "unverified-showcase",
@@ -103,45 +86,57 @@
 				{
 					"evidence": "multi-client-core/handle-chain-order",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "multi-client-core/csrf-transport-gate",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "multi-client-core/architecture-gate-framework-free",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"multi-client-core#domains-framework-free"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "multi-client-core/profile-manifest-equivalence",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"multi-client-core#manifest-fail-closed"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
@@ -180,23 +175,34 @@
 				{
 					"evidence": "multi-client-core/multi-client-tool-adapter",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "verifies",
+					"counts": true,
 					"result": "passed",
-					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"verifies": [
+						"multi-client-core#userid-by-closure"
+					],
+					"partial": [
+						"multi-client-core#tools-return-errors"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "multi-client-core/signed-out-turn",
 					"kind": "db-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "verifies",
+					"counts": true,
 					"result": "passed",
-					"verifies": [],
+					"verifies": [
+						"multi-client-core#userid-by-closure"
+					],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node",
+						"pglite"
+					],
 					"unobserved": []
 				}
 			]
@@ -561,8 +567,8 @@
 			"health": [
 				{
 					"evidence": "pattern-mcp/stdio-tools-and-security",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
+					"state": "failed",
+					"detail": "tools > recommend_emulation_plan names the platform assumption without a step, and reports unmatched: expect(received).toContain(expected)"
 				},
 				{
 					"evidence": "pattern-mcp/showcase-showcases-mcp",
@@ -585,9 +591,9 @@
 				{
 					"evidence": "pattern-mcp/stdio-tools-and-security",
 					"kind": "unit-test",
-					"decision": "stale",
+					"decision": "failed",
 					"counts": false,
-					"result": "passed",
+					"result": "failed",
 					"verifies": [],
 					"partial": [],
 					"observed": [],
@@ -600,11 +606,6 @@
 			"reason": "shown working by applicable evidence; it declares no invariant, so it cannot be proven",
 			"invariants": [],
 			"health": [
-				{
-					"evidence": "hosted-mcp/transport-parity",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
 				{
 					"evidence": "hosted-mcp/showcase-api-mcp-public",
 					"state": "unverified-showcase",
@@ -668,12 +669,14 @@
 				{
 					"evidence": "hosted-mcp/transport-parity",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "supports-claims",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				}
 			]
@@ -699,18 +702,20 @@
 						"mcp-protocol-evolution/sdk-v1-http",
 						"mcp-protocol-evolution/sdk-v2-http",
 						"mcp-protocol-evolution/sdk-v2-stdio",
-						"mcp-protocol-evolution/http-adapter-modern"
+						"mcp-protocol-evolution/http-adapter-modern",
+						"mcp-protocol-evolution/stdio-server-bun"
 					],
-					"gap": "the HTTP endpoint in the 2025 era lists exactly the nine pattern tools; not compared with the other era or transport in this group; the v2 client in legacy, auto and pin modes lists nine tools and gets the same -32602 for an admin tool in both eras over HTTP; that both eras are built by one factory is inferred, not asserted; spawned stdio servers (mcp/server.ts, mcp/stdio-server.ts and the committed bundle) list the same nine tools in the legacy and modern eras and answer an unknown tool with -32602; the factory identity is not asserted; declared bun not observed; over the HTTP adapter both eras serve registry.tools unchanged and answer an unknown tool with -32602 without dispatching; stdio is not compared here"
+					"gap": "the HTTP endpoint in the 2025 era lists exactly the nine pattern tools; not compared with the other era or transport in this group; the v2 client in legacy, auto and pin modes lists nine tools and gets the same -32602 for an admin tool in both eras over HTTP; that both eras are built by one factory is inferred, not asserted; spawned stdio servers (mcp/server.ts, mcp/stdio-server.ts and the committed bundle) list the same nine tools in the legacy and modern eras and answer an unknown tool with -32602; the factory identity is not asserted; declared bun not observed; over the HTTP adapter both eras serve registry.tools unchanged and answer an unknown tool with -32602 without dispatching; stdio is not compared here; both stdio eras serve tools equal to TOOLS through createToolServer over an in-memory pipe; HTTP is not compared"
 				},
 				{
 					"invariant": "mcp-protocol-evolution#registry-sole-validator",
 					"inherited": false,
 					"status": "partial",
 					"by": [
-						"mcp-protocol-evolution/http-adapter-legacy"
+						"mcp-protocol-evolution/http-adapter-legacy",
+						"mcp-protocol-evolution/stdio-server-bun"
 					],
-					"gap": "only the 'telemetry diagnostics survive' half: the observer receives the dispatched call's diag while the wire never serializes it; the pass-through validator itself is not exercised here"
+					"gap": "only the 'telemetry diagnostics survive' half: the observer receives the dispatched call's diag while the wire never serializes it; the pass-through validator itself is not exercised here; on the legacy stdio era, a missing required argument returns the registry's isError with '## Next actions' and no SDK 'Input validation error'; the modern era and the HTTP transport are not checked for this, and the JSON Schema is shown advertised (tools/list equals TOOLS) but the pass-through validator registration is not inspected"
 				},
 				{
 					"invariant": "mcp-protocol-evolution#throw-generic-error",
@@ -718,15 +723,19 @@
 					"status": "partial",
 					"by": [
 						"mcp-protocol-evolution/sdk-v1-http",
-						"mcp-protocol-evolution/http-adapter-legacy"
+						"mcp-protocol-evolution/http-adapter-legacy",
+						"mcp-protocol-evolution/stdio-server-bun"
 					],
-					"gap": "over HTTP with the v1 SDK client, a dispatcher that throws yields isError with a message and no 'SECRET' text on the wire; boundedness of the message and that the exception reaches the server-side log are not asserted; a registry whose tools getter throws yields 500 / -32603 with no exception text; this is the transport path, not a throwing tool call, and the server-side log is not asserted"
+					"gap": "over HTTP with the v1 SDK client, a dispatcher that throws yields isError with a message and no 'SECRET' text on the wire; boundedness of the message and that the exception reaches the server-side log are not asserted; a registry whose tools getter throws yields 500 / -32603 with no exception text; this is the transport path, not a throwing tool call, and the server-side log is not asserted; a throwing dispatcher answers isError with no 'secret' text on the wire (legacy era only); boundedness and the server-side log are not asserted"
 				},
 				{
 					"invariant": "mcp-protocol-evolution#bundle-digest-gated",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"mcp-protocol-evolution/bundle-input-digest"
+					],
+					"gap": "the digest is stable for unchanged sources and moves when an imported source changes; that a dependency change moves it, and that mcp:bundle:check refuses a stale committed bundle in the gate, are not asserted here"
 				},
 				{
 					"invariant": "mcp-protocol-evolution#baselines-not-failures",
@@ -746,19 +755,9 @@
 			],
 			"health": [
 				{
-					"evidence": "mcp-protocol-evolution/stdio-server-bun",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
 					"evidence": "mcp-protocol-evolution/stdio-tools-and-security",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "mcp-protocol-evolution/bundle-input-digest",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
+					"state": "failed",
+					"detail": "tools > recommend_emulation_plan names the platform assumption without a step, and reports unmatched: expect(received).toContain(expected)"
 				}
 			],
 			"evidence": [
@@ -844,20 +843,26 @@
 				{
 					"evidence": "mcp-protocol-evolution/stdio-server-bun",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"mcp-protocol-evolution#one-factory-both-eras",
+						"mcp-protocol-evolution#registry-sole-validator",
+						"mcp-protocol-evolution#throw-generic-error"
+					],
+					"observed": [
+						"bun"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "mcp-protocol-evolution/stdio-tools-and-security",
 					"kind": "unit-test",
-					"decision": "stale",
+					"decision": "failed",
 					"counts": false,
-					"result": "passed",
+					"result": "failed",
 					"verifies": [],
 					"partial": [],
 					"observed": [],
@@ -866,12 +871,16 @@
 				{
 					"evidence": "mcp-protocol-evolution/bundle-input-digest",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"mcp-protocol-evolution#bundle-digest-gated"
+					],
+					"observed": [
+						"bun"
+					],
 					"unobserved": []
 				},
 				{
@@ -5059,20 +5068,24 @@
 			]
 		},
 		"translated-messages": {
-			"maturity": "implemented",
-			"reason": "code exists; no applicable evidence with a stated scope",
+			"maturity": "demonstrated",
+			"reason": "shown working; 1 of 3 invariants not verified",
 			"invariants": [
 				{
 					"invariant": "translated-messages#every-plural-form",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "verified",
+					"by": [
+						"translated-messages/plural-forms"
+					]
 				},
 				{
 					"invariant": "translated-messages#no-foreign-syntax",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "verified",
+					"by": [
+						"translated-messages/plural-forms"
+					]
 				},
 				{
 					"invariant": "translated-messages#locale-is-passed",
@@ -5082,11 +5095,6 @@
 				}
 			],
 			"health": [
-				{
-					"evidence": "translated-messages/plural-forms",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
 				{
 					"evidence": "translated-messages/showcase-showcases-i18n",
 					"state": "unverified-showcase",
@@ -5108,12 +5116,17 @@
 				{
 					"evidence": "translated-messages/plural-forms",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "verifies",
+					"counts": true,
 					"result": "passed",
-					"verifies": [],
+					"verifies": [
+						"translated-messages#every-plural-form",
+						"translated-messages#no-foreign-syntax"
+					],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				}
 			]
@@ -5421,8 +5434,10 @@
 				{
 					"invariant": "agent-experience#text-only-bounded-echo",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "failing",
+					"by": [
+						"agent-experience/text-only-tools"
+					]
 				},
 				{
 					"invariant": "agent-experience#instruction-files-clean",
@@ -5447,8 +5462,8 @@
 			"health": [
 				{
 					"evidence": "agent-experience/text-only-tools",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
+					"state": "failed",
+					"detail": "tools > recommend_emulation_plan names the platform assumption without a step, and reports unmatched: expect(received).toContain(expected)"
 				},
 				{
 					"evidence": "agent-experience/showcase-showcases-ax",
@@ -5576,9 +5591,9 @@
 				{
 					"evidence": "agent-experience/text-only-tools",
 					"kind": "unit-test",
-					"decision": "stale",
+					"decision": "failed",
 					"counts": false,
-					"result": "passed",
+					"result": "failed",
 					"verifies": [],
 					"partial": [],
 					"observed": [],
@@ -5665,44 +5680,39 @@
 			]
 		},
 		"agent-skills": {
-			"maturity": "implemented",
-			"reason": "code exists; no applicable evidence with a stated scope",
+			"maturity": "demonstrated",
+			"reason": "shown working; 2 of 3 invariants not verified",
 			"invariants": [
 				{
 					"invariant": "agent-skills#skills-generated-gated",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "verified",
+					"by": [
+						"agent-skills/committed-tree"
+					]
 				},
 				{
 					"invariant": "agent-skills#progressive-disclosure-limits",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"agent-skills/committed-tree",
+						"agent-skills/renderer",
+						"agent-skills/spec-validator"
+					],
+					"gap": "Runs the validator over the committed tree, whose body check allows exactly 500 lines and 5,000 tokens (> not >=) against the invariant's \"under\", and counts tokens as characters/4; that detail lives in references/ is not asserted.; Validates the generated tree with the same validator (500-line / 5,000-token ceiling inclusive, chars/4 estimate); placement of detail in references/ is inferred from deep records having reference files, not asserted.; Shows bodies of 501 lines or 5,001 estimated tokens are rejected; bodies of exactly 500 lines / 5,000 tokens are accepted, which is not \"under\", and tokens are estimated as chars/4."
 				},
 				{
 					"invariant": "agent-skills#maturity-honest",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"agent-skills/renderer"
+					],
+					"gap": "every group-index row prints the record's derived maturity, emphasised unless proven, and no unproven row says proven; the legend's wording and the reference cards are not checked"
 				}
 			],
 			"health": [
-				{
-					"evidence": "agent-skills/committed-tree",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "agent-skills/renderer",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "agent-skills/spec-validator",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
 				{
 					"evidence": "agent-skills/browser-interop-lab",
 					"state": "unscoped",
@@ -5723,34 +5733,49 @@
 				{
 					"evidence": "agent-skills/committed-tree",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "verifies",
+					"counts": true,
 					"result": "passed",
-					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"verifies": [
+						"agent-skills#skills-generated-gated"
+					],
+					"partial": [
+						"agent-skills#progressive-disclosure-limits"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "agent-skills/renderer",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"agent-skills#progressive-disclosure-limits",
+						"agent-skills#maturity-honest"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "agent-skills/spec-validator",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"agent-skills#progressive-disclosure-limits"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
@@ -9281,84 +9306,77 @@
 			]
 		},
 		"domain-lexicon": {
-			"maturity": "implemented",
-			"reason": "code exists; no applicable evidence with a stated scope",
+			"maturity": "proven",
+			"reason": "every invariant (8, 0 inherited) is verified by applicable evidence",
 			"invariants": [
 				{
 					"invariant": "domain-lexicon#registry-owns-concepts",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "verified",
+					"by": [
+						"domain-lexicon/lexicon-integrity",
+						"domain-lexicon/portability"
+					]
 				},
 				{
 					"invariant": "domain-lexicon#typed-labels",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "verified",
+					"by": [
+						"domain-lexicon/lexicon-integrity"
+					]
 				},
 				{
 					"invariant": "domain-lexicon#explicit-outcomes",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "verified",
+					"by": [
+						"domain-lexicon/resolver-outcomes"
+					]
 				},
 				{
 					"invariant": "domain-lexicon#ambiguity-stays-open",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "verified",
+					"by": [
+						"domain-lexicon/portability"
+					]
 				},
 				{
 					"invariant": "domain-lexicon#evidence-not-authority",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "verified",
+					"by": [
+						"domain-lexicon/lexical-discovery"
+					]
 				},
 				{
 					"invariant": "domain-lexicon#strict-identifiers",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "verified",
+					"by": [
+						"domain-lexicon/lexicon-integrity",
+						"domain-lexicon/resolver-outcomes"
+					]
 				},
 				{
 					"invariant": "domain-lexicon#bounded-deterministic",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "verified",
+					"by": [
+						"domain-lexicon/resolver-outcomes"
+					]
 				},
 				{
 					"invariant": "domain-lexicon#portable-adapter",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "verified",
+					"by": [
+						"domain-lexicon/portability"
+					]
 				}
 			],
 			"health": [
-				{
-					"evidence": "domain-lexicon/lexicon-integrity",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "domain-lexicon/resolver-outcomes",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "domain-lexicon/lexical-discovery",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "domain-lexicon/mcp-lexical-evidence",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
-				{
-					"evidence": "domain-lexicon/portability",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				},
 				{
 					"evidence": "domain-lexicon/lexicon-showcase-browser",
 					"state": "stale",
@@ -9374,56 +9392,86 @@
 				{
 					"evidence": "domain-lexicon/lexicon-integrity",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "verifies",
+					"counts": true,
 					"result": "passed",
-					"verifies": [],
+					"verifies": [
+						"domain-lexicon#registry-owns-concepts",
+						"domain-lexicon#typed-labels",
+						"domain-lexicon#strict-identifiers"
+					],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "domain-lexicon/resolver-outcomes",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "verifies",
+					"counts": true,
 					"result": "passed",
-					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"verifies": [
+						"domain-lexicon#explicit-outcomes",
+						"domain-lexicon#strict-identifiers",
+						"domain-lexicon#bounded-deterministic"
+					],
+					"partial": [
+						"domain-lexicon#ambiguity-stays-open"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "domain-lexicon/lexical-discovery",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "verifies",
+					"counts": true,
 					"result": "passed",
-					"verifies": [],
+					"verifies": [
+						"domain-lexicon#evidence-not-authority"
+					],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "domain-lexicon/mcp-lexical-evidence",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"domain-lexicon#explicit-outcomes"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "domain-lexicon/portability",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "verifies",
+					"counts": true,
 					"result": "passed",
-					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"verifies": [
+						"domain-lexicon#registry-owns-concepts",
+						"domain-lexicon#ambiguity-stays-open",
+						"domain-lexicon#portable-adapter"
+					],
+					"partial": [
+						"domain-lexicon#explicit-outcomes"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
@@ -18029,9 +18077,10 @@
 						"source-of-truth-gate/db-enum-mirror-drift",
 						"source-of-truth-gate/schema-filter-drift",
 						"source-of-truth-gate/retention-schedule-gate",
-						"source-of-truth-gate/credits-non-empty-control"
+						"source-of-truth-gate/credits-non-empty-control",
+						"source-of-truth-gate/mcp-runtime-parity"
 					],
-					"gap": "21 client enum mirrors are asserted equal, order included, to their pgEnum owners, and every value list db-enums.ts exports must be bound; copies outside that module are not looked for.; Asserts that drizzle.config.ts schemaFilter equals the pgSchema namespaces declared under schema/; one fact only.; Asserts that no job file hard-codes RETENTION_DAYS/ARCHIVE_DAYS/DELETE_DAYS and that every job named by a rule imports the retention barrel; a textual scan, not proof that the job reads the window it publishes.; Credits are checked against package.json, installed license metadata, the docs manifest and the showcase registry, and asset files against the asset dirs; one registry only."
+					"gap": "21 client enum mirrors are asserted equal, order included, to their pgEnum owners, and every value list db-enums.ts exports must be bound; copies outside that module are not looked for.; Asserts that drizzle.config.ts schemaFilter equals the pgSchema namespaces declared under schema/; one fact only.; Asserts that no job file hard-codes RETENTION_DAYS/ARCHIVE_DAYS/DELETE_DAYS and that every job named by a rule imports the retention barrel; a textual scan, not proof that the job reads the window it publishes.; Credits are checked against package.json, installed license metadata, the docs manifest and the showcase registry, and asset files against the asset dirs; one registry only.; The stdio and hosted MCP readers return byte-identical tool definitions and answers for benchmark queries, every pattern card, plans, allowlisted excerpts and error cases; this is output parity over one query layer, not a scan for second copies."
 				},
 				{
 					"invariant": "source-of-truth-gate#four-copy-kinds",
@@ -18074,13 +18123,7 @@
 					"gap": "Asserts that an undecryptable key or a missing key ring marks the entry undecryptable and the registry degraded with no instance and no default, never empty; the read itself is provider-registry-owner-read.; With provider keys set in the environment, loadProviderRegistry and loadEmbeddingConnection reject SETTINGS_UNREADABLE when the table cannot be read, an unopenable key degrades the registry, and neither case nor an empty table yields a usable provider; one owner only."
 				}
 			],
-			"health": [
-				{
-					"evidence": "source-of-truth-gate/mcp-runtime-parity",
-					"state": "stale",
-					"detail": "the files, packages or declaration it verified changed since it ran"
-				}
-			],
+			"health": [],
 			"evidence": [
 				{
 					"evidence": "source-of-truth-gate/db-enum-mirror-drift",
@@ -18151,12 +18194,16 @@
 				{
 					"evidence": "source-of-truth-gate/mcp-runtime-parity",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"source-of-truth-gate#one-fact-one-owner"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
@@ -23624,117 +23671,138 @@
 			"evidence": []
 		},
 		"crossing-contract": {
-			"maturity": "implemented",
-			"reason": "code exists; no applicable evidence with a stated scope",
+			"maturity": "demonstrated",
+			"reason": "shown working; 3 of 7 invariants not verified",
 			"invariants": [
 				{
 					"invariant": "crossing-contract#every-crossing-declared",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"crossing-contract/nothing-undeclared",
+						"crossing-contract/planted-violations"
+					],
+					"gap": "Reads every module the deployed server can load, and the content security policy. A second connection in a file that is already declared, a secret in a body, path or cookie, and code outside the server are not seen.; Connections, accepted secrets, unknown packages and browser hosts planted one at a time, and each declared crossing taken off the list."
 				},
 				{
 					"invariant": "crossing-contract#seven-answers",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "verified",
+					"by": [
+						"crossing-contract/answers-complete"
+					]
 				},
 				{
 					"invariant": "crossing-contract#gap-written-down",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "verified",
+					"by": [
+						"crossing-contract/answers-complete"
+					]
 				},
 				{
 					"invariant": "crossing-contract#enforcer-exists",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"crossing-contract/nothing-undeclared",
+						"crossing-contract/answers-complete"
+					],
+					"gap": "Every cited file and name exists; that the code does what the answer says is for its own tests.; An enforced answer names at least one file or function."
 				},
 				{
 					"invariant": "crossing-contract#no-stale-declaration",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "verified",
+					"by": [
+						"crossing-contract/nothing-undeclared"
+					]
 				},
 				{
 					"invariant": "crossing-contract#key-exchange-by-source",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"crossing-contract/answers-complete"
+					],
+					"gap": "The type demands a date or a source for each standing, and the test refuses a measurement while none has been made. Whether a provider's statement was read correctly is not checked."
 				},
 				{
 					"invariant": "crossing-contract#gate-seen-to-fail",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "verified",
+					"by": [
+						"crossing-contract/planted-violations"
+					]
 				}
 			],
-			"health": [
-				{
-					"evidence": "crossing-contract/nothing-undeclared",
-					"state": "not-run",
-					"detail": "no recorded execution"
-				},
-				{
-					"evidence": "crossing-contract/answers-complete",
-					"state": "not-run",
-					"detail": "no recorded execution"
-				},
-				{
-					"evidence": "crossing-contract/planted-violations",
-					"state": "not-run",
-					"detail": "no recorded execution"
-				},
-				{
-					"evidence": "crossing-contract/list-stands-alone",
-					"state": "not-run",
-					"detail": "no recorded execution"
-				}
-			],
+			"health": [],
 			"evidence": [
 				{
 					"evidence": "crossing-contract/nothing-undeclared",
 					"kind": "unit-test",
-					"decision": "not-run",
-					"counts": false,
-					"result": "none",
-					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"decision": "verifies",
+					"counts": true,
+					"result": "passed",
+					"verifies": [
+						"crossing-contract#no-stale-declaration"
+					],
+					"partial": [
+						"crossing-contract#every-crossing-declared",
+						"crossing-contract#enforcer-exists"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "crossing-contract/answers-complete",
 					"kind": "unit-test",
-					"decision": "not-run",
-					"counts": false,
-					"result": "none",
-					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"decision": "verifies",
+					"counts": true,
+					"result": "passed",
+					"verifies": [
+						"crossing-contract#seven-answers",
+						"crossing-contract#gap-written-down"
+					],
+					"partial": [
+						"crossing-contract#enforcer-exists",
+						"crossing-contract#key-exchange-by-source"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "crossing-contract/planted-violations",
 					"kind": "unit-test",
-					"decision": "not-run",
-					"counts": false,
-					"result": "none",
-					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"decision": "verifies",
+					"counts": true,
+					"result": "passed",
+					"verifies": [
+						"crossing-contract#gate-seen-to-fail"
+					],
+					"partial": [
+						"crossing-contract#every-crossing-declared"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
 					"evidence": "crossing-contract/list-stands-alone",
 					"kind": "unit-test",
-					"decision": "not-run",
-					"counts": false,
-					"result": "none",
+					"decision": "supports-claims",
+					"counts": true,
+					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				}
 			]

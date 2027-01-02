@@ -10,7 +10,7 @@ category: "Docs & Agent Experience"
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Docs & Agent Experience · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 stale · 1 unverified-showcase) · 0/6 invariants verified, 5 partial · **Risk:** low — read-only derived surfaces; no new state
+**Category:** Docs & Agent Experience · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 failed · 1 unverified-showcase) · 0/6 invariants verified, 5 partial, 1 FAILING · **Risk:** low — read-only derived surfaces; no new state
 
 Five derived surfaces make the repo consumable by coding agents: a root AGENTS.md contract, raw-markdown doc variants with Accept negotiation, an /llms.txt URL map with in-band prior corrections, MCP tool errors that carry machine-actionable recovery steps, and a generated pattern library (README index + per-pattern docs pages) rendered from the pattern registry.
 
@@ -57,7 +57,7 @@ _What each check covers and its current result (generated ledger)._
 - unit-test `src/lib/server/docs/markdown-hook.test.ts` (1 selected test group) — partially verifies (passed, current) · covers negotiation-303-vary (partly) · claims: Published docs answer as markdown with the contract headers, blocked docs are 404, and browser navigations and data requests pass through. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/docs/markdown-hook.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/docs/markdown-hook.test.ts))
 - unit-test `src/lib/server/mcp/diag.test.ts` (2 selected test groups) — partially verifies (passed, current) · covers errors-carry-recovery (partly) · claims: A success carries neither a diag code nor a recovery block. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/mcp/diag.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/mcp/diag.test.ts))
 - unit-test `src/lib/server/patterns/excerpt.test.ts` (1 selected test group) — partially verifies (passed, current) · covers fragments-resolve (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/patterns/excerpt.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/patterns/excerpt.test.ts))
-- unit-test `mcp/server.test.ts` (1 selected test group) — stale · covers text-only-bounded-echo (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/mcp/server.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/mcp/server.test.ts))
+- unit-test `mcp/server.test.ts` (1 selected test group) — FAILED · covers text-only-bounded-echo (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/mcp/server.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/mcp/server.test.ts))
 
 ## Proof
 
@@ -68,7 +68,7 @@ _What each check covers and its current result (generated ledger)._
 - `surfaces-derived` [partially verified] Every surface is derived — llms.txt from the docs manifest, .md bodies from the published registry, tool cards from shared JSON, the README Pattern Index and /docs/pattern-library pages from the pattern registry; none is hand-maintained.
 - `errors-carry-recovery` [partially verified] Every registry-produced MCP error carries a required diag code AND a Next-actions recovery trailer — a new error branch without them is a compile error.
 - `negotiation-303-vary` [partially verified] Content negotiation is 303 + Vary: Accept + no-store; each cacheable artifact lives at exactly one URL.
-- `text-only-bounded-echo` [not verified] Tool results are text-only; caller input comes back only as a bounded quotation of the request, never the submitted snippet or a raw argument object.
+- `text-only-bounded-echo` [FAILING] Tool results are text-only; caller input comes back only as a bounded quotation of the request, never the submitted snippet or a raw argument object.
 - `instruction-files-clean` [partially verified] Instruction files route only to paths that exist and carry no hidden bidi or zero-width characters — a gate, not a review habit; a path named as absent on purpose is an allowance that fails when it goes stale.
 - `fragments-resolve` [partially verified] Every registry #fragment resolves to a heading the page renders, checked through the renderer's own slugger.
 
