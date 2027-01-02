@@ -54,12 +54,14 @@ import {
 	siteOAuthIssuanceControls,
 } from './oauth-issuance-controls';
 import {
+	ACCESS_TOKEN_SIGNING_KEY,
 	issuedMcpServices,
 	MCP_ACCESS_TOKEN_TTL,
 	MCP_REFRESH_TOKEN_TTL,
 	OFFLINE_ACCESS_SCOPE,
 	oauthScopes,
 	patternReadSurfaceEnabled,
+	RETIRING_ACCESS_TOKEN_SIGNING_KEY,
 	resourceIdentifier,
 } from './protected-mcp-services';
 import { magicLinkTemplate, otpTemplate, sendAuthEmail } from './send-auth-email';
@@ -527,7 +529,12 @@ export const auth = betterAuth({
 		 * `OAUTH_ISSUANCE_CONTROLS=on`, new registrations and new authorizations are also bounded
 		 * site-wide (`oauth-issuance-controls.ts`); sign-in, refresh and revocation never are.
 		 */
-		jwt(),
+		jwt({
+			jwks: {
+				keyPairConfig: ACCESS_TOKEN_SIGNING_KEY,
+				keyPairConfigs: [RETIRING_ACCESS_TOKEN_SIGNING_KEY],
+			},
+		}),
 		oauthProvider({
 			loginPage: '/auth/login',
 			consentPage: '/auth/authorize',

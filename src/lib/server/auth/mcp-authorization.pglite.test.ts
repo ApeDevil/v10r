@@ -3,7 +3,7 @@ import { inspect } from 'node:util';
 import { eq, sql } from 'drizzle-orm';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { user } from '#lib/server/db/schema/auth/_better-auth.ts';
-import { oauthConsent, oauthRefreshToken } from '#lib/server/db/schema/auth/oauth-provider.ts';
+import { jwks, oauthConsent, oauthRefreshToken } from '#lib/server/db/schema/auth/oauth-provider.ts';
 
 /**
  * MCP authorization end to end, against real Postgres and the real Better Auth instance — the
@@ -315,10 +315,61 @@ async function registerDcrClient(): Promise<string> {
 
 let alice: { cookie: string; userId: string };
 let dcrClient: string;
+let keysBeforeTheSwitch: { alg: string | null }[];
+let firstTokenAfterTheSwitch: string;
+let tokenOfAnUnissuedAlgorithm: string;
+
+type SigningKey = { alg: 'EdDSA'; crv: 'Ed25519' } | { alg: 'ES256' };
+const readTokenPart = (token: string, part: 0 | 1) =>
+	JSON.parse(Buffer.from(token.split('.')[part], 'base64url').toString());
+const tokenHeader = (token: string): { alg: string; kid: string } => readTokenPart(token, 0);
+const tokenClaims = (token: string): Record<string, unknown> => readTokenPart(token, 1);
+
+async function signWith(keyPairConfig: SigningKey, payload: Record<string, unknown>): Promise<string> {
+	const { token } = await auth.api.signJWT({
+		body: { payload, overrideOptions: { jwks: { keyPairConfig, keyPairConfigs: [{ alg: 'ES512' }] } } },
+	});
+	return token;
+}
 
 beforeAll(async () => {
+	await signWith({ alg: 'EdDSA', crv: 'Ed25519' }, { sub: 'a deployment before ES512' });
+	keysBeforeTheSwitch = await db.select({ alg: jwks.alg }).from(jwks);
 	alice = await signIn('alice@example.com');
 	dcrClient = await registerDcrClient();
+	const olivia = await signIn('olivia@example.com');
+	const { tokens } = await authorize(olivia.cookie, dcrClient, DCR_REDIRECT);
+	firstTokenAfterTheSwitch = tokens?.access_token as string;
+	tokenOfAnUnissuedAlgorithm = await signWith({ alg: 'ES256' }, tokenClaims(firstTokenAfterTheSwitch));
+});
+
+describe('the signing key of access tokens', () => {
+	it('signs with ES512 although the deployment already holds an Ed25519 key', async () => {
+		expect(keysBeforeTheSwitch).toEqual([{ alg: 'EdDSA' }]);
+		expect(tokenHeader(firstTokenAfterTheSwitch).alg).toBe('ES512');
+		expect((await verifyResourceAccess(mcpRequest(firstTokenAfterTheSwitch), MCP_3D_SERVICE)).ok).toBe(true);
+	});
+
+	it('accepts an unexpired Ed25519 token, whose key stays published', async () => {
+		const earlier = await signWith({ alg: 'EdDSA', crv: 'Ed25519' }, tokenClaims(firstTokenAfterTheSwitch));
+		const { alg, kid } = tokenHeader(earlier);
+		expect(alg).toBe('EdDSA');
+		const published = (await (await authApi('/jwks')).json()) as { keys: { kid: string; alg: string }[] };
+		expect(published.keys).toContainEqual(expect.objectContaining({ kid, alg: 'EdDSA' }));
+		expect(published.keys.filter((key) => key.alg === 'EdDSA')).toHaveLength(1);
+		expect((await verifyResourceAccess(mcpRequest(earlier), MCP_3D_SERVICE)).ok).toBe(true);
+	});
+
+	it('refuses an algorithm it does not issue, even when signed by a published key', async () => {
+		const { alg, kid } = tokenHeader(tokenOfAnUnissuedAlgorithm);
+		expect(alg).toBe('ES256');
+		const published = (await (await authApi('/jwks')).json()) as { keys: { kid: string }[] };
+		expect(published.keys.map((key) => key.kid)).toContain(kid);
+		const access = await verifyResourceAccess(mcpRequest(tokenOfAnUnissuedAlgorithm), MCP_3D_SERVICE);
+		expect(access.ok).toBe(false);
+		if (access.ok) return;
+		expect(access.response.status).toBe(401);
+	});
 });
 
 describe('discovery', () => {
