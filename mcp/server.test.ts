@@ -120,7 +120,7 @@ describe('tools', () => {
 	test('recommend_emulation_plan names the platform assumption without a step, and reports unmatched', () => {
 		const result = handleToolCall(
 			'recommend_emulation_plan',
-			{ capabilities: ['grounded answers', 'quantum teleport'] },
+			{ capabilities: ['grounded answers', 'antigravity teleport'] },
 			ctx,
 		);
 		expect(result.isError).toBeUndefined();
@@ -128,7 +128,7 @@ describe('tools', () => {
 		expect(body).toContain('### 1. Implement: Grounded retrieval with a corpus map (`layered-rag`)');
 		expect(body).not.toMatch(/### \d+\. Implement: .*\(`multi-client-core`\)/);
 		expect(body).toMatch(/## Assumes \(platform conventions[^\n]*\n- `multi-client-core` for `layered-rag`/);
-		expect(body).toContain('"quantum teleport" → **unmatched**');
+		expect(body).toContain('"antigravity teleport" → **unmatched**');
 	});
 
 	// The fitness block is how an agent rules a pattern OUT. A plan that lists steps without
