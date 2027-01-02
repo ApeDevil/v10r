@@ -12,6 +12,7 @@ v10r's reference **external service** — the second runtime v10r deploys and me
 | `openapi.json` | generated contract — `UPDATE_OPENAPI=1 cargo test` |
 | `check-manifest.json` | written by `scripts/external-service/check.sh` when fmt, clippy and tests pass |
 | `Containerfile` | the one image for Podman and Render (context: this directory) |
+| `measurements.md` | dated runs, their conditions and what was left out after measuring |
 | `render.yaml` | Render Blueprint — prepared, not applied |
 
 ```bash
