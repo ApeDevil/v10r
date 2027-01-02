@@ -48,6 +48,26 @@ describe('discovery by intent', () => {
 	});
 
 	it.each([
+		'contextual comments',
+		'embedded community',
+		'object-centered sociality',
+		'social objects',
+		'polymorphic comments',
+		'community moderation',
+	])('finds the tribe by its established term "%s"', (request) => {
+		expect(scorePatterns(request, patterns)[0].pattern.id).toBe('tribe');
+	});
+
+	it.each([
+		['blog comments', 'comments'],
+		['moderated comments', 'comments'],
+		['age verification', 'age-gate'],
+		['adult content', 'age-gate'],
+	])('keeps "%s" with %s', (request, id) => {
+		expect(scorePatterns(request, patterns)[0].pattern.id).toBe(id);
+	});
+
+	it.each([
 		...new Set(patterns.map((pattern) => pattern.category)),
 	])('never adopts a record on its intent phrases alone: %s', (category) => {
 		const members = patterns.filter((pattern) => pattern.category === category);
