@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { ACCEPTED_ACCESS_TOKEN_ALGORITHMS, ACCESS_TOKEN_SIGNING_KEY } from '../auth/protected-mcp-services.ts';
 import { ALGORITHM_USES, type AlgorithmUse } from './algorithm-inventory.ts';
 import { algorithmMentions } from './algorithm-mentions.ts';
 
@@ -74,15 +75,8 @@ function silentPlaces(files: readonly SourceFile[], list = uses): string[] {
 		);
 }
 
-/** Better Auth 1.7 signs with Ed25519 unless `jwks.keyPairConfig` names another algorithm. */
-function accessTokenAlgorithms(signInSources: readonly SourceFile[]): string[] {
-	const configured = signInSources.flatMap(({ source }) =>
-		[...source.matchAll(/keyPairConfig:\s*\{[^}]*\balg:\s*'[^']+'/g)].map(([match]) => match),
-	);
-	return configured.length === 0
-		? ['EdDSA (Ed25519)']
-		: configured.flatMap((config) => [...algorithmMentions(config).known]);
-}
+const spelled = (algorithms: readonly string[]) =>
+	algorithms.flatMap((algorithm) => [...algorithmMentions(`'${algorithm}'`).known]);
 
 const files = shippedSources();
 const listed = (use: Partial<AlgorithmUse>): readonly (readonly [string, AlgorithmUse])[] => [
@@ -107,10 +101,9 @@ describe('algorithm inventory', () => {
 		expect(silentPlaces(files)).toEqual([]);
 	});
 
-	it('states the algorithm the code signs access tokens with', () => {
-		const signIn = files.filter(({ path }) => path.startsWith('src/lib/server/auth/'));
-		expect(signIn.some(({ source }) => /\bjwt\(/.test(source))).toBe(true);
-		expect(accessTokenAlgorithms(signIn)).toEqual([...ALGORITHM_USES['access-tokens'].algorithms]);
+	it('states the algorithms access tokens are signed with and accepted in, the signing one first', () => {
+		expect(ALGORITHM_USES['access-tokens'].algorithms[0]).toBe(spelled([ACCESS_TOKEN_SIGNING_KEY.alg])[0]);
+		expect([...ALGORITHM_USES['access-tokens'].algorithms]).toEqual(spelled(ACCEPTED_ACCESS_TOKEN_ALGORITHMS));
 	});
 
 	it('covers every group, and leaves the algorithm open only where it is unknown', () => {
@@ -145,11 +138,6 @@ describe('the gate itself', () => {
 		["createHash('whirlpool')", 'whirlpool'],
 	])('fails on %s', (source, algorithm) => {
 		expect(planted(source)).toEqual([`src/lib/server/planted.ts names ${algorithm}`]);
-	});
-
-	it('reads a configured access token algorithm instead of the default', () => {
-		const source = "jwt({ jwks: { keyPairConfig: { alg: 'ES512' } } })";
-		expect(accessTokenAlgorithms([{ path: 'src/lib/server/auth/index.ts', source }])).toEqual(['ES512 (P-521)']);
 	});
 
 	it('fails when a listed algorithm appears in a new file', () => {

@@ -88,7 +88,7 @@ It binds US federal systems. v10r uses it to plan, and the dates can still chang
 | Key exchange, server to PostgreSQL and Redis | X25519MLKEM768, stated by [Neon](https://neon.com/blog/post-quantum-tls-for-postgres) and [Upstash](https://upstash.com/blog/post-quantum-tls-is-live-on-every-upstash-product) | As above | Provider |
 | Key exchange, other services | Unknown | — | Provider |
 | Certificates | Classical signature, kind not recorded | P-256 after 2027, P-384 and RSA after 2032 | Provider |
-| Access tokens for MCP applications | EdDSA with Ed25519, the library's default | New use after 2027 | Library |
+| Access tokens for MCP applications | ES512; EdDSA with Ed25519 is still accepted for tokens from before the change | ES512 after 2032 | v10r |
 | Identity tokens of sign-in providers | RS256, ES256 or EdDSA | By algorithm, as above | Provider |
 | Passkeys | EdDSA, ES256 or RS256, whichever the device offers | By algorithm, as above | Web standard |
 | Authenticator app codes | HMAC-SHA-1 | After 2030 | Web standard |
@@ -127,7 +127,7 @@ check it.
 - a file names an algorithm and the list does not have that file for it,
 - a cryptographic call names something the gate does not know,
 - a listed file or folder no longer exists, or no longer uses an algorithm v10r chose itself,
-- the access token entry and the configured signing algorithm disagree.
+- the access token entry and the accepted signing algorithms disagree.
 
 A showcase page that only explains an algorithm needs it on the list, without its own place. This is
 how two pages were found that promised Argon2 for passwords v10r does not have.

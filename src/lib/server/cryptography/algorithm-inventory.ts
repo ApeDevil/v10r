@@ -119,15 +119,15 @@ export const ALGORITHM_USES = {
 	},
 	'access-tokens': {
 		group: 'tokens',
-		purpose: 'Sign the access tokens that MCP applications present.',
-		algorithms: ['EdDSA (Ed25519)'],
-		places: ['src/lib/server/auth/index.ts', 'src/lib/server/auth/resource-access.ts'],
-		chosenBy: 'library',
+		purpose: 'Sign the access tokens that MCP applications present, and check them on every request.',
+		algorithms: ['ES512 (P-521)', 'EdDSA (Ed25519)'],
+		places: ['src/lib/server/auth/protected-mcp-services.ts'],
+		chosenBy: 'v10r',
 		status: 'ending',
 		valueNames: 'key',
 		wayOut:
-			'`jwt()` is called without options, so Better Auth signs with its default. Its `jwks.keyPairConfig` accepts ES512; the published key set holds the old key until its tokens expire.',
-		waitsFor: null,
+			'New tokens are signed with ES512. Ed25519 only checks tokens from before the change and can be removed 15 minutes after that deploy. The next algorithm takes the same path: `ACCESS_TOKEN_SIGNING_KEY` names the new one, the retiring one stays accepted until its tokens expire.',
+		waitsFor: 'the sign-in library, to offer a post-quantum signature',
 	},
 	'stored-token-digests': {
 		group: 'tokens',
