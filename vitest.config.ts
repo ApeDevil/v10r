@@ -70,6 +70,7 @@ export default defineConfig({
 						'scripts/perf/**/*.test.ts',
 						'scripts/local-world/**/*.test.ts',
 						'scripts/open-source/**/*.test.ts',
+						'scripts/crossings/**/*.test.ts',
 						'tests/crowd/**/*.test.ts',
 						'tests/scouts/**/*.test.ts',
 					],
