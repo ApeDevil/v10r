@@ -23268,8 +23268,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2027-01-02T14:55:21.167Z",
-			"contentIdentity": "4ae9709d6fceb3b9651bd58fd1318a90",
+			"executedAt": "2027-01-02T15:13:43.409Z",
+			"contentIdentity": "94229d728ad40e039fff5df4fcffcacc",
 			"packages": {},
 			"invariantDigests": {
 				"multi-client-core#domains-framework-free": "b68cc3f480d65c05"
@@ -23278,7 +23278,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "e11d4728-18a8-47af-9f57-4463da54a669"
+			"run": "f0e116a5-1671-40a7-9b78-842ff0941785"
 		},
 		{
 			"evidence": "multi-client-core/csrf-transport-gate",
@@ -23308,15 +23308,15 @@
 					"node"
 				]
 			},
-			"executedAt": "2027-01-02T14:55:21.167Z",
-			"contentIdentity": "62c207696ea56adfd0dc0a0c6368acbf",
+			"executedAt": "2027-01-02T15:13:43.409Z",
+			"contentIdentity": "bec227c9349601172256ba2d9ad23d88",
 			"packages": {},
 			"invariantDigests": {},
 			"provenance": {
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "e11d4728-18a8-47af-9f57-4463da54a669"
+			"run": "f0e116a5-1671-40a7-9b78-842ff0941785"
 		},
 		{
 			"evidence": "multi-client-core/handle-chain-order",
@@ -23346,15 +23346,15 @@
 					"node"
 				]
 			},
-			"executedAt": "2027-01-02T14:55:21.167Z",
-			"contentIdentity": "a390653181183595071198678abda92f",
+			"executedAt": "2027-01-02T15:13:43.409Z",
+			"contentIdentity": "a876d289817108cf42411e3ad9223910",
 			"packages": {},
 			"invariantDigests": {},
 			"provenance": {
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "e11d4728-18a8-47af-9f57-4463da54a669"
+			"run": "f0e116a5-1671-40a7-9b78-842ff0941785"
 		},
 		{
 			"evidence": "multi-client-core/multi-client-tool-adapter",
@@ -23393,8 +23393,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2027-01-02T14:55:21.167Z",
-			"contentIdentity": "33211480820742d867b36983b0e99c06",
+			"executedAt": "2027-01-02T15:13:43.409Z",
+			"contentIdentity": "e361d804198c4c47bddd30a0a70a4dd0",
 			"packages": {},
 			"invariantDigests": {
 				"multi-client-core#tools-return-errors": "a90875d68877a420",
@@ -23404,7 +23404,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "e11d4728-18a8-47af-9f57-4463da54a669"
+			"run": "f0e116a5-1671-40a7-9b78-842ff0941785"
 		},
 		{
 			"evidence": "multi-client-core/profile-manifest-equivalence",
@@ -23439,8 +23439,8 @@
 					"node"
 				]
 			},
-			"executedAt": "2027-01-02T14:55:21.167Z",
-			"contentIdentity": "01d31e178e5fd6a6957f9d096ec25c66",
+			"executedAt": "2027-01-02T15:13:43.409Z",
+			"contentIdentity": "7809a3c182ece23a94cb7193d4cbbd74",
 			"packages": {},
 			"invariantDigests": {
 				"multi-client-core#manifest-fail-closed": "2e9252bdbca1b092"
@@ -23449,7 +23449,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "e11d4728-18a8-47af-9f57-4463da54a669"
+			"run": "f0e116a5-1671-40a7-9b78-842ff0941785"
 		},
 		{
 			"evidence": "multi-client-core/signed-out-turn",
@@ -23486,8 +23486,8 @@
 					"pglite"
 				]
 			},
-			"executedAt": "2027-01-02T14:55:21.167Z",
-			"contentIdentity": "3130fd6f73dbc944b9a9eade5bf6d51f",
+			"executedAt": "2027-01-02T15:13:43.409Z",
+			"contentIdentity": "de0b68a35a2678c9dca995b0272e439e",
 			"packages": {
 				"@electric-sql/pglite": "0.3.15",
 				"drizzle-orm": "0.45.2"
@@ -23499,7 +23499,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "e11d4728-18a8-47af-9f57-4463da54a669"
+			"run": "f0e116a5-1671-40a7-9b78-842ff0941785"
 		},
 		{
 			"evidence": "multi-source-aggregation/check-fanout",
@@ -26464,9 +26464,9 @@
 			"record": "portable-experience",
 			"kind": "unit-test",
 			"lane": "vitest",
-			"result": "incomplete",
+			"result": "passed",
 			"counts": {
-				"passed": 0,
+				"passed": 10,
 				"failed": 0,
 				"expectedFailures": 0,
 				"unexpectedPasses": 0,
@@ -26474,9 +26474,7 @@
 				"missing": 0
 			},
 			"missing": [],
-			"failures": [
-				"Upstash Redis client was passed an invalid URL. You should pass a URL starting with https. Received: \"maki-dummy-UPSTASH_REDIS_REST_URL-0123456789abcdef0123456789abcdef\". "
-			],
+			"failures": [],
 			"covers": [],
 			"declaredEnvironments": [
 				"node"
@@ -26489,7 +26487,7 @@
 					"node"
 				]
 			},
-			"executedAt": "2027-01-02T14:55:21.167Z",
+			"executedAt": "2027-01-02T15:13:43.409Z",
 			"contentIdentity": "dd321757ad86dc4752a2c516e6cd8ce5",
 			"packages": {},
 			"invariantDigests": {},
@@ -26497,7 +26495,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "e11d4728-18a8-47af-9f57-4463da54a669"
+			"run": "f0e116a5-1671-40a7-9b78-842ff0941785"
 		},
 		{
 			"evidence": "portable-experience/experiences-mcp-tools",
@@ -34704,15 +34702,15 @@
 					"node"
 				]
 			},
-			"executedAt": "2027-01-02T14:55:21.167Z",
-			"contentIdentity": "0ee671415b1bf183f95f60960be0471a",
+			"executedAt": "2027-01-02T15:13:43.409Z",
+			"contentIdentity": "6242011a90212dc61f05e530d1e38629",
 			"packages": {},
 			"invariantDigests": {},
 			"provenance": {
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "e11d4728-18a8-47af-9f57-4463da54a669"
+			"run": "f0e116a5-1671-40a7-9b78-842ff0941785"
 		},
 		{
 			"evidence": "testing-infrastructure/lane-verdict",
@@ -34742,15 +34740,15 @@
 					"node"
 				]
 			},
-			"executedAt": "2027-01-02T14:55:21.167Z",
-			"contentIdentity": "efe1b56afb9b892c8085c8ac642765fb",
+			"executedAt": "2027-01-02T15:13:43.409Z",
+			"contentIdentity": "b74eb7ca922adc1aa11f928b184961be",
 			"packages": {},
 			"invariantDigests": {},
 			"provenance": {
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "e11d4728-18a8-47af-9f57-4463da54a669"
+			"run": "f0e116a5-1671-40a7-9b78-842ff0941785"
 		},
 		{
 			"evidence": "testing-infrastructure/naming-gate",
@@ -34780,15 +34778,15 @@
 					"node"
 				]
 			},
-			"executedAt": "2027-01-02T14:55:21.167Z",
-			"contentIdentity": "4588f5c2c7ee40a58ea6519cf6715d07",
+			"executedAt": "2027-01-02T15:13:43.409Z",
+			"contentIdentity": "e4bb1e05d12f524bd0b7d810fb69ccd0",
 			"packages": {},
 			"invariantDigests": {},
 			"provenance": {
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "e11d4728-18a8-47af-9f57-4463da54a669"
+			"run": "f0e116a5-1671-40a7-9b78-842ff0941785"
 		},
 		{
 			"evidence": "testing-infrastructure/planted-faults",
@@ -34820,8 +34818,8 @@
 					"pglite"
 				]
 			},
-			"executedAt": "2027-01-02T14:55:21.167Z",
-			"contentIdentity": "a274d39ca63547304343799f0d7fcbc2",
+			"executedAt": "2027-01-02T15:13:43.409Z",
+			"contentIdentity": "7609cb8d72001bbc7c8760301c851e4d",
 			"packages": {
 				"@electric-sql/pglite": "0.3.15",
 				"drizzle-orm": "0.45.2"
@@ -34831,7 +34829,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "e11d4728-18a8-47af-9f57-4463da54a669"
+			"run": "f0e116a5-1671-40a7-9b78-842ff0941785"
 		},
 		{
 			"evidence": "testing-with-simulated-users/ai-user-screen-and-roles",
@@ -38319,9 +38317,9 @@
 			"record": "voice-input",
 			"kind": "unit-test",
 			"lane": "vitest",
-			"result": "incomplete",
+			"result": "passed",
 			"counts": {
-				"passed": 0,
+				"passed": 16,
 				"failed": 0,
 				"expectedFailures": 0,
 				"unexpectedPasses": 0,
@@ -38329,9 +38327,7 @@
 				"missing": 0
 			},
 			"missing": [],
-			"failures": [
-				"[vitest] There was an error when mocking a module. If you are using \"vi.mock\" factory, make sure there are no top level variables inside, since this call is hoisted to top of the file. Read more: https://vitest.dev/api/vi.html#vi-mock"
-			],
+			"failures": [],
 			"covers": [
 				{
 					"invariant": "site-path-bounded",
@@ -38349,7 +38345,7 @@
 					"node"
 				]
 			},
-			"executedAt": "2027-01-02T14:55:21.167Z",
+			"executedAt": "2027-01-02T15:13:43.409Z",
 			"contentIdentity": "c71b5b0c8199e930b01f70cee63fe3e6",
 			"packages": {},
 			"invariantDigests": {
@@ -38359,7 +38355,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "e11d4728-18a8-47af-9f57-4463da54a669"
+			"run": "f0e116a5-1671-40a7-9b78-842ff0941785"
 		},
 		{
 			"evidence": "voice-input/transcription-service",
