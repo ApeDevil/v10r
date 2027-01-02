@@ -30,6 +30,7 @@ Every point where data passes between two parties that do not automatically trus
 
 - `docs/blueprint/communication/crossings.md` — The contract, how to add a crossing, what the gate catches and what it cannot show ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/communication/crossings.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/communication/crossings.md))
 - `docs/foundation/secure-by-design.md#crossings` — What a crossing, its contract and a transport proof are ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/foundation/secure-by-design.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/foundation/secure-by-design.md))
+- `docs/blueprint/communication/transport-proof.md` — How a key exchange is measured, and what a result does not show ([GitHub](https://github.com/ApeDevil/v10r/blob/main/docs/blueprint/communication/transport-proof.md) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/docs/blueprint/communication/transport-proof.md))
 
 ## Code
 

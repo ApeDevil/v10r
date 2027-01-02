@@ -37617,7 +37617,6 @@
 				"encryption in transit",
 				"tls",
 				"post-quantum",
-				"quantum",
 				"key exchange",
 				"ml-kem",
 				"webhook",
@@ -37645,6 +37644,10 @@
 				{
 					"path": "docs/foundation/secure-by-design.md#crossings",
 					"note": "What a crossing, its contract and a transport proof are"
+				},
+				{
+					"path": "docs/blueprint/communication/transport-proof.md",
+					"note": "How a key exchange is measured, and what a result does not show"
 				}
 			],
 			"code": [
