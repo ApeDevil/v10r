@@ -10,6 +10,7 @@ from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass
 import numpy as np
 from scipy.interpolate import RegularGridInterpolator
+from scipy.ndimage import gaussian_filter
 
 HERE = pathlib.Path(__file__).parent
 sys.path[:0] = [str(HERE.parent)]
@@ -36,6 +37,9 @@ NARIS_AT, NARIS_TURN = np.array([23.0, 13.2, 27.2]), np.radians(48)
 SHORTER, BRIDGE = 0.84, 76.0
 MIDLINE = 0.2
 PORE, PORE_DEEP = 0.62, 1.0
+FLOW_AT, FLOW, MELT = (87, 40, 28), (27, 27, 33), 6.0
+RIM_AT, RIM_ROOM = (83, 33, 25), 4.0
+ROUND = 3.2
 
 
 def ahead(x):
@@ -148,6 +152,20 @@ def dome(g):
     return d.astype(np.float32)
 
 
+def flowing(g, bone):
+    """The ring of the eye runs out into snout and cheek: no groove in front of it, no slit under it,
+    and room for the lower rim of the sunglasses."""
+    X, Y, Z = g.X, g.Y, g.Z
+    (x, y, z), (long, wide, tall) = FLOW_AT, FLOW
+    near = np.sqrt(((X - x) / long) ** 2 + (np.minimum(Y - y, 0) / wide) ** 2 + ((Z - z) / tall) ** 2)
+    share = np.clip((1 - near) / 0.45, 0, 1)
+    share = (share * share * (3 - 2 * share)).astype(np.float32)
+    soft = gaussian_filter(bone, [MELT / g.step] * 3, mode="nearest", truncate=2.5)
+    (x, y, z), wide = RIM_AT, 17.0
+    room = RIM_ROOM * np.exp(-(((X - x) / wide) ** 2 + ((Y - y) / wide) ** 2 + ((Z - z) / wide) ** 2)).astype(np.float32) * np.clip((Z - 11) / 8, 0, 1)
+    return bone + share * (np.minimum(soft + room, bone + 1.8 + room) - bone), share
+
+
 def bowl(g):
     """The eye socket: a smooth hollow that looks forwards and outwards, inside its ring of bone."""
     (x, y, z), (long, tall, deep), a = EYE, HOLLOW, np.radians(LOOKS)
@@ -174,7 +192,10 @@ def cranium(step, side):
     bone = join(bone, bar(g, [(176, 0, 16, 6.5), (182, 0, 13, 6.0)]), 2.0)
 
     bone = join(bone, bar(g, ORBIT + ORBIT[:1]), 3.5)
+    bone, share = flowing(g, bone)
     bone = cut(bone, bowl(g), 1.6)
+    share = share * np.clip((Z - 11) / 7, 0, 1)
+    bone = bone + share * (gaussian_filter(bone, [ROUND / g.step] * 3, mode="nearest", truncate=2.5) - bone)
     bone = cut(bone, np.maximum(g.side(region(closed([(147, 45), (153, 43), (156.5, 36), (155, 29.5), (149, 28.5), (145, 33), (144.5, 40)]))), 33 - Y), 1.2)
 
     inner = join(shell + 9.0, np.maximum(ball(g, (118, 0, 4), (60, 42, 12)), Z - 14), 3.0)
@@ -209,7 +230,7 @@ def cranium(step, side):
         seam = np.maximum(seam, np.clip((Y - 12) / 4, 0, 1) * ridge(g.side(stroke(pts, 0.18, k + odd)), 0.42))
     pores = 0.0
     dots = [(17 + 7 * k + rng.normal(0, 0.9), 9 + 0.9 * k + rng.normal(0, 2.6), rng.uniform(0.5, 1.0)) for k in range(9)]
-    dots += [(rng.uniform(24, 64), rng.uniform(14, 26), rng.uniform(0.5, 0.85)) for _ in range(5)] + [(88, 24, 1.1), (99, 27, 0.8), (109, 24, 1.2), (134, 26, 0.9)]
+    dots += [(rng.uniform(24, 64), rng.uniform(14, 26), rng.uniform(0.5, 0.85)) for _ in range(5)] + [(99, 27, 0.8), (109, 24, 1.2), (134, 26, 0.9)]
     for x, h, r in dots:
         pores = np.maximum(pores, ridge(np.hypot((X - x) / 1.0, (Z - LIP(np.array(x)) - h) / 1.5), PORE * r))
     bone = bone - relief + 0.75 * seam + PORE_DEEP * pores * np.clip((Y - 6) / 3, 0, 1)
