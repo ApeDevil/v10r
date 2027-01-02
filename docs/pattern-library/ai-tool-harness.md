@@ -80,6 +80,7 @@ _What each check covers and its current result (generated ledger)._
 **Applies (principles to review the work against)**
 
 - [Agent-harness audit lens](/docs/pattern-library/agent-harness-lens) — Records that add or move an agent-harness primitive (loop, context, policy, tools) are audited with the lens, so each primitive has exactly one owning slice.
+- [Secure by Design](/docs/pattern-library/secure-by-design) — Records that add a connection, a secret, an endpoint or stored personal data answer its seven questions in order, and write down an answer that does not hold.
 
 **Assumes (platform conventions in scope)**
 

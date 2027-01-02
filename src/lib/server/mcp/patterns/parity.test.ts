@@ -117,7 +117,7 @@ describe('hosted ↔ stdio pattern-tool parity', () => {
 			['search_patterns', {}],
 			['search_patterns', { query: 'x'.repeat(600) }],
 			['search_patterns', { query: 'jobs', category: 'no-such-category' }],
-			['search_patterns', { query: 'quantum teleportation zebra' }],
+			['search_patterns', { query: 'antigravity teleportation zebra' }],
 			['get_pattern', { id: 'no-such-pattern' }],
 			['trace_capability', { capability: '' }],
 			['recommend_emulation_plan', { capabilities: [] }],

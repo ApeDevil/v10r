@@ -1,7 +1,7 @@
 ---
 title: "REST API conventions"
 description: "Every API address checks its input and answers errors in the same way."
-category: "Architecture & Request Pipeline"
+category: "Services"
 ---
 
 # REST API conventions
@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation._
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Architecture & Request Pipeline · **Tier:** light · **Maturity (derived):** demonstrated · **Risk:** low — structural pattern, no external services
+**Category:** Services · **Tier:** light · **Maturity (derived):** demonstrated · **Risk:** low — structural pattern, no external services
 
 Defines the file-based +server.ts convention for REST endpoints: Valibot validation, one returned error envelope (never error()), bounded pagination and bodies.
 
@@ -50,6 +50,10 @@ _What each check covers and its current result (generated ledger)._
 - unit-test `src/lib/server/http/page-parameter.gate.test.ts` — supports claims only (passed, current; covers no invariant) · claims: No server route reads the page parameter by hand; at least six read it through readPage or parsePagination. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/http/page-parameter.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/http/page-parameter.gate.test.ts))
 
 ## Relationships
+
+**Applies (principles to review the work against)**
+
+- [Secure by Design](/docs/pattern-library/secure-by-design) — Records that add a connection, a secret, an endpoint or stored personal data answer its seven questions in order, and write down an answer that does not hold.
 
 **Assumes (platform conventions in scope)**
 

@@ -51,6 +51,14 @@ _What each check covers and its current result (generated ledger)._
 
 ## Relationships
 
+**References (context only, never a step)**
+
+- [Crossing contract](/docs/pattern-library/crossing-contract) — One crossing per channel: each provider has its own secret, limit and gap.
+
+**Applies (principles to review the work against)**
+
+- [Secure by Design](/docs/pattern-library/secure-by-design) — Records that add a connection, a secret, an endpoint or stored personal data answer its seven questions in order, and write down an answer that does not hold.
+
 **Assumes (platform conventions in scope)**
 
 - [Multi-client core](/docs/pattern-library/multi-client-core) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs).

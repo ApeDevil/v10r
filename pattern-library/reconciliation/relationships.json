@@ -3104,6 +3104,141 @@
 				"type": "references"
 			},
 			"why": "Another form of a person deciding before an agent changes something, inside an app instead of a repository. New record, issue 717, January 2027."
+		},
+		{
+			"from": "secure-by-design",
+			"to": "crossing-contract",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "Where the seven answers are kept: one contract per crossing, held complete by a gate. New record, issue 733, January 2027."
+		},
+		{
+			"from": "secure-by-design",
+			"to": "route-guards",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "Identify and Limit for a page or an endpoint: who may enter, decided on the server. New record, issue 733, January 2027."
+		},
+		{
+			"from": "secure-by-design",
+			"to": "step-up-verification",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "Contain: a stolen session alone cannot do what matters most. New record, issue 733, January 2027."
+		},
+		{
+			"from": "secure-by-design",
+			"to": "encryption-key-ring",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "Replace: a key changes while everything it sealed still opens. New record, issue 733, January 2027."
+		},
+		{
+			"from": "secure-by-design",
+			"to": "untrusted-content-boundary",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "Protect inside an AI turn: text from outside is data and never an instruction. New record, issue 733, January 2027."
+		},
+		{
+			"from": "secure-by-design",
+			"to": "software-assurance",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "Prove uses its words: what evidence shows, and how much a risk needs. New record, issue 733, January 2027."
+		},
+		{
+			"from": "secure-by-design",
+			"to": "cost-efficient-design",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "Its counterpart for cost: that one bounds the work, this one decides who may cause it. New record, issue 733, January 2027."
+		},
+		{
+			"from": "crossing-contract",
+			"to": "secure-by-design",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "The seven questions each contract answers, and why they come in this order. New record, issue 733, January 2027."
+		},
+		{
+			"from": "crossing-contract",
+			"to": "resource-consumption-contract",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "The same construction for cost: a typed declaration beside the code and a gate that holds it true. New record, issue 733, January 2027."
+		},
+		{
+			"from": "crossing-contract",
+			"to": "external-service-runtime",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "A crossing to an own service: a fixed secret or a token that expires, limits and deadlines. New record, issue 733, January 2027."
+		},
+		{
+			"from": "crossing-contract",
+			"to": "mcp-authorization",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "A crossing where an agent acts for a person, with access that can be withdrawn. New record, issue 733, January 2027."
+		},
+		{
+			"from": "postgres-connection",
+			"to": "crossing-contract",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "Its crossing: what the database connection carries, who may open it, and what stays weak. New record, issue 733, January 2027."
+		},
+		{
+			"from": "neo4j-connection",
+			"to": "crossing-contract",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "Its crossing: a store reached over HTTP with one password, answered question by question. New record, issue 733, January 2027."
+		},
+		{
+			"from": "oauth-sign-in",
+			"to": "crossing-contract",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "Its crossing: what goes to a sign-in provider and back, and what stops a forged answer. New record, issue 733, January 2027."
+		},
+		{
+			"from": "notification-channels",
+			"to": "crossing-contract",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "One crossing per channel: each provider has its own secret, limit and gap. New record, issue 733, January 2027."
 		}
 	]
 }

@@ -60,7 +60,7 @@ describe('lexical discovery', () => {
 	});
 
 	it('still answers an unknown request with nothing, in any script', () => {
-		expect(scorePatterns('quantum teleportation blockchain', registry.patterns)).toEqual([]);
+		expect(scorePatterns('antigravity teleportation blockchain', registry.patterns)).toEqual([]);
 		expect(scorePatterns('квантовая телепортация', registry.patterns)).toEqual([]);
 		expect(select(registry, 'квантовая телепортация').status).toBe('unmatched');
 	});

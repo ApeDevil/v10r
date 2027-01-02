@@ -1,7 +1,7 @@
 ---
 title: "External service runtime"
 description: "Connects a separate service, written in another language, to the app safely."
-category: "Architecture & Request Pipeline"
+category: "Services"
 ---
 
 # External service runtime
@@ -10,7 +10,7 @@ category: "Architecture & Request Pipeline"
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Architecture & Request Pipeline · **Tier:** deep · **Maturity (derived):** demonstrated (health: 5 not-run · 1 stale · 1 unverified-showcase) · 0/11 invariants verified, 8 partial · **Risk:** medium — a second deployable with its own credential, uptime and cost surface; the static bearer is shared and replayable (rotation without downtime is supported); running on Render Free (Frankfurt) and verified end to end from production, where a sleeping service misses the normal 8 s budget (the wake check exists for it); cold-start duration, warm hosted percentiles and Render's proxy behaviour at the 5 s idle close are not yet measured
+**Category:** Services · **Tier:** deep · **Maturity (derived):** demonstrated (health: 5 not-run · 1 stale · 1 unverified-showcase) · 0/11 invariants verified, 8 partial · **Risk:** medium — a second deployable with its own credential, uptime and cost surface; the static bearer is shared and replayable (rotation without downtime is supported); running on Render Free (Frankfurt) and verified end to end from production, where a sleeping service misses the normal 8 s budget (the wake check exists for it); cold-start duration, warm hosted percentiles and Render's proxy behaviour at the 5 s idle close are not yet measured
 
 A separately deployed service — reference: the Rust/Axum runtime lab, an order-rules engine, in its own OCI container — is reached only through one server-only service client: a code-generated OpenAPI contract with generated TS types and drift-checked runtime mirrors, service-enforced bearer auth, request deadlines, one failure kind per cause, request ids and a Server-Timing split. Hardened by measurement: non-blocking stdout logging, SERVICE_TOKEN_PREVIOUS rotation, a 16 KiB head cap, a contract release record with skew diagnosis, cargo-deny, and a 0.1 CPU benchmark profile. Verified locally (container, real client, showcase, controlled lab) and in production on Render Free Frankfurt (end to end, failure paths measured); hosted cold-start and warm percentiles are still unmeasured.
 
@@ -131,9 +131,17 @@ _What each check covers and its current result (generated ledger)._
 - [Resilience policy](/docs/pattern-library/resilience-policy) — required: The one seam ends every call in exactly one failure kind and retries only idempotent operations.
 - [Latency tracing](/docs/pattern-library/latency-tracing) — optional when callers should see the service's share of a request in Server-Timing: The Server-Timing split is an enhancement for diagnosing the second hop; the seam works without it.
 
+**Applies (principles to review the work against)**
+
+- [Secure by Design](/docs/pattern-library/secure-by-design) — Records that add a connection, a secret, an endpoint or stored personal data answer its seven questions in order, and write down an answer that does not hold.
+
 **Assumes (platform conventions in scope)**
 
 - [Multi-client core](/docs/pattern-library/multi-client-core) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs).
+
+**Referenced by**
+
+- [Crossing contract](/docs/pattern-library/crossing-contract)
 
 
 ---

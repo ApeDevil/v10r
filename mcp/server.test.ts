@@ -71,7 +71,7 @@ describe('search', () => {
 	});
 
 	test('no match yields empty list', () => {
-		expect(scorePatterns('quantum teleportation blockchain', registry.patterns)).toEqual([]);
+		expect(scorePatterns('antigravity teleportation blockchain', registry.patterns)).toEqual([]);
 	});
 });
 

@@ -82,6 +82,7 @@ Cost is a quality of software: the cost of an operation is demand × amplificati
 - [Bounded address space](/docs/pattern-library/bounded-address-space)
 - [Resource-consumption contract](/docs/pattern-library/resource-consumption-contract)
 - [Bounded observability](/docs/pattern-library/bounded-observability)
+- [Secure by Design](/docs/pattern-library/secure-by-design)
 
 
 ---

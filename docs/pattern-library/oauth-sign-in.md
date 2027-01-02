@@ -71,6 +71,11 @@ _What each check covers and its current result (generated ledger)._
 **References (context only, never a step)**
 
 - [Passwordless auth](/docs/pattern-library/passwordless-auth) — Another sign-in method on the same session layer; either works alone.
+- [Crossing contract](/docs/pattern-library/crossing-contract) — Its crossing: what goes to a sign-in provider and back, and what stops a forged answer.
+
+**Applies (principles to review the work against)**
+
+- [Secure by Design](/docs/pattern-library/secure-by-design) — Records that add a connection, a secret, an endpoint or stored personal data answer its seven questions in order, and write down an answer that does not hold.
 
 **Assumes (platform conventions in scope)**
 

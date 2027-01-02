@@ -5,12 +5,12 @@
  * (`npx skills add ApeDevil/v10r`, or any loader that reads `skills/<name>/SKILL.md`).
  * Generated, never authored: the registry stays the one source; this is another view.
  *
- * Granularity — one agent skill per registry *group* (`v10r-<group-id>`, seven today) plus
+ * Granularity — one agent skill per registry *group* (`v10r-<group-id>`, eight today) plus
  * `v10r-architecture-selection`, the entry point that explains how to choose. Why groups:
  *
  * - Startup cost. Every installed agent skill's name + description (~100-250 tokens) sits in
  *   the agent's context all the time. Per *category* would be 30 agent skills (~6k tokens
- *   resident, several with a single pattern); per *pattern* ~190. Eight is cheap.
+ *   resident, several with a single pattern); per *pattern* ~190. Nine is cheap.
  * - Activation precision. A group is a domain an agent can recognise from a task ("AI",
  *   "data", "performance"); a one-pattern category is too narrow to be worth a trigger.
  * - Body budget. The largest group's index (titles, maturity, one-line summary and

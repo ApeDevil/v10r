@@ -4,7 +4,7 @@
 
 **Kind:** pattern — build it in the target project
 
-**Category:** AI · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 unscoped · 1 unverified-showcase) · 5/6 invariants verified, 1 partial · **Risk:** high if wired without review — contained by default-write risk, fingerprint pins and the egress guard
+**Category:** Agents · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 unscoped · 1 unverified-showcase) · 5/6 invariants verified, 1 partial · **Risk:** high if wired without review — contained by default-write risk, fingerprint pins and the egress guard
 
 Consume external MCP servers with the official TypeScript client: an SSRF-guarded fetch with no token passthrough, bounded listing with fingerprints and drift detection, and a projection into the existing tool catalogue's vocabulary — namespaced names, reach external, user-origin results, and a risk the deployment assigns (write by default; read only for listed, fingerprint-pinned tools). Annotations are recorded as untrusted hints and never lower a risk. Wired to the deskbot through the external-operations domain: an operator-managed peer directory with fingerprint activation, every peer call approval-gated behind a disclosure card, a content screen that refuses secrets and requires a separate authorization for quoted read content, and a persistent execution claim that runs an approval at most once and settles an interrupted call as unknown, never retried.
 
@@ -84,13 +84,14 @@ _What each check covers and its current result (generated ledger)._
 
 **Builds on (must be available; the target’s own equivalent satisfies it)**
 
-- [AI tool manifest and harness split](ai-tool-harness.md) — External tools are projected into the existing tool catalogue, not a second registry.
-- [Untrusted-content boundary](untrusted-content-boundary.md) — Every projected external tool is reach external with user-origin results.
-- [Deskbot approval gate](deskbot-approval-gate.md) — External operations run only behind an approved proposal.
+- [AI tool manifest and harness split](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/ai-tool-harness.md) — External tools are projected into the existing tool catalogue, not a second registry.
+- [Untrusted-content boundary](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/untrusted-content-boundary.md) — Every projected external tool is reach external with user-origin results.
+- [Deskbot approval gate](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/deskbot-approval-gate.md) — External operations run only behind an approved proposal.
 
 **Applies (principles to review the work against)**
 
 - [Agent-harness audit lens](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/agent-harness-lens.md) — Records that add or move an agent-harness primitive (loop, context, policy, tools) are audited with the lens, so each primitive has exactly one owning slice.
+- [Secure by Design](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/secure-by-design.md) — Records that add a connection, a secret, an endpoint or stored personal data answer its seven questions in order, and write down an answer that does not hold.
 
 **Assumes (platform conventions in scope)**
 

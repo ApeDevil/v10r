@@ -28,9 +28,9 @@ Every pattern in an adoption relationship, in a valid build order (foundations a
 | 20 | `route-guards` (deep) | `v10r-identity-safety` | — | — | — | conditional relational-db |
 | 21 | `passkeys` (light) | `v10r-identity-safety` | `passwordless-auth` | — | — | required relational-db · v10r's implementation uses email-delivery |
 | 22 | `rate-limiting` (deep) | `v10r-identity-safety` | — | — | — | conditional key-value-store |
-| 23 | `hosted-mcp` (light) | `v10r-foundations` | `rate-limiting` | — | — | v10r's implementation uses relational-db |
-| 24 | `mcp-protocol-evolution` (deep) | `v10r-foundations` | `hosted-mcp` | — | — | — |
-| 25 | `mcp-authorization` (deep) | `v10r-foundations` | `hosted-mcp`, `passwordless-auth`, `rate-limiting` | — | — | required relational-db · v10r's implementation uses email-delivery |
+| 23 | `hosted-mcp` (light) | `v10r-communication` | `rate-limiting` | — | — | v10r's implementation uses relational-db |
+| 24 | `mcp-protocol-evolution` (deep) | `v10r-communication` | `hosted-mcp` | — | — | — |
+| 25 | `mcp-authorization` (deep) | `v10r-communication` | `hosted-mcp`, `passwordless-auth`, `rate-limiting` | — | — | required relational-db · v10r's implementation uses email-delivery |
 | 26 | `step-up-verification` (light) | `v10r-identity-safety` | `passwordless-auth`, `rate-limiting` | — | — | required relational-db · conditional key-value-store · v10r's implementation uses email-delivery |
 | 27 | `outside-contributions` (deep) | `v10r-identity-safety` | — | — | — | — |
 | 28 | `admin-area` (light) | `v10r-identity-safety` | `route-guards` | — | — | required relational-db |
@@ -86,7 +86,7 @@ Every pattern in an adoption relationship, in a valid build order (foundations a
 | 78 | `data-meaning-efficiency` (deep) | `v10r-features` | — | — | `cost-efficient-design` | — |
 | 79 | `deadline-propagation` (deep) | `v10r-velocity` | — | — | — | v10r's implementation uses relational-db |
 | 80 | `latency-tracing` (deep) | `v10r-velocity` | — | — | — | v10r's implementation uses relational-db |
-| 81 | `external-service-runtime` (deep) | `v10r-foundations` | — | `deadline-propagation`, `resilience-policy`, `latency-tracing` (optional) | — | required container-host |
+| 81 | `external-service-runtime` (deep) | `v10r-communication` | — | `deadline-propagation`, `resilience-policy`, `latency-tracing` (optional) | — | required container-host |
 | 82 | `performance-budget-ratchet` (deep) | `v10r-velocity` | — | — | — | — |
 | 83 | `query-budget` (deep) | `v10r-velocity` | `performance-budget-ratchet` | — | — | required relational-db |
 | 84 | `heavy-dependency-quarantine` (deep) | `v10r-velocity` | `performance-budget-ratchet` | — | — | — |
@@ -122,14 +122,14 @@ Every pattern in an adoption relationship, in a valid build order (foundations a
 | 114 | `form-draft-recovery` (deep) | `v10r-foundations` | `schema-validated-forms` | — | — | — |
 | 115 | `untrusted-content-boundary` (deep) | `v10r-intelligence` | `ai-tool-harness`, `deskbot-approval-gate` | — | — | required llm-provider |
 | 116 | `agent-actions` (deep) | `v10r-intelligence` | `ai-tool-harness`, `ai-surfaces`, `deskbot-approval-gate`, `untrusted-content-boundary` | — | — | required llm-provider |
-| 117 | `mcp-client` (deep) | `v10r-intelligence` | `ai-tool-harness`, `untrusted-content-boundary`, `deskbot-approval-gate` | — | — | required llm-provider, external-api, relational-db |
+| 117 | `mcp-client` (deep) | `v10r-communication` | `ai-tool-harness`, `untrusted-content-boundary`, `deskbot-approval-gate` | — | — | required llm-provider, external-api, relational-db |
 | 118 | `mcp-app-provider` (deep) | `v10r-intelligence` | `hosted-mcp` | — | — | — |
 | 119 | `agentic-parametric-modeling` (deep) | `v10r-features` | `hosted-mcp` | `mcp-authorization`, `mcp-app-provider` (optional), `threlte-integration` (optional) | `asset-production-engine` | conditional web-worker |
 | 120 | `portable-experience` (deep) | `v10r-intelligence` | — | `mcp-app-provider` (conditional) | — | — |
-| 121 | `agent-to-agent` (deep) | `v10r-intelligence` | `untrusted-content-boundary`, `deskbot-approval-gate` | — | — | required relational-db, external-api |
+| 121 | `agent-to-agent` (deep) | `v10r-communication` | `untrusted-content-boundary`, `deskbot-approval-gate` | — | — | required relational-db, external-api |
 | 122 | `generative-ui` (deep) | `v10r-intelligence` | `component-system`, `untrusted-content-boundary` | — | — | required llm-provider · v10r's implementation uses relational-db |
-| 123 | `webmcp` (light) | `v10r-intelligence` | `agent-actions` | — | — | — |
-| 124 | `ag-ui-endpoint` (light) | `v10r-intelligence` | `agent-actions` | — | — | required llm-provider |
+| 123 | `webmcp` (light) | `v10r-communication` | `agent-actions` | — | — | — |
+| 124 | `ag-ui-endpoint` (light) | `v10r-communication` | `agent-actions` | — | — | required llm-provider |
 | 125 | `agent-observability` (light) | `v10r-intelligence` | `turn-trace` | — | — | — |
 | 126 | `agentic-architecture` (deep) | `v10r-foundations` | — | `agent-actions`, `untrusted-content-boundary`, `turn-trace`, `mcp-protocol-evolution` (conditional), `mcp-client` (conditional), `agent-to-agent` (conditional), `ag-ui-endpoint` (conditional), `generative-ui` (conditional), `agent-skills` (conditional), `webmcp` (optional), `agent-observability` (optional), `mcp-app-provider` (optional) | — | — |
 | 127 | `ai-eval-regression-suite` (deep) | `v10r-intelligence` | `turn-trace` | — | — | required llm-provider |

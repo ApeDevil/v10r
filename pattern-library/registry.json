@@ -15,6 +15,10 @@
 			"title": "Identity & Safety"
 		},
 		{
+			"id": "communication",
+			"title": "Communication"
+		},
+		{
 			"id": "intelligence",
 			"title": "Intelligence"
 		},
@@ -86,6 +90,21 @@
 			"id": "admin-privacy",
 			"title": "Admin & Privacy",
 			"group": "identity-safety"
+		},
+		{
+			"id": "crossings",
+			"title": "Crossings",
+			"group": "communication"
+		},
+		{
+			"id": "services",
+			"title": "Services",
+			"group": "communication"
+		},
+		{
+			"id": "agents",
+			"title": "Agents",
+			"group": "communication"
 		},
 		{
 			"id": "ai",
@@ -227,6 +246,30 @@
 				]
 			},
 			"why": "Records that add or move an agent-harness primitive (loop, context, policy, tools) are audited with the lens, so each primitive has exactly one owning slice."
+		},
+		{
+			"id": "secure-by-design",
+			"applies_to": {
+				"categories": ["crossings", "services", "agents", "identity", "anti-abuse", "integrations"],
+				"ids": [
+					"postgres-connection",
+					"neo4j-connection",
+					"object-storage-adapter",
+					"notification-channels",
+					"notification-stream",
+					"admin-area",
+					"encryption-key-ring",
+					"gdpr-data-rights",
+					"data-retention",
+					"consented-remote-run",
+					"debug-pairing",
+					"mcp-app-provider",
+					"portable-experience",
+					"ai-tool-harness",
+					"untrusted-content-boundary"
+				]
+			},
+			"why": "Records that add a connection, a secret, an endpoint or stored personal data answer its seven questions in order, and write down an answer that does not hold."
 		}
 	],
 	"patterns": [
@@ -603,7 +646,7 @@
 			"kind": "pattern",
 			"tier": "light",
 			"title": "REST API conventions",
-			"category": "architecture",
+			"category": "services",
 			"summary": "Defines the file-based +server.ts convention for REST endpoints: Valibot validation, one returned error envelope (never error()), bounded pagination and bodies.",
 			"when_to_use": "Reach for it when building a new REST or SSE endpoint under src/routes/api/.",
 			"avoid_when": [],
@@ -1241,7 +1284,7 @@
 			"kind": "pattern",
 			"tier": "light",
 			"title": "Hosted MCP",
-			"category": "architecture",
+			"category": "agents",
 			"summary": "Serves the pattern registry and a separate demo-state service over HTTP through distinct trust boundaries — an unauthenticated public endpoint, a bearer-gated private pattern endpoint and a bearer-gated admin endpoint, plus the protected admin page.",
 			"when_to_use": "Reach for it when exposing an MCP tool registry over HTTP with differing authentication and telemetry requirements per surface.",
 			"avoid_when": [
@@ -1369,7 +1412,7 @@
 			"tier": "deep",
 			"title": "MCP protocol evolution",
 			"short_title": "MCP Eras",
-			"category": "architecture",
+			"category": "agents",
 			"summary": "One endpoint serves both MCP generations — the 2025 initialize handshake and the stateless 2026-07-28 per-request _meta protocol — through the official TypeScript SDK v2, composed over the existing tool registries by one bridge module, with the official conformance suite and SDK clients as the regression authority and a benchmark that prices alternatives before anything is adopted.",
 			"when_to_use": "Reach for this when an MCP server must move to a new protocol revision without breaking the clients still on the old one, or when deciding whether a new MCP capability (Code Mode, tool discovery, an extension) is worth adopting.",
 			"avoid_when": [
@@ -1756,7 +1799,7 @@
 			"tier": "deep",
 			"title": "MCP authorization",
 			"short_title": "MCP authorization",
-			"category": "architecture",
+			"category": "agents",
 			"summary": "A specialized MCP service that needs a user account becomes an OAuth protected resource with its own audience and scope, and the app becomes its own OAuth 2.1 authorization server on the Better Auth it already runs — PKCE, RFC 9728/8414 discovery, resource-bound JWT access tokens with a per-request liveness check, Client ID Metadata Documents first and bounded Dynamic Client Registration, an authorization page that labels untrusted client metadata, and a connected-applications page whose revoke takes effect on the next request.",
 			"when_to_use": "Use when an MCP host (Claude, ChatGPT, an IDE agent) should call one of your MCP endpoints on behalf of a signed-in user of your app, with per-user quotas, consent the user can review and revoke, and no static shared secret.",
 			"avoid_when": [
@@ -2599,7 +2642,7 @@
 			"tier": "deep",
 			"title": "External service runtime",
 			"short_title": "Ext Service",
-			"category": "architecture",
+			"category": "services",
 			"summary": "A separately deployed service — reference: the Rust/Axum runtime lab, an order-rules engine, in its own OCI container — is reached only through one server-only service client: a code-generated OpenAPI contract with generated TS types and drift-checked runtime mirrors, service-enforced bearer auth, request deadlines, one failure kind per cause, request ids and a Server-Timing split. Hardened by measurement: non-blocking stdout logging, SERVICE_TOKEN_PREVIOUS rotation, a 16 KiB head cap, a contract release record with skew diagnosis, cargo-deny, and a 0.1 CPU benchmark profile. Verified locally (container, real client, showcase, controlled lab) and in production on Render Free Frankfurt (end to end, failure paths measured); hosted cold-start and warm percentiles are still unmeasured.",
 			"when_to_use": "Use when one responsibility needs its own runtime, release cadence or resource profile — a CPU-heavy engine, a component another product also calls, a language-specific library — and the app must keep working when that process is down.",
 			"avoid_when": [
@@ -9193,7 +9236,12 @@
 			"builds_on": [],
 			"composes": [],
 			"specializes": null,
-			"references": [],
+			"references": [
+				{
+					"id": "crossing-contract",
+					"why": "Its crossing: what the database connection carries, who may open it, and what stays weak."
+				}
+			],
 			"docs": [
 				{
 					"path": "docs/blueprint/db/relational.md"
@@ -9383,7 +9431,12 @@
 			"builds_on": [],
 			"composes": [],
 			"specializes": null,
-			"references": [],
+			"references": [
+				{
+					"id": "crossing-contract",
+					"why": "Its crossing: a store reached over HTTP with one password, answered question by question."
+				}
+			],
 			"docs": [
 				{
 					"path": "docs/blueprint/db/graph.md"
@@ -10219,6 +10272,10 @@
 				{
 					"id": "passwordless-auth",
 					"why": "Another sign-in method on the same session layer; either works alone."
+				},
+				{
+					"id": "crossing-contract",
+					"why": "Its crossing: what goes to a sign-in provider and back, and what stops a forged answer."
 				}
 			],
 			"docs": [
@@ -16350,7 +16407,12 @@
 			"builds_on": [],
 			"composes": [],
 			"specializes": null,
-			"references": [],
+			"references": [
+				{
+					"id": "crossing-contract",
+					"why": "One crossing per channel: each provider has its own secret, limit and gap."
+				}
+			],
 			"docs": [
 				{
 					"path": "docs/blueprint/notifications/channels.md"
@@ -33187,7 +33249,7 @@
 			"id": "mcp-client",
 			"kind": "pattern",
 			"tier": "deep",
-			"category": "ai",
+			"category": "agents",
 			"title": "MCP client",
 			"short_title": "MCP Client",
 			"summary": "Consume external MCP servers with the official TypeScript client: an SSRF-guarded fetch with no token passthrough, bounded listing with fingerprints and drift detection, and a projection into the existing tool catalogue's vocabulary — namespaced names, reach external, user-origin results, and a risk the deployment assigns (write by default; read only for listed, fingerprint-pinned tools). Annotations are recorded as untrusted hints and never lower a risk. Wired to the deskbot through the external-operations domain: an operator-managed peer directory with fingerprint activation, every peer call approval-gated behind a disclosure card, a content screen that refuses secrets and requires a separate authorization for quoted read content, and a persistent execution claim that runs an approval at most once and settles an interrupted call as unknown, never retried.",
@@ -34132,7 +34194,7 @@
 			"id": "agent-to-agent",
 			"kind": "pattern",
 			"tier": "deep",
-			"category": "ai",
+			"category": "agents",
 			"title": "Agent to agent",
 			"short_title": "A2A",
 			"summary": "Serve a specialist agent over A2A 1.0 with the official JS SDK behind a SvelteKit route (agent card, JSON-RPC, SSE) and delegate to independently implemented agents through an allowlisted client on the shared pinned peer egress that types every answer as a claim. Assistant-driven delegation is an approval-gated external operation: operator-listed peers, a disclosure of what is sent to whom, a binding over the agent card, budgets and depth one, cancellation of the remote task on timeout or abort. The served skills run deterministic architecture checks, so tasks cost no model quota and complete inside the request.",
@@ -34869,7 +34931,7 @@
 			"id": "webmcp",
 			"kind": "pattern",
 			"tier": "light",
-			"category": "ai",
+			"category": "agents",
 			"title": "WebMCP publication of client actions",
 			"summary": "Publishes existing client-action contracts to the browser's own agent through document.modelContext when it exists: same schema, runner, timeouts and bounded results; only read and view actions; a per-minute budget; withdrawn on dispose. Progressive enhancement only.",
 			"when_to_use": "Use when bounded client actions exist and external browser agents should operate the view without screen-scraping.",
@@ -34977,7 +35039,7 @@
 			"id": "ag-ui-endpoint",
 			"kind": "pattern",
 			"tier": "light",
-			"category": "ai",
+			"category": "agents",
 			"title": "AG-UI endpoint over the turn stream",
 			"summary": "Serves an existing AI SDK agent to AG-UI clients without a second runtime: RunAgentInput is validated by the official schemas and mapped onto the surface's own request, the same orchestrator turn runs, and its stream is projected to AG-UI events under a deny-by-default export policy. Client actions are AG-UI frontend tools; server tool results replay only under a server-issued ticket; state and resume are refused, approvals stay on the approve route.",
 			"when_to_use": "Use when an AG-UI frontend must talk to an existing AI SDK agent.",
@@ -37436,6 +37498,314 @@
 				"No real service or paid provider was tried. Replace every example figure, and keep the mark until you have."
 			],
 			"risk": "high: a missed question sends private documents away, which cannot be taken back"
+		},
+		{
+			"id": "secure-by-design",
+			"kind": "principle",
+			"tier": "light",
+			"title": "Secure by Design",
+			"category": "architecture",
+			"summary": "Security is decided when a change is designed, not when it is reviewed. Seven questions in order (remove, identify, limit, protect, contain, replace, prove): an answer higher up makes the ones below it smaller, and an answer that does not hold is written down as a gap instead of left out.",
+			"when_to_use": "Read before a change adds a connection to another system, a secret, an endpoint or stored personal data, and before choosing a library that signs or encrypts.",
+			"avoid_when": [
+				"Nothing crosses and nothing is kept: a layout, a text, a calculation in the browser on data that stays there",
+				"An existing crossing is used unchanged: only Limit and Prove need an answer for the new data"
+			],
+			"alternatives": [
+				{
+					"approach": "An outside security review or a penetration test",
+					"prefer_when": "the design stands and the question is what its authors did not think of; it adds to the seven questions and does not replace them"
+				}
+			],
+			"needs": [],
+			"capabilities": ["security design review", "seven security questions", "written security gaps"],
+			"keywords": [
+				"security",
+				"secure",
+				"threat",
+				"secret",
+				"least privilege",
+				"zero trust",
+				"defence in depth",
+				"attack surface",
+				"privacy by design"
+			],
+			"builds_on": [],
+			"composes": [],
+			"specializes": null,
+			"references": [
+				{
+					"id": "crossing-contract",
+					"why": "Where the seven answers are kept: one contract per crossing, held complete by a gate."
+				},
+				{
+					"id": "route-guards",
+					"why": "Identify and Limit for a page or an endpoint: who may enter, decided on the server."
+				},
+				{
+					"id": "step-up-verification",
+					"why": "Contain: a stolen session alone cannot do what matters most."
+				},
+				{
+					"id": "encryption-key-ring",
+					"why": "Replace: a key changes while everything it sealed still opens."
+				},
+				{
+					"id": "untrusted-content-boundary",
+					"why": "Protect inside an AI turn: text from outside is data and never an instruction."
+				},
+				{
+					"id": "software-assurance",
+					"why": "Prove uses its words: what evidence shows, and how much a risk needs."
+				},
+				{
+					"id": "cost-efficient-design",
+					"why": "Its counterpart for cost: that one bounds the work, this one decides who may cause it."
+				}
+			],
+			"docs": [
+				{
+					"path": "docs/foundation/secure-by-design.md",
+					"note": "The seven questions with a good and a bad example each, and when not to ask them all"
+				},
+				{
+					"path": "docs/blueprint/security/threat-model.md",
+					"note": "What is worth attacking here, by whom, and the accepted risks"
+				}
+			],
+			"code": [],
+			"invariants": [],
+			"evidence": [],
+			"emulation_notes": [],
+			"risk": "low — a review discipline; seven good answers describe a design and do not show that the code follows it"
+		},
+		{
+			"id": "crossing-contract",
+			"kind": "pattern",
+			"tier": "deep",
+			"title": "Crossing contract",
+			"short_title": "Crossing Contract",
+			"category": "crossings",
+			"summary": "Every point where data passes between two parties that do not automatically trust each other is declared once, as typed data, with the same seven security answers. An answer is enforced and names its code, decided, weak with its gap, or missing. A gate reads the server code and the browser's content security policy and fails when one opens a connection or accepts a secret that no contract declares.",
+			"when_to_use": "Use when an application talks to more than a few other parties (databases, providers, webhooks, agents, own services, devices) and nobody can say how many there are or what protects each one.",
+			"avoid_when": [
+				"One or two connections that everybody on the project knows: a paragraph in the README is enough",
+				"A certificate or an auditor asks for a control framework: this list can feed one and does not replace it",
+				"No test can read the code that opens connections: without the gate the list is a document that goes out of date"
+			],
+			"alternatives": [
+				{
+					"approach": "A data-flow diagram in a threat model",
+					"prefer_when": "a team wants to think about a system once, before much of it is built"
+				},
+				{
+					"approach": "An outgoing proxy or a service mesh that allows only listed hosts",
+					"prefer_when": "the platform can enforce it at run time; it blocks what nobody listed and does not say why a crossing is safe"
+				},
+				{
+					"approach": "A typed declaration of what an operation costs",
+					"prefer_when": "the question is what a connection spends, not what protects it",
+					"pattern": "resource-consumption-contract"
+				}
+			],
+			"needs": [],
+			"capabilities": [
+				"crossing inventory",
+				"seven answers per crossing",
+				"undeclared connection gate",
+				"secure connection review",
+				"post-quantum key exchange status"
+			],
+			"keywords": [
+				"crossing",
+				"secure connection",
+				"connection security",
+				"trust boundary",
+				"data flow",
+				"encryption in transit",
+				"tls",
+				"post-quantum",
+				"quantum",
+				"key exchange",
+				"ml-kem",
+				"webhook",
+				"content security policy",
+				"egress"
+			],
+			"builds_on": [],
+			"composes": [],
+			"specializes": null,
+			"references": [
+				{
+					"id": "secure-by-design",
+					"why": "The seven questions each contract answers, and why they come in this order."
+				},
+				{
+					"id": "resource-consumption-contract",
+					"why": "The same construction for cost: a typed declaration beside the code and a gate that holds it true."
+				},
+				{
+					"id": "external-service-runtime",
+					"why": "A crossing to an own service: a fixed secret or a token that expires, limits and deadlines."
+				},
+				{
+					"id": "mcp-authorization",
+					"why": "A crossing where an agent acts for a person, with access that can be withdrawn."
+				}
+			],
+			"docs": [
+				{
+					"path": "docs/blueprint/communication/crossings.md",
+					"note": "The contract, how to add a crossing, what the gate catches and what it cannot show"
+				},
+				{
+					"path": "docs/foundation/secure-by-design.md#crossings",
+					"note": "What a crossing, its contract and a transport proof are"
+				}
+			],
+			"code": [
+				{
+					"path": "src/lib/server/crossings/crossing-contract.ts",
+					"note": "The type: seven questions, four kinds of answer, key exchange apart"
+				},
+				{
+					"path": "src/lib/server/crossings/own-service-crossings.ts",
+					"note": "The shortest example: one crossing with weak answers left in"
+				},
+				{
+					"path": "src/lib/server/crossings/crossing-scan.ts",
+					"note": "What counts as opening a connection or accepting a secret, and the packages a person judged"
+				},
+				{
+					"path": "src/lib/server/crossings/crossings.gate.test.ts",
+					"note": "Compares the list with the code, and plants each kind of violation"
+				}
+			],
+			"invariants": [
+				{
+					"key": "every-crossing-declared",
+					"text": "A new outgoing connection, accepted secret or host the browser may reach fails the build until a contract declares it."
+				},
+				{
+					"key": "seven-answers",
+					"text": "Every contract answers all seven questions, in the same order; none is left out."
+				},
+				{
+					"key": "gap-written-down",
+					"text": "An answer that is weak or missing states its gap."
+				},
+				{
+					"key": "enforcer-exists",
+					"text": "An answer called enforced names the code that enforces it, and that code exists."
+				},
+				{
+					"key": "no-stale-declaration",
+					"text": "A declaration whose code is gone, or no longer does what was declared, fails the build."
+				},
+				{
+					"key": "key-exchange-by-source",
+					"text": "Key exchange is measured with its date, stated by the provider with its source, or unknown; an offer by the provider is never written as a measurement."
+				},
+				{
+					"key": "gate-seen-to-fail",
+					"text": "Each kind of violation the gate looks for is planted and seen to fail."
+				}
+			],
+			"evidence": [
+				{
+					"id": "nothing-undeclared",
+					"kind": "unit-test",
+					"path": "src/lib/server/crossings/crossings.gate.test.ts",
+					"tests": ["no connection enters v10r unnoticed"],
+					"covers": [
+						{
+							"invariant": "every-crossing-declared",
+							"partial": "Reads every module the deployed server can load, and the content security policy. A second connection in a file that is already declared, a secret in a body, path or cookie, and code outside the server are not seen."
+						},
+						{
+							"invariant": "enforcer-exists",
+							"partial": "Every cited file and name exists; that the code does what the answer says is for its own tests."
+						},
+						{
+							"invariant": "no-stale-declaration"
+						}
+					],
+					"claims": [],
+					"environments": ["node"],
+					"dependsOn": ["src/lib/server/crossings"]
+				},
+				{
+					"id": "answers-complete",
+					"kind": "unit-test",
+					"path": "src/lib/server/crossings/crossings.gate.test.ts",
+					"tests": ["every crossing answers"],
+					"covers": [
+						{
+							"invariant": "seven-answers"
+						},
+						{
+							"invariant": "gap-written-down"
+						},
+						{
+							"invariant": "enforcer-exists",
+							"partial": "An enforced answer names at least one file or function."
+						},
+						{
+							"invariant": "key-exchange-by-source",
+							"partial": "The type demands a date or a source for each standing, and the test refuses a measurement while none has been made. Whether a provider's statement was read correctly is not checked."
+						}
+					],
+					"claims": [
+						{
+							"scope": "security",
+							"claim": "The words of the contracts name no host, setting or file."
+						}
+					],
+					"environments": ["node"],
+					"dependsOn": ["src/lib/server/crossings"]
+				},
+				{
+					"id": "planted-violations",
+					"kind": "unit-test",
+					"path": "src/lib/server/crossings/crossings.gate.test.ts",
+					"tests": ["the gate sees a planted violation"],
+					"covers": [
+						{
+							"invariant": "gate-seen-to-fail"
+						},
+						{
+							"invariant": "every-crossing-declared",
+							"partial": "Connections, accepted secrets, unknown packages and browser hosts planted one at a time, and each declared crossing taken off the list."
+						}
+					],
+					"claims": [],
+					"environments": ["node"],
+					"dependsOn": ["src/lib/server/crossings"]
+				},
+				{
+					"id": "list-stands-alone",
+					"kind": "unit-test",
+					"path": "src/lib/server/crossings/crossings.gate.test.ts",
+					"tests": ["the list can be read by a static page"],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "The list loads no server code, package or setting and survives being written to a file, so a static page can show it."
+						}
+					],
+					"environments": ["node"],
+					"dependsOn": ["src/lib/server/crossings"]
+				}
+			],
+			"emulation_notes": [
+				"Begin with the scan, not with the list: let it print what your server opens and accepts, then write one contract for each. What you would have written from memory will be shorter.",
+				"Write weak and missing where that is true. A list in which every answer is enforced on the first day was not written honestly.",
+				"Judge each package once: does it open connections by itself? An unknown package stops the build, and an update of a known one can still change the answer.",
+				"The gate shows that a protection is named, not that it is strong enough. Each answer needs its own test, and a risk that matters needs someone from outside.",
+				"Call a connection post-quantum only after a dated measurement of that connection. An offer by both ends does not show what they agreed on."
+			],
+			"risk": "medium — a complete list can be mistaken for a safe system; the gate shows that every crossing was considered, not that its protection holds"
 		}
 	]
 }

@@ -1,7 +1,7 @@
 ---
 title: "Agent to agent"
 description: "Lets one AI assistant hand a task to another."
-category: "AI"
+category: "Agents"
 ---
 
 # Agent to agent
@@ -10,7 +10,7 @@ category: "AI"
 
 **Kind:** pattern — build it in the target project
 
-**Category:** AI · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 unscoped · 1 stale · 1 unverified-showcase) · 1/5 invariants verified, 4 partial · **Risk:** medium — public endpoint, deterministic and stateless; delegation is approval-gated and stays off until an operator lists a peer
+**Category:** Agents · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 unscoped · 1 stale · 1 unverified-showcase) · 1/5 invariants verified, 4 partial · **Risk:** medium — public endpoint, deterministic and stateless; delegation is approval-gated and stays off until an operator lists a peer
 
 Serve a specialist agent over A2A 1.0 with the official JS SDK behind a SvelteKit route (agent card, JSON-RPC, SSE) and delegate to independently implemented agents through an allowlisted client on the shared pinned peer egress that types every answer as a claim. Assistant-driven delegation is an approval-gated external operation: operator-listed peers, a disclosure of what is sent to whom, a binding over the agent card, budgets and depth one, cancellation of the remote task on timeout or abort. The served skills run deterministic architecture checks, so tasks cost no model quota and complete inside the request.
 
@@ -89,6 +89,10 @@ _What each check covers and its current result (generated ledger)._
 **References (context only, never a step)**
 
 - [Architecture Engineering](/docs/pattern-library/architecture-engineering) — The served specialist skills run the architecture engine's deterministic checks: v10r's example workload, not a prerequisite.
+
+**Applies (principles to review the work against)**
+
+- [Secure by Design](/docs/pattern-library/secure-by-design) — Records that add a connection, a secret, an endpoint or stored personal data answer its seven questions in order, and write down an answer that does not hold.
 
 **Assumes (platform conventions in scope)**
 

@@ -78,6 +78,10 @@ _What each check covers and its current result (generated ledger)._
 
 - [Jobs and scheduling](/docs/pattern-library/job-scheduling) — Rotation is a ring change plus a re-seal sweep that runs as a registered job; any scheduled-job runner satisfies it.
 
+**Applies (principles to review the work against)**
+
+- [Secure by Design](/docs/pattern-library/secure-by-design) — Records that add a connection, a secret, an endpoint or stored personal data answer its seven questions in order, and write down an answer that does not hold.
+
 **Assumes (platform conventions in scope)**
 
 - [Multi-client core](/docs/pattern-library/multi-client-core) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs).
@@ -85,6 +89,7 @@ _What each check covers and its current result (generated ledger)._
 **Referenced by**
 
 - [Secure open-source project](/docs/pattern-library/open-source-project)
+- [Secure by Design](/docs/pattern-library/secure-by-design)
 
 
 ---

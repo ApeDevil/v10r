@@ -77,6 +77,7 @@ _What each check covers and its current result (generated ledger)._
 - [Data Meaning Efficiency](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/data-meaning-efficiency.md)
 - [Formal verification](formal-verification.md)
 - [Testing with simulated users](testing-with-simulated-users.md)
+- [Secure by Design](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/secure-by-design.md)
 
 
 ---
