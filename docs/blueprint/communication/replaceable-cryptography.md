@@ -89,6 +89,7 @@ It binds US federal systems. v10r uses it to plan, and the dates can still chang
 | Key exchange, other services | Unknown | — | Provider |
 | Key exchange and messages of the [simulated devices](./device-link.md) | X25519 with ML-KEM-768, ChaCha20-Poly1305 | No date for the pair | v10r |
 | Signatures of the [simulated firmware update](./signed-updates.md) | ML-DSA-65 with ECDSA on P-384, both required | No date for the pair | v10r |
+| Key agreement, messages and signature on the crossings showcase | X25519, AES-256-GCM and P-384, as browsers offer them; nothing outside the page depends on them | X25519 alone: as above | v10r |
 | Certificates | Classical signature, kind not recorded | P-256 after 2027, P-384 and RSA after 2032 | Provider |
 | Access tokens for MCP applications | ES512; EdDSA with Ed25519 is still accepted for tokens from before the change | ES512 after 2032 | v10r |
 | Identity token the site shows its separate Rust service | RS256 | After 2032 | Provider |
