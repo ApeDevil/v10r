@@ -185,7 +185,11 @@ const categories: DataCategory[] = [
 		basis: { article: 'Art. 6(1)(b)', label: 'Performance of contract' },
 		rows: [
 			{ field: 'email', type: 'string', note: 'Used to identify you and reach you for account events.' },
-			{ field: 'password', type: 'argon2 hash', note: 'Plaintext is never written to disk.' },
+			{
+				field: 'password',
+				type: 'none',
+				note: 'No password exists: you sign in with a passkey, a link or code by email, or another account.',
+			},
 			{ field: 'session_token', type: 'opaque, http-only cookie', note: 'Better Auth manages rotation and expiry.' },
 			{
 				field: 'audit trail',
