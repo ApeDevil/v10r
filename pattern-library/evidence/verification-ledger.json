@@ -25944,19 +25944,17 @@
 			"record": "performance-budget-ratchet",
 			"kind": "unit-test",
 			"lane": "vitest",
-			"result": "failed",
+			"result": "passed",
 			"counts": {
-				"passed": 108,
-				"failed": 1,
+				"passed": 109,
+				"failed": 0,
 				"expectedFailures": 0,
 				"unexpectedPasses": 0,
 				"skipped": 0,
 				"missing": 0
 			},
 			"missing": [],
-			"failures": [
-				"the measured counts of this tree > keep Pattern MCP answers small: search_patterns refused a recorded call: No strong match for \"multi-turn conversation history with tool results\" — the registry may not cover it. These records share only some of its terms; read the closest before concluding it is absent:"
-			],
+			"failures": [],
 			"covers": [],
 			"declaredEnvironments": [
 				"node"
@@ -25969,7 +25967,7 @@
 					"node"
 				]
 			},
-			"executedAt": "2027-01-02T13:33:20.735Z",
+			"executedAt": "2027-01-02T13:57:23.280Z",
 			"contentIdentity": "822252dd0dfd5978d4c01a19484a7b51",
 			"packages": {},
 			"invariantDigests": {},
@@ -25977,7 +25975,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "84406893-39cb-4ff6-b3da-c64565a7f3bc"
+			"run": "3b942177-9550-40aa-9743-239a372e35b3"
 		},
 		{
 			"evidence": "performance-budget-ratchet/snapshot-ratchet-gate",
@@ -35419,17 +35417,17 @@
 					"node"
 				]
 			},
-			"executedAt": "2027-01-02T13:33:20.735Z",
+			"executedAt": "2027-01-02T13:57:23.280Z",
 			"contentIdentity": "58d3d11630a12505ce152bc1a9b40b1a",
 			"packages": {},
 			"invariantDigests": {
-				"transport-proof#results-dated": "5715699527f96fb0"
+				"transport-proof#results-dated": "300ca597c2852e5d"
 			},
 			"provenance": {
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "84406893-39cb-4ff6-b3da-c64565a7f3bc"
+			"run": "3b942177-9550-40aa-9743-239a372e35b3"
 		},
 		{
 			"evidence": "transport-proof/postgres-start",

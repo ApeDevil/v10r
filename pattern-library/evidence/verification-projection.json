@@ -10,16 +10,15 @@
 			"proven": 6
 		},
 		"health": {
-			"failed": 1,
 			"not-run": 20,
-			"stale": 18,
+			"stale": 17,
 			"unscoped": 9,
 			"unverified-showcase": 185
 		},
 		"invariants": {
 			"verified": 157,
-			"partial": 387,
-			"unverified": 90,
+			"partial": 388,
+			"unverified": 89,
 			"failing": 0
 		}
 	},
@@ -17540,11 +17539,6 @@
 			],
 			"health": [
 				{
-					"evidence": "performance-budget-ratchet/held-results",
-					"state": "failed",
-					"detail": "the measured counts of this tree > keep Pattern MCP answers small: search_patterns refused a recorded call: No strong match for \"multi-turn conversation history with tool results\" — the registry may not cover it. These records share only some of its terms; read the closest before concluding it is absent:"
-				},
-				{
 					"evidence": "performance-budget-ratchet/showcase-showcases-observability-budgets",
 					"state": "unverified-showcase",
 					"detail": "no executed check of the route"
@@ -17594,12 +17588,14 @@
 				{
 					"evidence": "performance-budget-ratchet/held-results",
 					"kind": "unit-test",
-					"decision": "failed",
-					"counts": false,
-					"result": "failed",
+					"decision": "supports-claims",
+					"counts": true,
+					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				},
 				{
@@ -23866,17 +23862,14 @@
 				{
 					"invariant": "transport-proof#results-dated",
 					"inherited": false,
-					"status": "unverified",
-					"by": []
+					"status": "partial",
+					"by": [
+						"transport-proof/older-results-kept"
+					],
+					"gap": "Replacing and keeping; the date itself is written by the command, which no test runs."
 				}
 			],
-			"health": [
-				{
-					"evidence": "transport-proof/older-results-kept",
-					"state": "stale",
-					"detail": "the meaning of transport-proof#results-dated changed since it ran: reassess"
-				}
-			],
+			"health": [],
 			"evidence": [
 				{
 					"evidence": "transport-proof/local-hosts",
@@ -23928,12 +23921,16 @@
 				{
 					"evidence": "transport-proof/older-results-kept",
 					"kind": "unit-test",
-					"decision": "stale",
-					"counts": false,
+					"decision": "partially-verifies",
+					"counts": true,
 					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"transport-proof#results-dated"
+					],
+					"observed": [
+						"node"
+					],
 					"unobserved": []
 				}
 			]
