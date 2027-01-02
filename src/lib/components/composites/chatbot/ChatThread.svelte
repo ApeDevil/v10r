@@ -17,7 +17,7 @@ import { awaitingAnswer, citedCatalogSources, inspectTurnPath, traceOf, turnProg
 interface Props {
 	/** False while the host is hidden (a minimized dock): no auto-scroll work for nothing. */
 	visible?: boolean;
-	/** The user followed one of Velo's same-tab links; the host decides what to do (the dock minimizes). */
+	/** The user followed one of Velo's same-tab links; the host decides what to do (the phone's sheet minimizes). */
 	onfollowlink?: () => void;
 	class?: string;
 }

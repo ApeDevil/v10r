@@ -51,7 +51,7 @@ const groups: Group[] = [
 				label: 'Users',
 				href: '/admin/users',
 				icon: 'i-lucide-users',
-				can: 'View and ban accounts. Cannot read passwords (Argon2 hashed).',
+				can: 'View and ban accounts. There are no passwords to read.',
 			},
 		],
 	},
