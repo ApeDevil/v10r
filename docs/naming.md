@@ -476,6 +476,9 @@ For *translation* vocabulary (en/de/ru term lock, voice per locale) see
 | A stretch of calendar years the reader looks ahead | a **trend horizon** (`TrendHorizon`: `this-year`, `next-year`, `next-five-years`, `next-ten-years`; `trend-horizon.ts`). A forecast has a **window**, a horizon has a **period** | `range`, `timeframe` |
 | What the Trends page shows of all editions together | the **trend outlook** (`TrendOutlook`); one edition alone is an **edition report** (`EditionReport`) | `summary`, `dashboard` |
 | Who is speaking in a trend source | its **standing** (`primary`, `independent`, `relayed`) | `trust`, `quality`, `tier` |
+| A point where data passes between two parties that do not automatically trust each other | a **crossing** (`docs/foundation/secure-by-design.md`) | `channel` (a notification transport), `connection` (an administrator's saved credentials for a vendor), `link`, `peer` (another party's MCP or A2A server), `trust boundary` (the line in the threat model; a crossing is the data passing it) |
+| What one crossing answers to the seven questions of Secure by Design | its **crossing contract** (`CrossingContract`); each protection names the code that enforces it | `security policy`, `connection contract`, `channel contract`; `contract` alone (resource-consumption and experience contracts exist too) |
+| A dated measurement of what protects the data on its way over one crossing | a **transport proof**; without one the protection is `stated by the provider` or `unknown` | `certificate` (what a host presents), `attestation`, `TLS check`, `proof` alone (a mathematical one, or an age proof) |
 
 Two of these deserve their reasoning spelled out, because the losing name looked fine:
 
