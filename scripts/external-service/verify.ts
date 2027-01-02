@@ -232,7 +232,7 @@ const unchecked = { ...evaluate, requestSchema: null };
 const budget = () => ({ deadline: startDeadline(8_000) });
 
 const wrong = await callService(
-	{ ...target, token: WRONG_CREDENTIAL },
+	{ ...target, credential: { kind: 'static', token: WRONG_CREDENTIAL } },
 	evaluate,
 	EVALUATION_PRESETS.fulfilled.request,
 	budget(),

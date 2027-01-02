@@ -1,0 +1,12 @@
+{
+  "format": "v10r.signed-update.manifest/1",
+  "product": "garage-door",
+  "version": 7,
+  "files": [
+    {
+      "path": "firmware.bin",
+      "size": 16,
+      "sha256": "58878dcf1cb27617f08b8cc65c2c8bbccf862751c9feb877dec123b26c087186"
+    }
+  ]
+}

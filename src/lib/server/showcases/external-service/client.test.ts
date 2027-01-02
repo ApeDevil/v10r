@@ -64,7 +64,7 @@ beforeAll(async () => {
 	});
 	await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
 	const { port } = server.address() as AddressInfo;
-	target = { id: 'local', origin: `http://127.0.0.1:${port}`, token: TOKEN };
+	target = { id: 'local', origin: `http://127.0.0.1:${port}`, credential: { kind: 'static', token: TOKEN } };
 });
 
 afterAll(async () => {
@@ -93,6 +93,30 @@ describe('callService — success', () => {
 			['/health/live', undefined],
 			['/v1/status', `Bearer ${TOKEN}`],
 		]);
+	});
+
+	it('obtains an identity token for the audience and sends it only to authenticated operations', async () => {
+		responder = (request, res) => json(res, 200, request.url === '/health/live' ? LIVE : STATUS);
+		const issueIdentityToken = vi.fn(async (audience: string) => `issued-for:${audience}`);
+		const identified: ServiceTarget = { ...target, credential: { kind: 'identity', audience: 'https://svc.example' } };
+		await callService(identified, SERVICE_OPERATIONS.live, undefined, { ...deadline(), issueIdentityToken });
+		expect(issueIdentityToken).not.toHaveBeenCalled();
+		await callService(identified, SERVICE_OPERATIONS.status, undefined, { ...deadline(), issueIdentityToken });
+		expect(received.map((r) => r.headers.authorization)).toEqual([undefined, 'Bearer issued-for:https://svc.example']);
+	});
+
+	it.each([
+		['fails', async () => Promise.reject(new Error('secret-detail')), 'identity_unavailable'],
+		['never answers', () => new Promise<string>(() => {}), 'timed_out'],
+	] as const)('sends nothing when the token issuer %s', async (_, issueIdentityToken, kind) => {
+		const identified: ServiceTarget = { ...target, credential: { kind: 'identity', audience: 'https://svc.example' } };
+		const call = await callService(identified, SERVICE_OPERATIONS.status, undefined, {
+			...deadline(100),
+			issueIdentityToken,
+		});
+		expect(call).toMatchObject({ ok: false, kind, httpStatus: null, timing: { attempts: 0 } });
+		expect(JSON.stringify(call)).not.toContain('secret-detail');
+		expect(received).toEqual([]);
 	});
 
 	it('sends a well-formed request id and replaces one the service would reject', async () => {
@@ -304,5 +328,5 @@ async function closedPortTarget(): Promise<ServiceTarget> {
 	await new Promise<void>((resolve) => probe.listen(0, '127.0.0.1', resolve));
 	const { port } = probe.address() as AddressInfo;
 	await new Promise<void>((resolve) => probe.close(() => resolve()));
-	return { id: 'local', origin: `http://127.0.0.1:${port}`, token: TOKEN };
+	return { id: 'local', origin: `http://127.0.0.1:${port}`, credential: { kind: 'static', token: TOKEN } };
 }

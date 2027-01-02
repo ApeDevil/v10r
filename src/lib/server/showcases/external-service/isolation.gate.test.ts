@@ -62,7 +62,7 @@ describe('external service isolation', () => {
 
 	it('names its environment variables in one server-only module', () => {
 		const readers = files.filter((path) =>
-			/EXTERNAL_SERVICE_(LOCAL|REMOTE)_(URL|TOKEN)/.test(readFileSync(path, 'utf8')),
+			/EXTERNAL_SERVICE_(LOCAL|REMOTE)_(URL|TOKEN|AUDIENCE)/.test(readFileSync(path, 'utf8')),
 		);
 		expect(readers.sort()).toEqual([...ENV_READERS].sort());
 	});

@@ -14,7 +14,7 @@ const ORIGIN = 'https://runtime-lab.internal.example';
 const configured: ResolvedServiceTarget = {
 	id: 'remote',
 	setup: 'configured',
-	target: { id: 'remote', origin: ORIGIN, token: TOKEN },
+	target: { id: 'remote', origin: ORIGIN, credential: { kind: 'static', token: TOKEN } },
 };
 
 const respond = (status: number, body: unknown) =>

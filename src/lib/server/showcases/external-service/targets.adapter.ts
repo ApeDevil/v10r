@@ -11,6 +11,7 @@ import type { ServiceTargetId } from '#lib/showcases/external-service/types.ts';
 import {
 	EXTERNAL_SERVICE_LOCAL_TOKEN,
 	EXTERNAL_SERVICE_LOCAL_URL,
+	EXTERNAL_SERVICE_REMOTE_AUDIENCE,
 	EXTERNAL_SERVICE_REMOTE_TOKEN,
 	EXTERNAL_SERVICE_REMOTE_URL,
 } from '$app/env/private';
@@ -25,6 +26,7 @@ export function readServiceTargets(): Record<ServiceTargetId, ResolvedServiceTar
 		remote: resolveServiceTarget('remote', {
 			url: EXTERNAL_SERVICE_REMOTE_URL,
 			token: EXTERNAL_SERVICE_REMOTE_TOKEN,
+			audience: EXTERNAL_SERVICE_REMOTE_AUDIENCE,
 		}),
 	};
 }
