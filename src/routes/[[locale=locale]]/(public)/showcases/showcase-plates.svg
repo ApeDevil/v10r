@@ -337,6 +337,13 @@
 		<path stroke="var(--color-muted)" stroke-opacity=".6" stroke-width="3" d="M36 40h26M36 49h18M36 58h22"/>
 		<g stroke="var(--color-primary)" stroke-width="1.75"><path d="M102 40v18M95 51l7 7 7-7"/></g>
 	</symbol>
+	<symbol id="crossings" viewBox="0 0 200 88" fill="none" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
+		<g stroke="var(--color-muted)" stroke-opacity=".55"><rect x="14" y="26" width="24" height="40" rx="4"/><path d="M23 59h6M152 26h36v36h-36zM152 35h36"/></g>
+		<path stroke="var(--color-muted)" stroke-opacity=".6" stroke-dasharray="3 5" d="M44 46h102"/>
+		<rect fill="var(--color-primary)" fill-opacity=".18" x="76" y="32" width="40" height="28" rx="3"/>
+		<g stroke="var(--color-primary)" stroke-width="1.75"><rect x="76" y="32" width="40" height="28" rx="3"/><path d="M76 35l20 14 20-14"/></g>
+		<path stroke="var(--color-error)" stroke-width="1.75" d="M84 14c6-7 18-7 24 0-6 7-18 7-24 0zM96 14v.01M96 22v6"/>
+	</symbol>
 	<symbol id="open-source" viewBox="0 0 200 88" fill="none" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
 		<g fill="var(--color-primary)" fill-opacity=".18"><rect x="18" y="30" width="40" height="28" rx="3"/></g>
 		<g stroke="var(--color-primary)" stroke-width="1.75"><rect x="18" y="30" width="40" height="28" rx="3"/><path d="M26 38h4M36 38h4M46 38h4M26 50h24"/></g>

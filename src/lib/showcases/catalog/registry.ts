@@ -670,6 +670,15 @@ const showcaseDetails: Record<ShowcaseHref, ShowcaseDetails> = {
 		ariaLabel: m.showcase_account_setup_aria,
 		docs: [{ href: '/docs/blueprint/security/account-setup', label: 'Account setup' }],
 	},
+	'/showcases/crossings': {
+		icon: 'i-lucide-shield-alert',
+		description: m.showcase_crossings_description,
+		ariaLabel: m.showcase_crossings_aria,
+		docs: [
+			{ href: '/docs/foundation/secure-by-design', label: 'Secure by Design' },
+			{ href: '/docs/blueprint/communication/device-link', label: 'Device link' },
+		],
+	},
 	'/showcases/open-source': {
 		icon: 'i-lucide-scale',
 		description: m.showcase_open_source_description,

@@ -601,6 +601,10 @@
 		"use": "Sie möchten ein Projekt veröffentlichen und wissen nicht, welche Lizenz zu welchem Teil passt.",
 		"first": "Wählen Sie „Firmware“ und vergleichen Sie mit „Hardware“."
 	},
+	"/showcases/crossings": {
+		"use": "Sie möchten verstehen, warum Verschlüsselung allein für eine Verbindung nicht genügt.",
+		"first": "Starten Sie „Noch einmal senden“, schalten Sie dann den Schutz ein und versuchen Sie es erneut."
+	},
 	"/showcases/abuse": {
 		"title": "Schutz auf einen Blick",
 		"see": "Welche Schutzmaßnahmen gerade eingeschaltet sind und was jede bewacht.",
