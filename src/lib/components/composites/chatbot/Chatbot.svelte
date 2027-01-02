@@ -85,6 +85,10 @@ function onWindowKeydown(e: KeyboardEvent) {
 	session.minimize();
 }
 
+function uncoverDestination() {
+	if (!isDesktop.current) session.minimize();
+}
+
 async function loadConversations() {
 	conversationsError = false;
 	try {
@@ -249,10 +253,8 @@ function submitMessage() {
 			</div>
 		{/if}
 
-		<!-- Minimize when the user follows one of Velo's links so the destination
-		     page renders unobstructed (the thread reports the click before navigation). -->
 		<div class="flex flex-1 flex-col overflow-hidden">
-			<ChatThread visible={session.phase === 'open'} onfollowlink={() => session.minimize()} />
+			<ChatThread visible={session.phase === 'open'} onfollowlink={uncoverDestination} />
 
 			<!-- Gated: the chip slot carries a real, focusable sign-in link — it doubles as
 			     the aria-describedby target for the disabled input below. The site-awareness

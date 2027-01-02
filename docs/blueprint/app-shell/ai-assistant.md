@@ -16,7 +16,8 @@ Three states, owned by a **client-only module singleton** (`src/lib/state/chatbo
 | `open` | Non-modal, page interactive. Docks as a column (desktop) / bottom sheet (mobile). |
 | `minimized` | Thread + any in-flight stream alive, parked. Surfaced in the sidebar / mobile bubble. |
 
-- **Minimize** (never destroys): the `—` button; `Esc` (focus inside the panel); `Ctrl+J`; following one of Velo's same-tab links; another modal opening.
+- **Minimize** (never destroys): the `—` button; `Esc` (focus inside the panel); `Ctrl+J`; on a phone, following one of Velo's same-tab links (the sheet would cover the page it opens).
+- **Stays open**: following a link, in Velo or on the page, from the desktop dock. A full page load brings an open thread back open.
 - **Destroy** (`closed`): the `×` button only.
 - **Restore**: the sidebar "Resume Velo" trigger (desktop), the `VeloMinimizedBubble` (mobile), or `Ctrl+J`.
 - **Teardown**: `AppShell` calls `chatbotConversation.setUser()`, which resets the thread when the account leaves or changes (aborts the stream, clears the resume pointer).

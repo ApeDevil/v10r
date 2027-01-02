@@ -17,8 +17,12 @@ description: "The chatbot can be minimized and keeps its conversation while the 
 >    (`phase === 'open' ? 'flex flex-col' : 'hidden'`).
 > 2. **Internal links opened new tabs** — `renderMarkdown` forced `target="_blank"` on
 >    *every* link, so Velo's own `/docs/...` references opened a new tab and never
->    triggered minimize. Now only **external** (`http(s)://`) links get `_blank`;
->    internal/relative links navigate same-tab (SvelteKit-routed) → minimize fires.
+>    kept the thread. Now only **external** (`http(s)://`) links get `_blank`;
+>    internal/relative links navigate same-tab (SvelteKit-routed).
+>
+> **Revised 2027-01-02:** the desktop dock sits beside the page and hides nothing, so
+> following a link leaves it open until the user closes or minimizes it. Only the phone's
+> sheet, which covers the page, still minimizes on a link.
 
 ## Problem
 
@@ -27,14 +31,13 @@ user's scenario: *Velo gives me a link, I open the page, I click into the page �
 the chat closes, taking the live thread with it.* The desired behavior:
 
 - The live conversation is **persistent** — it survives navigation (and reload).
-- Following one of Velo's links and engaging the destination page **minimizes** the
-  chat (alive, parked) instead of **closing** it.
+- Following one of Velo's links leaves the docked chat **open**. On a phone, where the sheet
+  would cover the destination page, it **minimizes** (alive, parked) instead of closing.
 - The minimized chat surfaces in the **sidebar** via the "Ask Velo" trigger, which
   restores it.
 
-**Mental model:** *Velo stays while you poke around the page you're **on**; Velo steps
-aside (still alive) when you **navigate** to a new page; Velo only dies when you
-explicitly end it.*
+**Mental model:** *Velo stays beside you from page to page until you close it. On a phone it
+steps aside (still alive) for the page you asked it to open.*
 
 ## Root cause (verified in code)
 
@@ -69,9 +72,9 @@ minimized chat coexists with an open search instead of being evicted):
         ▲                                               │   ▲
         │ × / logout (AppShell)                         │   │ restore
         │                                    minimize:  │   │ (trigger /
-        │                          nav to new pathname, │   │  bubble /
-        │                          — button, Esc, Ctrl+J│   │  Ctrl+J)
-        │                          another modal opens  ▼   │
+        │                          — button, Esc, Ctrl+J│   │  bubble /
+        │                          a Velo link (phone)  │   │  Ctrl+J)
+        │                                               ▼   │
         └──────────────────────────────  ┌────────────────────┐
                                           │     MINIMIZED      │
                                           │ (alive, parked in  │
@@ -81,12 +84,11 @@ minimized chat coexists with an open search instead of being evicted):
 
 - **CLOSED** — no live instance, no `conversationId`. Entered only by the explicit
   `×` button or session teardown.
-- **OPEN** — non-modal, page interactive. The only state that participates in modal
-  mutual-exclusion (a real modal opening demotes it to MINIMIZED).
+- **OPEN** — non-modal, page interactive; kept across navigation and full page loads.
 - **MINIMIZED** — instance + in-flight stream fully alive; surfaced in the sidebar.
 
-`×` (destroy) is the **only** gesture that ends a thread. Esc, navigation,
-modal-contention, and page interaction never destroy.
+`×` (destroy) is the **only** gesture that ends a thread. Esc, navigation
+and page interaction never destroy.
 
 ---
 
@@ -146,7 +148,7 @@ never writes it and never branches on it**:
 3. Every mutator is browser-gated (server no-op). The view that reads `session.chat`
    is client-dynamic-imported. `SidebarTriggers` *does* SSR but reads only the inert
    `'closed'` default → no leak, **no hydration mismatch**.
-4. Storage rehydration runs in `AppShell`'s `onMount` (post-hydration), not at module
+4. Storage rehydration runs in an `AppShell` effect (post-hydration), not at module
    init — SSR render === first client render (`'closed'`), then the effect flips it.
 
 ### Teardown owner
@@ -163,20 +165,20 @@ the instance, clears the sessionStorage pointer, sets `phase = 'closed'`. This c
 
 | Transition | Gesture / event |
 |---|---|
-| **open → minimized** | Any internal client-side nav to a **different pathname** (a Velo link, CitationChip, sidebar item, palette result, programmatic `goto`); the explicit **Minimize (—)** button; **Esc** (focus within panel, no sources Drawer open); **Ctrl+J**; another mutually-exclusive modal opening (yield, never die) |
-| **stays OPEN (NOT minimized)** | Plain click / scroll / text-select / form-focus on the *current* page; same-page `#hash` jump (same pathname); `target=_blank` / external-origin links |
+| **open → minimized** | The explicit **Minimize (—)** button; **Esc** (focus within panel); **Ctrl+J**; on a phone, following one of Velo's same-tab links |
+| **stays OPEN (NOT minimized)** | Every navigation beside the desktop dock (a Velo link, CitationChip, sidebar item, palette result, programmatic `goto`); a full page load; plain click / scroll / text-select / form-focus on the page; `target=_blank` / external-origin links |
 | **open → closed (DESTROY)** | the **× button only** — nothing else destroys (mid-stream `×` allowed; thread already persisted → recoverable from History; no confirm dialog) |
 | **minimized → open (RESTORE)** | sidebar trigger click (desktop) / bubble tap (mobile) / **Ctrl+J** / palette "Ask Velo" — always deliberate; no auto-restore on nav or modal-close |
 
 **Minimize wiring (svey, conceding to uxy):** a **synchronous delegated click handler
-on the chat messages container** sets `minimize()` *before* the link navigates:
+on the chat messages container** reports the followed link *before* it navigates, and the dock minimizes only as a phone's sheet:
 
 ```
 onclick (delegated, on the scroll container):
   if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
   const a = (e.target).closest('a[href]')
   if (!a || a.target === '_blank' || !sameOrigin(a.href)) return
-  session.minimize()          // do NOT preventDefault — let SvelteKit's <a> nav proceed
+  onfollowlink()              // do NOT preventDefault — let SvelteKit's <a> nav proceed
 ```
 
 The global `onNavigate` catch-all was **dropped** — the synchronous set beats any
@@ -247,11 +249,12 @@ hit area when it carries an indicator. Bubble 48px ✓. On restore, focus lands 
 
 - **Within-session continuity** (minimize, in-group nav, cross-group remount): the live
   singleton instance — **zero round-trips, zero model calls**.
-- **Reload-resume (two steps):** a **sessionStorage** pointer `{ conversationId, userId }`
+- **Reload-resume (two steps):** a **sessionStorage** pointer `{ conversationId, userId, open }`
   (per-tab — localStorage would make two tabs append to one server thread →
-  interleaved/duplicate turns). (1) `hydratePointer()` runs in `AppShell`'s `onMount`,
-  reads the pointer, and — AI-SDK-free — sets `phase = 'minimized'` + `conversationId`
-  to surface the indicator (no DB read, no instance built). (2) On open/restore,
+  interleaved/duplicate turns). (1) `hydratePointer()` runs in `AppShell` once the
+  signed-in user is known (after mount on a page served as a file), reads the pointer, and —
+  AI-SDK-free — sets `phase = 'minimized'` + `conversationId` to surface the indicator (no DB
+  read, no instance built); a thread left open goes straight to step 2. (2) On open/restore,
   `#resumeMessagesIfNeeded()` does the owner-scoped `GET /api/ai/conversations/[id]`
   (Postgres) → assigns `chat.messages`. **No `streamText`, no `generateEmbedding`.**
 - **Singleton-precedence rule (load-bearing):** if the singleton already holds a
