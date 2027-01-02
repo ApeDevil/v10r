@@ -3,14 +3,17 @@
 //! `runtime-lab`          serve HTTP until SIGTERM / Ctrl-C, then drain and exit 0
 //! `runtime-lab openapi`  print the OpenAPI document (the source of `openapi.json`)
 //!
-//! Configuration is environment-only (`config.rs`): `SERVICE_TOKEN` (required, ≥32
-//! characters), `SERVICE_TOKEN_PREVIOUS` (optional, during a rotation), `PORT` (default 8080), `HOST` (default 0.0.0.0). Logs are one JSON
+//! Configuration is environment-only (`config.rs`): `SERVICE_TOKEN` (≥32 characters, required
+//! unless a caller is trusted by identity), `SERVICE_TOKEN_PREVIOUS` (optional, during a
+//! rotation), `CALLER_*` (optional, who may present a Vercel identity token), `PORT` (default 8080), `HOST` (default 0.0.0.0). Logs are one JSON
 //! object per line on stdout, the format container hosts collect without an agent, written
 //! through `log.rs` so a slow or vanished log reader can never stall or crash a request.
 
+mod caller_identity;
 mod config;
 mod contract;
 mod http;
+mod issuer_keys;
 mod log;
 mod order;
 
@@ -24,6 +27,7 @@ use hyper_util::server::graceful::GracefulShutdown;
 use hyper_util::service::TowerToHyperService;
 use tokio::sync::Semaphore;
 
+use crate::caller_identity::CallerIdentity;
 use crate::config::Config;
 use crate::http::AppState;
 
@@ -101,6 +105,7 @@ const DRAIN_LIMIT: Duration = Duration::from_secs(8);
 /// The accept loop. Written out instead of `axum::serve` because the two protections
 /// above are connection-level settings `axum::serve` does not expose.
 async fn serve(config: Config, started: Instant) -> std::io::Result<()> {
+    let caller_identity = config.trusted_caller.map(CallerIdentity::new).transpose()?;
     let listener = tokio::net::TcpListener::bind(config.addr).await?;
     log::emit(serde_json::json!({
         "event": "listening",
@@ -110,12 +115,15 @@ async fn serve(config: Config, started: Instant) -> std::io::Result<()> {
         // What the host really grants: Tokio sizes its workers from the CPU quota it can see,
         // and a free tier's "0.1 CPU" may or may not be one.
         "workers": tokio::runtime::Handle::current().metrics().num_workers(),
+        "staticToken": config.token.is_some(),
         "previousToken": config.previous_token.is_some(),
+        "callerIdentity": caller_identity.is_some(),
     }));
 
     let app = http::router(Arc::new(AppState {
         token: config.token,
         previous_token: config.previous_token,
+        caller_identity,
         started,
     }));
     let slots = Arc::new(Semaphore::new(MAX_CONNECTIONS));

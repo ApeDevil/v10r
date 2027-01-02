@@ -707,4 +707,66 @@ export const OUTSIDE_SERVICE_CROSSINGS: readonly CrossingContract[] = [
 			browserHosts: [],
 		},
 	},
+	{
+		id: 'application-identity',
+		label: 'Proof of who the application is',
+		kind: 'outside-service',
+		from: 'The v10r application and the separate Rust service',
+		to: 'The hosting provider, which issues identity tokens and publishes the keys to check them',
+		carries: 'A token that names the project and its environment, and public keys',
+		answers: {
+			remove: {
+				standing: 'enforced',
+				answer: 'It is off until both sides are configured. Until then nothing is sent or fetched.',
+				enforcedBy: ['src/lib/server/showcases/external-service/targets.test.ts', 'services/runtime-lab/src/config.rs'],
+			},
+			identify: {
+				standing: 'decided',
+				answer: 'The provider gives the token only to the running application. The provider shows a certificate.',
+			},
+			limit: {
+				standing: 'enforced',
+				answer: 'The token is made out to one service, which accepts one project in one environment.',
+				enforcedBy: [
+					'src/lib/server/showcases/external-service/vercel-identity.ts',
+					'services/runtime-lab/src/caller_identity.rs',
+				],
+			},
+			protect: {
+				standing: 'weak',
+				answer:
+					'Keys are fetched only over an encrypted address, and the signature and expiry of every token are checked.',
+				gap: 'A captured token can be sent again until it expires, at most two hours later.',
+				enforcedBy: ['services/runtime-lab/src/issuer_keys.rs', 'services/runtime-lab/src/caller_identity.rs'],
+			},
+			contain: {
+				standing: 'enforced',
+				answer: 'Without a token nothing is sent, and without keys every token is refused. Only one showcase stops.',
+				enforcedBy: [
+					'src/lib/server/showcases/external-service/client.test.ts',
+					'services/runtime-lab/src/issuer_keys.rs',
+				],
+			},
+			replace: {
+				standing: 'weak',
+				answer:
+					'A new key of the provider is picked up without a change here. Accepted signature methods are a setting.',
+				gap: 'The signature method the provider plans next cannot be checked by the library yet.',
+				enforcedBy: ['services/runtime-lab/src/issuer_keys.rs', 'services/runtime-lab/src/config.rs'],
+			},
+			prove: {
+				standing: 'weak',
+				answer: 'Tests with an issuer on the same machine cover every refusal.',
+				gap: 'No token from the provider itself has been checked yet.',
+				enforcedBy: ['services/runtime-lab/src/caller_identity.rs'],
+			},
+		},
+		keyExchange: UNKNOWN_KEY_EXCHANGE,
+		code: {
+			opens: ['src/lib/server/showcases/external-service/vercel-identity.ts'],
+			accepts: [],
+			serves: [],
+			browserHosts: [],
+		},
+	},
 ];

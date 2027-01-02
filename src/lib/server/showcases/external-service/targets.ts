@@ -1,7 +1,7 @@
 /**
  * Where the external service lives, decided on the server and nowhere else.
  *
- * A target is resolved from two server-only values — an origin and a credential — into one
+ * A target is resolved from server-only values — an origin and a credential — into one
  * of three setups. The page names a target by id (`local`, `remote`), never by URL, so a
  * caller cannot point the adapter anywhere: this is what keeps the lab from being a proxy.
  * Pure, so the rules are testable without an environment; `targets.adapter.ts` is the
@@ -10,11 +10,14 @@
 import type { ServiceTargetId, ServiceTargetProblem } from '#lib/showcases/external-service/types.ts';
 import { MIN_TOKEN_LENGTH } from './config';
 
+/** What the service is shown: a shared secret, or an identity token issued for `audience`. */
+export type ServiceCredential = { kind: 'static'; token: string } | { kind: 'identity'; audience: string };
+
 export interface ServiceTarget {
 	id: ServiceTargetId;
 	/** Scheme + host + port only. Operation paths are joined onto it, never supplied. */
 	origin: string;
-	token: string;
+	credential: ServiceCredential;
 }
 
 export type ResolvedServiceTarget =
@@ -25,13 +28,18 @@ export type ResolvedServiceTarget =
 export interface RawServiceTarget {
 	url: string | undefined;
 	token: string | undefined;
+	/** Set: the target gets an identity token and the static one is never sent, whatever `token` holds. */
+	audience?: string | undefined;
 }
+
+const HEADER_SAFE = /^[\x21-\x7e]+$/;
 
 export function resolveServiceTarget(id: ServiceTargetId, raw: RawServiceTarget): ResolvedServiceTarget {
 	const url = raw.url?.trim() ?? '';
 	const token = raw.token?.trim() ?? '';
-	if (!url && !token) return { id, setup: 'unconfigured' };
-	if (!url || !token) return { id, setup: 'misconfigured', problem: 'incomplete' };
+	const audience = raw.audience?.trim() ?? '';
+	if (!url && !token && !audience) return { id, setup: 'unconfigured' };
+	if (!url || !(token || audience)) return { id, setup: 'misconfigured', problem: 'incomplete' };
 
 	let parsed: URL;
 	try {
@@ -51,12 +59,20 @@ export function resolveServiceTarget(id: ServiceTargetId, raw: RawServiceTarget)
 	if (parsed.protocol !== 'https:' && (id === 'remote' || !isPrivateHost(parsed.hostname))) {
 		return { id, setup: 'misconfigured', problem: 'insecure_url' };
 	}
+	if (audience) {
+		if (!HEADER_SAFE.test(audience)) return { id, setup: 'misconfigured', problem: 'malformed_audience' };
+		return {
+			id,
+			setup: 'configured',
+			target: { id, origin: parsed.origin, credential: { kind: 'identity', audience } },
+		};
+	}
 	// The service's own startup rule: printable ASCII without spaces, so the value travels
 	// unchanged in a header — a `fetch` with anything else throws before sending.
-	if (!/^[\x21-\x7e]+$/.test(token)) return { id, setup: 'misconfigured', problem: 'malformed_token' };
+	if (!HEADER_SAFE.test(token)) return { id, setup: 'misconfigured', problem: 'malformed_token' };
 	if (token.length < MIN_TOKEN_LENGTH) return { id, setup: 'misconfigured', problem: 'short_token' };
 
-	return { id, setup: 'configured', target: { id, origin: parsed.origin, token } };
+	return { id, setup: 'configured', target: { id, origin: parsed.origin, credential: { kind: 'static', token } } };
 }
 
 /**

@@ -17,7 +17,11 @@ beforeEach(async () => {
 	service = await startOutageServer((_request, response) => {
 		response.writeHead(200, { 'content-type': 'application/json' }).end('{"status":"live"}');
 	});
-	target = { id: 'local', origin: service.origin, token: 'outage-credential-0123456789abcdefgh' };
+	target = {
+		id: 'local',
+		origin: service.origin,
+		credential: { kind: 'static', token: 'outage-credential-0123456789abcdefgh' },
+	};
 });
 
 afterEach(async () => {

@@ -20,10 +20,12 @@ import { DRILL_DEADLINE_MS } from './config';
 import { contractSkew } from './contract-skew';
 import { EVALUATION_PRESETS, UNVALIDATED_DRILL_REQUEST, WRONG_CREDENTIAL } from './presets';
 import type { ResolvedServiceTarget } from './targets';
+import type { IssueIdentityToken } from './vercel-identity';
 
 export interface LabCallDeps {
 	deadline: Deadline;
 	fetch?: typeof fetch;
+	issueIdentityToken?: IssueIdentityToken;
 }
 
 /** The page-safe view of a call: no origin, no credential, no raw body. */
@@ -137,7 +139,12 @@ export async function runDrill(
 			});
 			break;
 		case 'credential':
-			call = await callService({ ...target, token: WRONG_CREDENTIAL }, evaluate, request, deps);
+			call = await callService(
+				{ ...target, credential: { kind: 'static', token: WRONG_CREDENTIAL } },
+				evaluate,
+				request,
+				deps,
+			);
 			break;
 		case 'unvalidated':
 			call = await callService(target, { ...evaluate, requestSchema: null }, UNVALIDATED_DRILL_REQUEST, deps);

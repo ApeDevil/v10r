@@ -106,6 +106,7 @@ export const variables = defineEnvVars({
 	EXTERNAL_SERVICE_LOCAL_TOKEN: { schema: optional },
 	EXTERNAL_SERVICE_REMOTE_URL: { schema: optional },
 	EXTERNAL_SERVICE_REMOTE_TOKEN: { schema: optional },
+	EXTERNAL_SERVICE_REMOTE_AUDIENCE: { schema: optional },
 	// Platform identity (set by the host, never by hand)
 	NODE_ENV: { schema: optional },
 	VERCEL: { schema: optional },

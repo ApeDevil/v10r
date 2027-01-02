@@ -16,7 +16,11 @@ describe('resolveServiceTarget', () => {
 		expect(resolveServiceTarget('remote', { url: 'https://runtime-lab.onrender.com', token: TOKEN })).toEqual({
 			id: 'remote',
 			setup: 'configured',
-			target: { id: 'remote', origin: 'https://runtime-lab.onrender.com', token: TOKEN },
+			target: {
+				id: 'remote',
+				origin: 'https://runtime-lab.onrender.com',
+				credential: { kind: 'static', token: TOKEN },
+			},
 		});
 		expect(resolveServiceTarget('local', { url: 'http://runtime-lab:8080', token: TOKEN }).setup).toBe('configured');
 		expect(resolveServiceTarget('remote', { url: 'http://runtime-lab.onrender.com', token: TOKEN })).toMatchObject({
@@ -73,6 +77,34 @@ describe('resolveServiceTarget', () => {
 		['[2001:db8::1]', false],
 	])('isPrivateHost(%s) → %s', (host, expected) => {
 		expect(isPrivateHost(host)).toBe(expected);
+	});
+
+	it.each([
+		undefined,
+		TOKEN,
+	])('sends an identity token once an audience is set, whether or not a static one remains', (token) => {
+		expect(
+			resolveServiceTarget('remote', { url: 'https://svc.example', token, audience: 'https://svc.example' }),
+		).toEqual({
+			id: 'remote',
+			setup: 'configured',
+			target: {
+				id: 'remote',
+				origin: 'https://svc.example',
+				credential: { kind: 'identity', audience: 'https://svc.example' },
+			},
+		});
+	});
+
+	it('refuses an audience without a URL, over plain http or with a space in it', () => {
+		const audience = 'https://svc.example';
+		for (const [raw, problem] of [
+			[{ url: undefined, token: undefined, audience }, 'incomplete'],
+			[{ url: 'http://svc.example', token: undefined, audience }, 'insecure_url'],
+			[{ url: 'https://svc.example', token: TOKEN, audience: 'two words' }, 'malformed_audience'],
+		] as const) {
+			expect(resolveServiceTarget('remote', raw)).toEqual({ id: 'remote', setup: 'misconfigured', problem });
+		}
 	});
 
 	it('keeps a trailing slash as the bare origin', () => {

@@ -439,7 +439,7 @@ There are **no local service containers** — dev runs against the same remote s
 | `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` (+ optional `VAPID_SUBJECT`, default: the https site URL) | — (self-generated) | Web Push signing |
 | `CRON_SECRET` | — (self-generated) | Vercel cron endpoint auth |
 | `EXTERNAL_SERVICE_LOCAL_URL` / `_TOKEN` | — (self-hosted container) | External Service Lab, `local` target (optional) |
-| `EXTERNAL_SERVICE_REMOTE_URL` / `_TOKEN` | Render | External Service Lab, `remote` target (optional; https only) |
+| `EXTERNAL_SERVICE_REMOTE_URL` / `_TOKEN` / `_AUDIENCE` | Render | External Service Lab, `remote` target (optional; https only; the audience replaces the token) |
 
 ---
 

@@ -36,7 +36,8 @@ The browser never talks to the service: no CORS, no public proxy, no credential 
 | `services/runtime-lab/src/http.rs` | Routes, bearer auth, body limit, request timeout, request id, `Server-Timing`, one log line | Everything observable at the boundary, nowhere else |
 | `services/runtime-lab/src/main.rs` | The accept loop: header-read timeout, header-size cap, connection cap, graceful drain | Connection-level protection `axum::serve` does not expose |
 | `services/runtime-lab/src/log.rs` | The one log writer: a bounded queue drained by one thread | Logging never blocks or fails a request ([why](#logging-never-stops-the-service)) |
-| `services/runtime-lab/src/config.rs` | `SERVICE_TOKEN`, `SERVICE_TOKEN_PREVIOUS`, `PORT`, `HOST` | Fail closed: no valid credential, no process |
+| `services/runtime-lab/src/config.rs` | `SERVICE_TOKEN`, `SERVICE_TOKEN_PREVIOUS`, `CALLER_*`, `PORT`, `HOST` | Fail closed: no valid credential and no trusted caller, no process |
+| `services/runtime-lab/src/caller_identity.rs`, `issuer_keys.rs` | Optional: the caller shown by a short-lived Vercel token, checked against the issuer's published keys | Off until configured; every doubt is a refusal ([Caller identity](#caller-identity)) |
 | `src/lib/server/showcases/external-service/client.ts` | `callService()` — the service client, the only way v10r calls the service | Framework-free; never throws for anything the network can do |
 | `…/targets.ts` + `targets.adapter.ts` | Where the service lives (`local`, `remote`) | The only `$app/env/private` read (the adapter); origin-only URLs; TLS off private hosts |
 | `…/contract.ts` | valibot mirrors of the contract + `contractDrift()` | Pinned to the generated types at compile time and to `openapi.json` at test time |
@@ -114,6 +115,7 @@ Considered and not adopted: **oasdiff** (breaking-change detection, supports 3.1
 |---|---|---|
 | `unreachable` | no response: refused, reset before a response, DNS | retry later; the service is down or the address is wrong |
 | `timed_out` | no complete answer in the deadline, or the service's own `408` | retry later; on a sleeping free host, after it wakes |
+| `identity_unavailable` | the platform issued no identity token; nothing was sent ([Caller identity](#caller-identity)) | retry later; if it stays, fix configuration |
 | `unauthorized` | `401` — the service refused the credential | fix configuration; never retry |
 | `invalid_request` | `400` from the service, or rejected by the client before sending (`httpStatus: null`) | fix the request |
 | `too_large` | `413` | fix the request |
@@ -136,11 +138,11 @@ What it guarantees, and where the code for each lives:
 
 **A static bearer credential, server to server**, compared in constant time (`subtle::ConstantTimeEq`; only the length can leak), printable ASCII without spaces and at least 32 characters, required by the service at startup (a trailing newline from `echo` would otherwise make every caller's credential mismatch while liveness stays green). It is enough for this reference because exactly one trusted server calls the service, over TLS on the public hop, and the service holds no data. Its limits, stated plainly:
 
-- It is **shared and static**: anyone holding it is "the app"; it carries no user identity and no per-request binding, so a captured request can be replayed until the credential is rotated.
+- It is **shared and static**: anyone holding it is "the app"; it carries no user identity and no per-request binding, so a captured request can be replayed until the credential is rotated. [Caller identity](#caller-identity) replaces it with a token that expires.
 - **Rotation** needs an overlap window, and has one — see [Rotating the credential](#rotating-the-credential). Named after v10r's key ring (`ENCRYPTION_KEY` + `ENCRYPTION_KEY_PREVIOUS`): `SERVICE_TOKEN` + `SERVICE_TOKEN_PREVIOUS`.
 - It authenticates the **caller**, not the end user. Authorization of what a user may do stays in v10r; the service trusts its one caller.
 
-Production upgrades, in rising order of effort: **OIDC workload identity** (Vercel issues short-lived OIDC tokens to functions on every plan — issuer `https://oidc.vercel.com/<team>`, subject `owner:<team>:project:<project>:environment:<env>`; the service checks `iss`, `aud`, `sub` and the signature against the issuer's JWKS — no shared secret at all), **HMAC request signing** (binds method, path, body and a timestamp; stops replay and tampering), **mTLS**, and **private networking** where both ends share a provider. Do not build a general auth framework into a service like this one; pick the smallest of these that matches the threat. **When to move past the static bearer:** when the credential guards writes, data or spend; when there is more than one caller (each needs its own identity and revocation); or when a party in the path (a proxy you do not run) must not be able to replay or alter requests — that last one is HMAC's case. None holds for the reference today.
+Production upgrades, in rising order of effort: **OIDC workload identity** (built in, off until configured: [Caller identity](#caller-identity)), **HMAC request signing** (binds method, path, body and a timestamp; stops replay and tampering), **mTLS**, and **private networking** where both ends share a provider. Do not build a general auth framework into a service like this one; pick the smallest of these that matches the threat. **When to move past the static bearer:** when the credential guards writes, data or spend; when there is more than one caller (each needs its own identity and revocation); or when a party in the path (a proxy you do not run) must not be able to replay or alter requests — that last one is HMAC's case. None holds for the reference today.
 
 ### Rotating the credential
 
@@ -154,13 +156,54 @@ The service accepts `SERVICE_TOKEN` and, when set, `SERVICE_TOKEN_PREVIOUS` — 
 
 Locally: `EXTERNAL_SERVICE_LOCAL_TOKEN_PREVIOUS` in `.env` feeds the compose service's `SERVICE_TOKEN_PREVIOUS`.
 
+### Caller identity
+
+Vercel gives every function a signed token that names its project and environment and expires within two hours. With these settings the app exchanges it for one made out to this service, which checks it instead of a shared secret. Without them both sides behave as before. Only the `remote` target can use it: a development token names another environment.
+
+| Where | Setting | Value |
+|---|---|---|
+| Service | `CALLER_ISSUER` | `https://oidc.vercel.com/<team slug>` |
+| Service | `CALLER_AUDIENCE` | the service's own origin |
+| Service | `CALLER_PROJECT_ID` | the Vercel project's id, `prj_…` |
+| Service | `CALLER_ENVIRONMENT` | `production` |
+| Service | `CALLER_ALGORITHMS` | optional; `RS256` when unset, `ES384` is the other one supported |
+| App | `EXTERNAL_SERVICE_REMOTE_AUDIENCE` | the same value as `CALLER_AUDIENCE` |
+
+The first four go together: a partial set, an issuer without TLS or an unsupported algorithm stops the service at startup.
+
+**What is checked**, in order: the declared algorithms; the key id among the issuer's published keys, for that algorithm; signature, expiry, issuer and audience (60 s of clock skew); then `project_id` and `environment`, exactly. The id, because a project's name can be freed and taken again. An audience of its own, because Vercel's default is the whole team and a token another backend received would open this one too. The caller always reads the same `401`; the log line names the failed check (`"identityRefused":"expired"`, `wrong_signature`, `wrong_audience`, …), and an accepted call reads `"credential":"identity"`.
+
+**Key bounds.** Keys are held for 10 minutes, which is also how long a withdrawn key stays accepted. An unknown key id causes a new fetch, at most one every 10 s whatever callers send; a fetch has 3 s and 64 KiB and follows no redirect. When the keys have run out and cannot be fetched, every identity token is refused (`keys_unavailable`): old keys are never used past their time. An issuer outage longer than 10 minutes therefore stops the lab, which an optional service can afford.
+
+**No silent fallback.** With an audience set the app never sends the static token, even while `EXTERNAL_SERVICE_REMOTE_TOKEN` is still there. If no token can be obtained the call ends as `identity_unavailable` and nothing is sent.
+
+**Cost.** Off: none. On: one signature check per authenticated request, one key fetch at most every 10 s, and one exchange per function token, which `@vercel/oidc` keeps in memory until it expires. Neither side needs a paid plan.
+
+**Libraries.** v10r implements no cryptography: `jsonwebtoken` reads and checks the token, AWS-LC (through `aws-lc-rs`) verifies the signature, `rustls` carries the key fetch. We found no published independent audit of `jsonwebtoken` or `aws-lc-rs`; AWS-LC's FIPS validation covers a separate module build, not this one. rustls was audited by Cure53 in 2020, years before this version.
+
+**ML-DSA.** Vercel has announced that its tokens will move from RS256 to ML-DSA, a signature scheme built to withstand quantum computers, without a date or a parameter set (blog, 30 December 2026). This is not yet a configuration step. Missing: `jsonwebtoken` 12 cannot read `ML-DSA-44`, `-65` or `-87` tokens (the names RFC 9964 gives them), so the service refuses them as `unreadable`. `aws-lc-rs` can already verify those signatures, the published key set still parses when such a key appears beside the old one (tested), and the largest token expected fits the 16 KiB head limit. Once the library supports it, the work is one line in `config.rs` and a value in `CALLER_ALGORITHMS`. It has to be deployed before Vercel stops signing with RS256.
+
+**What the checks cannot show.** A captured token can be replayed until it expires. The token names the app, not the visitor. The tests use a local issuer: no token from Vercel has been checked yet, because the development sandbox cannot reach `oidc.vercel.com`. Step 4 below is that check.
+
+#### Switching over
+
+The service accepts both kinds while `SERVICE_TOKEN` is set, so no call is refused on the way.
+
+1. **Vercel:** in the project's settings, confirm that OIDC federation is on with the **Team** issuer mode, and copy the project id.
+2. **Render:** deploy release 0.1.2 or later, then set the four `CALLER_` values. The `listening` log line must read `"callerIdentity":true,"staticToken":true`.
+3. **Vercel:** set `EXTERNAL_SERVICE_REMOTE_AUDIENCE` for Production and redeploy.
+4. **Check:** run *Check* on the *Remote host* card. Render's log must show `"credential":"identity"` for `/v1/status`. If it shows `identityRefused` instead, the value names the setting to correct. To go back, remove the audience in Vercel and redeploy.
+5. **Retire the static token** once the log shows no `"credential":"current"` for a few days: remove `SERVICE_TOKEN` (and `SERVICE_TOKEN_PREVIOUS`) on Render, deploy, and expect `"staticToken":false`. Then remove `EXTERNAL_SERVICE_REMOTE_TOKEN` in Vercel. `verify.ts --target remote` needs a static token, so run it before this step or set one for the run.
+
+Rolling the service back below 0.1.2 after step 5 needs `SERVICE_TOKEN` again: older releases do not start without it.
+
 ### Against OWASP API Security Top 10 (2023)
 
 | Risk | Applies because | Control here |
 |---|---|---|
-| API2 Broken Authentication | a public URL serves functional routes | bearer required by the service on every functional route; ≥32 printable chars; constant-time compare; fail-closed config; rotation without a refusal window |
+| API2 Broken Authentication | a public URL serves functional routes | bearer required by the service on every functional route; ≥32 printable chars; constant-time compare; fail-closed config; rotation without a refusal window; optionally a token that expires ([Caller identity](#caller-identity)) |
 | API4 Unrestricted Resource Consumption | anyone can reach the URL; the app's lab is public | 8 KiB body, ≤64 events, 16 KiB request head, 5 s head and request timeouts, 256 connections; in the app: honeypot, per-IP and global limiters, deadlines, 64 KiB bounded reads |
-| API7 Server-Side Request Forgery | the app makes the outbound call | targets are server-configured ids; origin-only URLs; no redirect following; the service fetches nothing |
+| API7 Server-Side Request Forgery | the app makes the outbound call | targets are server-configured ids; origin-only URLs; no redirect following; the service fetches only its configured issuer's keys, never an address from a token |
 | API8 Security Misconfiguration | two deployables, two configs | the service refuses to start misconfigured; the client reports `misconfigured` with the rule; TLS required off private hosts; no stack traces — one error envelope; read-only, capability-free container |
 | API9 Improper Inventory Management | a second, versioned API | one generated spec, `release` in `/v1/status`, `contract-releases.json`, skew reported ([Evolving the contract](#evolving-the-contract)); no debug or admin routes |
 | API10 Unsafe Consumption of APIs | the app consumes the service's answers | responses validated against the contract, bounded reads, deadlines, redirects classified not followed, error bodies not trusted as prose |
@@ -183,6 +226,8 @@ Invariants, each with its proof:
 | Input is bounded and validated by the service itself | 8 KiB body, ≤64 events, value ranges, `deny_unknown_fields`; `invalid_input_never_reaches_the_rules`; the `unvalidated` drill |
 | Hostile bytes, slow clients and connection floods do not take the service down | `hostile_utf8_is_clipped_not_panicked_on`; smoke's unfinished-head and 20 KB-head (`431`) checks; the connection cap |
 | A rotation never refuses the caller, and never weakens the credential | `config.rs` `a_previous_credential_is_optional_and_held_to_the_same_rules`; `http.rs` `the_previous_credential_is_accepted_during_a_rotation_and_nothing_else_is`; smoke |
+| An identity token is accepted only from the trusted project and environment, and never on doubt | `caller_identity.rs` tests against a local issuer: expired, other key, other audience, other issuer, other project or environment, undeclared algorithm, unreachable issuer; `http.rs` `an_identity_token_opens_the_functional_routes_without_any_static_credential` |
+| The app never falls back to the static token | `targets.test.ts`, `client.test.ts` |
 | Logging can neither stall nor crash a request | `log.rs` tests (a writer that blocks, one that always fails); the host reproduction in [Measurement](#measurement) |
 | The upstream is not caller-controlled | closed-list ids in the form; origin-only URLs; no redirect following |
 | Plain HTTP never carries the credential off a private network | `remote` must be `https:`; `local` may use `http:` only to loopback, private or single-label hosts (`targets.test.ts`) |
@@ -201,11 +246,11 @@ The lab distinguishes four situations a single "error" would blur: **not configu
 
 ### Logging never stops the service
 
-A log reader is a dependency too. `println!` takes stdout's lock and blocks while the pipe is full, and panics when the write fails. Reproduced against the released binary (2026-10-23, [Measurement](#measurement)): a reader that stalled — a container log driver in its default *blocking* mode, a slow collector — stopped every Tokio worker, the accept loop and `/health/live` included, and SIGTERM went unanswered for over 15 s; a reader that went away turned every request into a reset connection while the process stayed up.
+A log reader is a dependency too. `println!` takes stdout's lock and blocks while the pipe is full, and panics when the write fails. Reproduced against release 0.1.0: a stalled reader stopped every Tokio worker, the accept loop and `/health/live` included; a reader that went away turned every request into a reset connection.
 
 `log.rs` is the one writer: a request appends its line to a bounded buffer under a short lock and **never wakes anything**; one thread owns stdout, drains the buffer every 20 ms and writes the batch in one `write`, outside the lock, ignoring write errors; a line that does not fit (1024 held — a few hundred KiB at most) is **dropped and counted**, and the count is written as `{"event":"log_dropped","lines":n}` once the writer catches up; every exit path stops the runtime's remaining connections, then wakes the writer and flushes for at most 1 s, so shutdown cannot hang on a reader that is gone — the 8 s drain plus that second stays inside Docker's and Podman's default 10 s stop grace. std only. What the count cannot cover: a batch whose write fails (the reader is gone — no one is left to tell), lines emitted after the final flush, and a last line cut short when the process exits with the writer blocked.
 
-The first version used a channel that woke the writer for every line. Measured under the free-tier envelope, that wake-up — paid from the same 0.1 CPU quota as the requests — cost a fifth of burst throughput and tripled p95 against plain `println!`; writing in batches did not help, removing the wake did. The design above is the measured winner ([Measurement](#measurement)): on a fractional CPU, a per-event cross-thread wake-up is not free. When to use it elsewhere: any service that logs from its request path to a pipe it does not control. When not: a CLI whose output *is* the product (the `openapi` subcommand keeps `println!`), or a service whose log lines are an audit record that must not be dropped — that one needs durable, blocking storage and back-pressure on purpose.
+Waking the writer for every line was measured and removed: on a fractional CPU a per-event cross-thread wake-up is not free ([Measurement](#measurement)). When to use it elsewhere: any service that logs from its request path to a pipe it does not control. When not: a CLI whose output *is* the product (the `openapi` subcommand keeps `println!`), or a service whose log lines are an audit record that must not be dropped — that one needs durable, blocking storage and back-pressure on purpose.
 
 ### Idle connections and the host's proxy
 
@@ -310,18 +355,15 @@ What each figure is, and where it comes from — no figure here is estimated:
 | Cold start | the first call after idle; `uptimeMs` < the check's own duration ⇒ this call started the process |
 | Failure detection | time from call start to a classified failure |
 
-**Local, 2026-10-22** — `verify.ts` against the container, cloud sandbox (Linux, 4 vCPU, Docker 29.9 rootful, loopback), Bun 1.3.12, 200 sequential `evaluate` calls per run. Two runs, to show the spread:
+The runs on a developer machine, their conditions and their full tables are in [`services/runtime-lab/measurements.md`](../../../services/runtime-lab/measurements.md), beside the code they measured. What they settled:
 
-| | run A: process up ~10 min (p50 / p95 / max) | run B: final image, process 1 s old (p50 / p95 / max) |
-|---|---|---|
-| HTTP round trip | 0.74 / 2.49 / 4.49 ms | 1.39 / 4.72 / 13.04 ms |
-| Service processing (`app`) | 0.03 / 0.06 / 0.08 ms | 0.06 / 0.11 / 2.47 ms |
-| Client overhead | 0.12 / 0.30 / 2.04 ms | 0.25 / 0.51 / 1.63 ms |
-| Client total | 0.88 / 2.88 / 4.69 ms | 1.68 / 5.14 / 13.34 ms |
-
-Loopback figures in a shared sandbox move by ~2× between runs; read them as orders of magnitude. Failure detection: connection refused → `unreachable` in 3–34 ms (two attempts, jittered backoff); spent deadline → `timed_out` in 0.12–0.2 ms (nothing sent); a stopped container → `unreachable` in 23 ms. A **1 ms** budget lost the race to the warm local service 15–19 times in 20 across runs — which is why the lab's deadline drill uses a spent budget rather than a tiny one. Container start → first liveness answer: 318–362 ms (4 runs, image present). An unfinished request head and an idle keep-alive connection are both closed at 5.0 s. Image: 11.7 MB compressed, 46.4 MB unpacked. Build: 33 s with base images cached, 8 s for a source-only rebuild (dependency layer cached).
-
-**Render Free, Frankfurt, 2026-10-23** — first deploy, from the build and runtime logs: dependencies compiled in 15.5 s and the crate in 4.4 s on Render's builder; Render exports the layer cache to its registry, so the manifest-only dependency layer is reused by later builds. The process bound `0.0.0.0:10000` from Render's `PORT` and logged `bootMs` 0.30 (process start to listening). Render probes `HEAD /` and `GET /` once at deploy — two `404` log lines, expected: the service has no route there.
+| Question | Figure, with its run |
+|---|---|
+| What does the boundary cost without a network? | HTTP round trip p50 0.74–1.39 ms, of which the service 0.03–0.06 ms (loopback, 2026-10-22, 200 calls, two runs) |
+| How fast is a failure known? | connection refused 3–34 ms, spent deadline under 0.2 ms, both without an answer from the service (loopback, 2026-10-22) |
+| Can a stalled log reader stop the service? | release 0.1.0: yes, every worker; 0.1.1: 3000 of 3000 requests served (host binaries, 2026-10-23) |
+| What does the log writer cost at 0.1 CPU? | burst throughput 884 calls/s against 783 with `println!` and 633 with a wake-up per line (medians of 6 rounds, 2026-10-23) |
+| What does checking identity tokens add to the image? | 46.4 → 52.6 MB unpacked; the uncached build also compiles AWS-LC: 97 s beside other work, against 47–61 s before (cloud sandbox, 2027-01-02, release 0.1.2) |
 
 **Production, 2026-10-23** — the lab on `www.v10r.dev` (Vercel function in `fra1`, confirmed by the log's `region=fra1`) against the runtime lab on Render Frankfurt, used by hand. The service client logs one line per *failed* call (successes log nothing), so Vercel's runtime log holds the failure paths, with each call's total client time:
 
@@ -333,28 +375,6 @@ Loopback figures in a shared sandbox move by ~2× between runs; read them as ord
 | a plain **Check** against the sleeping service | `timed_out` at the 8 s ceiling | 8004.8 ms |
 
 The last row is the free tier's cold start meeting a normal budget: a sleeping Render Free service does not answer within 8 s, which is why **Wake and check** has its own 75 s deadline. The owner then confirmed the wake check, presets and drills working on the page. The `401` calls opened the sequence and carry a new TLS connection; the `400` calls that followed reused it — a cross-provider, same-city round trip of a few tens of milliseconds against ~1 ms on loopback.
-
-**Hardening pass, 2026-10-23 — cloud sandbox, host binaries** (Linux, 4 vCPU, rustc 1.97.1, Bun 1.3.12, loopback; 4 concurrent `evaluate` clients, 3 s per request). *Before* = release 0.1.0 (`println!`), *after* = 0.1.1 (`log.rs`):
-
-| Log reader | Before | After |
-|---|---|---|
-| stalled (a FIFO held open, never read) | ~535 requests served, then every request timed out; `/health/live` unanswered after 3 s; SIGTERM ignored for >15 s | 3000/3000 served; `/health/live` in ~1 ms; SIGTERM → exit 0 in 1.0 s (the bounded flush) |
-| closed (the pipe's reader gone) | 5/5 requests reset, five `failed printing to stdout` panics | 5/5 answered, no panic |
-| normal (stdout to a file), 5 alternating rounds × 5000 | 9063 req/s median (8329–11091), p50 0.35 ms | 9366 req/s median (8746–10790), p50 0.33 ms |
-
-The normal-path ranges overlap — no difference is claimed on an unthrottled host. Service time (`app`) was 20–21 µs in both, and both wrote every line: 25 003 of 25 003.
-
-**Controlled lab, 2026-10-23 — the image under the free-tier envelope** (`bench.sh`: Docker 29.9.1, `--cpus 0.1 --memory 512m`, read-only, no capabilities; 300 × `evaluate` in 4 lanes; 6 alternating rounds per build). Cgroup limits reproduce the CPU quota and memory ceiling, not Render's proxy, network or scheduler:
-
-| Medians of 6 rounds (spread) | before — `println!` | first sink — wake per line | after — timed drain |
-|---|---|---|---|
-| HTTP round trip p50 | 2.89 ms (2.43–3.04) | 3.45 ms (2.77–3.72) | **2.29 ms** (2.06–2.31) |
-| HTTP round trip p95 | 10.9 ms (8.2–22.1) | 35.7 ms (7.0–42.2) | **7.8 ms** (6.4–24.4) |
-| burst throughput | 783 calls/s (718–837) | 633 calls/s (596–792) | **884 calls/s** (756–970) |
-
-Same envelope, release 0.1.1: Tokio sees the quota (`"workers": 1`; 4 at `--cpus 4`); container run → first liveness answer 682 ms (442 ms at `--cpus 4`); service time 30 µs; memory 1.4–1.9 MiB idle and after a run. At 0.1 CPU the median barely moves and the tail grows: CFS throttling — 10 ms of CPU per 100 ms period — shows up as tens of ms at p95 for any build. p99 is not quoted from 300-sample runs (three values above it); `verify.ts` prints it only from 100 samples and marks it indicative.
-
-Image: 11.6 MB compressed (`docker save | gzip`), 46.4 MB unpacked — unchanged. Build in the sandbox: 47–61 s cold (crates fetched through the sandbox's egress proxy), 12 s for a source-only change. A release build with `lto = "fat"`, `codegen-units = 1` and `panic = "abort"` was measured and rejected: binary 2.44 → 1.55 MB and `app` p50 −7 µs, for a 90 s build instead of 47 s — against a hop of tens of ms and Render's 500 free build minutes ([Rejected alternatives](#rejected-alternatives)).
 
 **Still unmeasured — hosted:** the cold-start duration, warm success-path percentiles with the `Server-Timing` split, the cost of a new TLS connection after a quiet gap, and whether Render's proxy ever races the 5 s idle close. The sandbox's egress proxy refuses both `www.v10r.dev` and `*.onrender.com`; the `verify.ts --target remote` run in step 1 of [Hosted verification](#hosted-verification-the-evidence-that-promotes-the-remote-half) records all four.
 
@@ -371,9 +391,7 @@ What these numbers do **not** say: that Rust is faster. The evaluation is micros
 - **ajv/zod for runtime validation.** valibot is already the repo's validator; the mirrors are pinned to the generated types instead.
 - **RFC 9457 `problem+json`.** A fine standard, but v10r's envelope is `{ error: { code, message } }`; one convention beats two.
 - **`tracing`/OpenTelemetry in the service.** One JSON line per request and `Server-Timing` cover this service; the `latency-tracing` record names OpenTelemetry as the upgrade when spans must cross processes.
-- **Release-profile tuning (LTO, `codegen-units = 1`, `panic = "abort"`) and an alternative allocator.** Measured above: 7 µs off a call that crosses tens of ms of network, for double the build minutes. `panic = "abort"` would also turn any handler panic — the logging panic was one — into a process crash instead of one dropped connection. An allocator matters at high allocation rates; this process holds ~2 MiB.
-- **`TCP_NODELAY` on accepted sockets.** hyper writes a small head and body in one flush; no Nagle/delayed-ACK stall (40 ms) appeared — loopback p99 1.5–2.2 ms. Revisit if responses become streamed or large.
-- **A long-lived undici `Agent` for connection reuse.** Node's fetch keeps an idle connection 4 s, so most lab actions — seconds apart — open a new TLS connection. Same-metro, that costs a few tens of ms (the production `401`/`400` rows above); a module-scope Agent needs the npm `undici` package beside Node's bundled one and risks stale sockets after a Fluid instance suspends. The idle-gap series measures the cost first.
+- **Release-profile tuning, another allocator, `TCP_NODELAY`, a long-lived undici `Agent`.** Each measured or reasoned through in [`measurements.md`](../../../services/runtime-lab/measurements.md): microseconds against a hop of tens of milliseconds.
 - **Hashing the bearer before the constant-time compare.** It hides the length — which, for a server-chosen random credential, is not the secret — at the price of a hash dependency.
 - **A breaker around the call.** `resilience-policy` has one (`defineBreaker`); here it would fight cold starts — a waking free host fails the first calls by design, and an open breaker would keep refusing after it woke. Add one for a service that is expected to be always-on.
 - **Fault-injection endpoints or flags — in the service or the client.** Anything that can make a call fail on purpose can be reached by mistake, and whatever the reference client carries gets copied. Drills change only the values a caller passes.
