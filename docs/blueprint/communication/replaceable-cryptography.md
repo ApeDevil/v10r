@@ -1,5 +1,6 @@
 ---
 description: "Which cryptographic algorithms v10r uses, who decides about each, and how one is replaced."
+draft: true
 ---
 
 # Replaceable Cryptography
