@@ -2,7 +2,7 @@
 
 > Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
-One page per pattern record — 206 patterns (113 deep cards / 93 index rows) across 29 categories. Each page points to the docs that explain the pattern, the code that implements it, and the showcase that proves it; **bold** entries are deep-tier cards with invariants and emulation notes.
+One page per pattern record — 209 patterns (116 deep cards / 93 index rows) across 29 categories. Each page points to the docs that explain the pattern, the code that implements it, and the showcase that proves it; **bold** entries are deep-tier cards with invariants and emulation notes.
 
 This README is the GitHub navigation hub; in-app, this directory is the Pattern Library docs section — the catalog lives at `/docs/pattern-library` and every page below at `/docs/pattern-library/<id>`.
 
@@ -122,6 +122,7 @@ This README is the GitHub navigation hub; in-app, this directory is the Pattern 
 - [**Rate limiting**](./rate-limiting.md)
 - [AI daily token budget](./ai-token-budget.md)
 - [Bot decision & abuse audit](./bot-decision-audit.md)
+- [**Contributions from outside**](./outside-contributions.md)
 - [**Resource Entitlement**](./resource-entitlement.md)
 - [**Resource-Adaptive Architecture**](./resource-adaptive-architecture.md)
 
@@ -287,6 +288,8 @@ This README is the GitHub navigation hub; in-app, this directory is the Pattern 
 - [**Testing with simulated users**](./testing-with-simulated-users.md)
 - [**Local world**](./local-world.md)
 - [**Asset rights manifest**](./asset-rights-manifest.md)
+- [**Secure open-source project**](./open-source-project.md)
+- [**Licensing by part**](./licensing-by-part.md)
 
 ### Derivation & Provenance
 

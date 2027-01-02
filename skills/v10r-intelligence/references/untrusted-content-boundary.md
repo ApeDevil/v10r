@@ -93,6 +93,10 @@ _What each check covers and its current result (generated ledger)._
 - [Agent to agent](agent-to-agent.md)
 - [Generative UI](generative-ui.md)
 
+**Referenced by**
+
+- [Contributions from outside](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/outside-contributions.md)
+
 
 ---
 

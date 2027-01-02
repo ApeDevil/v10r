@@ -337,4 +337,12 @@
 		<path stroke="var(--color-muted)" stroke-opacity=".6" stroke-width="3" d="M36 40h26M36 49h18M36 58h22"/>
 		<g stroke="var(--color-primary)" stroke-width="1.75"><path d="M102 40v18M95 51l7 7 7-7"/></g>
 	</symbol>
+	<symbol id="open-source" viewBox="0 0 200 88" fill="none" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
+		<g fill="var(--color-primary)" fill-opacity=".18"><rect x="18" y="30" width="40" height="28" rx="3"/></g>
+		<g stroke="var(--color-primary)" stroke-width="1.75"><rect x="18" y="30" width="40" height="28" rx="3"/><path d="M26 38h4M36 38h4M46 38h4M26 50h24"/></g>
+		<g stroke="var(--color-muted)" stroke-opacity=".6"><path d="M62 44h18M74 38l6 6-6 6"/></g>
+		<g stroke="var(--color-muted)" stroke-opacity=".55"><path d="M90 12h42l12 12v52H90zM132 12v12h12"/></g>
+		<path stroke="var(--color-muted)" stroke-opacity=".6" stroke-width="3" d="M100 34h32M100 45h24M100 56h28"/>
+		<g stroke="var(--color-primary)" stroke-width="1.75"><circle cx="164" cy="44" r="16"/><path d="M157 44l5 5 9-10"/></g>
+	</symbol>
 </svg>

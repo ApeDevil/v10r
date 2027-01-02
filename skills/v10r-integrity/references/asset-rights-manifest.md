@@ -73,6 +73,14 @@ Inherited from [Source-of-truth gate](source-of-truth-gate.md) (specializes); th
 
 - [Source-of-truth gate](source-of-truth-gate.md) — One owned rights record per file, derived into every surface and gated against the files present: a source-of-truth gate for attribution.
 
+**Part of**
+
+- [Secure open-source project](open-source-project.md) (conditional)
+
+**Referenced by**
+
+- [Licensing by part](licensing-by-part.md)
+
 
 ---
 

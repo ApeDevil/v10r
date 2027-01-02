@@ -670,6 +670,16 @@ const showcaseDetails: Record<ShowcaseHref, ShowcaseDetails> = {
 		ariaLabel: m.showcase_account_setup_aria,
 		docs: [{ href: '/docs/blueprint/security/account-setup', label: 'Account setup' }],
 	},
+	'/showcases/open-source': {
+		icon: 'i-lucide-scale',
+		description: m.showcase_open_source_description,
+		ariaLabel: m.showcase_open_source_aria,
+		docs: [
+			{ href: '/docs/blueprint/open-source/publishing', label: 'Publishing' },
+			{ href: '/docs/blueprint/open-source/licensing', label: 'Licences' },
+			{ href: '/docs/blueprint/open-source/community', label: 'The public side' },
+		],
+	},
 	'/showcases/abuse': {
 		icon: 'i-lucide-shield-alert',
 		description: m.showcase_abuse_description,

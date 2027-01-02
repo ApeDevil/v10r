@@ -79,6 +79,14 @@ Inherited from [Source-of-truth gate](/docs/pattern-library/source-of-truth-gate
 
 - [Source-of-truth gate](/docs/pattern-library/source-of-truth-gate) — One owned rights record per file, derived into every surface and gated against the files present: a source-of-truth gate for attribution.
 
+**Part of**
+
+- [Secure open-source project](/docs/pattern-library/open-source-project) (conditional)
+
+**Referenced by**
+
+- [Licensing by part](/docs/pattern-library/licensing-by-part)
+
 
 ---
 

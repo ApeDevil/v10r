@@ -267,5 +267,45 @@
 		"risk": "medium",
 		"missing": "review",
 		"needed": "A review of each report: which question every result answers, and that opinions stand apart."
+	},
+	"open-source-project#person-makes-public": {
+		"risk": "high",
+		"missing": "review",
+		"needed": "A dated record of who changed the visibility of the published repository."
+	},
+	"open-source-project#committed-key-replaced": {
+		"risk": "high",
+		"missing": "review",
+		"needed": "A list of every key that was ever committed, each with the date it was revoked."
+	},
+	"licensing-by-part#others-keep-their-licence": {
+		"risk": "medium",
+		"missing": "review",
+		"needed": "A list of the work by others in a published project, each with its licence or the reason it was left out."
+	},
+	"licensing-by-part#permissions-before-contributions": {
+		"risk": "low",
+		"missing": "review",
+		"needed": "A dated permission that is older than the first outside contribution."
+	},
+	"outside-contributions#goal-in-own-words": {
+		"risk": "medium",
+		"missing": "review",
+		"needed": "Adopted proposals compared with their goals, without copied text."
+	},
+	"outside-contributions#stranger-code-without-secrets": {
+		"risk": "high",
+		"missing": "assertion",
+		"needed": "A scan of a project's workflows for contributed code that runs with secrets or a write token."
+	},
+	"outside-contributions#person-decides": {
+		"risk": "high",
+		"missing": "review",
+		"needed": "The branch rules of a live repository and who approved its last protected changes."
+	},
+	"outside-contributions#readiness-stated": {
+		"risk": "low",
+		"missing": "review",
+		"needed": "A reading of a published README against the real state of the project."
 	}
 }

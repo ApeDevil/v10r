@@ -1,5 +1,4 @@
 ---
-draft: true
 title: "Licensing an Open-Source Project"
 description: "Choose a licence for each part of a project (hardware, firmware, software, docs) and know what it allows and asks for."
 ---
