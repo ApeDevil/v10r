@@ -33981,15 +33981,15 @@
 					"node"
 				]
 			},
-			"executedAt": "2027-01-02T09:22:52.618Z",
-			"contentIdentity": "cff46b091f904c13c10245eee6273f92",
+			"executedAt": "2027-01-02T11:12:40.708Z",
+			"contentIdentity": "256f2e25e9c4df04e1785ee951735710",
 			"packages": {},
 			"invariantDigests": {},
 			"provenance": {
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "b0592eab-926f-4833-b7a9-5b7de72bf263"
+			"run": "1e39273b-c254-40cf-93e2-a05efc6cf1a3"
 		},
 		{
 			"evidence": "testing-infrastructure/lane-verdict",
@@ -34019,15 +34019,15 @@
 					"node"
 				]
 			},
-			"executedAt": "2027-01-02T09:22:52.618Z",
-			"contentIdentity": "72937ad9845f1906100fc8f81e21c160",
+			"executedAt": "2027-01-02T11:12:40.708Z",
+			"contentIdentity": "38c4aa5eaa1535fbcfc3612facfcdf08",
 			"packages": {},
 			"invariantDigests": {},
 			"provenance": {
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "b0592eab-926f-4833-b7a9-5b7de72bf263"
+			"run": "1e39273b-c254-40cf-93e2-a05efc6cf1a3"
 		},
 		{
 			"evidence": "testing-infrastructure/naming-gate",
@@ -34057,15 +34057,15 @@
 					"node"
 				]
 			},
-			"executedAt": "2027-01-02T09:56:27.969Z",
-			"contentIdentity": "4fd29c510d870abbd210ed55cef8383b",
+			"executedAt": "2027-01-02T11:12:40.708Z",
+			"contentIdentity": "cff0f16ac55b79e1d435767e500e1b2b",
 			"packages": {},
 			"invariantDigests": {},
 			"provenance": {
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "41af00b1-ca22-40b3-b4b2-bee7f54edda3"
+			"run": "1e39273b-c254-40cf-93e2-a05efc6cf1a3"
 		},
 		{
 			"evidence": "testing-infrastructure/planted-faults",
@@ -34097,8 +34097,8 @@
 					"pglite"
 				]
 			},
-			"executedAt": "2027-01-02T09:22:52.618Z",
-			"contentIdentity": "0a5456d1f63eb3b2490244bdde93c15e",
+			"executedAt": "2027-01-02T11:12:40.708Z",
+			"contentIdentity": "f9866dd8d8a629667d33dfc467462850",
 			"packages": {
 				"@electric-sql/pglite": "0.3.15",
 				"drizzle-orm": "0.45.2"
@@ -34108,7 +34108,7 @@
 				"by": "cloud",
 				"command": "bun run test && bun run test:mcp → bun run patterns:evidence"
 			},
-			"run": "b0592eab-926f-4833-b7a9-5b7de72bf263"
+			"run": "1e39273b-c254-40cf-93e2-a05efc6cf1a3"
 		},
 		{
 			"evidence": "testing-with-simulated-users/ai-user-screen-and-roles",
