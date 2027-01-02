@@ -355,17 +355,18 @@ The `sveltekit()` plugin resolves the SvelteKit virtual modules (`$app/*`). With
 ```typescript
 // src/lib/server/test/vitest.setup.ts (abridged)
 import { vi } from 'vitest';
+import { variables } from '../../../env.ts';
 
 // Prevent job schedulers from starting setInterval during tests
 globalThis.__v10r_scheduler = 'test' as never;
 globalThis.__v10r_delivery_scheduler = 'test' as never;
 
-// Secrets modules check at load; a real value in the environment still wins
-process.env.BETTER_AUTH_SECRET ||= 'vitest-better-auth-secret-at-least-32-characters';
-process.env.ALTCHA_HMAC_KEY ||= 'vitest-altcha-hmac-key-at-least-32-characters';
+// Hermeticity tripwire: every variable of src/env.ts is deleted, whatever the container's .env holds
+for (const name of Object.keys(variables)) delete process.env[name];
 
-// Hermeticity tripwire: remote-service credentials are deleted
-// (NEON_DATABASE_URL_PROD, NEO4J_*, UPSTASH_*, EXTERNAL_SERVICE_*)
+// Secrets modules check at load
+process.env.BETTER_AUTH_SECRET = 'vitest-better-auth-secret-at-least-32-characters';
+process.env.ALTCHA_HMAC_KEY = 'vitest-altcha-hmac-key-at-least-32-characters';
 
 // Every variable declared in src/env.ts, as a getter reading process.env live
 vi.mock('$app/env/private', async () => (await import('./env-mock.ts')).envModule((name) => process.env[name]));
@@ -567,7 +568,7 @@ The live file is the root [AGENTS.md](../../../AGENTS.md); the template that use
 | Issue | Impact | Mitigation |
 |-------|--------|------------|
 | `$app/env/private` fixes values at start-up | Per-test env changes invisible | Mock it in `vitest.setup.ts` with `envModule()` getters over `process.env` |
-| `#lib/server/auth` throws if `BETTER_AUTH_SECRET` < 32 chars | Module load crash in tests | `vitest.setup.ts` sets a 32+ char fake secret when unset |
+| `#lib/server/auth` throws if `BETTER_AUTH_SECRET` < 32 chars | Module load crash in tests | `vitest.setup.ts` sets a 32+ char fake secret |
 | Job schedulers start on import of `hooks.server.ts` | Real `setInterval` loops in tests | `globalThis.__v10r_scheduler = 'test'` sentinel in setup file |
 | RAG setup SQL lives outside Drizzle schema | `pushSchema` doesn't create tsvector, HNSW, GIN | Separate `client.exec(sql)` after the push, for RAG tests only |
 | `pushSchema` `apply` helper fails on unqualified enums | Schema setup throws | Execute the returned `statementsToExecute` manually; don't call `apply` |
