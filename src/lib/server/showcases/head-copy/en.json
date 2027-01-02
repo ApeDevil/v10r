@@ -601,6 +601,10 @@
 		"use": "You want to publish a project and don't know which licence fits which part.",
 		"first": "Pick Firmware and compare it with Hardware."
 	},
+	"/showcases/crossings": {
+		"use": "You want to understand why a connection needs more than encryption.",
+		"first": "Run “Send it again”, then switch the protection on and run it once more."
+	},
 	"/showcases/abuse": {
 		"title": "Protection at a glance",
 		"see": "Which protections are switched on right now, and which part of the site each one guards.",

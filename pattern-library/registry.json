@@ -37783,6 +37783,14 @@
 					],
 					"environments": ["node"],
 					"dependsOn": ["src/lib/server/crossings"]
+				},
+				{
+					"id": "showcase-showcases-crossings",
+					"kind": "showcase",
+					"path": "/showcases/crossings",
+					"covers": [],
+					"environments": ["browser"],
+					"note": "The list as a map, and attacks a visitor can try"
 				}
 			],
 			"emulation_notes": [

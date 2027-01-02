@@ -134,6 +134,18 @@ export const ALGORITHM_USES = {
 			'The signature file states its format version and the id of the key, and holds one field per algorithm. A new pair needs a new format version, a library on the device that reads it, and a key change signed by the root key. P-384 alone would end, together with ML-DSA it does not.',
 		waitsFor: null,
 	},
+	'showcase-key-agreement': {
+		group: 'key-exchange',
+		purpose:
+			'Let a visitor watch two parties in their own browser agree on a key, seal a message and sign it. Protects nothing outside that page.',
+		algorithms: ['X25519', 'HKDF', 'SHA-256', 'AES-GCM', 'ES384 (P-384)', 'SHA-384'],
+		places: ['src/lib/showcases/crossings/browser-cryptography.ts'],
+		chosenBy: 'v10r',
+		status: 'ending',
+		valueNames: 'nothing',
+		wayOut: 'Change the code. No key or message outlives the page.',
+		waitsFor: 'browsers, to offer ML-KEM and ML-DSA in Web Cryptography',
+	},
 	'server-certificates': {
 		group: 'certificates',
 		purpose: 'Prove to a browser or to the server that the other end owns its host name.',
