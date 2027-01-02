@@ -1,0 +1,49 @@
+[package]
+name = "v10r-device-link"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.89"
+license = "MIT"
+publish = false
+description = "A teaching model of how two small devices recognise each other. Not for real locks without review."
+
+[features]
+default = []
+simulation = ["dep:chacha20"]
+browser = ["simulation", "dep:wasm-bindgen"]
+
+[dependencies]
+chacha20 = { version = "=0.10.2", default-features = false, features = ["rng"], optional = true }
+chacha20poly1305 = { version = "=0.11.0", default-features = false, features = ["zeroize"] }
+hkdf = { version = "=0.13.0", default-features = false }
+hmac = { version = "=0.13.0", default-features = false, features = ["zeroize"] }
+ml-kem = { version = "=0.3.8", default-features = false, features = ["zeroize"] }
+rand_core = { version = "=0.10.1", default-features = false }
+sha2 = { version = "=0.11.3", default-features = false, features = ["zeroize"] }
+wasm-bindgen = { version = "=0.2.127", optional = true }
+x25519-dalek = { version = "=3.0.0", default-features = false, features = ["reusable_secrets", "zeroize"] }
+zeroize = { version = "=1.9.2", default-features = false, features = ["derive"] }
+
+[dev-dependencies]
+chacha20 = { version = "=0.10.2", default-features = false, features = ["rng"] }
+
+[[test]]
+name = "attacks"
+required-features = ["simulation"]
+
+[[test]]
+name = "household"
+required-features = ["simulation"]
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"
+
+[profile.dev]
+opt-level = 2
