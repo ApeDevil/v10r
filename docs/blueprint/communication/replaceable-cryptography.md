@@ -131,7 +131,8 @@ check it.
 - a listed file or folder no longer exists, or no longer uses an algorithm v10r chose itself,
 - the access token entry and the accepted signing algorithms disagree.
 
-A showcase page that only explains an algorithm needs it on the list, without its own place. This is
+A showcase page or a [crossing](./crossings.md) that only describes an algorithm needs it on the list,
+without its own place. This is
 how two pages were found that promised Argon2 for passwords v10r does not have.
 
 **To add a use,** extend an entry with the file, or write a new entry when purpose, owner or way out

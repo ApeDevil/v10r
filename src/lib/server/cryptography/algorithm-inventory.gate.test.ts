@@ -11,8 +11,9 @@ const SCANNED_FILES = ['vite.config.ts', 'package.json'];
 const CODE_FILE = /\.(?:ts|js|mjs|svelte|rs|toml)$/;
 const NOT_SHIPPED = /\.(?:test|fixtures?)\.ts$|\/test-signer\.ts$|\.bundle\.js$|(?:^|\/)(?:node_modules|dist|target)\//;
 const NOT_A_USE = ['src/lib/paraglide/', 'src/lib/server/cryptography/', 'src/lib/server/test/'];
-/** Pages that explain an algorithm to a reader: it must be on the list, the page need not be. */
-const EXPLAINING = 'src/routes/[[locale=locale]]/(public)/showcases/';
+/** They describe an algorithm and run none: it must be on the list, the file need not be. */
+const SHOWCASE_PAGES = 'src/routes/[[locale=locale]]/(public)/showcases/';
+const DESCRIBING = [SHOWCASE_PAGES, 'src/lib/server/crossings/'];
 
 const uses: readonly (readonly [string, AlgorithmUse])[] = Object.entries(ALGORITHM_USES);
 
@@ -39,7 +40,7 @@ function unlistedAlgorithms(files: readonly SourceFile[], list = uses): string[]
 			list.some(
 				([, use]) =>
 					(use.algorithms as readonly string[]).includes(algorithm) &&
-					(path.startsWith(EXPLAINING) || use.places.some((place) => isAt(path, place))),
+					(DESCRIBING.some((prefix) => path.startsWith(prefix)) || use.places.some((place) => isAt(path, place))),
 			);
 		return [...[...known].filter((algorithm) => !isListed(algorithm)), ...unrecognized].map(
 			(algorithm) => `${path} names ${algorithm}`,
@@ -144,9 +145,9 @@ describe('the gate itself', () => {
 		expect(planted("createHash('sha256')")).toEqual(['src/lib/server/planted.ts names SHA-256']);
 	});
 
-	it('asks an explaining page only for a listed algorithm', () => {
-		expect(planted("const text = 'SHA-256 and MD5';", `${EXPLAINING}planted/+page.svelte`)).toEqual([
-			`${EXPLAINING}planted/+page.svelte names MD5`,
+	it('asks a describing page only for a listed algorithm', () => {
+		expect(planted("const text = 'SHA-256 and MD5';", `${SHOWCASE_PAGES}planted/+page.svelte`)).toEqual([
+			`${SHOWCASE_PAGES}planted/+page.svelte names MD5`,
 		]);
 	});
 
