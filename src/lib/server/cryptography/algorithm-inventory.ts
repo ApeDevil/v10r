@@ -27,6 +27,7 @@ export type AlgorithmStatus = 'sound' | 'ending' | 'unknown' | 'not-security';
 export type AlgorithmName =
 	| 'X25519MLKEM768'
 	| 'X25519'
+	| 'ML-KEM'
 	| 'ECDH (P-256)'
 	| 'EdDSA (Ed25519)'
 	| 'ES256 (P-256)'
@@ -35,6 +36,7 @@ export type AlgorithmName =
 	| 'RSA'
 	| 'AES-GCM'
 	| 'XChaCha20-Poly1305'
+	| 'ChaCha20-Poly1305'
 	| 'HKDF'
 	| 'PBKDF2-SHA-256'
 	| 'HMAC-SHA-1'
@@ -104,6 +106,19 @@ export const ALGORITHM_USES = {
 		valueNames: 'algorithm',
 		wayOut: 'Measure each service, then ask the ones without a hybrid or replace them.',
 		waitsFor: 'a measurement, then each provider',
+	},
+	'simulated-devices': {
+		group: 'key-exchange',
+		purpose:
+			'Let the simulated remote control and garage door recognize each other, agree on a key and seal each message.',
+		algorithms: ['X25519', 'ML-KEM', 'HKDF', 'HMAC-SHA-256', 'SHA-256', 'ChaCha20-Poly1305'],
+		places: ['crates/device-link/'],
+		chosenBy: 'v10r',
+		status: 'sound',
+		valueNames: 'format-version',
+		wayOut:
+			'Every message names its version, and a version stands for the whole set. Both ends need the new version; another one is refused. X25519 alone would end, together with ML-KEM it does not.',
+		waitsFor: null,
 	},
 	'server-certificates': {
 		group: 'certificates',
