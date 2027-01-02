@@ -58,7 +58,8 @@ class Hologram:
         self.tap = at("leap", performing.TAP_AT, self.tip)
         self.reach = at("leap", 4.05, self.tip)
         self.tap = self.tap * 0.35 + self.reach * 0.65
-        self.let = at("leap", 1.30, self.palm) + UPW * 0.55
+        self.facing = lambda: np.array(b["Hand.R"].matrix.to_3x3() @ Vector((0, 0, 1)))
+        self.let = at("leap", 1.30, lambda: self.palm() + 0.58 * self.facing())
         self.sweep = at("show", 10.5, self.tip)
 
     def tip(self):
@@ -113,10 +114,13 @@ class Hologram:
             basis0 = np.stack([OUT, ACROSS, UPW], 1)
             spin = 1.3 * (16.5 - 10.3) * 0.8 + 1.04 * t
             if t < 1.30:
-                return self.cube(self.palm() + UPW * (0.78 - 0.23 * ease(t / 0.9) + 0.05 * math.sin((t + 16.5) * 2.1) * (1 - ease(t))), 0.43, 1, 0, 0, 0, 1, turn(spin, 0.35) @ basis0)
-            k = min(1, (t - 1.30) / 1.0)
-            e = 1 - (1 - k) ** 2.2
-            c = self.let * (1 - e) + self.tap * e + UPW * 1.3 * math.sin(math.pi * e) * (1 - 0.3 * e) + np.array([-1.6, 0, 0]) * math.sin(math.pi * e)
+                over = ease((t - 1.05) / 0.17)
+                side = UPW * (1 - over) + self.facing() * over
+                side /= np.linalg.norm(side)
+                return self.cube(self.palm() + side * (0.78 - 0.20 * ease(t / 0.9) + 0.05 * math.sin((t + 16.5) * 2.1) * (1 - ease(t))), 0.43, 1, 0, 0, 0, 1, turn(spin, 0.35) @ basis0)
+            k = min(1, (t - 1.30) / 0.52)
+            e = 1 - (1 - k) ** 3
+            c = self.let * (1 - e) + self.tap * e + UPW * 0.45 * math.sin(math.pi * e)
             if t < 2.2:
                 sh = ease((t - 1.9) / 0.3)
                 return self.cube(c, 0.43 * (1 - sh) + 0.10 * sh, 1, 0, 0, 0, 1 + sh, turn(spin + 9 * (t - 1.3), 0.35 + 4 * (t - 1.3)) @ basis0)

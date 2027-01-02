@@ -1,9 +1,11 @@
 """The review film, picture by picture, from `shots.py`: film.py <rigged.blend> <acts> <worn> <mark.npz> <out> <shot,shot|all>.
 
 <worn> holds one cloth file per act. Settings: SHARE=i/n SP=samples SCALE EVERY=n LESS LIST=another shot list. A seventh value in a shot is its speed.
+Fast movement is rendered as a few moments of the exposure; optical flow (opencv-python-headless) fills the way between them.
 """
 
 import sys, os, time, bpy, importlib.util, numpy as np
+import cv2
 from PIL import Image
 import pathlib
 from scipy.ndimage import gaussian_filter
@@ -169,24 +171,47 @@ def crop(b):
     R.border_min_x, R.border_max_x, R.border_min_y, R.border_max_y = b[0] / W, b[1] / W, b[2] / H, b[3] / H
 
 
+GX, GY = np.meshgrid(np.arange(W, dtype=np.float32), np.arange(H, dtype=np.float32))
+
+
+def smeared(views, between):
+    """The light of a whole exposure: the views in linear light, with the way between two of them filled in."""
+    if len(views) == 1:
+        return views[0]
+    linear = [(v / 255) ** 2.2 for v in views]
+    gray = [cv2.cvtColor(v.astype(np.uint8), cv2.COLOR_RGB2GRAY) for v in views]
+    total, count = 0, 0
+    gray = [cv2.LUT(g, (255 * (np.arange(256) / 255) ** 0.6).astype(np.uint8)) for g in gray]
+    finder = cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM)
+    for a, b, ga, gb in zip(linear, linear[1:], gray, gray[1:]):
+        there, back = finder.calc(ga, gb, None), finder.calc(gb, ga, None)
+        for k in range(between):
+            u = k / between
+            x = cv2.remap(a, GX - there[..., 0] * u, GY - there[..., 1] * u, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+            y = cv2.remap(b, GX - back[..., 0] * (1 - u), GY - back[..., 1] * (1 - u), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+            total = total + x * (1 - u) + y * u
+            count += 1
+    return ((total + linear[-1]) / (count + 1)) ** (1 / 2.2) * 255
+
+
 def picture(sh, t, p):
     place(sh, t)
     n = 1
     here = spots()
-    d = 0.5 / fps * pace(sh)
+    d = 0.25 / fps * pace(sh)
     poses.apply(rig, state(sh[1], (t + d) * 60))
     mv = np.linalg.norm(spots() - here, axis=1)
     on = (here[:, 0] > -50) & (here[:, 0] < W + 50) & (here[:, 1] > -50) & (here[:, 1] < H + 50)
     far = mv[on].max() if on.any() else 0
-    if far > 20 * SC and not E("NOBLUR"):
-        n = int(min(7, 2 + far / (26 * SC)))
-    sum_ = np.zeros((H, W, 3), np.float32)
+    if far > 12 * SC and not E("NOBLUR"):
+        n = int(min(4, 2 + far / (22 * SC)))
+    views = []
     for i in range(n):
-        place(sh, t + (d * i / n if n > 1 else 0))
+        place(sh, t + (d * i / (n - 1) if n > 1 else 0))
         b = box()
         crop(b)
         big = (b[1] - b[0]) * (b[3] - b[2]) / W / H
-        sc.cycles.samples = (SP + 2 if big < 0.42 else SP + 1 if big < 0.66 else SP) if n == 1 else 2
+        sc.cycles.samples = (SP + 2 if big < 0.42 else SP + 1 if big < 0.66 else SP) if n == 1 else 2 if n < 4 else 1
         sc.cycles.seed = int(t * 1000) % 9973
         sc.render.filepath = tmp
         bpy.ops.render.render(write_still=True)
@@ -209,18 +234,18 @@ def picture(sh, t, p):
         if y0 + h < H:
             k[-m:] *= ramp[::-1][:, None]
         wide = int(190 * SC)
-        far = np.ones((h, w), np.float32)
+        thin = np.ones((h, w), np.float32)
         r1 = np.linspace(0, 1, min(wide, w), dtype=np.float32)
         r1 = r1 * r1 * (3 - 2 * r1)
         r2 = np.linspace(0, 1, min(int(60 * SC), h), dtype=np.float32)
         if x0 > 0:
-            far[:, : len(r1)] *= r1
+            thin[:, : len(r1)] *= r1
         if x0 + w < W:
-            far[:, -len(r1) :] *= r1[::-1]
+            thin[:, -len(r1) :] *= r1[::-1]
         if y0 + h < H:
-            far[-len(r2) :] *= r2[::-1][:, None]
+            thin[-len(r2) :] *= r2[::-1][:, None]
         shade = np.clip(1 - im[..., :3].max(-1) / 10, 0, 1) * (im[..., 3] < 200)
-        k = k * (1 - shade + shade * far)
+        k = k * (1 - shade + shade * thin)
         al = im[..., 3:] / 255 * k[..., None]
         v = f[y0 : y0 + h, x0 : x0 + w]
         f[y0 : y0 + h, x0 : x0 + w] = v * (1 - al) + im[..., :3] * al
@@ -229,8 +254,8 @@ def picture(sh, t, p):
         soft = gaussian_filter(flat, 0.9)
         edge = np.clip(np.abs(soft - flat) * 5 + 4 * flat * (1 - flat), 0, 1)[..., None]
         f = f * (1 - edge) + edge * np.stack([gaussian_filter(f[..., q], 0.75) for q in range(3)], -1)
-        sum_ += (np.maximum(f, 0) / 255) ** 2.2
-    f = (sum_ / n) ** (1 / 2.2) * 255
+        views.append(np.clip(f, 0, 255))
+    f = smeared(views, max(1, round(float(far) / (n - 1) / (2.2 * SC))) if n > 1 else 1)
     Image.fromarray(np.clip(f + 0.5, 0, 255).astype(np.uint8)).save(p, compress_level=3)
     return n, (b[1] - b[0]) * (b[3] - b[2]) / W / H
 
