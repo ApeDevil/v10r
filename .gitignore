@@ -31,6 +31,8 @@ vite.config.ts.timestamp-*
 
 # Rust (crates/kernel builds via scripts/wasm/build.sh in an ephemeral container)
 crates/kernel/target
+# crates/device-link builds via scripts/device-link/build.sh in an ephemeral container
+crates/device-link/target
 # services/runtime-lab builds in its own container (Containerfile) or with local cargo
 services/runtime-lab/target
 /mcp/chatgpt-plugin/*.zip
