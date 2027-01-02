@@ -5,12 +5,11 @@
 	"summary": {
 		"maturity": {
 			"planned": 6,
-			"implemented": 7,
-			"demonstrated": 192,
+			"implemented": 6,
+			"demonstrated": 193,
 			"proven": 6
 		},
 		"health": {
-			"failed": 3,
 			"not-run": 11,
 			"stale": 17,
 			"unscoped": 9,
@@ -18,9 +17,9 @@
 		},
 		"invariants": {
 			"verified": 154,
-			"partial": 370,
+			"partial": 371,
 			"unverified": 79,
-			"failing": 1
+			"failing": 0
 		}
 	},
 	"records": {
@@ -561,15 +560,10 @@
 			]
 		},
 		"pattern-mcp": {
-			"maturity": "implemented",
-			"reason": "code exists; no applicable evidence with a stated scope",
+			"maturity": "demonstrated",
+			"reason": "shown working by applicable evidence; it declares no invariant, so it cannot be proven",
 			"invariants": [],
 			"health": [
-				{
-					"evidence": "pattern-mcp/stdio-tools-and-security",
-					"state": "failed",
-					"detail": "tools > recommend_emulation_plan names the platform assumption without a step, and reports unmatched: expect(received).toContain(expected)"
-				},
 				{
 					"evidence": "pattern-mcp/showcase-showcases-mcp",
 					"state": "unverified-showcase",
@@ -591,12 +585,14 @@
 				{
 					"evidence": "pattern-mcp/stdio-tools-and-security",
 					"kind": "unit-test",
-					"decision": "failed",
-					"counts": false,
-					"result": "failed",
+					"decision": "supports-claims",
+					"counts": true,
+					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"bun"
+					],
 					"unobserved": []
 				}
 			]
@@ -753,13 +749,7 @@
 					"by": []
 				}
 			],
-			"health": [
-				{
-					"evidence": "mcp-protocol-evolution/stdio-tools-and-security",
-					"state": "failed",
-					"detail": "tools > recommend_emulation_plan names the platform assumption without a step, and reports unmatched: expect(received).toContain(expected)"
-				}
-			],
+			"health": [],
 			"evidence": [
 				{
 					"evidence": "mcp-protocol-evolution/sdk-v1-http",
@@ -860,12 +850,14 @@
 				{
 					"evidence": "mcp-protocol-evolution/stdio-tools-and-security",
 					"kind": "unit-test",
-					"decision": "failed",
-					"counts": false,
-					"result": "failed",
+					"decision": "supports-claims",
+					"counts": true,
+					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [],
+					"observed": [
+						"bun"
+					],
 					"unobserved": []
 				},
 				{
@@ -5434,10 +5426,11 @@
 				{
 					"invariant": "agent-experience#text-only-bounded-echo",
 					"inherited": false,
-					"status": "failing",
+					"status": "partial",
 					"by": [
 						"agent-experience/text-only-tools"
-					]
+					],
+					"gap": "five stdio tool answers carry no structuredContent; the bound on quoted input and the hosted explorer App, which adds structuredContent on purpose, are not covered"
 				},
 				{
 					"invariant": "agent-experience#instruction-files-clean",
@@ -5460,11 +5453,6 @@
 				}
 			],
 			"health": [
-				{
-					"evidence": "agent-experience/text-only-tools",
-					"state": "failed",
-					"detail": "tools > recommend_emulation_plan names the platform assumption without a step, and reports unmatched: expect(received).toContain(expected)"
-				},
 				{
 					"evidence": "agent-experience/showcase-showcases-ax",
 					"state": "unverified-showcase",
@@ -5591,12 +5579,16 @@
 				{
 					"evidence": "agent-experience/text-only-tools",
 					"kind": "unit-test",
-					"decision": "failed",
-					"counts": false,
-					"result": "failed",
+					"decision": "partially-verifies",
+					"counts": true,
+					"result": "passed",
 					"verifies": [],
-					"partial": [],
-					"observed": [],
+					"partial": [
+						"agent-experience#text-only-bounded-echo"
+					],
+					"observed": [
+						"bun"
+					],
 					"unobserved": []
 				}
 			]
