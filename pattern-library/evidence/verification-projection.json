@@ -5,13 +5,13 @@
 	"summary": {
 		"maturity": {
 			"planned": 5,
-			"implemented": 6,
-			"demonstrated": 192,
+			"implemented": 7,
+			"demonstrated": 191,
 			"proven": 6
 		},
 		"health": {
 			"not-run": 11,
-			"stale": 16,
+			"stale": 20,
 			"unscoped": 9,
 			"unverified-showcase": 184
 		},
@@ -499,62 +499,74 @@
 			]
 		},
 		"testing-infrastructure": {
-			"maturity": "demonstrated",
-			"reason": "shown working by applicable evidence; it declares no invariant, so it cannot be proven",
+			"maturity": "implemented",
+			"reason": "code exists; no applicable evidence with a stated scope",
 			"invariants": [],
-			"health": [],
+			"health": [
+				{
+					"evidence": "testing-infrastructure/architecture-gate",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
+				{
+					"evidence": "testing-infrastructure/naming-gate",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
+				{
+					"evidence": "testing-infrastructure/planted-faults",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				},
+				{
+					"evidence": "testing-infrastructure/lane-verdict",
+					"state": "stale",
+					"detail": "the files, packages or declaration it verified changed since it ran"
+				}
+			],
 			"evidence": [
 				{
 					"evidence": "testing-infrastructure/architecture-gate",
 					"kind": "unit-test",
-					"decision": "supports-claims",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [
-						"node"
-					],
+					"observed": [],
 					"unobserved": []
 				},
 				{
 					"evidence": "testing-infrastructure/naming-gate",
 					"kind": "unit-test",
-					"decision": "supports-claims",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [
-						"node"
-					],
+					"observed": [],
 					"unobserved": []
 				},
 				{
 					"evidence": "testing-infrastructure/planted-faults",
 					"kind": "db-test",
-					"decision": "supports-claims",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [
-						"node",
-						"pglite"
-					],
+					"observed": [],
 					"unobserved": []
 				},
 				{
 					"evidence": "testing-infrastructure/lane-verdict",
 					"kind": "unit-test",
-					"decision": "supports-claims",
-					"counts": true,
+					"decision": "stale",
+					"counts": false,
 					"result": "passed",
 					"verifies": [],
 					"partial": [],
-					"observed": [
-						"node"
-					],
+					"observed": [],
 					"unobserved": []
 				}
 			]
