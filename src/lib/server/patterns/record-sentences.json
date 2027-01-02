@@ -209,5 +209,10 @@
 	"licensing-by-part": "Gives hardware, code and docs each the licence that fits, and says it in every file.",
 	"outside-contributions": "Strangers can ask and propose in public, but nothing they write starts an agent.",
 	"secure-by-design": "Seven questions to ask before something new can be attacked.",
-	"crossing-contract": "Keeps one list of everything an app talks to, and what protects each connection."
+	"crossing-contract": "Keeps one list of everything an app talks to, and what protects each connection.",
+	"transport-proof": "Finds out which encryption a server really supports, and writes down the day.",
+	"replaceable-cryptography": "Knows where every encryption method is used, and how to get rid of one.",
+	"caller-identity": "One service proves to another who it is, with a pass that expires.",
+	"device-link": "A remote opens the garage door, and nobody who listens in can.",
+	"signed-update": "A device checks who made an update before it installs it."
 }

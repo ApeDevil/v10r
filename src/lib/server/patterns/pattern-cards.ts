@@ -30,6 +30,7 @@ const CATEGORY_PLATE: Readonly<Record<string, string>> = {
 	crossings: 'external-service',
 	services: 'external-service',
 	agents: 'mcp',
+	devices: 'external-service',
 	ai: 'ai',
 	'office-workflows': 'toolkits',
 	analytics: 'analytics',

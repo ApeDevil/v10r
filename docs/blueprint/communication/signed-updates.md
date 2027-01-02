@@ -169,17 +169,10 @@ day no open entry of the [RustSec advisory database](https://github.com/RustSec/
 
 ## Check a change to the crate
 
-`bun run validate` does not compile Rust. Run these in `crates/signed-update`:
-
-```bash
-cargo fmt --check
-cargo clippy --locked --all-targets -- -D warnings
-cargo test --locked
-cargo build --locked --release --lib --no-default-features --target thumbv7em-none-eabihf
-```
-
-The last one builds the library for a small processor without an operating system. It needs a heap. Time and memory on a real device were not
-measured.
+`bun run validate` does not compile Rust. Run `bash scripts/signed-update/check.sh` and commit what it writes. It checks format,
+lints and tests, then builds the library for a small processor without an operating system, which needs a heap. Only when all
+pass does it record the checksum of every file in `check-manifest.json`. A later change without a new run fails in `bun run validate`.
+That test trusts the script. Time and memory on a real device were not measured.
 
 ## What the checks cannot show
 

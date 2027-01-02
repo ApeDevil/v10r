@@ -84,6 +84,7 @@ _What each check covers and its current result (generated ledger)._
 
 - [Secure open-source project](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/open-source-project.md)
 - [Secure by Design](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/secure-by-design.md)
+- [Replaceable cryptography](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/replaceable-cryptography.md)
 
 
 ---

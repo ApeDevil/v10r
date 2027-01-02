@@ -1,0 +1,27 @@
+{
+	"checkedWith": "rustc 1.97.1 (8bab26f4f 2026-07-14)",
+	"inputs": {
+		"crates/signed-update/Cargo.lock": "4455bc86bb03e9ec753af3ea9c693f2b5af0d438ec7dc0ae4f43552216d9e67b",
+		"crates/signed-update/Cargo.toml": "41f6dfadc440445e53cc450a1237e1992faca24ded7db4b57257d2cec2fb6dd6",
+		"crates/signed-update/rust-toolchain.toml": "a7cfb42d8ac54da56d835fdd587d301b1c0c5127808046bfcf9a3aafe9c6f886",
+		"crates/signed-update/src/key.rs": "58450d23b8129560ecae4f6206f6e3a96c912d3d1728d6fea4bf61c371834564",
+		"crates/signed-update/src/key_change.rs": "a30ed5b62b755250896407c2e520360b410771b7395eee2253704e53c691b02f",
+		"crates/signed-update/src/lib.rs": "bfb62e5a55b41cc3f0360bd51ed0fcdbb9d33ba5f1c39f4fff5e2b113ec082f8",
+		"crates/signed-update/src/main.rs": "bd294d264a6dfea7f60de38d50d9c321b56207cba3547ed087e68d96ad5bdce3",
+		"crates/signed-update/src/manifest.rs": "b9c954357691a6c3b0f5cbe412f86d87840cac8fea3351939c6d1275c340a256",
+		"crates/signed-update/src/refusal.rs": "02eb4c83b045e2fb7b7d8f18a7e07f509844b8354c3b0562e19e39c70941095d",
+		"crates/signed-update/src/release_directory.rs": "20c30848637d1d15fa4e807146714b6e6b513a6980dbc9a3274633c6c5e2cecf",
+		"crates/signed-update/src/signatures.rs": "210781e72739efd1b38e5c6a779888100e8d4fb18af62339675b7d8253f066e4",
+		"crates/signed-update/src/trust.rs": "c4f77f9204a35d0822c8426c2a51be16c8186738ff546fce212d5ad65c0258c2",
+		"crates/signed-update/tests/command_line.rs": "4995bfd9636c8bc9ecf1ff4ccb5c54690caac2e56683aae181545333376f6f69",
+		"crates/signed-update/tests/fixtures/release/firmware.bin": "58878dcf1cb27617f08b8cc65c2c8bbccf862751c9feb877dec123b26c087186",
+		"crates/signed-update/tests/fixtures/release/manifest.json": "30a3e15ac2eae5fe614748cfac968923240ec22b7a49d59266524c12a1f34b07",
+		"crates/signed-update/tests/fixtures/release/manifest.signatures.json": "bb0cf52881d18e115066cfda2835dd52e3cb065289b43b545a435ce3b3b6d3aa",
+		"crates/signed-update/tests/fixtures/test-only-trust.json": "1b2ae0edbfcff9b99ec0f5d66841c257e3e1e7b38ba0d9c781d700c9bf108373",
+		"crates/signed-update/tests/keys.rs": "d6e713c5d22e9fc522bb90904053db23992fc1709502c603bb3fb25b0e2c3fe4",
+		"crates/signed-update/tests/release_directory.rs": "41d20c07fbbfd22811dcf49a2b5138390ba12a9eec3fe1f0ce91f86d6d55cb08",
+		"crates/signed-update/tests/releases.rs": "8a89d39965141de8e1e2acade745424e687f804d5588ef5e4c5b563ddc88d93b",
+		"crates/signed-update/tests/support/mod.rs": "04dc25b16302e33ba6f9dbfd998566511b17dc64f06fd678d4fc5f0b9bb3fddc",
+		"scripts/signed-update/check.sh": "c967d0ade21edd10b24b8fdf5fc31cf37db7a6ad23adba1b19714348c215128f"
+	}
+}

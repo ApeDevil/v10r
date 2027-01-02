@@ -10,7 +10,7 @@ category: "Crossings"
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Crossings · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 unverified-showcase) · 4/7 invariants verified, 3 partial · **Risk:** medium — a complete list can be mistaken for a safe system; the gate shows that every crossing was considered, not that its protection holds
+**Category:** Crossings · **Tier:** deep · **Maturity (derived):** demonstrated · 4/7 invariants verified, 3 partial · **Risk:** medium — a complete list can be mistaken for a safe system; the gate shows that every crossing was considered, not that its protection holds
 
 Every point where data passes between two parties that do not automatically trust each other is declared once, as typed data, with the same seven security answers. An answer is enforced and names its code, decided, weak with its gap, or missing. A gate reads the server code and the browser's content security policy and fails when one opens a connection or accepts a secret that no contract declares.
 
@@ -53,6 +53,7 @@ _What each check covers and its current result (generated ledger)._
 - unit-test `src/lib/server/crossings/crossings.gate.test.ts` (1 selected test group) — verifies (passed, current) · covers seven-answers, gap-written-down, enforcer-exists (partly), key-exchange-by-source (partly) · claims: The words of the contracts name no host, setting or file. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/crossings/crossings.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/crossings/crossings.gate.test.ts))
 - unit-test `src/lib/server/crossings/crossings.gate.test.ts` (1 selected test group) — verifies (passed, current) · covers gate-seen-to-fail, every-crossing-declared (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/crossings/crossings.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/crossings/crossings.gate.test.ts))
 - unit-test `src/lib/server/crossings/crossings.gate.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: The list loads no server code, package or setting and survives being written to a file, so a static page can show it. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/crossings/crossings.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/crossings/crossings.gate.test.ts))
+- browser-test `tests/browser/crossings-showcase.spec.ts` — supports claims only (passed, current; covers no invariant) · claims: The showcase shows the seven answers of a crossing with its weak and unknown ones, and each attack on a message works without its protection and fails with it. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/tests/browser/crossings-showcase.spec.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/tests/browser/crossings-showcase.spec.ts))
 
 ## Proof
 
@@ -98,6 +99,11 @@ _What each check covers and its current result (generated ledger)._
 - [OAuth sign-in](/docs/pattern-library/oauth-sign-in)
 - [Channel providers](/docs/pattern-library/notification-channels)
 - [Secure by Design](/docs/pattern-library/secure-by-design)
+- [Transport proof](/docs/pattern-library/transport-proof)
+- [Replaceable cryptography](/docs/pattern-library/replaceable-cryptography)
+- [Caller identity](/docs/pattern-library/caller-identity)
+- [Device link](/docs/pattern-library/device-link)
+- [Signed update](/docs/pattern-library/signed-update)
 
 
 ---

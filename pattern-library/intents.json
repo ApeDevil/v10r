@@ -790,7 +790,7 @@
 		"typing a password on a test handset is risky and annoying",
 		"Let staff connect a test phone by scanning a code on screen",
 		"Show the visits from my own handset separately in the analytics dashboard",
-		"device linking, signed cookie, one-time code, like whatsapp web link, chromecast style code",
+		"phone linking, signed cookie, one-time code, like whatsapp web link, chromecast style code",
 		"mobile QA on production, second screen handoff, scan to connect, tester device attribution"
 	],
 	"visitor-style-resolution": [
@@ -2104,5 +2104,35 @@
 		"will a quantum computer be able to read what we send today",
 		"someone added a call to a new provider and no one noticed",
 		"harvest now decrypt later, X25519MLKEM768, PQC migration, mTLS, egress allowlist, man in the middle, eavesdropping, replay attack"
+	],
+	"transport-proof": [
+		"which encryption does my provider really use",
+		"check if a server supports post-quantum key exchange",
+		"our host says the connection is quantum safe, is that true",
+		"test the TLS connection to the database"
+	],
+	"replaceable-cryptography": [
+		"which algorithms do we use and where",
+		"how do we get rid of an old encryption algorithm",
+		"prepare for quantum computers breaking our signatures",
+		"an algorithm was broken and we do not know who uses it"
+	],
+	"caller-identity": [
+		"let one service prove to another who it is",
+		"stop using a shared secret between our app and our backend",
+		"our backend should accept calls only from our own app",
+		"service token that expires by itself"
+	],
+	"device-link": [
+		"how does a garage door know its remote",
+		"pair two small devices over radio",
+		"someone records the signal and plays it again",
+		"a sensor sends readings to its hub safely"
+	],
+	"signed-update": [
+		"how does a device know an update is genuine",
+		"sign firmware before shipping it",
+		"someone swapped the download for a manipulated file",
+		"stop a device from installing an old version with a known hole"
 	]
 }

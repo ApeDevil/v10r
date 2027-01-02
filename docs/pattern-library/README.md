@@ -2,7 +2,7 @@
 
 > Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
-One page per pattern record — 211 patterns (117 deep cards / 94 index rows) across 32 categories. Each page points to the docs that explain the pattern, the code that implements it, and the showcase that proves it; **bold** entries are deep-tier cards with invariants and emulation notes.
+One page per pattern record — 216 patterns (122 deep cards / 94 index rows) across 33 categories. Each page points to the docs that explain the pattern, the code that implements it, and the showcase that proves it; **bold** entries are deep-tier cards with invariants and emulation notes.
 
 This README is the GitHub navigation hub; in-app, this directory is the Pattern Library docs section — the catalog lives at `/docs/pattern-library` and every page below at `/docs/pattern-library/<id>`.
 
@@ -137,11 +137,14 @@ This README is the GitHub navigation hub; in-app, this directory is the Pattern 
 ### Crossings
 
 - [**Crossing contract**](./crossing-contract.md)
+- [**Transport proof**](./transport-proof.md)
+- [**Replaceable cryptography**](./replaceable-cryptography.md)
 
 ### Services
 
 - [REST API conventions](./rest-api-conventions.md)
 - [**External service runtime**](./external-service-runtime.md)
+- [**Caller identity**](./caller-identity.md)
 
 ### Agents
 
@@ -152,6 +155,11 @@ This README is the GitHub navigation hub; in-app, this directory is the Pattern 
 - [**Agent to agent**](./agent-to-agent.md)
 - [WebMCP publication of client actions](./webmcp.md)
 - [AG-UI endpoint over the turn stream](./ag-ui-endpoint.md)
+
+### Devices
+
+- [**Device link**](./device-link.md)
+- [**Signed update**](./signed-update.md)
 
 ### AI
 

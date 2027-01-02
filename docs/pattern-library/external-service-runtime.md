@@ -139,6 +139,10 @@ _What each check covers and its current result (generated ledger)._
 
 - [Multi-client core](/docs/pattern-library/multi-client-core) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs).
 
+**Built on by**
+
+- [Caller identity](/docs/pattern-library/caller-identity)
+
 
 ---
 
