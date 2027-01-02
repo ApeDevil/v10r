@@ -10,6 +10,20 @@ A **tribe** is a small community around one thing: an article, a recipe, a patte
 [Tribe showcase](/showcases/tribe), whose members are all invented. A real one opens from every page of the
 [Pattern Library](/docs/pattern-library).
 
+## Known ideas behind it
+
+In technical terms, Tribe is an embeddable, object-centered community module with contextual discussion and
+community moderation.
+
+| In Tribe | Known as |
+|---|---|
+| People gather around one thing they share | [object-centered sociality](https://wiki.p2pfoundation.net/Object-oriented_Sociality); the things are social objects |
+| People talk beside the thing, not in a separate forum | contextual discussion, embedded or in-app community. Comments pinned to one spot inside the thing are not part of it |
+| One module for any kind of thing | embeddable comment system; you copy the code, there is no iframe |
+| A tribe points to its seed by type and id | [polymorphic association](https://docs.gitlab.com/development/database/polymorphic_associations/), so no foreign key guards the seed |
+| Nothing is stored until the first act | [lazy initialization](https://www.martinfowler.com/bliki/LazyInitialization.html) |
+| Enough trusted reports hide a post until a person decides | community moderation, also [distributed moderation](https://presnick.people.si.umich.edu/papers/chi04/index.html) |
+
 ## Which of the three
 
 | You need | Take |

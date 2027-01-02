@@ -20169,7 +20169,7 @@
 			"category": "content",
 			"title": "Tribe",
 			"short_title": "Tribe",
-			"summary": "A small community around one thing in an app: an article, a recipe, a pattern. People discuss it, rate it, suggest an age level, report it and follow it from a drawer that opens beside it. It starts with the first act of a person, knows the app's data only through a seed type the app registers, and each action can be left out.",
+			"summary": "A small community around one thing in an app: an article, a recipe, a pattern. People discuss it, rate it, suggest an age level, report it and follow it from a drawer that opens beside it. It starts with the first act of a person, knows the app's data only through a seed type the app registers, and each action can be left out. In technical terms: an embeddable, object-centered community module with contextual discussion and community moderation.",
 			"when_to_use": "Use when people should discuss, rate and look after single things in an app, and somebody will read the reports. Register your own seed types, give it your own label and switch on only the actions you need.",
 			"avoid_when": [
 				"Nobody will read reports and appeals: automatic hiding is provisional and waits for a person",
@@ -20214,7 +20214,14 @@
 				"follow",
 				"members",
 				"discussion",
-				"statement of reasons"
+				"statement of reasons",
+				"embeddable comment system",
+				"contextual discussion",
+				"object-centered sociality",
+				"social objects",
+				"polymorphic association",
+				"community moderation",
+				"distributed moderation"
 			],
 			"builds_on": [
 				{
@@ -20274,7 +20281,7 @@
 				{
 					"path": "src/lib/server/tribe/open-tribe.ts",
 					"kind": "file",
-					"note": "The first act opens the tribe and holds its row lock"
+					"note": "The first act opens the tribe (lazy initialization) and holds its row lock"
 				},
 				{
 					"path": "src/lib/server/tribe/discussion",
@@ -20305,7 +20312,8 @@
 				},
 				{
 					"path": "src/lib/server/db/schema/tribe",
-					"kind": "dir"
+					"kind": "dir",
+					"note": "A tribe points to its seed by type and id, without a foreign key: a polymorphic association"
 				},
 				{
 					"path": "src/lib/components/tribe/TribeEntry.svelte",
