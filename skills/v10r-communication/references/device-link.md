@@ -4,7 +4,7 @@
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Devices · **Tier:** deep · **Maturity (derived):** implemented (health: 5 not-run · 1 unverified-showcase) · 0/7 invariants verified · **Risk:** high — a home-made protocol that passes its own tests is still unreviewed; a live relay, jamming and a stolen remote are not stopped
+**Category:** Devices · **Tier:** deep · **Maturity (derived):** demonstrated (health: 2 not-run) · 0/7 invariants verified, 7 partial · **Risk:** high — a home-made protocol that passes its own tests is still unreviewed; a live relay, jamming and a stolen remote are not stopped
 
 A remote control and a garage door recognise each other over a radio that anyone can hear, send on and disturb. Each remote has its own key from a deliberate pairing. Messages are encrypted, sealed, numbered and dated, and each session adds a fresh hybrid key exchange. An attacker in the same Rust library shows what happens when one protection is missing. It is a teaching model without an outside review.
 
@@ -42,9 +42,9 @@ A remote control and a garage door recognise each other over a radio that anyone
 
 _What each check covers and its current result (generated ledger)._
 
-- unit-test `src/lib/device-link/simulated-garage.test.ts` — not executed · covers paired-devices-only (partly), changed-or-forged-refused (partly), repeated-or-late-refused (partly), only-the-pair-reads (partly), loss-locks-nobody-out (partly), one-key-per-device (partly), old-recordings-stay-closed (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/device-link/simulated-garage.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/device-link/simulated-garage.test.ts))
-- unit-test `src/lib/device-link/wasm-manifest.test.ts` (1 selected test group) — not executed · claims: The committed WebAssembly was built from today's sources by a script that first runs every Rust check. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/device-link/wasm-manifest.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/device-link/wasm-manifest.test.ts))
-- browser-test `tests/browser/crossings-showcase.spec.ts` — not executed · claims: On the showcase page three attacks on the garage work without their protection and fail with it, and the door shows it. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/tests/browser/crossings-showcase.spec.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/tests/browser/crossings-showcase.spec.ts))
+- unit-test `src/lib/device-link/simulated-garage.test.ts` — partially verifies (passed, current) · covers paired-devices-only (partly), changed-or-forged-refused (partly), repeated-or-late-refused (partly), only-the-pair-reads (partly), loss-locks-nobody-out (partly), one-key-per-device (partly), old-recordings-stay-closed (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/device-link/simulated-garage.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/device-link/simulated-garage.test.ts))
+- unit-test `src/lib/device-link/wasm-manifest.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: The committed WebAssembly was built from today's sources by a script that first runs every Rust check. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/device-link/wasm-manifest.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/device-link/wasm-manifest.test.ts))
+- browser-test `tests/browser/crossings-showcase.spec.ts` — supports claims only (passed, current; covers no invariant) · claims: On the showcase page three attacks on the garage work without their protection and fail with it, and the door shows it. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/tests/browser/crossings-showcase.spec.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/tests/browser/crossings-showcase.spec.ts))
 - workflow-run `crates/device-link/tests/attacks.rs` — not executed · covers loss-locks-nobody-out, old-recordings-stay-closed, changed-or-forged-refused, repeated-or-late-refused ([GitHub](https://github.com/ApeDevil/v10r/blob/main/crates/device-link/tests/attacks.rs) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/crates/device-link/tests/attacks.rs))
 - workflow-run `crates/device-link/tests/household.rs` — not executed · covers one-key-per-device, paired-devices-only (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/crates/device-link/tests/household.rs) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/crates/device-link/tests/household.rs))
 
@@ -54,13 +54,13 @@ _What each check covers and its current result (generated ledger)._
 
 ## Invariants
 
-- `paired-devices-only` [not verified] Only a device that holds a pairing key gets a session, and pairing needs a deliberate act at the door.
-- `changed-or-forged-refused` [not verified] A forged or changed message is refused.
-- `repeated-or-late-refused` [not verified] A message that was heard before, or that arrives more than two seconds late, is refused.
-- `only-the-pair-reads` [not verified] Somebody who only listens learns no command.
-- `loss-locks-nobody-out` [not verified] Lost messages never lock out a paired remote.
-- `one-key-per-device` [not verified] Each remote has its own key and is removed alone.
-- `old-recordings-stay-closed` [not verified] Keys stolen after a session do not open what was recorded during it.
+- `paired-devices-only` [partially verified] Only a device that holds a pairing key gets a session, and pairing needs a deliberate act at the door.
+- `changed-or-forged-refused` [partially verified] A forged or changed message is refused.
+- `repeated-or-late-refused` [partially verified] A message that was heard before, or that arrives more than two seconds late, is refused.
+- `only-the-pair-reads` [partially verified] Somebody who only listens learns no command.
+- `loss-locks-nobody-out` [partially verified] Lost messages never lock out a paired remote.
+- `one-key-per-device` [partially verified] Each remote has its own key and is removed alone.
+- `old-recordings-stay-closed` [partially verified] Keys stolen after a session do not open what was recorded during it.
 
 ## Emulation notes
 

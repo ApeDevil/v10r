@@ -4,13 +4,13 @@
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Crossings · **Tier:** deep · **Maturity (derived):** implemented (health: 4 not-run) · 0/4 invariants verified · **Risk:** low — a result covers the machine, the host and the day; the deployed application can still negotiate something else
+**Category:** Crossings · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 stale) · 1/4 invariants verified, 2 partial · **Risk:** low — a result covers the machine, the host and the day; the deployed application can still negotiate something else
 
 A provider's statement that its service uses post-quantum key exchange becomes a dated measurement. A script run by hand offers a host nothing but the hybrid key exchange, then makes an ordinary connection, and records hybrid, classical only or not reachable.
 
 **When to use:** Use before you call a connection post-quantum, and again when a provider, a runtime or a region changes.
 
-**Capabilities:** key exchange measurement · post-quantum support check · dated transport result · postgres tls check
+**Capabilities:** key exchange measurement · post-quantum support check · dated transport measurement · postgres tls check
 
 [Explore its composition, dependencies, evidence and adoption plan](https://www.v10r.dev/ontology/transport-proof)
 
@@ -39,17 +39,17 @@ A provider's statement that its service uses post-quantum key exchange becomes a
 
 _What each check covers and its current result (generated ledger)._
 
-- unit-test `scripts/crossings/transport-proof.test.ts` (1 selected test group) — not executed · covers classical-needs-refusal, hybrid-offered-alone (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/scripts/crossings/transport-proof.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/scripts/crossings/transport-proof.test.ts))
-- unit-test `scripts/crossings/transport-proof.test.ts` (1 selected test group) — not executed · covers nothing-secret-sent (partly) · claims: A database that starts TLS its own way is measured like any other host. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/scripts/crossings/transport-proof.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/scripts/crossings/transport-proof.test.ts))
-- unit-test `scripts/crossings/measured-services.test.ts` — not executed · covers nothing-secret-sent (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/scripts/crossings/measured-services.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/scripts/crossings/measured-services.test.ts))
-- unit-test `scripts/crossings/proof-record.test.ts` — not executed · covers results-dated (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/scripts/crossings/proof-record.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/scripts/crossings/proof-record.test.ts))
+- unit-test `scripts/crossings/transport-proof.test.ts` (1 selected test group) — verifies (passed, current) · covers classical-needs-refusal, hybrid-offered-alone (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/scripts/crossings/transport-proof.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/scripts/crossings/transport-proof.test.ts))
+- unit-test `scripts/crossings/transport-proof.test.ts` (1 selected test group) — partially verifies (passed, current) · covers nothing-secret-sent (partly) · claims: A database that starts TLS its own way is measured like any other host. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/scripts/crossings/transport-proof.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/scripts/crossings/transport-proof.test.ts))
+- unit-test `scripts/crossings/measured-services.test.ts` — partially verifies (passed, current) · covers nothing-secret-sent (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/scripts/crossings/measured-services.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/scripts/crossings/measured-services.test.ts))
+- unit-test `scripts/crossings/proof-record.test.ts` — stale · covers results-dated (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/scripts/crossings/proof-record.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/scripts/crossings/proof-record.test.ts))
 
 ## Invariants
 
-- `hybrid-offered-alone` [not verified] Hybrid is reported only when a connection that offers nothing but the hybrid key exchange over TLS 1.3 succeeds.
-- `classical-needs-refusal` [not verified] Classical only needs a clear refusal by the host and an ordinary connection that succeeds. Silence, a cut connection or an untrusted certificate is reported as not reachable.
-- `nothing-secret-sent` [not verified] No user name, password or query is sent, and no address is stored.
-- `results-dated` [not verified] Each result carries its date and runtime, and a new run replaces only the services it measured.
+- `hybrid-offered-alone` [partially verified] Hybrid is reported only when a connection that offers nothing but the hybrid key exchange over TLS 1.3 succeeds.
+- `classical-needs-refusal` [verified] Classical only needs a clear refusal by the host and an ordinary connection that succeeds. Silence, a cut connection or an untrusted certificate is reported as not reachable.
+- `nothing-secret-sent` [partially verified] No user name, password or query is sent, and no address is stored.
+- `results-dated` [not verified] Each measurement carries its date and runtime, and a new run replaces only the services it measured.
 
 ## Emulation notes
 

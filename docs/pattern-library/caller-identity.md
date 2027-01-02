@@ -10,7 +10,7 @@ category: "Services"
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Services · **Tier:** deep · **Maturity (derived):** implemented (health: 5 not-run) · 0/6 invariants verified · **Risk:** high — a wrong audience or a missing check lets in every application on the same platform; switched off, and never run against the real issuer
+**Category:** Services · **Tier:** deep · **Maturity (derived):** demonstrated (health: 2 not-run) · 0/6 invariants verified, 3 partial · **Risk:** high — a wrong audience or a missing check lets in every application on the same platform; switched off, and never run against the real issuer
 
 A service checks who is calling with a short-lived token that the hosting platform signs for the calling application, instead of a shared secret that works until someone replaces it. It accepts one issuer, audience, project and environment, and refuses everything else. In v10r it is built on both sides, switched off, and has never checked a token from the real platform.
 
@@ -50,9 +50,9 @@ A service checks who is calling with a short-lived token that the hosting platfo
 
 _What each check covers and its current result (generated ledger)._
 
-- unit-test `src/lib/server/showcases/external-service/client.test.ts` (3 selected test groups) — not executed · covers no-fallback-to-secret (partly), made-out-to-one-service (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/showcases/external-service/client.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/showcases/external-service/client.test.ts))
-- unit-test `src/lib/server/showcases/external-service/targets.test.ts` (1 selected test group) — not executed · covers no-fallback-to-secret (partly), off-until-configured (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/showcases/external-service/targets.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/showcases/external-service/targets.test.ts))
-- unit-test `src/lib/server/showcases/external-service/contract-freshness.test.ts` (1 selected test group) — not executed · claims: Every source file of the service is the one that passed its format check, lints and Rust tests. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/showcases/external-service/contract-freshness.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/showcases/external-service/contract-freshness.test.ts))
+- unit-test `src/lib/server/showcases/external-service/client.test.ts` (3 selected test groups) — partially verifies (passed, current) · covers no-fallback-to-secret (partly), made-out-to-one-service (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/showcases/external-service/client.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/showcases/external-service/client.test.ts))
+- unit-test `src/lib/server/showcases/external-service/targets.test.ts` (1 selected test group) — partially verifies (passed, current) · covers no-fallback-to-secret (partly), off-until-configured (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/showcases/external-service/targets.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/showcases/external-service/targets.test.ts))
+- unit-test `src/lib/server/showcases/external-service/contract-freshness.test.ts` (1 selected test group) — supports claims only (passed, current; covers no invariant) · claims: Every source file of the service is the one that passed its format check, lints and Rust tests. ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/showcases/external-service/contract-freshness.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/showcases/external-service/contract-freshness.test.ts))
 - workflow-run `services/runtime-lab/src/caller_identity.rs` — not executed · covers every-mismatch-refused (partly), declared-algorithms-only, keys-held-for-a-bound ([GitHub](https://github.com/ApeDevil/v10r/blob/main/services/runtime-lab/src/caller_identity.rs) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/services/runtime-lab/src/caller_identity.rs))
 - workflow-run `services/runtime-lab/src/config.rs` — not executed · covers off-until-configured (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/services/runtime-lab/src/config.rs) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/services/runtime-lab/src/config.rs))
 
@@ -61,9 +61,9 @@ _What each check covers and its current result (generated ledger)._
 - `every-mismatch-refused` [not verified] A token is accepted only when its signature, issuer, audience, expiry, project and environment are all right.
 - `declared-algorithms-only` [not verified] Only a declared signing algorithm is accepted, whatever keys the issuer publishes.
 - `keys-held-for-a-bound` [not verified] The issuer's keys are held for a stated time and never used past it. An issuer that cannot be reached leads to a refusal.
-- `no-fallback-to-secret` [not verified] With the identity switched on, the caller never sends the shared secret. Without a token it sends nothing.
-- `made-out-to-one-service` [not verified] The token is made out to this one service and sent only where a credential is asked for.
-- `off-until-configured` [not verified] Without its settings both sides behave as before, and half a configuration is refused.
+- `no-fallback-to-secret` [partially verified] With the identity switched on, the caller never sends the shared secret. Without a token it sends nothing.
+- `made-out-to-one-service` [partially verified] The token is made out to this one service and sent only where a credential is asked for.
+- `off-until-configured` [partially verified] Without its settings both sides behave as before, and half a configuration is refused.
 
 ## Emulation notes
 

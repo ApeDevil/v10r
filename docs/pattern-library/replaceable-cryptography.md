@@ -10,7 +10,7 @@ category: "Crossings"
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Crossings · **Tier:** deep · **Maturity (derived):** implemented (health: 4 not-run) · 0/6 invariants verified · **Risk:** medium — a complete list says nothing about correct use, and entries about libraries and providers were read, not measured
+**Category:** Crossings · **Tier:** deep · **Maturity (derived):** demonstrated · 2/6 invariants verified, 4 partial · **Risk:** medium — a complete list says nothing about correct use, and entries about libraries and providers were read, not measured
 
 Every algorithm in use stands on one typed list with its purpose, its places in the code, who chose it, its status and the way out. A gate fails when code names an algorithm that is not listed. Three rules keep the way out open: never implement an algorithm, let every value name its algorithm or key, and never fall back in silence.
 
@@ -43,19 +43,19 @@ Every algorithm in use stands on one typed list with its purpose, its places in 
 
 _What each check covers and its current result (generated ledger)._
 
-- unit-test `src/lib/server/cryptography/algorithm-inventory.gate.test.ts` (1 selected test group) — not executed · covers every-algorithm-listed (partly), no-dead-place, way-out-stated (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/cryptography/algorithm-inventory.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/cryptography/algorithm-inventory.gate.test.ts))
-- unit-test `src/lib/server/cryptography/algorithm-inventory.gate.test.ts` (1 selected test group) — not executed · covers gate-seen-to-fail ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/cryptography/algorithm-inventory.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/cryptography/algorithm-inventory.gate.test.ts))
-- unit-test `src/lib/server/security/aes-gcm.test.ts` (2 selected test groups) — not executed · covers value-names-its-key (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/security/aes-gcm.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/security/aes-gcm.test.ts))
-- db-test `src/lib/server/auth/mcp-authorization.pglite.test.ts` (1 selected test group) — not executed · covers no-silent-fallback (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/auth/mcp-authorization.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/auth/mcp-authorization.pglite.test.ts))
+- unit-test `src/lib/server/cryptography/algorithm-inventory.gate.test.ts` (1 selected test group) — verifies (passed, current) · covers every-algorithm-listed (partly), no-dead-place, way-out-stated (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/cryptography/algorithm-inventory.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/cryptography/algorithm-inventory.gate.test.ts))
+- unit-test `src/lib/server/cryptography/algorithm-inventory.gate.test.ts` (1 selected test group) — verifies (passed, current) · covers gate-seen-to-fail ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/cryptography/algorithm-inventory.gate.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/cryptography/algorithm-inventory.gate.test.ts))
+- unit-test `src/lib/server/security/aes-gcm.test.ts` (2 selected test groups) — partially verifies (passed, current) · covers value-names-its-key (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/security/aes-gcm.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/security/aes-gcm.test.ts))
+- db-test `src/lib/server/auth/mcp-authorization.pglite.test.ts` (1 selected test group) — partially verifies (passed, current) · covers no-silent-fallback (partly) ([GitHub](https://github.com/ApeDevil/v10r/blob/main/src/lib/server/auth/mcp-authorization.pglite.test.ts) · [GitLab](https://gitlab.com/ApeDevil/v10r/-/blob/main/src/lib/server/auth/mcp-authorization.pglite.test.ts))
 
 ## Invariants
 
-- `every-algorithm-listed` [not verified] Code that runs or ships names no algorithm that is missing from the list, with the file that names it.
-- `no-dead-place` [not verified] A listed file that is gone, or no longer uses an algorithm the project chose itself, fails the build.
-- `way-out-stated` [not verified] Each use says who chose the algorithm, what happens to existing values when it goes, and who has to move first.
-- `value-names-its-key` [not verified] A value that must be opened later names the algorithm or format and the key that made it.
-- `no-silent-fallback` [not verified] A weaker or unknown algorithm is on the list of accepted ones or is refused.
-- `gate-seen-to-fail` [not verified] Each kind of violation the gate looks for is planted and seen to fail.
+- `every-algorithm-listed` [partially verified] Code that runs or ships names no algorithm that is missing from the list, with the file that names it.
+- `no-dead-place` [verified] A listed file that is gone, or no longer uses an algorithm the project chose itself, fails the build.
+- `way-out-stated` [partially verified] Each use says who chose the algorithm, what happens to existing values when it goes, and who has to move first.
+- `value-names-its-key` [partially verified] A value that must be opened later names the algorithm or format and the key that made it.
+- `no-silent-fallback` [partially verified] A weaker or unknown algorithm is on the list of accepted ones or is refused.
+- `gate-seen-to-fail` [verified] Each kind of violation the gate looks for is planted and seen to fail.
 
 ## Emulation notes
 

@@ -37850,7 +37850,7 @@
 			"capabilities": [
 				"key exchange measurement",
 				"post-quantum support check",
-				"dated transport result",
+				"dated transport measurement",
 				"postgres tls check"
 			],
 			"keywords": [
@@ -37915,7 +37915,7 @@
 				},
 				{
 					"key": "results-dated",
-					"text": "Each result carries its date and runtime, and a new run replaces only the services it measured."
+					"text": "Each measurement carries its date and runtime, and a new run replaces only the services it measured."
 				}
 			],
 			"evidence": [
