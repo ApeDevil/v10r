@@ -82,7 +82,7 @@ Admin-only surfaces (non-admins 404, see guarantees) group into four buckets: **
 
 Some limits are enforced in code; others depend on process outside the app:
 
-- **Technically prevented** — reading a raw IP (never persisted, see the transparency-page masking rules above), reading a password (Argon2id is one-way), erasing the audit log (no UPDATE/DELETE code path), reconstructing any journey for a visitor who rejected consent (below the `analytics` tier no row is written per visitor)
+- **Technically prevented** — reading a raw IP (never persisted, see the transparency-page masking rules above), reading a password (there is none: sign-in uses a passkey, a link or code by email, or another account), erasing the audit log (no UPDATE/DELETE code path), reconstructing any journey for a visitor who rejected consent (below the `analytics` tier no row is written per visitor)
 - **Process-prevented** — self-promotion to admin. The gate is an env var, not a database row: granting admin needs Vercel project access and a redeploy, which is an operational control, not a code one
 
 ## Consent-gated analytics cookie
