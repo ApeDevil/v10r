@@ -106,3 +106,10 @@ export function serviceForResource(resource: string, origin: string): ProtectedM
 /** Lifetimes (seconds). Access tokens are short; the per-request liveness check is what revokes. */
 export const MCP_ACCESS_TOKEN_TTL = 15 * 60;
 export const MCP_REFRESH_TOKEN_TTL = 30 * 24 * 60 * 60;
+
+export const ACCESS_TOKEN_SIGNING_KEY = { alg: 'ES512' } as const;
+export const RETIRING_ACCESS_TOKEN_SIGNING_KEY = { alg: 'EdDSA', crv: 'Ed25519' } as const;
+export const ACCEPTED_ACCESS_TOKEN_ALGORITHMS: string[] = [
+	ACCESS_TOKEN_SIGNING_KEY.alg,
+	RETIRING_ACCESS_TOKEN_SIGNING_KEY.alg,
+];

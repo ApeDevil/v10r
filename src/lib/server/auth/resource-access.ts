@@ -29,7 +29,11 @@ import { createResourceServerChallenge } from '@better-auth/oauth-provider';
 import { APIError, isAPIError } from 'better-auth/api';
 import { type AuthorizationLiveness, checkApplicationAuthorization } from './application-authorizations';
 import { auth, siteUrl } from './index';
-import { type ProtectedMcpService, resourceIdentifier } from './protected-mcp-services';
+import {
+	ACCEPTED_ACCESS_TOKEN_ALGORITHMS,
+	type ProtectedMcpService,
+	resourceIdentifier,
+} from './protected-mcp-services';
 
 export interface ResourceCaller {
 	userId: string;
@@ -82,7 +86,7 @@ export async function verifyResourceAccess(request: Request, service: ProtectedM
 	let payload: Awaited<ReturnType<typeof verifyAccessTokenRequest>>;
 	try {
 		payload = await verifyAccessTokenRequest(requestToResourceInput(request), {
-			verifyOptions: { audience: resource, issuer: OAUTH_ISSUER },
+			verifyOptions: { audience: resource, issuer: OAUTH_ISSUER, algorithms: ACCEPTED_ACCESS_TOKEN_ALGORITHMS },
 			requiredScopes: [service.scope],
 			jwksFetch: () => auth.api.getJwks(),
 			jwksCacheKey: JWKS_CACHE_KEY,
