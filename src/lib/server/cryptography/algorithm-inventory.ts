@@ -28,9 +28,11 @@ export type AlgorithmName =
 	| 'X25519MLKEM768'
 	| 'X25519'
 	| 'ML-KEM'
+	| 'ML-DSA'
 	| 'ECDH (P-256)'
 	| 'EdDSA (Ed25519)'
 	| 'ES256 (P-256)'
+	| 'ES384 (P-384)'
 	| 'ES512 (P-521)'
 	| 'RS256 (RSA)'
 	| 'RSA'
@@ -118,6 +120,18 @@ export const ALGORITHM_USES = {
 		valueNames: 'format-version',
 		wayOut:
 			'Every message names its version, and a version stands for the whole set. Both ends need the new version; another one is refused. X25519 alone would end, together with ML-KEM it does not.',
+		waitsFor: null,
+	},
+	'signed-updates': {
+		group: 'internal-signatures',
+		purpose: 'Let the simulated garage door check who made a firmware file before it runs it.',
+		algorithms: ['ML-DSA', 'ES384 (P-384)', 'SHA-256'],
+		places: ['crates/signed-update/'],
+		chosenBy: 'v10r',
+		status: 'sound',
+		valueNames: 'algorithm',
+		wayOut:
+			'The signature file states its format version and the id of the key, and holds one field per algorithm. A new pair needs a new format version, a library on the device that reads it, and a key change signed by the root key. P-384 alone would end, together with ML-DSA it does not.',
 		waitsFor: null,
 	},
 	'server-certificates': {

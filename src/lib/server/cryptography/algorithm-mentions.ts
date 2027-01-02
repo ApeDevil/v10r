@@ -25,7 +25,7 @@ const SPELLINGS: readonly AlgorithmSpelling[] = [
 	{ algorithm: 'EdDSA (Ed25519)', written: /\beddsa\b|ed25519/gi },
 	{ algorithm: 'Ed448', written: /\bed448\b/gi },
 	{ algorithm: 'ES256 (P-256)', written: /\bES256\b/g },
-	{ algorithm: 'ES384 (P-384)', written: /\bES384\b/g },
+	{ algorithm: 'ES384 (P-384)', written: /\bES384\b|\bp-?384\b/gi },
 	{ algorithm: 'ES512 (P-521)', written: /\bES512\b/g },
 	{ algorithm: 'RS256 (RSA)', written: /\bRS256\b|\bRSASSA-PKCS1-v1_5\b/g },
 	{ algorithm: 'RSA', written: /\b(?:RS|PS)(?:256|384|512)\b|\bRSA-(?:OAEP|PSS)\b|['"]rsa(?:-pss)?['"]/g },

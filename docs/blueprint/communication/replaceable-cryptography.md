@@ -30,8 +30,8 @@ it makes name, the way out and who has to move first.
 
 Choose a maintained library, connect it and check the connection. In v10r the algorithms come from
 Node's OpenSSL, the browser's Web Crypto, the libraries behind Better Auth, `web-push` and
-`altcha-lib`, and for the simulated devices Rust crates with their own
-[audit list](./device-link.md). The two hand-written checksums (FNV-1a and CRC-32) protect nothing and are marked
+`altcha-lib`. The simulated devices and their updates use Rust crates, with audit lists of their own
+([devices](./device-link.md), [updates](./signed-updates.md)). The two hand-written checksums (FNV-1a and CRC-32) protect nothing and are marked
 `not-security`.
 
 Say whether a library was audited by someone independent. The `noble` libraries behind Better Auth's
@@ -89,6 +89,7 @@ It binds US federal systems. v10r uses it to plan, and the dates can still chang
 | Key exchange, server to PostgreSQL and Redis | X25519MLKEM768, stated by [Neon](https://neon.com/blog/post-quantum-tls-for-postgres) and [Upstash](https://upstash.com/blog/post-quantum-tls-is-live-on-every-upstash-product) | As above | Provider |
 | Key exchange, other services | Unknown | — | Provider |
 | Key exchange and messages of the [simulated devices](./device-link.md) | X25519 with ML-KEM-768, ChaCha20-Poly1305 | No date for the pair | v10r |
+| Signatures of the [simulated firmware update](./signed-updates.md) | ML-DSA-65 with ECDSA on P-384, both required | No date for the pair | v10r |
 | Certificates | Classical signature, kind not recorded | P-256 after 2027, P-384 and RSA after 2032 | Provider |
 | Access tokens for MCP applications | ES512; EdDSA with Ed25519 is still accepted for tokens from before the change | ES512 after 2032 | v10r |
 | Identity tokens of sign-in providers | RS256, ES256 or EdDSA | By algorithm, as above | Provider |
