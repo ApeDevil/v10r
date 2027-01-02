@@ -8,6 +8,9 @@ Every algorithm ends one day: it is broken, forbidden or overtaken. Replacing it
 know where it is used, who decides about it and what the values it made say about themselves. It is
 an emergency when you have to find that out first.
 
+This page answers the question [Replace](../../foundation/secure-by-design.md#6-replace-how-are-the-key-the-algorithm-and-the-access-changed-or-withdrawn)
+of Secure by Design for algorithms.
+
 The answers are data, in
 [`algorithm-inventory.ts`](../../../src/lib/server/cryptography/algorithm-inventory.ts). Each use
 of an algorithm has its purpose, its places in the code, who chose it, its status, what the values
