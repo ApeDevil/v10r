@@ -30,7 +30,7 @@
  */
 import * as v from 'valibot';
 import { readTextBounded } from '#lib/server/http/body.ts';
-import type { Deadline } from '#lib/server/http/deadline.ts';
+import { type Deadline, DeadlineExceededError } from '#lib/server/http/deadline.ts';
 import { readServerTimingMetric } from '#lib/server/http/request-timing.ts';
 import { retryWithin } from '#lib/server/resilience/index.ts';
 import type {
@@ -56,7 +56,8 @@ import {
 	LiveResponseSchema,
 	StatusResponseSchema,
 } from './contract';
-import type { ServiceTarget } from './targets';
+import type { ServiceCredential, ServiceTarget } from './targets';
+import { type IssueIdentityToken, issueVercelIdentityToken } from './vercel-identity';
 
 export interface ServiceOperation<Input, Output> {
 	name: ServiceOperationName;
@@ -115,9 +116,19 @@ export type ServiceCall<T> =
 			timing: ServiceCallTiming;
 	  };
 
+function readBearer(
+	credential: ServiceCredential,
+	deadline: Deadline,
+	issueIdentityToken: IssueIdentityToken,
+): string | Promise<string> {
+	if (credential.kind === 'static') return credential.token;
+	return deadline.run(() => issueIdentityToken(credential.audience));
+}
+
 export interface ServiceCallOptions {
 	deadline: Deadline;
 	fetch?: typeof fetch;
+	issueIdentityToken?: IssueIdentityToken;
 	/**
 	 * Correlation id to send. Used only when it satisfies the service's own rule (1–64 of
 	 * `[A-Za-z0-9._-]`) — otherwise the service would replace it and the id in our result
@@ -137,6 +148,7 @@ class ServiceUnreachableError extends Error {
 const FAILURE_MESSAGES: Record<ServiceFailureKind, string> = {
 	unreachable: 'Nothing answered at the configured address.',
 	timed_out: 'No complete answer within the deadline.',
+	identity_unavailable: 'No identity token could be obtained, so nothing was sent.',
 	unauthorized: 'The service refused the credential.',
 	invalid_request: 'The service refused the request as invalid.',
 	too_large: 'The request body exceeded the service limit.',
@@ -215,7 +227,14 @@ export async function callService<Input, Output>(
 	}
 
 	const headers: Record<string, string> = { accept: 'application/json', 'x-request-id': requestId };
-	if (operation.authenticated) headers.authorization = `Bearer ${target.token}`;
+	if (operation.authenticated) {
+		try {
+			const issue = options.issueIdentityToken ?? issueVercelIdentityToken;
+			headers.authorization = `Bearer ${await readBearer(target.credential, options.deadline, issue)}`;
+		} catch (error) {
+			return fail(error instanceof DeadlineExceededError ? 'timed_out' : 'identity_unavailable', null);
+		}
+	}
 	if (body !== undefined) headers['content-type'] = 'application/json';
 
 	let answered: { response: Response; text: string | null; cut: boolean };

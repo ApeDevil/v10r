@@ -22,13 +22,20 @@ interface SourceFile {
 	readonly source: string;
 }
 
+const RUST_TEST_MODULE = /^#\[cfg\(test\)\]\s*^mod \w+ \{$[\s\S]*?^\}$/gm;
+const shippedPart = (path: string, source: string) =>
+	path.endsWith('.rs') ? source.replace(RUST_TEST_MODULE, '') : source;
+
 function shippedSources(): SourceFile[] {
 	const inFolders = SCANNED_FOLDERS.flatMap((folder) =>
 		(readdirSync(join(ROOT, folder), { recursive: true }) as string[]).map((path) => `${folder}/${path}`),
 	).filter(
 		(path) => CODE_FILE.test(path) && !NOT_SHIPPED.test(path) && !NOT_A_USE.some((prefix) => path.startsWith(prefix)),
 	);
-	return [...inFolders, ...SCANNED_FILES].map((path) => ({ path, source: readFileSync(join(ROOT, path), 'utf8') }));
+	return [...inFolders, ...SCANNED_FILES].map((path) => ({
+		path,
+		source: shippedPart(path, readFileSync(join(ROOT, path), 'utf8')),
+	}));
 }
 
 const isAt = (path: string, place: string) => (place.endsWith('/') ? path.startsWith(place) : path === place);
@@ -127,6 +134,13 @@ describe('algorithm inventory', () => {
 });
 
 describe('the gate itself', () => {
+	it('leaves out the test module of a Rust file and still reads the code around it', () => {
+		const source =
+			'#[cfg(test)]\nmod tests {\n    fn f() {\n        \'HS256\';\n    }\n}\nconst LATER: &str = "RS256";\n';
+		expect([...algorithmMentions(shippedPart('a.rs', source)).known]).toEqual(['RS256 (RSA)']);
+		expect([...algorithmMentions(shippedPart('a.ts', source)).known]).toContain('HMAC-SHA-256');
+	});
+
 	const planted = (source: string, path = 'src/lib/server/planted.ts') => unlistedAlgorithms([{ path, source }]);
 
 	it.each([

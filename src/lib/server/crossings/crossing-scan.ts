@@ -41,6 +41,7 @@ const CONNECTING_IMPORTS: Readonly<Record<string, RegExp>> = {
 	'@neondatabase/serverless': /^neonConfig$/,
 	'@upstash/redis': NOTHING,
 	ai: /^(?!.*gateway)(?!\*$)/i,
+	'@vercel/oidc': NOTHING,
 	'better-auth': NOTHING,
 	stripe: NOTHING,
 	'web-push': NOTHING,

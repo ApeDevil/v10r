@@ -24,6 +24,7 @@ use utoipa::OpenApi;
 use utoipa_axum::router::OpenApiRouter;
 use utoipa_axum::routes;
 
+use crate::caller_identity::{CallerIdentity, Refusal};
 use crate::config::Secret;
 use crate::contract::{
     self, ApiDoc, ErrorBody, ErrorCode, ErrorEnvelope, EvaluateRequest, EvaluateResponse,
@@ -42,9 +43,10 @@ const SERVICE_NAME: &str = "runtime-lab";
 const MAX_REQUEST_ID_LEN: usize = 64;
 
 pub struct AppState {
-    pub token: Secret,
+    pub token: Option<Secret>,
     /// Accepted alongside `token` while a rotation is in progress (`config.rs`).
     pub previous_token: Option<Secret>,
+    pub caller_identity: Option<CallerIdentity>,
     pub started: Instant,
 }
 
@@ -56,6 +58,7 @@ pub type SharedState = Arc<AppState>;
 pub enum Credential {
     Current,
     Previous,
+    Identity,
 }
 
 impl Credential {
@@ -63,6 +66,7 @@ impl Credential {
         match self {
             Credential::Current => "current",
             Credential::Previous => "previous",
+            Credential::Identity => "identity",
         }
     }
 }
@@ -217,11 +221,40 @@ fn error(status: StatusCode, code: ErrorCode, message: String) -> Response {
         .into_response()
 }
 
+/// Which static credential was presented. The comparison is constant-time; only the length can
+/// leak, and the credential's length is not the secret. The previous credential is compared
+/// whether or not the current one matched, so the time taken does not tell them apart.
+fn static_credential(state: &AppState, presented: &str) -> Option<Credential> {
+    let matches = |secret: &Option<Secret>| {
+        secret.as_ref().map_or(Choice::from(0), |secret| {
+            presented.as_bytes().ct_eq(secret.expose())
+        })
+    };
+    let current = matches(&state.token);
+    let previous = matches(&state.previous_token);
+    if bool::from(current) {
+        Some(Credential::Current)
+    } else if bool::from(previous) {
+        Some(Credential::Previous)
+    } else {
+        None
+    }
+}
+
+async fn authenticate(
+    state: &AppState,
+    presented: Option<&str>,
+) -> Result<Credential, Option<Refusal>> {
+    let presented = presented.ok_or(None)?;
+    if let Some(credential) = static_credential(state, presented) {
+        return Ok(credential);
+    }
+    let identity = state.caller_identity.as_ref().ok_or(None)?;
+    identity.verify(presented).await.map_err(Some)?;
+    Ok(Credential::Identity)
+}
+
 /// Bearer authentication, enforced here — the caller's own checks are not trusted.
-/// The comparison is constant-time; only the length can leak, and the credential's
-/// length is not the secret. During a rotation the previous credential is compared too,
-/// always — whether it is checked must not depend on whether the current one matched. Only
-/// once both comparisons have run is the outcome branched on, to name the credential used.
 async fn require_bearer(
     State(state): State<SharedState>,
     request: Request,
@@ -234,37 +267,27 @@ async fn require_bearer(
         .and_then(|value| value.split_once(' '))
         .filter(|(scheme, _)| scheme.eq_ignore_ascii_case("bearer"))
         .map(|(_, token)| token.trim());
-    let matched = presented.and_then(|token| {
-        let presented = token.as_bytes();
-        let current = presented.ct_eq(state.token.expose());
-        let previous = state
-            .previous_token
-            .as_ref()
-            .map_or(Choice::from(0), |previous| {
-                presented.ct_eq(previous.expose())
-            });
-        if bool::from(current) {
-            Some(Credential::Current)
-        } else if bool::from(previous) {
-            Some(Credential::Previous)
-        } else {
-            None
+    match authenticate(&state, presented).await {
+        Ok(credential) => {
+            let mut response = next.run(request).await;
+            response.extensions_mut().insert(credential);
+            response
         }
-    });
-    let Some(credential) = matched else {
-        let mut response = error(
-            StatusCode::UNAUTHORIZED,
-            ErrorCode::Unauthorized,
-            "a valid bearer credential is required".into(),
-        );
-        response
-            .headers_mut()
-            .insert(header::WWW_AUTHENTICATE, HeaderValue::from_static("Bearer"));
-        return response;
-    };
-    let mut response = next.run(request).await;
-    response.extensions_mut().insert(credential);
-    response
+        Err(refusal) => {
+            let mut response = error(
+                StatusCode::UNAUTHORIZED,
+                ErrorCode::Unauthorized,
+                "a valid bearer credential is required".into(),
+            );
+            response
+                .headers_mut()
+                .insert(header::WWW_AUTHENTICATE, HeaderValue::from_static("Bearer"));
+            if let Some(refusal) = refusal {
+                response.extensions_mut().insert(refusal);
+            }
+            response
+        }
+    }
 }
 
 async fn time_limit(request: Request, next: Next) -> Response {
@@ -321,7 +344,7 @@ fn mint_request_id() -> String {
 /// service's own processing time — the caller subtracts it from its round trip to see
 /// what the network and the host's proxy cost. The log line carries method, path,
 /// status, duration, request id and — on authenticated routes — which credential was used
-/// (`current` / `previous`, a name): never headers (the credential), never a body, never
+/// (`current` / `previous` / `identity`, a name) or why an identity token was refused: never headers (the credential), never a body, never
 /// a query string.
 async fn observe(request: Request, next: Next) -> Response {
     let started = Instant::now();
@@ -360,6 +383,9 @@ async fn observe(request: Request, next: Next) -> Response {
     if let Some(credential) = response.extensions().get::<Credential>() {
         line["credential"] = credential.label().into();
     }
+    if let Some(refusal) = response.extensions().get::<Refusal>() {
+        line["identityRefused"] = refusal.label().into();
+    }
     crate::log::emit(line);
     response
 }
@@ -391,6 +417,7 @@ mod tests {
         router(Arc::new(AppState {
             token: config.token,
             previous_token: config.previous_token,
+            caller_identity: None,
             started: Instant::now(),
         }))
     }
@@ -522,6 +549,56 @@ mod tests {
             (status, error_code(&body)),
             (StatusCode::UNAUTHORIZED, "unauthorized")
         );
+    }
+
+    #[tokio::test]
+    async fn an_identity_token_opens_the_functional_routes_without_any_static_credential() {
+        let issuer = crate::caller_identity::tests::LocalIssuer::start().await;
+        let app = router(Arc::new(AppState {
+            token: None,
+            previous_token: None,
+            caller_identity: Some(CallerIdentity::new(issuer.trusted()).unwrap()),
+            started: Instant::now(),
+        }));
+        let token = issuer.token();
+        let accepted = app
+            .clone()
+            .oneshot(get("/v1/status", Some(&token)))
+            .await
+            .unwrap();
+        assert_eq!(accepted.status(), StatusCode::OK);
+        assert_eq!(
+            accepted.extensions().get::<Credential>(),
+            Some(&Credential::Identity)
+        );
+        for (presented, refusal) in [
+            (Some(TOKEN), Some(Refusal::Unreadable)),
+            (Some(""), Some(Refusal::Unreadable)),
+            (None, None),
+        ] {
+            let refused = app
+                .clone()
+                .oneshot(get("/v1/status", presented))
+                .await
+                .unwrap();
+            assert_eq!(refused.status(), StatusCode::UNAUTHORIZED);
+            assert_eq!(
+                refused.extensions().get::<Refusal>(),
+                refusal.as_ref(),
+                "{presented:?}"
+            );
+        }
+    }
+
+    #[tokio::test]
+    async fn without_a_trusted_caller_an_identity_token_is_just_a_wrong_credential() {
+        let issuer = crate::caller_identity::tests::LocalIssuer::start().await;
+        let refused = app()
+            .oneshot(get("/v1/status", Some(&issuer.token())))
+            .await
+            .unwrap();
+        assert_eq!(refused.status(), StatusCode::UNAUTHORIZED);
+        assert_eq!(refused.extensions().get::<Refusal>(), None);
     }
 
     #[tokio::test]

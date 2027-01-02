@@ -92,6 +92,7 @@ It binds US federal systems. v10r uses it to plan, and the dates can still chang
 | Signatures of the [simulated firmware update](./signed-updates.md) | ML-DSA-65 with ECDSA on P-384, both required | No date for the pair | v10r |
 | Certificates | Classical signature, kind not recorded | P-256 after 2027, P-384 and RSA after 2032 | Provider |
 | Access tokens for MCP applications | ES512; EdDSA with Ed25519 is still accepted for tokens from before the change | ES512 after 2032 | v10r |
+| Identity token the site shows its separate Rust service | RS256 | After 2032 | Provider |
 | Identity tokens of sign-in providers | RS256, ES256 or EdDSA | By algorithm, as above | Provider |
 | Passkeys | EdDSA, ES256 or RS256, whichever the device offers | By algorithm, as above | Web standard |
 | Authenticator app codes | HMAC-SHA-1 | After 2030 | Web standard |
@@ -116,6 +117,7 @@ certificates can wait for their successor, but not past the day such a computer 
 |---|---|---|
 | Certificates | Certificate authorities and browsers | Let's Encrypt [aims](https://letsencrypt.org/2026/12/03/crypto-algorithms) at general availability of its post-quantum certificates in early February 2027, without committing to it. Chrome's [roadmap](https://www.chromium.org/Home/chromium-security/post-quantum-auth-roadmap/) has stages and no dates. The host then has to adopt them |
 | Passkeys | WebAuthn, browsers, security keys, the server library | The use of ML-DSA is an [individual draft](https://datatracker.ietf.org/doc/draft-vitap-ml-dsa-webauthn/), not a standard. In Firefox the work is [assigned and not finished](https://bugzilla.mozilla.org/show_bug.cgi?id=2064183) |
+| Identity token for the Rust service | The host, and the service's token library | The host [announced](../architecture/external-service.md) a move from RS256 to ML-DSA without a date. The library cannot check ML-DSA yet |
 | Web push | The IETF, push services, browsers, the library | A [first draft](https://datatracker.ietf.org/doc/draft-thomson-webpush-hpke/) would replace the encryption with one that includes ML-KEM. It does not cover how the sender proves itself |
 
 v10r builds none of these ahead of the standard. The release signature of the local MCP package is
@@ -145,4 +147,4 @@ differ. An algorithm the gate cannot spell also needs a line in `algorithm-menti
   the provider's statement, and an update can change them without a failing test.
 - That an algorithm is used correctly, or strongly enough.
 - An algorithm whose name is put together at run time.
-- Development scripts under `scripts/`, which it does not read.
+- Development scripts under `scripts/` and test modules inside Rust files, which it does not read.

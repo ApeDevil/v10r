@@ -158,6 +158,22 @@ export const ALGORITHM_USES = {
 			'New tokens are signed with ES512. Ed25519 only checks tokens from before the change and can be removed 15 minutes after that deploy. The next algorithm takes the same path: `ACCESS_TOKEN_SIGNING_KEY` names the new one, the retiring one stays accepted until its tokens expire.',
 		waitsFor: 'the sign-in library, to offer a post-quantum signature',
 	},
+	'service-caller-identity': {
+		group: 'tokens',
+		purpose: 'Let the separate Rust service check which deployment of the site is calling it.',
+		algorithms: ['RS256 (RSA)', 'ES384 (P-384)'],
+		places: [
+			'services/runtime-lab/src/caller_identity.rs',
+			'services/runtime-lab/src/config.rs',
+			'services/runtime-lab/src/issuer_keys.rs',
+		],
+		chosenBy: 'provider',
+		status: 'ending',
+		valueNames: 'algorithm',
+		wayOut:
+			'The service accepts only the algorithms it is configured for, RS256 unless told otherwise. ES384 needs a changed setting, ML-DSA needs a library that can check it.',
+		waitsFor: 'the host, to sign its identity tokens with another algorithm, and the token library, to support ML-DSA',
+	},
 	'stored-token-digests': {
 		group: 'tokens',
 		purpose:

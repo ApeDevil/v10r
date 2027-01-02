@@ -38,7 +38,9 @@ export type ServiceTargetProblem =
 	/** Fewer than 32 characters. */
 	| 'short_token'
 	/** Not printable ASCII without spaces — it could not travel unchanged in a header. */
-	| 'malformed_token';
+	| 'malformed_token'
+	/** The audience of the identity token breaks the same rule. */
+	| 'malformed_audience';
 
 /** The service's operations, as the service client names them. */
 export type ServiceOperationName = 'live' | 'status' | 'evaluate';
@@ -52,6 +54,8 @@ export type ServiceFailureKind =
 	| 'unreachable'
 	/** No complete answer within the deadline (ours, or the service's own 408). */
 	| 'timed_out'
+	/** The platform issued no identity token, so the client sent nothing. */
+	| 'identity_unavailable'
 	/** The service refused the credential. Proof the service enforces auth itself. */
 	| 'unauthorized'
 	/** The service judged the request malformed or out of bounds (400), or the client rejected it before sending. */
