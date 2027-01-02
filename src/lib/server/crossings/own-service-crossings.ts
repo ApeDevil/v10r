@@ -15,8 +15,8 @@ export const OWN_SERVICE_CROSSINGS: readonly CrossingContract[] = [
 				standing: 'weak',
 				answer:
 					'The application sends a fixed secret that the service compares in constant time. The service shows a certificate.',
-				gap: 'The secret names the application, not the person or the request.',
-				enforcedBy: ['services/runtime-lab/src/http.rs'],
+				gap: 'The secret names the application, not the person or the request. A token that expires can take its place, and is not switched on yet.',
+				enforcedBy: ['services/runtime-lab/src/http.rs', 'services/runtime-lab/src/caller_identity.rs'],
 			},
 			limit: {
 				standing: 'enforced',
