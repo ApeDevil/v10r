@@ -82,6 +82,7 @@ _What each check covers and its current result (generated ledger)._
 - [Data Movement Efficiency](/docs/pattern-library/data-movement-efficiency)
 - [Resource Entitlement](/docs/pattern-library/resource-entitlement)
 - [Cost-Efficient Design](/docs/pattern-library/cost-efficient-design)
+- [Crossing contract](/docs/pattern-library/crossing-contract)
 
 
 ---

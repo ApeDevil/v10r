@@ -81,6 +81,10 @@ _What each check covers and its current result (generated ledger)._
 - [Static delivery](/docs/pattern-library/static-delivery) — What never degrades: a page the same for everyone is a file and spends no scarce resource.
 - [Intent-Driven Execution](/docs/pattern-library/intent-driven-execution) — The other half of program #195: work that waits for intent spends nothing until it is needed, this bounds it once it runs.
 
+**Applies (principles to review the work against)**
+
+- [Secure by Design](/docs/pattern-library/secure-by-design) — A new connection, secret, endpoint or kind of stored personal data answers its seven questions first.
+
 **Assumes (platform conventions in scope)**
 
 - [Multi-client core](/docs/pattern-library/multi-client-core) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs).

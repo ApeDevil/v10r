@@ -4,7 +4,7 @@
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Architecture & Request Pipeline · **Tier:** deep · **Maturity (derived):** demonstrated (health: 5 not-run · 1 stale · 1 unverified-showcase) · 0/11 invariants verified, 8 partial · **Risk:** medium — a second deployable with its own credential, uptime and cost surface; the static bearer is shared and replayable (rotation without downtime is supported); running on Render Free (Frankfurt) and verified end to end from production, where a sleeping service misses the normal 8 s budget (the wake check exists for it); cold-start duration, warm hosted percentiles and Render's proxy behaviour at the 5 s idle close are not yet measured
+**Category:** Services · **Tier:** deep · **Maturity (derived):** demonstrated (health: 5 not-run · 1 stale · 1 unverified-showcase) · 0/11 invariants verified, 8 partial · **Risk:** medium — a second deployable with its own credential, uptime and cost surface; the static bearer is shared and replayable (rotation without downtime is supported); running on Render Free (Frankfurt) and verified end to end from production, where a sleeping service misses the normal 8 s budget (the wake check exists for it); cold-start duration, warm hosted percentiles and Render's proxy behaviour at the 5 s idle close are not yet measured
 
 A separately deployed service — reference: the Rust/Axum runtime lab, an order-rules engine, in its own OCI container — is reached only through one server-only service client: a code-generated OpenAPI contract with generated TS types and drift-checked runtime mirrors, service-enforced bearer auth, request deadlines, one failure kind per cause, request ids and a Server-Timing split. Hardened by measurement: non-blocking stdout logging, SERVICE_TOKEN_PREVIOUS rotation, a 16 KiB head cap, a contract release record with skew diagnosis, cargo-deny, and a 0.1 CPU benchmark profile. Verified locally (container, real client, showcase, controlled lab) and in production on Render Free Frankfurt (end to end, failure paths measured); hosted cold-start and warm percentiles are still unmeasured.
 
@@ -125,9 +125,13 @@ _What each check covers and its current result (generated ledger)._
 - [Resilience policy](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/resilience-policy.md) — required: The one seam ends every call in exactly one failure kind and retries only idempotent operations.
 - [Latency tracing](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/latency-tracing.md) — optional when callers should see the service's share of a request in Server-Timing: The Server-Timing split is an enhancement for diagnosing the second hop; the seam works without it.
 
+**Applies (principles to review the work against)**
+
+- [Secure by Design](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/secure-by-design.md) — A new connection, secret, endpoint or kind of stored personal data answers its seven questions first.
+
 **Assumes (platform conventions in scope)**
 
-- [Multi-client core](multi-client-core.md) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs).
+- [Multi-client core](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/multi-client-core.md) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs).
 
 
 ---

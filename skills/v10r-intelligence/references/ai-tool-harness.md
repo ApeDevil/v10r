@@ -74,6 +74,7 @@ _What each check covers and its current result (generated ledger)._
 **Applies (principles to review the work against)**
 
 - [Agent-harness audit lens](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/agent-harness-lens.md) — Records that add or move an agent-harness primitive (loop, context, policy, tools) are audited with the lens, so each primitive has exactly one owning slice.
+- [Secure by Design](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/secure-by-design.md) — A new connection, secret, endpoint or kind of stored personal data answers its seven questions first.
 
 **Assumes (platform conventions in scope)**
 
@@ -85,7 +86,7 @@ _What each check covers and its current result (generated ledger)._
 - [Deskbot approval gate](deskbot-approval-gate.md)
 - [Untrusted-content boundary](untrusted-content-boundary.md)
 - [Agent actions](agent-actions.md)
-- [MCP client](mcp-client.md)
+- [MCP client](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/mcp-client.md)
 
 
 ---

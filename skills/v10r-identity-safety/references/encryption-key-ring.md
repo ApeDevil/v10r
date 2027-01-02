@@ -72,6 +72,10 @@ _What each check covers and its current result (generated ledger)._
 
 - [Jobs and scheduling](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/job-scheduling.md) — Rotation is a ring change plus a re-seal sweep that runs as a registered job; any scheduled-job runner satisfies it.
 
+**Applies (principles to review the work against)**
+
+- [Secure by Design](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/secure-by-design.md) — A new connection, secret, endpoint or kind of stored personal data answers its seven questions first.
+
 **Assumes (platform conventions in scope)**
 
 - [Multi-client core](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/multi-client-core.md) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs).
@@ -79,6 +83,7 @@ _What each check covers and its current result (generated ledger)._
 **Referenced by**
 
 - [Secure open-source project](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/open-source-project.md)
+- [Secure by Design](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/secure-by-design.md)
 
 
 ---

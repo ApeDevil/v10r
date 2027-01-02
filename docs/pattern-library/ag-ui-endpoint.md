@@ -1,7 +1,7 @@
 ---
 title: "AG-UI endpoint over the turn stream"
 description: "Connects an existing AI assistant to other chat apps."
-category: "AI"
+category: "Agents"
 ---
 
 # AG-UI endpoint over the turn stream
@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation._
 
 **Kind:** pattern — build it in the target project
 
-**Category:** AI · **Tier:** light · **Maturity (derived):** demonstrated (health: 1 unscoped · 1 unverified-showcase) · **Risk:** medium — an authenticated, mutating surface behind the AI guard; deny-by-default export
+**Category:** Agents · **Tier:** light · **Maturity (derived):** demonstrated (health: 1 unscoped · 1 unverified-showcase) · **Risk:** medium — an authenticated, mutating surface behind the AI guard; deny-by-default export
 
 Serves an existing AI SDK agent to AG-UI clients without a second runtime: RunAgentInput is validated by the official schemas and mapped onto the surface's own request, the same orchestrator turn runs, and its stream is projected to AG-UI events under a deny-by-default export policy. Client actions are AG-UI frontend tools; server tool results replay only under a server-issued ticket; state and resume are refused, approvals stay on the approve route.
 
@@ -63,6 +63,10 @@ _What each check covers and its current result (generated ledger)._
 **Builds on (must be available; the target’s own equivalent satisfies it)**
 
 - [Agent actions](/docs/pattern-library/agent-actions) — AG-UI frontend tools are the existing client actions.
+
+**Applies (principles to review the work against)**
+
+- [Secure by Design](/docs/pattern-library/secure-by-design) — A new connection, secret, endpoint or kind of stored personal data answers its seven questions first.
 
 **Assumes (platform conventions in scope)**
 

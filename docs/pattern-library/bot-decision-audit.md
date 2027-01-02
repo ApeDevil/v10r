@@ -54,6 +54,10 @@ _What each check covers and its current result (generated ledger)._
 - [Honeypot](/docs/pattern-library/honeypot) — Returns this Decision type; the feedback form does not log its denials.
 - [Rate limiting](/docs/pattern-library/rate-limiting) — Returns this Decision type; the auth gate logs its denials.
 
+**Applies (principles to review the work against)**
+
+- [Secure by Design](/docs/pattern-library/secure-by-design) — A new connection, secret, endpoint or kind of stored personal data answers its seven questions first.
+
 **Assumes (platform conventions in scope)**
 
 - [Multi-client core](/docs/pattern-library/multi-client-core) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs).

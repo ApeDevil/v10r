@@ -8,6 +8,7 @@ const AREA_LABEL: Readonly<Record<string, Words>> = {
 	foundations: m.docs_pattern_finder_group_foundations,
 	data: m.docs_pattern_finder_group_data,
 	'identity-safety': m.docs_pattern_finder_group_identity_safety,
+	communication: m.docs_pattern_finder_group_communication,
 	intelligence: m.docs_pattern_finder_group_intelligence,
 	features: m.docs_pattern_finder_group_features,
 	velocity: m.docs_pattern_finder_group_velocity,

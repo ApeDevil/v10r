@@ -2088,5 +2088,21 @@
 		"how do I say no to a pull request",
 		"outsiders suggest work that an agent then does",
 		"CONTRIBUTING.md, SECURITY.md, issue templates, Dependabot, Code of Conduct, pull_request_target, triage bot"
+	],
+	"secure-by-design": [
+		"what do I have to think about before I add an endpoint so that it is safe",
+		"we only look at security after everything is built",
+		"where do we start to make a new feature safe",
+		"a stolen password would open everything we have",
+		"security checklist before writing code, STRIDE, shift left security, secure development lifecycle, security requirements"
+	],
+	"crossing-contract": [
+		"secure connection between services",
+		"is this connection safe",
+		"how do devices talk to each other without being overheard",
+		"nobody knows how many outside systems our app talks to",
+		"will a quantum computer be able to read what we send today",
+		"someone added a call to a new provider and no one noticed",
+		"harvest now decrypt later, X25519MLKEM768, PQC migration, mTLS, egress allowlist, man in the middle, eavesdropping, replay attack"
 	]
 }

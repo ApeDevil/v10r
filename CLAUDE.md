@@ -44,6 +44,8 @@ agent reads and adapts to a new project. Emulation, not cloning. What it is: `RE
   answers the seven questions in `docs/foundation/cost-efficient-design.md` and is bounded by a
   declared resource-consumption contract with a gate. Limits and what they cannot guarantee:
   `docs/stack/ops/cost-safety.md`.
+- **Secure by design.** A change that adds a connection, a secret, an endpoint or stored personal data
+  answers the seven questions in `docs/foundation/secure-by-design.md` first.
 - **Component-first.** Never use a raw `<button>`, `<input>`, `<select>` or `<textarea>` when
   a `#lib/components/` component exists. Exceptions: `docs/blueprint/design/components.md`.
 - **No backward compatibility.** Active development, no production users. No migration shims,
@@ -116,6 +118,7 @@ where to look after the docs.
 | UI / design system / styling | `docs/blueprint/design/README.md` → `components.md`, `tokens.md`, `styling.md`; `docs/stack/ui/README.md` | `src/lib/components/`, `src/app.css`, `src/lib/styles/tokens.ts` |
 | Svelte state / runes | `docs/blueprint/state.md` | `src/lib/state/` |
 | API (REST / SSE) | `docs/blueprint/api.md`, `docs/stack/capabilities/api.md` | `src/routes/api/`, `src/lib/server/http/` |
+| Communication (a connection to another system, service, agent or device) | `docs/blueprint/communication/README.md`, `docs/foundation/secure-by-design.md` | `src/lib/server/crossings/`, `crates/device-link/`, `crates/signed-update/` |
 | i18n | `docs/blueprint/i18n.md`, `docs/stack/i18n/paraglide.md` | `messages/*.json` |
 | Runtime / container / deployment | `docs/foundation/development-environment.md`, `docs/stack/core/README.md`, `docs/stack/ops/README.md` | `compose.yaml`, `package.json` scripts |
 | Background jobs / cron | `docs/blueprint/architecture/jobs.md` | `src/lib/server/jobs/` |

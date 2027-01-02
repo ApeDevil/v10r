@@ -1,7 +1,7 @@
 ---
 title: "WebMCP publication of client actions"
 description: "Offers a page's actions to an AI assistant built into the browser."
-category: "AI"
+category: "Agents"
 ---
 
 # WebMCP publication of client actions
@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation._
 
 **Kind:** pattern — build it in the target project
 
-**Category:** AI · **Tier:** light · **Maturity (derived):** demonstrated (health: 1 unscoped · 1 unverified-showcase) · **Risk:** low — feature-detected, view-risk only
+**Category:** Agents · **Tier:** light · **Maturity (derived):** demonstrated (health: 1 unscoped · 1 unverified-showcase) · **Risk:** low — feature-detected, view-risk only
 
 Publishes existing client-action contracts to the browser's own agent through document.modelContext when it exists: same schema, runner, timeouts and bounded results; only read and view actions; a per-minute budget; withdrawn on dispose. Progressive enhancement only.
 
@@ -60,6 +60,10 @@ _What each check covers and its current result (generated ledger)._
 **Builds on (must be available; the target’s own equivalent satisfies it)**
 
 - [Agent actions](/docs/pattern-library/agent-actions) — It publishes the existing client-action contracts; it has no actions of its own.
+
+**Applies (principles to review the work against)**
+
+- [Secure by Design](/docs/pattern-library/secure-by-design) — A new connection, secret, endpoint or kind of stored personal data answers its seven questions first.
 
 **Part of**
 

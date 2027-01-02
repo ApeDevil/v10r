@@ -207,5 +207,7 @@
 	"local-world": "Runs the whole app on one machine with invented people, cut off from the outside.",
 	"open-source-project": "Takes a private project public without leaking anything, and keeps it safe afterwards.",
 	"licensing-by-part": "Gives hardware, code and docs each the licence that fits, and says it in every file.",
-	"outside-contributions": "Strangers can ask and propose in public, but nothing they write starts an agent."
+	"outside-contributions": "Strangers can ask and propose in public, but nothing they write starts an agent.",
+	"secure-by-design": "Seven questions to ask before something new can be attacked.",
+	"crossing-contract": "Keeps one list of everything an app talks to, and what protects each connection."
 }

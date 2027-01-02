@@ -1,7 +1,7 @@
 ---
 title: "MCP authorization"
 description: "Lets an AI tool act for a signed-in person, only with that person's permission."
-category: "Architecture & Request Pipeline"
+category: "Agents"
 ---
 
 # MCP authorization
@@ -10,7 +10,7 @@ category: "Architecture & Request Pipeline"
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Architecture & Request Pipeline · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 stale) · 5/7 invariants verified, 2 partial · **Risk:** high — an authorization server; verified in-process against the real library, and its deployed discovery and challenge by a read-only probe; the full flow with a real MCP host is not recorded as evidence
+**Category:** Agents · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 stale) · 5/7 invariants verified, 2 partial · **Risk:** high — an authorization server; verified in-process against the real library, and its deployed discovery and challenge by a read-only probe; the full flow with a real MCP host is not recorded as evidence
 
 A specialized MCP service that needs a user account becomes an OAuth protected resource with its own audience and scope, and the app becomes its own OAuth 2.1 authorization server on the Better Auth it already runs — PKCE, RFC 9728/8414 discovery, resource-bound JWT access tokens with a per-request liveness check, Client ID Metadata Documents first and bounded Dynamic Client Registration, an authorization page that labels untrusted client metadata, and a connected-applications page whose revoke takes effect on the next request.
 
@@ -93,6 +93,10 @@ _What each check covers and its current result (generated ledger)._
 - [Hosted MCP](/docs/pattern-library/hosted-mcp) — Authorization protects an MCP service that is already served over HTTP; any MCP endpoint satisfies it.
 - [Passwordless auth](/docs/pattern-library/passwordless-auth) — The app becomes its own authorization server on the user accounts and sessions it already runs; any session-based sign-in satisfies it.
 - [Rate limiting](/docs/pattern-library/rate-limiting) — Per-user quotas on the protected service and bounded client registration are enforced by a limiter; the target's own limiter satisfies it.
+
+**Applies (principles to review the work against)**
+
+- [Secure by Design](/docs/pattern-library/secure-by-design) — A new connection, secret, endpoint or kind of stored personal data answers its seven questions first.
 
 **Assumes (platform conventions in scope)**
 
