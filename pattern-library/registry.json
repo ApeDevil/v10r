@@ -3049,7 +3049,7 @@
 						},
 						{
 							"invariant": "no-secret-in-output",
-							"partial": "only the 'environment read in one server-only module' clause: the EXTERNAL_SERVICE_* names appear only in src/env.ts, targets.adapter.ts and the vitest setup"
+							"partial": "only the 'environment read in one server-only module' clause: the EXTERNAL_SERVICE_* names appear only in src/env.ts and targets.adapter.ts"
 						}
 					],
 					"claims": [

@@ -1,6 +1,7 @@
 import { sveltekit } from '@sveltejs/kit/vite';
 import { configDefaults, defineConfig } from 'vitest/config';
 import { a2uiZodDedupe } from './scripts/build/a2ui-zod-dedupe.ts';
+import { withoutInheritedEnv } from './src/lib/server/test/inherited-env.ts';
 import { LaneReporter } from './src/lib/server/test/lane-reporter.ts';
 
 /**
@@ -48,7 +49,7 @@ export default defineConfig({
 		projects: [
 			{
 				// The zod resolution the app build uses, so web_core is tested as it ships.
-				plugins: [a2uiZodDedupe(), sveltekit()],
+				plugins: [withoutInheritedEnv(), a2uiZodDedupe(), sveltekit()],
 				define: { PROVISIONING_STAGE: JSON.stringify('public') },
 				test: {
 					...shared,
@@ -79,7 +80,7 @@ export default defineConfig({
 				},
 			},
 			{
-				plugins: [sveltekit()],
+				plugins: [withoutInheritedEnv(), sveltekit()],
 				test: {
 					...shared,
 					name: 'db',
@@ -96,7 +97,7 @@ export default defineConfig({
 			...(requestedLanes.includes('neo4j')
 				? [
 						{
-							plugins: [sveltekit()],
+							plugins: [withoutInheritedEnv(), sveltekit()],
 							test: { ...shared, name: 'neo4j', include: [NEO4J], testTimeout: 30_000, fileParallelism: false },
 						},
 					]
@@ -104,7 +105,7 @@ export default defineConfig({
 			...(requestedLanes.includes('redis')
 				? [
 						{
-							plugins: [sveltekit()],
+							plugins: [withoutInheritedEnv(), sveltekit()],
 							test: { ...shared, name: 'redis', include: [REDIS], testTimeout: 30_000, hookTimeout: 60_000 },
 						},
 					]
@@ -112,7 +113,7 @@ export default defineConfig({
 			...(requestedLanes.includes('postgres')
 				? [
 						{
-							plugins: [sveltekit()],
+							plugins: [withoutInheritedEnv(), sveltekit()],
 							test: { ...shared, name: 'postgres', include: [POSTGRES], testTimeout: 30_000, hookTimeout: 60_000 },
 						},
 					]

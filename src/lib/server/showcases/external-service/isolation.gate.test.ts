@@ -18,12 +18,11 @@ const OWN_DIRS = [
 	'src/routes/[[locale=locale]]/(public)/showcases/external-service/',
 ];
 
-/** Files allowed to name the variables: the reader, and the test tripwire that erases them. */
+/** Files allowed to name the variables: the declaration and the reader. */
 const ENV_READERS = [
 	// The declaration SvelteKit 3 requires for every variable; it reads none of them.
 	'src/env.ts',
 	'src/lib/server/showcases/external-service/targets.adapter.ts',
-	'src/lib/server/test/vitest.setup.ts',
 ];
 
 function sourceFiles(): string[] {
