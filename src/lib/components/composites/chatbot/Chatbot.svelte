@@ -298,6 +298,25 @@ function submitMessage() {
 </aside>
 
 <style>
+	aside {
+		--edge-tint: color-mix(in srgb, var(--color-fg) 22%, transparent);
+	}
+
+	:global(.dark) aside {
+		--edge-tint: color-mix(in srgb, var(--color-primary) 26%, transparent);
+	}
+
+	aside::before {
+		content: "";
+		position: absolute;
+		inset: 0;
+		border-radius: inherit;
+		box-shadow:
+			0 0 12px var(--edge-tint),
+			0 0 56px var(--edge-tint);
+		pointer-events: none;
+	}
+
 	aside :global(.chatbot-icon-btn:hover:not(:disabled)) {
 		background-color: color-mix(in srgb, var(--color-muted) 15%, transparent);
 	}
