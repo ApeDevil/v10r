@@ -33,6 +33,9 @@ vite.config.ts.timestamp-*
 crates/kernel/target
 # crates/device-link builds via scripts/device-link/build.sh in an ephemeral container
 crates/device-link/target
+# crates/signed-update is built with local cargo; its tool writes private keys under this suffix
+crates/signed-update/target
+*.signing-key.json
 # services/runtime-lab builds in its own container (Containerfile) or with local cargo
 services/runtime-lab/target
 /mcp/chatgpt-plugin/*.zip

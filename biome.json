@@ -17,6 +17,8 @@
 			"!**/src/lib/wasm/kernel",
 			"!**/src/lib/device-link/wasm",
 			"!**/src/lib/showcases/external-service/contract.generated.ts",
+			"!**/crates/signed-update/target",
+			"!**/crates/signed-update/tests/fixtures",
 			"!**/services/runtime-lab/openapi.json",
 			"!**/services/runtime-lab/target",
 			"!**/.claude/settings.local.json",
