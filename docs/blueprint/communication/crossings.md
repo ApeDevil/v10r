@@ -1,5 +1,6 @@
 ---
 title: "Crossings"
+draft: true
 description: "Every connection of v10r is declared once with seven security answers, and the build fails when code opens one that is not."
 ---
 
