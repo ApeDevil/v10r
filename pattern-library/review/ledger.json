@@ -192,7 +192,7 @@
 				"docs/stack/ops/shipping.md and blueprint/deployment.md step 5 still present the project setting as the control"
 			],
 			"decision_needed": {
-				"question": "package.json engines.node is >=22.17.0; by Vercel's documentation a [deploy-vercel] build then uses the newest major (26.x), not 22. Pin it?",
+				"question": "package.json engines.node is ^22.20.0 || >=24.5.0; by Vercel's documentation a [deploy-vercel] build then uses the newest major (26.x), not 22. Pin it?",
 				"recommendation": "Set engines.node to 22.x (package.json was off limits here).",
 				"consequence": "Unpinned, a Vercel-side build runs on an engine the gate never tested."
 			}
