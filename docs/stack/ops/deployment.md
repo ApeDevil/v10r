@@ -15,12 +15,14 @@ Multi-target deployment proving runtime portability via SvelteKit's adapter syst
 
 Node 22 is the engine everywhere the code is gated or run: cloud sessions (Node 22 from the
 cloud image), the local container (`Containerfile.dev` copies `node:22`), `package.json`
-`engines` (`>=22.17.0`, SvelteKit 3's floor), and the functions (`adapter-vercel` `runtime: 'nodejs22.x'`, also on the
+`engines` (`^22.20.0 || >=24.5.0`), and the functions (`adapter-vercel` `runtime: 'nodejs22.x'`, also on the
 route-level `config` exports). A build on Vercel takes its engine from
 `package.json` `engines.node`, which overrides the project's **Node.js Version** setting
 ([Vercel](https://vercel.com/docs/functions/runtimes/node-js/node-js-versions)); an open
 range like ours means the newest major Vercel offers (26.x on 2026-12-23), so a `[deploy-vercel]`
 build runs on an engine `validate:build` (Node 22) does not test.
+
+The floor is 22.20 (24.5 on Node 24) because those are the first releases with OpenSSL 3.5, which a client needs to offer post-quantum hybrid key exchange ([Upstash](https://upstash.com/blog/post-quantum-tls-is-live-on-every-upstash-product)).
 
 ## Adapters
 
