@@ -14799,7 +14799,7 @@
 			"tier": "light",
 			"title": "Persistent minimizable chatbot session",
 			"category": "ai",
-			"summary": "A client-side Svelte state machine keeps Velo's conversation alive across page navigation, minimizing the panel instead of closing it when the user follows a link.",
+			"summary": "A client-side Svelte state machine keeps Velo's conversation alive across page navigation, leaving the docked panel open until the user closes it; on a phone the sheet steps aside for the page a link opens.",
 			"when_to_use": "Use when a floating chat widget must survive route changes and reloads without losing the live thread.",
 			"avoid_when": ["The chat lives on one page: component state plus server-stored messages is enough"],
 			"alternatives": [
@@ -14843,16 +14843,20 @@
 					"id": "session-host",
 					"kind": "unit-test",
 					"path": "src/lib/state/chatbot-conversation.svelte.test.ts",
-					"tests": ["embedded host"],
+					"tests": ["embedded host", "a full page load"],
 					"covers": [],
 					"claims": [
 						{
 							"scope": "capability",
 							"claim": "A page can host the thread: opening does not dock it, a thread started there is parked when the visitor leaves, and reset keeps the host."
+						},
+						{
+							"scope": "capability",
+							"claim": "A full page load brings the thread back as it was left: open, minimized or closed."
 						}
 					],
 					"environments": ["node"],
-					"note": "Reload and user-switch handling of the resume pointer are not tested."
+					"note": "User-switch handling of the resume pointer is not tested."
 				}
 			],
 			"emulation_notes": [],

@@ -223,6 +223,7 @@ class ChatbotSession {
 		if (!browser) return;
 		if (!this.embedded) this.phase = 'open';
 		this.answerReady = false;
+		this.#persistPointer();
 		const chat = await this.ensureChat();
 		if (chat) await this.#resumeMessagesIfNeeded(chat);
 	}
@@ -230,7 +231,9 @@ class ChatbotSession {
 	/** Park the panel without ending the thread. The stream keeps running. */
 	minimize(): void {
 		if (!browser) return;
-		if (this.phase === 'open') this.phase = 'minimized';
+		if (this.phase !== 'open') return;
+		this.phase = 'minimized';
+		this.#persistPointer();
 	}
 
 	/** Bring a minimized/closed thread back into view (sidebar trigger / bubble). */
@@ -336,10 +339,10 @@ class ChatbotSession {
 		return true;
 	}
 
-	/** Cheap, AI-SDK-free: on (re)mount, if this tab had a live thread before reload,
-	 * show the minimized indicator. The actual messages load lazily on restore/open. */
+	/** If this tab had a live thread before a full page load, bring it back as it was left: open,
+	 * or as the AI-SDK-free minimized indicator whose messages load on restore. */
 	hydratePointer(): void {
-		if (!browser || this.chat) return;
+		if (!browser || this.chat || this.phase !== 'closed') return;
 		const ptr = this.#readPointer();
 		if (!ptr) return;
 		if (this.#userId && ptr.userId !== this.#userId) {
@@ -348,6 +351,7 @@ class ChatbotSession {
 		}
 		this.conversationId = ptr.conversationId;
 		this.phase = 'minimized';
+		if (ptr.open) void this.open();
 	}
 
 	/** Ends the thread; `setUser()` calls it when the account leaves. Aborts the stream cleanly. */
@@ -435,7 +439,11 @@ class ChatbotSession {
 		try {
 			sessionStorage.setItem(
 				STORAGE_KEY,
-				JSON.stringify({ conversationId: this.conversationId, userId: this.#userId }),
+				JSON.stringify({
+					conversationId: this.conversationId,
+					userId: this.#userId,
+					open: this.phase === 'open',
+				}),
 			);
 		} catch {
 			// sessionStorage unavailable (private mode quota) — resume just won't persist
@@ -449,7 +457,7 @@ class ChatbotSession {
 		} catch {}
 	}
 
-	#readPointer(): { conversationId: string; userId: string } | null {
+	#readPointer(): { conversationId: string; userId: string; open?: boolean } | null {
 		if (!browser) return null;
 		try {
 			const raw = sessionStorage.getItem(STORAGE_KEY);

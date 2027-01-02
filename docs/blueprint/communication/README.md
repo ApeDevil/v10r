@@ -1,5 +1,4 @@
 ---
-draft: true
 description: "Where data passes between parties that do not automatically trust each other, and how v10r keeps account of it."
 ---
 
