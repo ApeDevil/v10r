@@ -22,7 +22,7 @@ interface SourceFile {
 	readonly source: string;
 }
 
-const RUST_TEST_MODULE = /^#\[cfg\(test\)\]\s*^mod \w+ \{$[\s\S]*?^\}$/gm;
+const RUST_TEST_MODULE = /^#\[cfg\(test\)\]\s*^(?:pub(?:\(crate\))? )?mod \w+ \{$[\s\S]*?^\}$/gm;
 const shippedPart = (path: string, source: string) =>
 	path.endsWith('.rs') ? source.replace(RUST_TEST_MODULE, '') : source;
 
@@ -136,7 +136,7 @@ describe('algorithm inventory', () => {
 describe('the gate itself', () => {
 	it('leaves out the test module of a Rust file and still reads the code around it', () => {
 		const source =
-			'#[cfg(test)]\nmod tests {\n    fn f() {\n        \'HS256\';\n    }\n}\nconst LATER: &str = "RS256";\n';
+			'#[cfg(test)]\npub(crate) mod tests {\n    fn f() {\n        \'HS256\';\n    }\n}\nconst LATER: &str = "RS256";\n';
 		expect([...algorithmMentions(shippedPart('a.rs', source)).known]).toEqual(['RS256 (RSA)']);
 		expect([...algorithmMentions(shippedPart('a.ts', source)).known]).toContain('HMAC-SHA-256');
 	});
