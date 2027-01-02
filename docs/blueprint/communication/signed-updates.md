@@ -197,5 +197,6 @@ measured.
 
 ## Related
 
+- [Device link](./device-link.md): how the same garage door recognises its remote control
 - [Secure by Design](../../foundation/secure-by-design.md): the seven questions behind this page
 - [The Update Framework](https://theupdateframework.io/): a complete, reviewed system for larger projects, with more roles and expiry dates. Prefer it when you can run it
