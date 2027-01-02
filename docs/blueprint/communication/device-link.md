@@ -1,5 +1,4 @@
 ---
-draft: true
 description: "How a remote control and a garage door recognise each other, and what stops an attacker who hears everything."
 ---
 
