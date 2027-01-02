@@ -94,7 +94,8 @@ Checked 2027-01-02:
 | `rand_core` 0.10.1, `zeroize` 1.9.2 | The interface for random numbers, erasing keys | None found |
 | `chacha20` 0.10.2 | Repeatable random numbers, in the simulation only | The NCC Group audit above |
 
-An audit of an earlier version says little about the changes since.
+An audit of an earlier version says little about the changes since. On the same day no open entry of the
+[RustSec advisory database](https://github.com/RustSec/advisory-db) applied to a pinned version.
 
 ## On a small device
 
