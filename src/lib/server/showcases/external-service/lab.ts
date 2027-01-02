@@ -15,11 +15,12 @@ import type {
 	ServiceOperationName,
 	ServiceTargetId,
 } from '#lib/showcases/external-service/types.ts';
-import { callService, type IssueIdentityToken, SERVICE_OPERATIONS, type ServiceCall } from './client';
+import { callService, SERVICE_OPERATIONS, type ServiceCall } from './client';
 import { DRILL_DEADLINE_MS } from './config';
 import { contractSkew } from './contract-skew';
 import { EVALUATION_PRESETS, UNVALIDATED_DRILL_REQUEST, WRONG_CREDENTIAL } from './presets';
 import type { ResolvedServiceTarget } from './targets';
+import type { IssueIdentityToken } from './vercel-identity';
 
 export interface LabCallDeps {
 	deadline: Deadline;

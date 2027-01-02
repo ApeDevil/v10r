@@ -57,6 +57,7 @@ import {
 	StatusResponseSchema,
 } from './contract';
 import type { ServiceCredential, ServiceTarget } from './targets';
+import { type IssueIdentityToken, issueVercelIdentityToken } from './vercel-identity';
 
 export interface ServiceOperation<Input, Output> {
 	name: ServiceOperationName;
@@ -114,14 +115,6 @@ export type ServiceCall<T> =
 			requestId: string;
 			timing: ServiceCallTiming;
 	  };
-
-/** Obtains a short-lived token that names this app to `audience`. */
-export type IssueIdentityToken = (audience: string) => Promise<string>;
-
-const issueVercelIdentityToken: IssueIdentityToken = async (audience) => {
-	const { getVercelOidcToken } = await import('@vercel/oidc');
-	return getVercelOidcToken({ audience });
-};
 
 function readBearer(
 	credential: ServiceCredential,
