@@ -2034,7 +2034,8 @@
 		"tell followers about new posts without flooding them",
 		"one bully with ten fresh accounts must not silence others",
 		"Disqus, Giscus, Discourse, star reviews, thumbs, flagging",
-		"same comment section for articles, songs and events"
+		"same comment section for articles, songs and events",
+		"contextual comments, embedded community, in-app community, polymorphic comments, social objects"
 	],
 	"age-gate": [
 		"children must not see the adult part of my site",
