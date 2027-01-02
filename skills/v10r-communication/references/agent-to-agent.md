@@ -4,7 +4,7 @@
 
 **Kind:** pattern — build it in the target project
 
-**Category:** AI · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 unscoped · 1 stale · 1 unverified-showcase) · 1/5 invariants verified, 4 partial · **Risk:** medium — public endpoint, deterministic and stateless; delegation is approval-gated and stays off until an operator lists a peer
+**Category:** Agents · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 unscoped · 1 stale · 1 unverified-showcase) · 1/5 invariants verified, 4 partial · **Risk:** medium — public endpoint, deterministic and stateless; delegation is approval-gated and stays off until an operator lists a peer
 
 Serve a specialist agent over A2A 1.0 with the official JS SDK behind a SvelteKit route (agent card, JSON-RPC, SSE) and delegate to independently implemented agents through an allowlisted client on the shared pinned peer egress that types every answer as a claim. Assistant-driven delegation is an approval-gated external operation: operator-listed peers, a disclosure of what is sent to whom, a binding over the agent card, budgets and depth one, cancellation of the remote task on timeout or abort. The served skills run deterministic architecture checks, so tasks cost no model quota and complete inside the request.
 
@@ -77,12 +77,16 @@ _What each check covers and its current result (generated ledger)._
 
 **Builds on (must be available; the target’s own equivalent satisfies it)**
 
-- [Untrusted-content boundary](untrusted-content-boundary.md) — A remote agent’s answer is a claim, typed and wrapped as untrusted content.
-- [Deskbot approval gate](deskbot-approval-gate.md) — Assistant-driven delegation is an approval-gated external operation.
+- [Untrusted-content boundary](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/untrusted-content-boundary.md) — A remote agent’s answer is a claim, typed and wrapped as untrusted content.
+- [Deskbot approval gate](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/deskbot-approval-gate.md) — Assistant-driven delegation is an approval-gated external operation.
 
 **References (context only, never a step)**
 
 - [Architecture Engineering](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/architecture-engineering.md) — The served specialist skills run the architecture engine's deterministic checks: v10r's example workload, not a prerequisite.
+
+**Applies (principles to review the work against)**
+
+- [Secure by Design](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/secure-by-design.md) — A new connection, secret, endpoint or kind of stored personal data answers its seven questions first.
 
 **Assumes (platform conventions in scope)**
 

@@ -4,7 +4,7 @@
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Architecture & Request Pipeline · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 stale) · 5/7 invariants verified, 2 partial · **Risk:** high — an authorization server; verified in-process against the real library, and its deployed discovery and challenge by a read-only probe; the full flow with a real MCP host is not recorded as evidence
+**Category:** Agents · **Tier:** deep · **Maturity (derived):** demonstrated (health: 1 stale) · 5/7 invariants verified, 2 partial · **Risk:** high — an authorization server; verified in-process against the real library, and its deployed discovery and challenge by a read-only probe; the full flow with a real MCP host is not recorded as evidence
 
 A specialized MCP service that needs a user account becomes an OAuth protected resource with its own audience and scope, and the app becomes its own OAuth 2.1 authorization server on the Better Auth it already runs — PKCE, RFC 9728/8414 discovery, resource-bound JWT access tokens with a per-request liveness check, Client ID Metadata Documents first and bounded Dynamic Client Registration, an authorization page that labels untrusted client metadata, and a connected-applications page whose revoke takes effect on the next request.
 
@@ -88,9 +88,13 @@ _What each check covers and its current result (generated ledger)._
 - [Passwordless auth](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/passwordless-auth.md) — The app becomes its own authorization server on the user accounts and sessions it already runs; any session-based sign-in satisfies it.
 - [Rate limiting](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/rate-limiting.md) — Per-user quotas on the protected service and bounded client registration are enforced by a limiter; the target's own limiter satisfies it.
 
+**Applies (principles to review the work against)**
+
+- [Secure by Design](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/secure-by-design.md) — A new connection, secret, endpoint or kind of stored personal data answers its seven questions first.
+
 **Assumes (platform conventions in scope)**
 
-- [Multi-client core](multi-client-core.md) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs).
+- [Multi-client core](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/multi-client-core.md) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs).
 
 **Part of**
 

@@ -77,6 +77,7 @@ _What each check covers and its current result (generated ledger)._
 **Applies (principles to review the work against)**
 
 - [Agent-harness audit lens](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/agent-harness-lens.md) — Records that add or move an agent-harness primitive (loop, context, policy, tools) are audited with the lens, so each primitive has exactly one owning slice.
+- [Secure by Design](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/secure-by-design.md) — A new connection, secret, endpoint or kind of stored personal data answers its seven questions first.
 
 **Assumes (platform conventions in scope)**
 
@@ -89,8 +90,8 @@ _What each check covers and its current result (generated ledger)._
 **Built on by**
 
 - [Agent actions](agent-actions.md)
-- [MCP client](mcp-client.md)
-- [Agent to agent](agent-to-agent.md)
+- [MCP client](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/mcp-client.md)
+- [Agent to agent](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/agent-to-agent.md)
 - [Generative UI](generative-ui.md)
 
 **Referenced by**

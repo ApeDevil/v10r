@@ -72,6 +72,10 @@ _What each check covers and its current result (generated ledger)._
 - [Untrusted-content boundary](/docs/pattern-library/untrusted-content-boundary) — The same rule inside an application's own AI tools: outside text is data. There the tool layer enforces it, here the repository's checks do.
 - [Deskbot approval gate](/docs/pattern-library/deskbot-approval-gate) — Another form of a person deciding before an agent changes something, inside an app instead of a repository.
 
+**Applies (principles to review the work against)**
+
+- [Secure by Design](/docs/pattern-library/secure-by-design) — A new connection, secret, endpoint or kind of stored personal data answers its seven questions first.
+
 **Part of**
 
 - [Secure open-source project](/docs/pattern-library/open-source-project) (required)

@@ -108,7 +108,7 @@ describe('search_pattern_library', () => {
 	});
 
 	it('returns empty results (not an error) for a no-match query', async () => {
-		const out = await exec(createSearchPatternLibraryTool('en'), { query: 'quantum teleportation blockchain' });
+		const out = await exec(createSearchPatternLibraryTool('en'), { query: 'antigravity teleportation blockchain' });
 		expect(out.results).toEqual([]);
 		expect(out.error).toBeUndefined();
 	});

@@ -114,8 +114,8 @@ _What each check covers and its current result (generated ledger)._
 - [Deskbot](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/ai-deskbot.md)
 - [Untrusted-content boundary](untrusted-content-boundary.md)
 - [Agent actions](agent-actions.md)
-- [MCP client](mcp-client.md)
-- [Agent to agent](agent-to-agent.md)
+- [MCP client](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/mcp-client.md)
+- [Agent to agent](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/agent-to-agent.md)
 
 **Referenced by**
 

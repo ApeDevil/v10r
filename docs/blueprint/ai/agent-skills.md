@@ -17,10 +17,10 @@ corpus. A hand-written set of skills would be a second body of knowledge that dr
 | Agent skill | Contents |
 |---|---|
 | `v10r-architecture-selection` | How to choose patterns: the requirement vocabulary, the Discover → Select → Assemble workflow over MCP (`search_patterns` / `trace_capability` / `explore_patterns`, `get_pattern`, `recommend_emulation_plan {ids}`), the by-hand method, the group table; `references/relationship-graph.md` (every builds-on, composes and specializes relationship in build order) |
-| `v10r-<group>` × 7 (foundations, data, identity-safety, intelligence, features, velocity, integrity) | When to use, the method (avoid-when and alternatives first, then infrastructure needs by level and depends-on, invariants as MUST-hold), a maturity legend (implemented ≠ proven; non-proven rows bold), the group's pattern index; `references/<id>.md` per deep record |
+| `v10r-<group>` × 8 (foundations, data, identity-safety, communication, intelligence, features, velocity, integrity) | When to use, the method (avoid-when and alternatives first, then infrastructure needs by level and depends-on, invariants as MUST-hold), a maturity legend (implemented ≠ proven; non-proven rows bold), the group's pattern index; `references/<id>.md` per deep record |
 
 Granularity is one skill per registry **group**: every installed skill's description sits in
-the agent's context permanently (8 ≈ cheap; 30 categories ≈ 6k tokens), a group is a domain an
+the agent's context permanently (9 ≈ cheap; 30 categories ≈ 6k tokens), a group is a domain an
 agent recognises from a task, and per-pattern detail is disclosed on demand.
 
 - Generator: `scripts/agent-skills/build.ts` (`skills:build`, `--check` as `skills:check` in
@@ -44,7 +44,7 @@ Two sources, one content. Both install the same bytes the registry renders.
 | Source | Command | When |
 |---|---|---|
 | The repository | `npx skills add ApeDevil/v10r --skill v10r-architecture-selection` | Pinning a git ref (`ApeDevil/v10r@<sha>`); pass `--skill`, because the CLI also lists the repository's own development skills in `.claude/skills/` |
-| A running v10r (discovery) | `npx skills add https://v10r.dev --skill v10r-intelligence -a claude-code` | No clone, no repository access, only the eight agent skills; digest-verified |
+| A running v10r (discovery) | `npx skills add https://v10r.dev --skill v10r-intelligence -a claude-code` | No clone, no repository access, only the nine agent skills; digest-verified |
 
 ### Discovery endpoint
 

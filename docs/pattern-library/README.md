@@ -2,7 +2,7 @@
 
 > Generated from `pattern-library/registry.json` — change it there and run `bun run patterns:build`.
 
-One page per pattern record — 209 patterns (116 deep cards / 93 index rows) across 29 categories. Each page points to the docs that explain the pattern, the code that implements it, and the showcase that proves it; **bold** entries are deep-tier cards with invariants and emulation notes.
+One page per pattern record — 211 patterns (117 deep cards / 94 index rows) across 32 categories. Each page points to the docs that explain the pattern, the code that implements it, and the showcase that proves it; **bold** entries are deep-tier cards with invariants and emulation notes.
 
 This README is the GitHub navigation hub; in-app, this directory is the Pattern Library docs section — the catalog lives at `/docs/pattern-library` and every page below at `/docs/pattern-library/<id>`.
 
@@ -10,18 +10,13 @@ This README is the GitHub navigation hub; in-app, this directory is the Pattern 
 
 - [**Multi-client core**](./multi-client-core.md)
 - [Middleware hook chain](./middleware-hook-chain.md)
-- [REST API conventions](./rest-api-conventions.md)
 - [**Error handling**](./error-handling.md)
 - [State management](./state-management.md)
 - [Deployment target](./deployment-target.md)
 - [Testing infrastructure](./testing-infrastructure.md)
 - [Pattern MCP](./pattern-mcp.md)
-- [Hosted MCP](./hosted-mcp.md)
-- [**MCP protocol evolution**](./mcp-protocol-evolution.md)
-- [**MCP authorization**](./mcp-authorization.md)
 - [**Agentic architecture**](./agentic-architecture.md)
 - [WebAssembly compute kernel](./wasm-compute-kernel.md)
-- [**External service runtime**](./external-service-runtime.md)
 - [**Architecture Engineering**](./architecture-engineering.md)
 - [**Data Movement Efficiency**](./data-movement-efficiency.md)
 - [**Data Computation Efficiency**](./data-computation-efficiency.md)
@@ -32,6 +27,7 @@ This README is the GitHub navigation hub; in-app, this directory is the Pattern 
 - [**Bounded address space**](./bounded-address-space.md)
 - [**Resource-consumption contract**](./resource-consumption-contract.md)
 - [Bounded observability](./bounded-observability.md)
+- [Secure by Design](./secure-by-design.md)
 
 ### App Shell & Navigation
 
@@ -138,6 +134,25 @@ This README is the GitHub navigation hub; in-app, this directory is the Pattern 
 - [**Encryption key ring**](./encryption-key-ring.md)
 - [**Consented remote run**](./consented-remote-run.md)
 
+### Crossings
+
+- [**Crossing contract**](./crossing-contract.md)
+
+### Services
+
+- [REST API conventions](./rest-api-conventions.md)
+- [**External service runtime**](./external-service-runtime.md)
+
+### Agents
+
+- [Hosted MCP](./hosted-mcp.md)
+- [**MCP protocol evolution**](./mcp-protocol-evolution.md)
+- [**MCP authorization**](./mcp-authorization.md)
+- [**MCP client**](./mcp-client.md)
+- [**Agent to agent**](./agent-to-agent.md)
+- [WebMCP publication of client actions](./webmcp.md)
+- [AG-UI endpoint over the turn stream](./ag-ui-endpoint.md)
+
 ### AI
 
 - [**AI tool manifest and harness split**](./ai-tool-harness.md)
@@ -158,13 +173,9 @@ This README is the GitHub navigation hub; in-app, this directory is the Pattern 
 - [Agent-harness audit lens](./agent-harness-lens.md)
 - [**Untrusted-content boundary**](./untrusted-content-boundary.md)
 - [**Agent actions**](./agent-actions.md)
-- [**MCP client**](./mcp-client.md)
 - [**MCP App provider**](./mcp-app-provider.md)
 - [**Portable interactive experience**](./portable-experience.md)
-- [**Agent to agent**](./agent-to-agent.md)
 - [**Generative UI**](./generative-ui.md)
-- [WebMCP publication of client actions](./webmcp.md)
-- [AG-UI endpoint over the turn stream](./ag-ui-endpoint.md)
 - [Turn trace as OpenTelemetry GenAI spans](./agent-observability.md)
 - [**AI eval regression suite**](./ai-eval-regression-suite.md)
 

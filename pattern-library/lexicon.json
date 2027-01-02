@@ -1806,7 +1806,7 @@
 				"kind": "record",
 				"id": "external-service-runtime"
 			},
-			"context": "architecture",
+			"context": "services",
 			"status": "reviewed",
 			"provenance": "synonyms-4.1",
 			"labels": [
@@ -2018,7 +2018,7 @@
 				"kind": "record",
 				"id": "mcp-protocol-evolution"
 			},
-			"context": "architecture",
+			"context": "agents",
 			"status": "provisional",
 			"provenance": "synonyms-4.1",
 			"labels": [

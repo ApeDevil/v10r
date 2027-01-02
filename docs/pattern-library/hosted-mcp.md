@@ -1,7 +1,7 @@
 ---
 title: "Hosted MCP"
 description: "Offers this library to AI tools over the internet, read-only and without an account."
-category: "Architecture & Request Pipeline"
+category: "Agents"
 ---
 
 # Hosted MCP
@@ -12,7 +12,7 @@ _Index card — the docs below are the canonical explanation._
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Architecture & Request Pipeline · **Tier:** light · **Maturity (derived):** demonstrated (health: 2 unverified-showcase) · **Risk:** low — structural pattern, no external services
+**Category:** Agents · **Tier:** light · **Maturity (derived):** demonstrated (health: 2 unverified-showcase) · **Risk:** low — structural pattern, no external services
 
 Serves the pattern registry and a separate demo-state service over HTTP through distinct trust boundaries — an unauthenticated public endpoint, a bearer-gated private pattern endpoint and a bearer-gated admin endpoint, plus the protected admin page.
 
@@ -65,6 +65,10 @@ _What each check covers and its current result (generated ledger)._
 **References (context only, never a step)**
 
 - [Pattern MCP](/docs/pattern-library/pattern-mcp) — The same registry tools served locally over stdio to a coding agent; neither surface needs the other.
+
+**Applies (principles to review the work against)**
+
+- [Secure by Design](/docs/pattern-library/secure-by-design) — A new connection, secret, endpoint or kind of stored personal data answers its seven questions first.
 
 **Assumes (platform conventions in scope)**
 

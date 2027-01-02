@@ -65,6 +65,11 @@ _What each check covers and its current result (generated ledger)._
 **References (context only, never a step)**
 
 - [Passwordless auth](passwordless-auth.md) — Another sign-in method on the same session layer; either works alone.
+- [Crossing contract](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/crossing-contract.md) — Its crossing: what goes to a sign-in provider and back, and what stops a forged answer.
+
+**Applies (principles to review the work against)**
+
+- [Secure by Design](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/secure-by-design.md) — A new connection, secret, endpoint or kind of stored personal data answers its seven questions first.
 
 **Assumes (platform conventions in scope)**
 

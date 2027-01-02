@@ -156,7 +156,7 @@ describe('progressive disclosure — search_patterns', () => {
 	});
 
 	it('the universal recovery step really lists the whole library now', () => {
-		const empty = call('search_patterns', { query: 'quantum teleportation zebra' });
+		const empty = call('search_patterns', { query: 'antigravity teleportation zebra' });
 		expect(textOf(empty)).toContain('`search_patterns` {"query":"*"}');
 	});
 });

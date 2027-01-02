@@ -4,7 +4,7 @@
 
 **Kind:** pattern — build it in the target project
 
-**Category:** Architecture & Request Pipeline · **Tier:** deep · **Maturity (derived):** demonstrated · 0/7 invariants verified, 6 partial · **Risk:** low — protocol layer owned by the official SDK, pinned exactly; both eras pinned by the SDK clients and the conformance suite
+**Category:** Agents · **Tier:** deep · **Maturity (derived):** demonstrated · 0/7 invariants verified, 6 partial · **Risk:** low — protocol layer owned by the official SDK, pinned exactly; both eras pinned by the SDK clients and the conformance suite
 
 One endpoint serves both MCP generations — the 2025 initialize handshake and the stateless 2026-07-28 per-request _meta protocol — through the official TypeScript SDK v2, composed over the existing tool registries by one bridge module, with the official conformance suite and SDK clients as the regression authority and a benchmark that prices alternatives before anything is adopted.
 
@@ -83,13 +83,17 @@ _What each check covers and its current result (generated ledger)._
 
 - [Hosted MCP](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/hosted-mcp.md) — Dual-era serving evolves an MCP endpoint that already exists; any HTTP MCP server the target runs satisfies it.
 
+**Applies (principles to review the work against)**
+
+- [Secure by Design](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/secure-by-design.md) — A new connection, secret, endpoint or kind of stored personal data answers its seven questions first.
+
 **Assumes (platform conventions in scope)**
 
-- [Multi-client core](multi-client-core.md) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs).
+- [Multi-client core](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/multi-client-core.md) — Server-side records put their logic in a framework-free domain module behind thin adapters (UI, AI tools, REST, jobs).
 
 **Part of**
 
-- [Agentic architecture](agentic-architecture.md) (conditional)
+- [Agentic architecture](https://github.com/ApeDevil/v10r/blob/main/docs/pattern-library/agentic-architecture.md) (conditional)
 
 
 ---
