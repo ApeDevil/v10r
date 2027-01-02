@@ -107,6 +107,11 @@
 			"group": "communication"
 		},
 		{
+			"id": "devices",
+			"title": "Devices",
+			"group": "communication"
+		},
+		{
 			"id": "ai",
 			"title": "AI",
 			"group": "intelligence"
@@ -250,7 +255,7 @@
 		{
 			"id": "secure-by-design",
 			"applies_to": {
-				"categories": ["crossings", "services", "agents", "identity", "anti-abuse", "integrations"],
+				"categories": ["crossings", "services", "agents", "devices", "identity", "anti-abuse", "integrations"],
 				"ids": [
 					"postgres-connection",
 					"neo4j-connection",
@@ -2663,7 +2668,8 @@
 				},
 				{
 					"approach": "OIDC workload identity (e.g. Vercel OIDC tokens verified against JWKS) or HMAC request signing instead of a static bearer",
-					"prefer_when": "the caller credential must not be a shared static secret, or requests must resist replay"
+					"prefer_when": "the caller credential must not be a shared static secret, or requests must resist replay",
+					"pattern": "caller-identity"
 				}
 			],
 			"needs": ["container-host"],
@@ -37785,12 +37791,27 @@
 					"dependsOn": ["src/lib/server/crossings"]
 				},
 				{
+					"id": "attacks-in-browser",
+					"kind": "browser-test",
+					"path": "tests/browser/crossings-showcase.spec.ts",
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "The showcase shows the seven answers of a crossing with its weak and unknown ones, and each attack on a message works without its protection and fails with it."
+						}
+					],
+					"environments": ["browser"],
+					"routes": ["/showcases/crossings"]
+				},
+				{
 					"id": "showcase-showcases-crossings",
 					"kind": "showcase",
 					"path": "/showcases/crossings",
 					"covers": [],
 					"environments": ["browser"],
-					"note": "The list as a map, and attacks a visitor can try"
+					"note": "The list as a map, and attacks a visitor can try",
+					"verifiedBy": "attacks-in-browser"
 				}
 			],
 			"emulation_notes": [
@@ -37801,6 +37822,1033 @@
 				"Call a connection post-quantum only after a dated measurement of that connection. An offer by both ends does not show what they agreed on."
 			],
 			"risk": "medium — a complete list can be mistaken for a safe system; the gate shows that every crossing was considered, not that its protection holds"
+		},
+		{
+			"id": "transport-proof",
+			"kind": "pattern",
+			"tier": "deep",
+			"title": "Transport proof",
+			"short_title": "Transport Proof",
+			"category": "crossings",
+			"summary": "A provider's statement that its service uses post-quantum key exchange becomes a dated measurement. A script run by hand offers a host nothing but the hybrid key exchange, then makes an ordinary connection, and records hybrid, classical only or not reachable.",
+			"when_to_use": "Use before you call a connection post-quantum, and again when a provider, a runtime or a region changes.",
+			"avoid_when": [
+				"The provider runs both ends of the connection: its statement is all you can get",
+				"You need to know what one real connection agreed on: read it at the endpoint that made it, this check shows only what the host supports"
+			],
+			"alternatives": [
+				{
+					"approach": "A public TLS test site or `openssl s_client` by hand",
+					"prefer_when": "one public website is checked once and nobody needs the result again"
+				},
+				{
+					"approach": "The provider's statement, with its source and the day it was read",
+					"prefer_when": "the connection carries nothing that would still matter in ten years"
+				}
+			],
+			"needs": [],
+			"capabilities": [
+				"key exchange measurement",
+				"post-quantum support check",
+				"dated transport result",
+				"postgres tls check"
+			],
+			"keywords": [
+				"tls",
+				"x25519mlkem768",
+				"hybrid key exchange",
+				"ml-kem",
+				"harvest now decrypt later",
+				"openssl",
+				"certificate",
+				"starttls"
+			],
+			"builds_on": [],
+			"composes": [],
+			"specializes": null,
+			"references": [
+				{
+					"id": "crossing-contract",
+					"why": "Where a result goes: the key exchange of a crossing becomes measured, with its date."
+				},
+				{
+					"id": "replaceable-cryptography",
+					"why": "Its list says which key exchange is meant to be in use; a proof shows what a host accepts."
+				}
+			],
+			"docs": [
+				{
+					"path": "docs/blueprint/communication/transport-proof.md",
+					"note": "What is asked, how the owner runs it, what a result does not show"
+				}
+			],
+			"code": [
+				{
+					"path": "scripts/crossings/transport-proof.ts",
+					"note": "The two connections and how their outcome is read"
+				},
+				{
+					"path": "scripts/crossings/measured-services.ts",
+					"note": "Addresses from the environment, without credentials"
+				},
+				{
+					"path": "scripts/crossings/proof-record.ts",
+					"note": "What is stored, and which older results stay"
+				},
+				{
+					"path": "scripts/crossings/run.ts",
+					"note": "The command; stops when a proxy is set"
+				}
+			],
+			"invariants": [
+				{
+					"key": "hybrid-offered-alone",
+					"text": "Hybrid is reported only when a connection that offers nothing but the hybrid key exchange over TLS 1.3 succeeds."
+				},
+				{
+					"key": "classical-needs-refusal",
+					"text": "Classical only needs a clear refusal by the host and an ordinary connection that succeeds. Silence, a cut connection or an untrusted certificate is reported as not reachable."
+				},
+				{
+					"key": "nothing-secret-sent",
+					"text": "No user name, password or query is sent, and no address is stored."
+				},
+				{
+					"key": "results-dated",
+					"text": "Each result carries its date and runtime, and a new run replaces only the services it measured."
+				}
+			],
+			"evidence": [
+				{
+					"id": "local-hosts",
+					"kind": "unit-test",
+					"path": "scripts/crossings/transport-proof.test.ts",
+					"tests": ["measuring the key exchange of a host"],
+					"covers": [
+						{
+							"invariant": "classical-needs-refusal"
+						},
+						{
+							"invariant": "hybrid-offered-alone",
+							"partial": "A hybrid host passes and a classical one fails; that nothing else is offered is read in the code."
+						}
+					],
+					"environments": ["node"],
+					"note": "Local servers: hybrid, classical, TLS 1.2 only, silent, cut off, untrusted. No live service was measured."
+				},
+				{
+					"id": "postgres-start",
+					"kind": "unit-test",
+					"path": "scripts/crossings/transport-proof.test.ts",
+					"tests": ["measuring through Postgres's own start of TLS"],
+					"covers": [
+						{
+							"invariant": "nothing-secret-sent",
+							"partial": "Before TLS, a database gets only the request to start it."
+						}
+					],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "A database that starts TLS its own way is measured like any other host."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "address-selection",
+					"kind": "unit-test",
+					"path": "scripts/crossings/measured-services.test.ts",
+					"covers": [
+						{
+							"invariant": "nothing-secret-sent",
+							"partial": "Credentials in an address are dropped, and a bad entry is not repeated in the error."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "older-results-kept",
+					"kind": "unit-test",
+					"path": "scripts/crossings/proof-record.test.ts",
+					"covers": [
+						{
+							"invariant": "results-dated",
+							"partial": "Replacing and keeping; the date itself is written by the command, which no test runs."
+						}
+					],
+					"environments": ["node"]
+				}
+			],
+			"emulation_notes": [
+				"Offer only the hybrid instead of connecting normally and looking: Node cannot name the hybrid afterwards.",
+				"Run it where no proxy stands in between. The command stops when the environment names one; that stop has no test.",
+				"v10r has no measurement yet. Until its owner runs the command, every crossing stays stated by the provider or unknown.",
+				"For one person: run it when a provider announces a change, commit the result file, and do not put it in a schedule."
+			],
+			"risk": "low — a result covers the machine, the host and the day; the deployed application can still negotiate something else"
+		},
+		{
+			"id": "replaceable-cryptography",
+			"kind": "pattern",
+			"tier": "deep",
+			"title": "Replaceable cryptography",
+			"short_title": "Replaceable Crypto",
+			"category": "crossings",
+			"summary": "Every algorithm in use stands on one typed list with its purpose, its places in the code, who chose it, its status and the way out. A gate fails when code names an algorithm that is not listed. Three rules keep a replacement possible: never implement an algorithm, let every value name its algorithm or key, and never fall back in silence.",
+			"when_to_use": "Use when a project signs, encrypts or hashes in more than one place, or keeps encrypted values for years.",
+			"avoid_when": [
+				"One library does all of it and keeps nothing: its version number already says what is in use",
+				"An auditor needs a cryptographic bill of materials in a standard format: generate that with a tool"
+			],
+			"alternatives": [
+				{
+					"approach": "One crypto module that everything must go through",
+					"prefer_when": "the code is new and small; a list still has to cover what libraries and providers choose"
+				},
+				{
+					"approach": "A managed key service",
+					"prefer_when": "keys must be replaced without touching the application and its cost is acceptable"
+				}
+			],
+			"needs": [],
+			"capabilities": [
+				"algorithm inventory",
+				"cryptographic agility",
+				"unlisted algorithm gate",
+				"algorithm replacement plan",
+				"post-quantum migration plan"
+			],
+			"keywords": [
+				"cryptography",
+				"algorithm",
+				"crypto agility",
+				"cbom",
+				"ml-dsa",
+				"ml-kem",
+				"deprecation",
+				"aes-gcm",
+				"signature",
+				"hash",
+				"key rotation"
+			],
+			"builds_on": [],
+			"composes": [],
+			"specializes": null,
+			"references": [
+				{
+					"id": "crossing-contract",
+					"why": "Replace is one of its seven questions; the list answers it for algorithms."
+				},
+				{
+					"id": "encryption-key-ring",
+					"why": "The worked example: envelopes name their format and key, so both can change."
+				}
+			],
+			"docs": [
+				{
+					"path": "docs/blueprint/communication/replaceable-cryptography.md",
+					"note": "The three rules, the choice per purpose with its date, what waits for others, what the gate cannot show"
+				}
+			],
+			"code": [
+				{
+					"path": "src/lib/server/cryptography/algorithm-inventory.ts",
+					"note": "The list: purpose, places, who chose it, status, way out"
+				},
+				{
+					"path": "src/lib/server/cryptography/algorithm-mentions.ts",
+					"note": "How an algorithm is recognised in code"
+				}
+			],
+			"invariants": [
+				{
+					"key": "every-algorithm-listed",
+					"text": "Code that runs or ships names no algorithm that is missing from the list, with the file that names it."
+				},
+				{
+					"key": "no-dead-place",
+					"text": "A listed file that is gone, or no longer uses an algorithm the project chose itself, fails the build."
+				},
+				{
+					"key": "way-out-stated",
+					"text": "Each use says who chose the algorithm, what happens to existing values when it goes, and who has to move first."
+				},
+				{
+					"key": "value-names-its-key",
+					"text": "A value that must be opened later names the algorithm or format and the key that made it."
+				},
+				{
+					"key": "no-silent-fallback",
+					"text": "A weaker or unknown algorithm is on the list of accepted ones or is refused."
+				},
+				{
+					"key": "gate-seen-to-fail",
+					"text": "Each kind of violation the gate looks for is planted and seen to fail."
+				}
+			],
+			"evidence": [
+				{
+					"id": "list-matches-code",
+					"kind": "unit-test",
+					"path": "src/lib/server/cryptography/algorithm-inventory.gate.test.ts",
+					"tests": ["algorithm inventory"],
+					"covers": [
+						{
+							"invariant": "every-algorithm-listed",
+							"partial": "Shipped TypeScript, Svelte and Rust. What a library picks by itself, a name put together at run time and development scripts are not seen."
+						},
+						{
+							"invariant": "no-dead-place"
+						},
+						{
+							"invariant": "way-out-stated",
+							"partial": "The type demands the fields and every group is present; whether an answer is right is not checked."
+						}
+					],
+					"environments": ["node"],
+					"dependsOn": ["src/lib/server/cryptography"]
+				},
+				{
+					"id": "planted-algorithms",
+					"kind": "unit-test",
+					"path": "src/lib/server/cryptography/algorithm-inventory.gate.test.ts",
+					"tests": ["the gate itself"],
+					"covers": [
+						{
+							"invariant": "gate-seen-to-fail"
+						}
+					],
+					"environments": ["node"],
+					"dependsOn": ["src/lib/server/cryptography"]
+				},
+				{
+					"id": "envelopes-name-key",
+					"kind": "unit-test",
+					"path": "src/lib/server/security/aes-gcm.test.ts",
+					"tests": [
+						"aes-gcm > seals as v3:<kid>:nonce:ciphertext with a 12-byte nonce and the current key id",
+						"aes-gcm > opens an envelope by the key it names after a rotation, and marks it stale"
+					],
+					"covers": [
+						{
+							"invariant": "value-names-its-key",
+							"partial": "The key ring only. Sign-in secrets encrypted by Better Auth name no key here."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "unissued-algorithm-refused",
+					"kind": "db-test",
+					"path": "src/lib/server/auth/mcp-authorization.pglite.test.ts",
+					"tests": ["the signing key of access tokens"],
+					"covers": [
+						{
+							"invariant": "no-silent-fallback",
+							"partial": "Access tokens: one algorithm signs, an earlier one is accepted until its tokens expire, a third is refused."
+						}
+					],
+					"environments": ["node", "pglite"]
+				}
+			],
+			"emulation_notes": [
+				"Let a scan print what your code names first, then write the entries. Most of them belong to a library or a provider.",
+				"Say who has to move first. `null` means you can act today, and those entries are your work list.",
+				"v10r breaks one of its own rules and says so: Better Auth keeps sign-in secrets without naming the key.",
+				"For one person: the list and its gate are enough. Plan key exchange first, since traffic recorded today can be read later."
+			],
+			"risk": "medium — a complete list says nothing about correct use, and entries about libraries and providers were read, not measured"
+		},
+		{
+			"id": "caller-identity",
+			"kind": "pattern",
+			"tier": "deep",
+			"title": "Caller identity",
+			"short_title": "Caller Identity",
+			"category": "services",
+			"summary": "A service checks who is calling with a short-lived token that the hosting platform signs for the calling application, instead of a shared secret that works until someone replaces it. It accepts one issuer, audience, project and environment, and refuses everything else. In v10r it is built on both sides, switched off, and has never checked a token from the real platform.",
+			"when_to_use": "Use when your application calls a service of your own, the platform it runs on can issue identity tokens, and a copied secret would open the service to anyone.",
+			"avoid_when": [
+				"The platform issues no identity tokens: a shared secret that is replaced without a gap is the honest choice",
+				"The service has to know which person is asking: this token names the application only",
+				"Both parts run in one process: nothing is called"
+			],
+			"alternatives": [
+				{
+					"approach": "A shared secret that the service checks, with a previous one accepted during a change",
+					"prefer_when": "there is one caller and the issuer must not be able to stop the service"
+				},
+				{
+					"approach": "Client certificates on both sides (mTLS)",
+					"prefer_when": "you run the network between the services and can hand out certificates"
+				},
+				{
+					"approach": "A signature over each request",
+					"prefer_when": "a captured request must not work a second time"
+				}
+			],
+			"needs": [
+				{
+					"need": "container-host",
+					"level": "implementation",
+					"why": "The reference service runs in its own container; any service that can verify a signed token will do."
+				}
+			],
+			"capabilities": [
+				"service identity",
+				"workload identity",
+				"expiring service token",
+				"caller verification",
+				"secretless service call"
+			],
+			"keywords": [
+				"oidc",
+				"jwt",
+				"jwks",
+				"audience",
+				"issuer",
+				"bearer token",
+				"machine to machine",
+				"service to service",
+				"jsonwebtoken",
+				"token expiry"
+			],
+			"builds_on": [
+				{
+					"id": "external-service-runtime",
+					"why": "The separately deployed service and its one client, which this changes the credential of."
+				}
+			],
+			"composes": [],
+			"specializes": null,
+			"references": [
+				{
+					"id": "crossing-contract",
+					"why": "Identify, answered for a service: the application proves itself with a token that expires."
+				},
+				{
+					"id": "replaceable-cryptography",
+					"why": "The accepted signing algorithms are declared, and what their replacement waits for is on its list."
+				}
+			],
+			"docs": [
+				{
+					"path": "docs/blueprint/architecture/external-service.md#caller-identity",
+					"note": "What is checked and in which order, how long keys are held, what is missing for ML-DSA"
+				},
+				{
+					"path": "docs/blueprint/architecture/external-service.md#switching-over",
+					"note": "The owner's steps to switch it on and retire the shared secret"
+				}
+			],
+			"code": [
+				{
+					"path": "services/runtime-lab/src/caller_identity.rs",
+					"note": "The checks, one refusal per cause"
+				},
+				{
+					"path": "services/runtime-lab/src/issuer_keys.rs",
+					"note": "The issuer's published keys: how long they are held, how often they are fetched"
+				},
+				{
+					"path": "src/lib/server/showcases/external-service/vercel-identity.ts",
+					"note": "Exchanges the platform's token for one made out to this service"
+				},
+				{
+					"path": "src/lib/server/showcases/external-service/targets.ts",
+					"note": "Shared secret or identity, never both"
+				}
+			],
+			"invariants": [
+				{
+					"key": "every-mismatch-refused",
+					"text": "A token is accepted only when its signature, issuer, audience, expiry, project and environment are all right."
+				},
+				{
+					"key": "declared-algorithms-only",
+					"text": "Only a declared signing algorithm is accepted, whatever keys the issuer publishes."
+				},
+				{
+					"key": "keys-held-for-a-bound",
+					"text": "The issuer's keys are held for a stated time and never used past it. An issuer that cannot be reached leads to a refusal."
+				},
+				{
+					"key": "no-fallback-to-secret",
+					"text": "With the identity switched on, the caller never sends the shared secret. Without a token it sends nothing."
+				},
+				{
+					"key": "made-out-to-one-service",
+					"text": "The token is made out to this one service and sent only where a credential is asked for."
+				},
+				{
+					"key": "off-until-configured",
+					"text": "Without its settings both sides behave as before, and half a configuration is refused."
+				}
+			],
+			"evidence": [
+				{
+					"id": "caller-sends-identity",
+					"kind": "unit-test",
+					"path": "src/lib/server/showcases/external-service/client.test.ts",
+					"tests": [
+						"callService — success > obtains an identity token for the audience and sends it only to authenticated operations",
+						"callService — success > sends nothing when the token issuer fails",
+						"callService — success > sends nothing when the token issuer never answers"
+					],
+					"covers": [
+						{
+							"invariant": "no-fallback-to-secret",
+							"partial": "Nothing is sent when the token cannot be had or comes too late."
+						},
+						{
+							"invariant": "made-out-to-one-service",
+							"partial": "The audience asked for and where the token goes, with a stand-in for the platform."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "identity-replaces-secret",
+					"kind": "unit-test",
+					"path": "src/lib/server/showcases/external-service/targets.test.ts",
+					"tests": ["resolveServiceTarget"],
+					"covers": [
+						{
+							"invariant": "no-fallback-to-secret",
+							"partial": "A shared secret that is still configured is not used."
+						},
+						{
+							"invariant": "off-until-configured",
+							"partial": "The calling side."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "service-files-passed",
+					"kind": "unit-test",
+					"path": "src/lib/server/showcases/external-service/contract-freshness.test.ts",
+					"tests": ["external-service contract freshness"],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "infrastructure",
+							"claim": "Every source file of the service is the one that passed its format check, lints and Rust tests."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "service-refusals",
+					"kind": "workflow-run",
+					"path": "services/runtime-lab/src/caller_identity.rs",
+					"covers": [
+						{
+							"invariant": "every-mismatch-refused",
+							"partial": "Each refusal with a local issuer; no token from the real platform."
+						},
+						{
+							"invariant": "declared-algorithms-only"
+						},
+						{
+							"invariant": "keys-held-for-a-bound"
+						}
+					],
+					"environments": ["rust"],
+					"note": "Run with cargo on 2 January 2027. The ledger has no lane for Rust, so it shows no result."
+				},
+				{
+					"id": "service-settings",
+					"kind": "workflow-run",
+					"path": "services/runtime-lab/src/config.rs",
+					"covers": [
+						{
+							"invariant": "off-until-configured",
+							"partial": "The service side."
+						}
+					],
+					"environments": ["rust"],
+					"note": "Run with cargo on 2 January 2027. The ledger has no lane for Rust, so it shows no result."
+				}
+			],
+			"emulation_notes": [
+				"Ask for a token made out to your service. A platform's default audience often covers a whole team, and then any of its services could use the token against yours.",
+				"Compare the project's id, not its name: a name can be freed and taken by someone else.",
+				"Nobody has used this in production. The first switch-over is also the first check with a real token, so keep the shared secret until it has worked.",
+				"A captured token works until it expires. Where that matters, sign each request.",
+				"For one person: there is no secret left to replace, and one more outside party that can stop the service."
+			],
+			"risk": "high — a wrong audience or a missing check lets in every application on the same platform; switched off, and never run against the real issuer"
+		},
+		{
+			"id": "device-link",
+			"kind": "pattern",
+			"tier": "deep",
+			"title": "Device link",
+			"short_title": "Device Link",
+			"category": "devices",
+			"summary": "A remote control and a garage door recognise each other over a radio that anyone can hear, send on and disturb. Each remote has its own key from a deliberate pairing. Messages are encrypted, sealed, numbered and dated, and each session adds a fresh hybrid key exchange. An attacker in the same Rust library shows what happens when one protection is missing. It is a teaching model without an outside review.",
+			"when_to_use": "Use to understand or design how two small devices talk without a server in between: a remote and a door, a sensor and its hub.",
+			"avoid_when": [
+				"You are about to build a real lock, gate or alarm: take a reviewed protocol and have the product reviewed",
+				"The devices already speak a standard with its own security, such as Matter or Bluetooth LE Secure Connections",
+				"Both sides are on the internet and can use TLS"
+			],
+			"alternatives": [
+				{
+					"approach": "A reviewed standard: Matter, Bluetooth LE Secure Connections, or TLS with a shared key",
+					"prefer_when": "you build a product"
+				},
+				{
+					"approach": "A rolling code, as in many garage remotes",
+					"prefer_when": "never for something new: a blocked message can be used later"
+				}
+			],
+			"needs": [
+				{
+					"need": "wasm-toolchain",
+					"level": "implementation",
+					"why": "Only to run the same library as a simulation in a browser."
+				}
+			],
+			"capabilities": [
+				"device pairing",
+				"secure radio messages",
+				"replay protection",
+				"forward secrecy between devices",
+				"attack simulation"
+			],
+			"keywords": [
+				"iot",
+				"embedded",
+				"no_std",
+				"rust",
+				"remote control",
+				"garage door",
+				"sensor",
+				"rolling code",
+				"rolljam",
+				"bluetooth",
+				"x25519",
+				"ml-kem",
+				"chacha20-poly1305",
+				"forward secrecy"
+			],
+			"builds_on": [],
+			"composes": [],
+			"specializes": null,
+			"references": [
+				{
+					"id": "crossing-contract",
+					"why": "The same seven questions between two devices instead of a browser and a server."
+				},
+				{
+					"id": "signed-update",
+					"why": "The same door also has to check new firmware before it runs."
+				},
+				{
+					"id": "replaceable-cryptography",
+					"why": "Why there is one set of algorithms and a version number, and no second choice."
+				}
+			],
+			"docs": [
+				{
+					"path": "docs/blueprint/communication/device-link.md",
+					"note": "Eight attacks in everyday words, the protocol, the audit state of each crate, what the tests cannot show"
+				}
+			],
+			"code": [
+				{
+					"path": "crates/device-link/src",
+					"kind": "dir",
+					"note": "Pairing, sessions, messages and the simulated attacker"
+				},
+				{
+					"path": "src/lib/device-link/simulated-garage.ts",
+					"note": "The same library in a browser, step by step"
+				},
+				{
+					"path": "src/lib/showcases/crossings/garage-attacks.ts",
+					"note": "The attacks as the showcase plays them"
+				},
+				{
+					"path": "scripts/device-link/build.sh",
+					"note": "Checks the crate and compiles it to WebAssembly"
+				}
+			],
+			"invariants": [
+				{
+					"key": "paired-devices-only",
+					"text": "Only a device that holds a pairing key gets a session, and pairing needs a deliberate act at the door."
+				},
+				{
+					"key": "changed-or-forged-refused",
+					"text": "A forged or changed message is refused."
+				},
+				{
+					"key": "repeated-or-late-refused",
+					"text": "A message that was heard before, or that arrives more than two seconds late, is refused."
+				},
+				{
+					"key": "only-the-pair-reads",
+					"text": "Somebody who only listens learns no command."
+				},
+				{
+					"key": "loss-locks-nobody-out",
+					"text": "Lost messages never lock out a paired remote."
+				},
+				{
+					"key": "one-key-per-device",
+					"text": "Each remote has its own key and is removed alone."
+				},
+				{
+					"key": "old-recordings-stay-closed",
+					"text": "Keys stolen after a session do not open what was recorded during it."
+				}
+			],
+			"evidence": [
+				{
+					"id": "attacks-in-webassembly",
+					"kind": "unit-test",
+					"path": "src/lib/device-link/simulated-garage.test.ts",
+					"covers": [
+						{
+							"invariant": "paired-devices-only",
+							"partial": "One stranger and one secret pairing, on the door."
+						},
+						{
+							"invariant": "changed-or-forged-refused",
+							"partial": "One changed command and one forged session."
+						},
+						{
+							"invariant": "repeated-or-late-refused",
+							"partial": "One repeated command and one held back for five minutes."
+						},
+						{
+							"invariant": "only-the-pair-reads",
+							"partial": "One command."
+						},
+						{
+							"invariant": "loss-locks-nobody-out",
+							"partial": "One lost command."
+						},
+						{
+							"invariant": "one-key-per-device",
+							"partial": "One of two remotes is removed; that one key opens nothing of the other is a Rust test."
+						},
+						{
+							"invariant": "old-recordings-stay-closed",
+							"partial": "One session."
+						}
+					],
+					"environments": ["node"],
+					"note": "Each attack runs twice: it works without its protection and fails with it."
+				},
+				{
+					"id": "library-is-current",
+					"kind": "unit-test",
+					"path": "src/lib/device-link/wasm-manifest.test.ts",
+					"tests": ["device-link WebAssembly freshness"],
+					"covers": [],
+					"claims": [
+						{
+							"scope": "infrastructure",
+							"claim": "The committed WebAssembly was built from today's sources by a script that first runs every Rust check."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "garage-in-browser",
+					"kind": "browser-test",
+					"path": "tests/browser/crossings-showcase.spec.ts",
+					"covers": [],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "On the showcase page three attacks on the garage work without their protection and fail with it, and the door shows it."
+						}
+					],
+					"environments": ["browser"],
+					"routes": ["/showcases/crossings"]
+				},
+				{
+					"id": "attacks-in-rust",
+					"kind": "workflow-run",
+					"path": "crates/device-link/tests/attacks.rs",
+					"covers": [
+						{
+							"invariant": "loss-locks-nobody-out"
+						},
+						{
+							"invariant": "old-recordings-stay-closed"
+						},
+						{
+							"invariant": "changed-or-forged-refused"
+						},
+						{
+							"invariant": "repeated-or-late-refused"
+						}
+					],
+					"environments": ["rust"],
+					"note": "Run with cargo on 2 January 2027. The ledger has no lane for Rust, so it shows no result. Both examples, every single bit of a message changed, thousands of lost messages."
+				},
+				{
+					"id": "households-in-rust",
+					"kind": "workflow-run",
+					"path": "crates/device-link/tests/household.rs",
+					"covers": [
+						{
+							"invariant": "one-key-per-device"
+						},
+						{
+							"invariant": "paired-devices-only",
+							"partial": "The button's time limit and one device per press."
+						}
+					],
+					"environments": ["rust"],
+					"note": "Run with cargo on 2 January 2027. The ledger has no lane for Rust, so it shows no result."
+				},
+				{
+					"id": "showcase-showcases-crossings",
+					"kind": "showcase",
+					"path": "/showcases/crossings",
+					"covers": [],
+					"environments": ["browser"],
+					"verifiedBy": "garage-in-browser",
+					"note": "Attack the garage door yourself"
+				}
+			],
+			"emulation_notes": [
+				"Write the attacker first. A protection whose removal changes nothing in a test is not shown to do anything.",
+				"Let one clock count, the door's. The remote's view of time may make a good message too old, never a late one fresh.",
+				"Use two commands, open and close. A toggle does the opposite when it arrives twice.",
+				"Nobody outside has reviewed the protocol, ML-KEM has no independent audit, and nothing ran on real hardware.",
+				"For one person: learn from the attacks, then build on a standard. Your own protocol is the part that nobody will check for you."
+			],
+			"risk": "high — a home-made protocol that passes its own tests is still unreviewed; a live relay, jamming and a stolen remote are not stopped"
+		},
+		{
+			"id": "signed-update",
+			"kind": "pattern",
+			"tier": "deep",
+			"title": "Signed update",
+			"short_title": "Signed Update",
+			"category": "devices",
+			"summary": "A device or a person checks who made a release before running it. The maker signs a list of file checksums with two signatures, ML-DSA-65 and ECDSA on P-384, and both must be right. A changed file, another product, an unknown key or an older version is refused. Keys can be replaced on devices in use, and an owner can add a key of their own.",
+			"when_to_use": "Use when you ship firmware or a program that is downloaded through places you do not control, and that must stay updatable for years.",
+			"avoid_when": [
+				"A store, a package registry or the operating system already signs and checks your releases",
+				"You can run The Update Framework: it is complete and reviewed",
+				"Nobody can keep a root key offline: losing it ends all updates"
+			],
+			"alternatives": [
+				{
+					"approach": "The Update Framework or Sigstore",
+					"prefer_when": "several people release, or an outside review is required"
+				},
+				{
+					"approach": "A checksum beside the download",
+					"prefer_when": "only damage in transfer matters; whoever swaps the file swaps the checksum too"
+				},
+				{
+					"approach": "A provenance record of how a file was built",
+					"prefer_when": "the question is where a file came from, not whether a device may run it",
+					"pattern": "provenance-record"
+				}
+			],
+			"needs": [],
+			"capabilities": [
+				"release signing",
+				"firmware update check",
+				"downgrade protection",
+				"signing key replacement",
+				"owner key"
+			],
+			"keywords": [
+				"firmware",
+				"ota",
+				"over the air",
+				"code signing",
+				"ml-dsa",
+				"ecdsa",
+				"manifest",
+				"rollback attack",
+				"root key",
+				"right to repair",
+				"supply chain",
+				"rust"
+			],
+			"builds_on": [],
+			"composes": [],
+			"specializes": null,
+			"references": [
+				{
+					"id": "crossing-contract",
+					"why": "Protect and Replace for a file that reaches the device long after it was sent."
+				},
+				{
+					"id": "device-link",
+					"why": "The same garage door, listening to its remote."
+				},
+				{
+					"id": "replaceable-cryptography",
+					"why": "Two signatures and keys with ids: one algorithm can fall without ending the updates."
+				}
+			],
+			"docs": [
+				{
+					"path": "docs/blueprint/communication/signed-updates.md",
+					"note": "What is signed and refused, replacing a key, an open device, the audit state of each crate, what the checks cannot show"
+				}
+			],
+			"code": [
+				{
+					"path": "crates/signed-update/src",
+					"kind": "dir",
+					"note": "The library, and the command-line tool"
+				},
+				{
+					"path": "crates/signed-update/tests",
+					"kind": "dir",
+					"note": "Each refusal by name"
+				},
+				{
+					"path": "scripts/signed-update/check.sh",
+					"note": "Runs every check and writes down which files passed"
+				}
+			],
+			"invariants": [
+				{
+					"key": "both-signatures-needed",
+					"text": "A release is accepted only when both signatures are right and made by a key the device trusts."
+				},
+				{
+					"key": "changed-release-refused",
+					"text": "A changed, missing or added file is refused, and so is a changed manifest."
+				},
+				{
+					"key": "meant-for-this-device",
+					"text": "A release for another product is refused."
+				},
+				{
+					"key": "never-older",
+					"text": "A release older than the installed one is refused; the installed one can be repaired."
+				},
+				{
+					"key": "key-replaced-in-use",
+					"text": "A device in use accepts a new release key signed by a root key it trusts, and refuses the old one from then on."
+				},
+				{
+					"key": "private-key-stays-private",
+					"text": "No command prints a private key, and none is created inside a repository or released."
+				},
+				{
+					"key": "owner-not-locked-out",
+					"text": "A device can trust its owner's key beside the maker's, and a key change by the maker does not remove it."
+				}
+			],
+			"evidence": [
+				{
+					"id": "checked-files-are-current",
+					"kind": "unit-test",
+					"path": "scripts/signed-update/check-manifest.test.ts",
+					"covers": [],
+					"claims": [
+						{
+							"scope": "infrastructure",
+							"claim": "Every file of the crate is the one that passed its format check, lints, Rust tests and a build for a small processor."
+						}
+					],
+					"environments": ["node"]
+				},
+				{
+					"id": "releases-in-rust",
+					"kind": "workflow-run",
+					"path": "crates/signed-update/tests/releases.rs",
+					"covers": [
+						{
+							"invariant": "both-signatures-needed"
+						},
+						{
+							"invariant": "meant-for-this-device"
+						},
+						{
+							"invariant": "never-older"
+						},
+						{
+							"invariant": "changed-release-refused",
+							"partial": "Changed files and a changed manifest."
+						}
+					],
+					"environments": ["rust"],
+					"note": "Run with cargo on 2 January 2027. The ledger has no lane for Rust, so it shows no result."
+				},
+				{
+					"id": "folders-in-rust",
+					"kind": "workflow-run",
+					"path": "crates/signed-update/tests/release_directory.rs",
+					"covers": [
+						{
+							"invariant": "changed-release-refused",
+							"partial": "Missing and added files in a folder."
+						},
+						{
+							"invariant": "private-key-stays-private",
+							"partial": "A key file in a release folder."
+						}
+					],
+					"environments": ["rust"],
+					"note": "Run with cargo on 2 January 2027. The ledger has no lane for Rust, so it shows no result."
+				},
+				{
+					"id": "keys-in-rust",
+					"kind": "workflow-run",
+					"path": "crates/signed-update/tests/keys.rs",
+					"covers": [
+						{
+							"invariant": "key-replaced-in-use"
+						},
+						{
+							"invariant": "owner-not-locked-out"
+						},
+						{
+							"invariant": "private-key-stays-private",
+							"partial": "Debug output."
+						}
+					],
+					"environments": ["rust"],
+					"note": "Run with cargo on 2 January 2027. The ledger has no lane for Rust, so it shows no result."
+				},
+				{
+					"id": "tool-in-rust",
+					"kind": "workflow-run",
+					"path": "crates/signed-update/tests/command_line.rs",
+					"covers": [
+						{
+							"invariant": "private-key-stays-private",
+							"partial": "What the commands print, and creating a key inside a repository."
+						}
+					],
+					"claims": [
+						{
+							"scope": "capability",
+							"claim": "The walkthrough in the guide works as written."
+						}
+					],
+					"environments": ["rust"],
+					"note": "Run with cargo on 2 January 2027. The ledger has no lane for Rust, so it shows no result."
+				}
+			],
+			"emulation_notes": [
+				"Put two root keys on the device from the start and keep them in two places. A lost root key cannot be replaced from afar.",
+				"Check the signature before reading the manifest, and the copy that will run, not the one that was downloaded.",
+				"Say openly whether the device accepts its owner's key, and ask for an act at the device before adding one.",
+				"v10r does not sign its own releases with this, and it has not run on a real device. Both signature libraries have no independent audit.",
+				"For one person: sign on a computer that is not the web server, and replace the release key once as a rehearsal before you ship."
+			],
+			"risk": "high — whoever holds the release key is trusted by every device; the format is home-made and unreviewed"
 		}
 	]
 }

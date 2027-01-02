@@ -3203,6 +3203,123 @@
 				"type": "references"
 			},
 			"why": "One crossing per channel: each provider has its own secret, limit and gap. New record, issue 733, January 2027."
+		},
+		{
+			"from": "transport-proof",
+			"to": "crossing-contract",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "Where a result goes: the key exchange of a crossing becomes measured, with its date. New record, issue 735, January 2027."
+		},
+		{
+			"from": "transport-proof",
+			"to": "replaceable-cryptography",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "Its list says which key exchange is meant to be in use; a proof shows what a host accepts. New record, issue 735, January 2027."
+		},
+		{
+			"from": "replaceable-cryptography",
+			"to": "crossing-contract",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "Replace is one of its seven questions; the list answers it for algorithms. New record, issue 735, January 2027."
+		},
+		{
+			"from": "replaceable-cryptography",
+			"to": "encryption-key-ring",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "The worked example: envelopes name their format and key, so both can change. New record, issue 735, January 2027."
+		},
+		{
+			"from": "caller-identity",
+			"to": "external-service-runtime",
+			"before": "none",
+			"after": {
+				"type": "builds_on"
+			},
+			"why": "The separately deployed service and its one client, which this changes the credential of. New record, issue 735, January 2027."
+		},
+		{
+			"from": "caller-identity",
+			"to": "crossing-contract",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "Identify, answered for a service: the application proves itself with a token that expires. New record, issue 735, January 2027."
+		},
+		{
+			"from": "caller-identity",
+			"to": "replaceable-cryptography",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "The accepted signing algorithms are declared, and what their replacement waits for is on its list. New record, issue 735, January 2027."
+		},
+		{
+			"from": "device-link",
+			"to": "crossing-contract",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "The same seven questions between two devices instead of a browser and a server. New record, issue 735, January 2027."
+		},
+		{
+			"from": "device-link",
+			"to": "signed-update",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "The same door also has to check new firmware before it runs. New record, issue 735, January 2027."
+		},
+		{
+			"from": "device-link",
+			"to": "replaceable-cryptography",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "Why there is one set of algorithms and a version number, and no second choice. New record, issue 735, January 2027."
+		},
+		{
+			"from": "signed-update",
+			"to": "crossing-contract",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "Protect and Replace for a file that reaches the device long after it was sent. New record, issue 735, January 2027."
+		},
+		{
+			"from": "signed-update",
+			"to": "device-link",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "The same garage door, listening to its remote. New record, issue 735, January 2027."
+		},
+		{
+			"from": "signed-update",
+			"to": "replaceable-cryptography",
+			"before": "none",
+			"after": {
+				"type": "references"
+			},
+			"why": "Two signatures and keys with ids: one algorithm can fall without ending the updates. New record, issue 735, January 2027."
 		}
 	]
 }

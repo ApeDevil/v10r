@@ -10,6 +10,11 @@ describe('requests about communication and security', () => {
 		['is this connection safe', 'crossing-contract'],
 		['secure by design', 'secure-by-design'],
 		['threat modelling', 'secure-by-design'],
+		['does our host really support post-quantum key exchange', 'transport-proof'],
+		['which algorithms do we use', 'replaceable-cryptography'],
+		['service identity', 'caller-identity'],
+		['garage door remote', 'device-link'],
+		['sign firmware', 'signed-update'],
 	])('finds the right record first for "%s"', (request, expected) => {
 		const [first] = scorePatterns(request, REGISTRY.patterns);
 		expect(first.pattern.id).toBe(expected);

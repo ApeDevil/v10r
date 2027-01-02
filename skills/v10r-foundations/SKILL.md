@@ -4,7 +4,7 @@ description: "v10r reference patterns for Foundations in SvelteKit + TypeScript 
 license: MIT
 metadata:
   source: "v10r pattern-library registry"
-  registry-digest: "2d6fe72ed4979d62"
+  registry-digest: "dbc93b17b72fdaab"
   generated: "true"
 ---
 
@@ -33,7 +33,7 @@ Maturity is derived from the evidence, never declared: **proven** = every declar
 
 ### Architecture & Request Pipeline
 
-- **[Multi-client core](references/multi-client-core.md)** (**demonstrated** · needs v10r's implementation uses llm-provider, relational-db) — One backend operations layer (#lib/server/[domain]/) serves four clients — human UI, AI tools, REST API, background jobs — via…
+- **[Multi-client core](references/multi-client-core.md)** (**implemented** · needs v10r's implementation uses llm-provider, relational-db) — One backend operations layer (#lib/server/[domain]/) serves four clients — human UI, AI tools, REST API, background jobs — via…
   - Avoid when: An operation with one consumer that is a single data call — the extraction rules keep it in the route, unwrapped
 - Middleware hook chain (`middleware-hook-chain`, **demonstrated**) — The ordered SvelteKit hook chain in src/hooks.server.ts (recorders, security headers, cheap…
 - **[Error handling](references/error-handling.md)** (proven) — Classifies errors into expected, unexpected, form, and API categories, each with its own mechanism: error() in a load…

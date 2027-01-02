@@ -90,6 +90,7 @@ _What each check covers and its current result (generated ledger)._
 
 - [Secure open-source project](/docs/pattern-library/open-source-project)
 - [Secure by Design](/docs/pattern-library/secure-by-design)
+- [Replaceable cryptography](/docs/pattern-library/replaceable-cryptography)
 
 
 ---
