@@ -189,6 +189,10 @@ const I18N_AREAS = [
 	'workspace',
 ];
 
+function isWasmBindgenGlue(file: string): boolean {
+	return file.startsWith('src/lib/wasm/kernel/') || file.startsWith('src/lib/device-link/wasm/');
+}
+
 /**
  * Files whose export names SvelteKit chooses, not us: routes (`load`, `GET`, `actions`), the
  * hooks (`handle`, `handleError` — the same name on the server and the client by contract) and
@@ -199,7 +203,7 @@ function isFrameworkContract(file: string): boolean {
 		file.startsWith('src/routes/') ||
 		file === 'src/params.ts' ||
 		file.startsWith('src/hooks.') ||
-		file.startsWith('src/lib/wasm/kernel/') ||
+		isWasmBindgenGlue(file) ||
 		file.startsWith('scripts/')
 	);
 }
@@ -353,7 +357,7 @@ describe('naming gate', () => {
 	it('declares each exported type name in exactly one file', () => {
 		const where = new Map<string, string[]>();
 		for (const file of CODE_FILES) {
-			if (file.endsWith('.test.ts')) continue;
+			if (file.endsWith('.test.ts') || isWasmBindgenGlue(file)) continue;
 			const source = readFileSync(join(ROOT, file), 'utf8');
 			for (const match of source.matchAll(EXPORTED_TYPE)) {
 				const name = match[1];
